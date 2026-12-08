@@ -62,3 +62,39 @@ python analysis/dynamics/run_path.py --path linear --summarise
 ```
 
 Arrays go to `~/uk-ai-study-rescue/dynamics-arrays/<name>/<year>/` and summaries to `dynamics_results/run_path/`. Runs are resumable: existing files are skipped.
+
+## Recorded results (2026-12-08)
+
+Run on the author's Mac under the shared heavy-job lock (a deviation from "remote only", at the author's request). Reviewed by Fable 5.2.
+
+| Gate | Status | Record |
+|---|---|---|
+| G0 | Pass | Year-by-year plan for both paths in `dynamics_results/run_path/plan_both_paths.json`; 72 runs a year including the baseline, 720 per path (about three times PLAN's budget of about 250) |
+| G1a | Pass | Differences ≤ 1e-13 against `statesim.results.evaluate` (£2.9439657bn, BHC +0.524pt, AHC +0.461pt, Gini +0.184pt). Single-mask truncation: −£0.81bn, −0.033pt BHC, −0.043pt AHC, −0.010pt Gini |
+| G1b | Pass (i) and (ii) | Maximum difference £0.0 on all 57 runs; smoke summary equals `single_mask_f100` exactly (£3.7899605bn). Smoke gap share 3.63% is diagnostic only (single masks) |
+| G2 | Pass | Maximum gap share 0.73% on both paths (linear 0.10% rising to 0.73%). Design fixed at single plus pair mask, K = 4, risk rank. A 3.6% gap removed about 28% of the net cost in G1a, so 0.73% is roughly £0.16bn by year 10 pro rata |
+| G6 | Flag recorded | Dividend factor below 1 in 2029-2036 on both paths (linear 0.9971 to 0.9767; logistic 0.9999 to 0.9694) |
+| G7 | Recorded; reporting blocked | Linear profit +2.16, +0.28, −1.61 … −14.28 £bn (nominal; matches the −£12.6bn scaled from round 4 in 2027 terms); logistic −0.06 (2029) to −18.69 £bn. Alternative closures below must be implemented before any path result |
+| G8 | Pass at plan stage | One pay factor (0.9) in every year |
+| U1 | Pass for the smoke | |
+| G3, G4, G5, F1 | Not run | G5 cannot be judged with dynamics off: the plan's ~76k unemployed is the within-year stock (cohort × 4.479/12); the G5 reference with the tail is cohort × 5.829/12 ≈ 98.7k, using each year's cohort size |
+
+Scope of G1: a single cohort, person-order ranks, single masks and dividend factor 1.00. Cohort stacking, risk ranks and pair masks are untested in real simulations.
+
+### Alternative closures (pre-registered, Fable 5.2)
+
+Notation: P_i(t) = `displaced_by(t)`; L_i = pay + employer NI + employer pension; sums over eligible people with weights w_i; B_t = Σ w_i (1 − P_i(t)) (θ_i/θ̄) e_i × 1.15.
+
+- **Round 4:** S_t = Σ w_i Σ_c cohort_c,i · lps(t − c) · L_i; U_t = u_t · B_t with u_t = 0.026 · C_t / 0.07; profit = S_t − U_t.
+- **(a) Cumulative displaced pay:** S_t^a = Σ w_i P_i(t) L_i (lost-pay share 1 at every lag); U_t unchanged. Assumes re-employed workers' pay is matched by their new job's output. Unit test: a single 7% cohort equals `statesim.results.closed_account` with spells {12: 1.0}. Year-10 linear factor about 1.175, above the saved-run range.
+- **(b) Uplift tied to net saving:** λ = U/S on the single-cohort 7% path at t = 0, computed at run time (about 0.54); u_t^b = min(u_t, λ · S_t / B_t); profit ≥ (1 − λ) S_t > 0. Changes survivor pay inside every simulation, so it needs its own runs (suggested years 1, 5, 10) and must be fixed after item C is wired.
+- **Design consequence:** run each year at two bracketing dividend factors (about 0.95 and 1.20) and interpolate, as round 4 did between 1.00 and 1.15, so one set of arrays scores round 4 and (a) under any dynamics.
+
+### Next tests, in order
+
+1. Pair-mask truncation on the statesim arrays (no simulation).
+2. `--plan --dynamics hazard` on the linear path: stock converges to cohort × 5.829/12 (G5 plumbing, first look at G3).
+3. Closures (a) and (b) in `--plan`, with item E.
+4. Engine plus item C on a single cohort against `dynamics_results/spells_round4/rerun.json` (PR #45); `HazardDynamics.check` must be zero.
+5. Two-year pilot, `--path linear --years 2027 2028` (about 144 runs, about 65 minutes).
+6. Full path with item C's dynamics and the two-factor design. The 720-run path with dynamics off under the round-4 closure is not justified.
