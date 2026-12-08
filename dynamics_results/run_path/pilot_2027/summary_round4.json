@@ -1,0 +1,26 @@
+[
+  {
+    "cost_bn": 0.2699842368054246,
+    "pov_bhc_pp": 0.10185322540925143,
+    "pov_ahc_pp": 0.0918960329944335,
+    "gini_change_pp": 0.036671932142151586,
+    "year": 2027,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 203223.6052393082,
+      "rank_gap": 52.16044530892693,
+      "second_order_gap": 151.39619296364248,
+      "gap_share": 0.0010016387517231035
+    },
+    "closure": "round4",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed"
+    },
+    "dividend_factor": 1.0072357219754382,
+    "profit_bn": 3.6999063188133503,
+    "alpha": 0.228942887901753
+  }
+]
