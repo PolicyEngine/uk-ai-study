@@ -1,0 +1,604 @@
+"""Multi-year cohort accounting on a statically aged cross-section (item B).
+
+Year t of the path holds the cohorts displaced at the start of years 0..t,
+at lags 0..t years. Every outcome is an exact first-order expectation over
+household states; there are no random draws. The engine reuses statesim's
+rank trick (``state_probabilities`` over displacement masks of a household's
+K highest-risk eligible employees) and its expectation, benefit-mix and
+take-up conventions, generalised to several cohorts (docs/dynamics/engine.md).
+
+What the engine consumes (frozen interfaces; stubs until items C, E, F land):
+
+- C ``state_probabilities(age_band: str, lag_months: float) -> Mapping`` with
+  keys "out", "reemployed", "inactive" (probabilities summing to one) for a
+  worker ``lag_months`` after displacement, and ``pay_factor(lag_years: int)
+  -> float``, pay on re-employment relative to pre-displacement pay.
+- E ``account(labour_cost_saved: float, survivor_cost: float, params) ->
+  Mapping`` with at least "corporation_tax" and "uk_household_payout" (£).
+- F ``claim_probability(entitlement, months_out, base_flag, *, prior=None)
+  -> ndarray`` in [0, 1] per household with a displaced benefit unit, where
+  ``months_out`` is the spell clock (months since displacement) and ``prior``
+  last year's probability. The claim decision is one persistent draw per unit
+  across years (PR #41), so the engine never re-mixes take-up each year:
+  ``persistent_claim`` chains F over the years with ``prior`` and the
+  resulting household array for year t is passed to ``weights(t, claim=...)``.
+
+What the engine provides: for each year, household weights over keys
+(mask b, take-up mode m, YearState j), each household's weights summing to
+one; outcome lookups are injected, so the same weights drive the remote run
+(analysis/dynamics/run_path.py) and the reproduction of statesim's saved
+arrays. Pure numpy: testable without Microcosm.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, Iterable, Iterator, Mapping, Protocol, Sequence
+
+import numpy as np
+
+from statesim import engine as se
+from uk_ai_study import shocks
+
+#: run grid for months out of work within a year (statesim's run points)
+RUN_GRID = (0, 3, 6, 9, 12)
+#: contributory JSA lasts 26 weeks from the start of the claim (6 months)
+JSA_MAX_MONTHS = 6
+#: ONS UNEM01 age bands (C may refine; the engine only passes the label on)
+AGE_BANDS = ((16, "16-17"), (18, "18-24"), (25, "25-49"), (50, "50-64"), (65, "65+"))
+MODES = ("flag", "claim")
+NONE = None  # state key for households with no displaced member in the mask
+
+
+# ------------------------------------------------------------------ interfaces
+class StateProbabilities(Protocol):
+    def __call__(self, age_band: str, lag_months: float) -> Mapping[str, float]: ...
+
+
+class PayFactor(Protocol):
+    def __call__(self, lag_years: int) -> float: ...
+
+
+class Account(Protocol):
+    def __call__(self, labour_cost_saved: float, survivor_cost: float, params: Mapping | None) -> Mapping: ...
+
+
+class ClaimProbability(Protocol):
+    def __call__(self, entitlement: np.ndarray, months_out: np.ndarray, base_flag: np.ndarray,
+                 *, prior: np.ndarray | None = None) -> np.ndarray: ...
+
+
+def statesim_account(labour_cost_saved: float, survivor_cost: float, params: Mapping | None = None) -> dict:
+    """Round-4 closed account (stub for item E): statesim.engine.closed_account."""
+    return se.closed_account(labour_cost_saved, survivor_cost)
+
+
+def constant_claim_probability(q: float = se.TAKEUP_Q) -> ClaimProbability:
+    """Round-4 take-up mixing (stub for item F): q' for every displaced household."""
+    def claim_probability(entitlement, months_out, base_flag, *, prior=None):
+        p = np.full(np.shape(base_flag), float(q))
+        return p if prior is None else np.maximum(p, prior)
+    return claim_probability
+
+
+def persistent_claim(claim_probability: ClaimProbability, entitlement_by_year: Sequence[np.ndarray],
+                     months_since_by_year: Sequence[np.ndarray], base_flag: np.ndarray) -> list[np.ndarray]:
+    """Household claim-mode probability for each year, one persistent draw per unit.
+
+    Year 0 calls F without a prior; later years pass last year's array as
+    ``prior`` (F's ``carry_forward``: a unit that claimed keeps claiming while
+    entitled), so take-up is never re-mixed from scratch each year.
+    """
+    out, prior = [], None
+    for ent, months in zip(entitlement_by_year, months_since_by_year):
+        cur = np.asarray(claim_probability(ent, months, base_flag, prior=prior), float)
+        out.append(np.clip(cur, 0.0, 1.0))
+        prior = out[-1]
+    return out
+
+
+def age_band(age: np.ndarray) -> np.ndarray:
+    """UNEM01 band label of each (baseline) age; nobody ages in the engine."""
+    age = np.asarray(age, float)
+    out = np.full(age.shape, AGE_BANDS[0][1], dtype=object)
+    for lo, label in AGE_BANDS:
+        out[age >= lo] = label
+    return out
+
+
+# ------------------------------------------------------------------ year states
+@dataclass(frozen=True, order=True)
+class YearState:
+    """A displaced worker's year: months out of work, JSA months, how it ends.
+
+    ``months_out`` is on RUN_GRID and counts months with no pay (12 for a
+    whole year out or inactive); ``end`` is "re" (re-employed for the rest of
+    the year at ``pay_factor``), "out" (unemployed at year end) or
+    "inactive" (left the labour force). Non-working states carry pay_factor 1.
+    """
+
+    months_out: int
+    jsa_months: int
+    end: str
+    pay_factor: float = 1.0
+
+    @property
+    def lost_pay_share(self) -> float:
+        """Share of pre-displacement annual pay lost in the year."""
+        return self.months_out / 12 + (12 - self.months_out) / 12 * (1 - self.pay_factor)
+
+
+def tent(x: float, grid: Sequence[float] = RUN_GRID) -> list[tuple[int, float]]:
+    """Linear (tent) weights of x on the grid; preserves the mean of linear functions."""
+    x = min(max(float(x), grid[0]), grid[-1])
+    for lo, hi in zip(grid[:-1], grid[1:]):
+        if x <= hi:
+            a = (x - lo) / (hi - lo)
+            return [(lo, 1 - a), (hi, a)] if 0 < a < 1 else [(hi if a >= 1 else lo, 1.0)]
+    return [(grid[-1], 1.0)]  # pragma: no cover
+
+
+def _add(d: dict, k, v: float) -> None:
+    if v:
+        d[k] = d.get(k, 0.0) + v
+
+
+class Dynamics(Protocol):
+    def year_states(self, band: str, lag: int) -> Mapping[YearState, float]: ...
+    def unemployed_share(self, band: str, lag: int) -> float: ...
+
+
+@dataclass(frozen=True)
+class SpellWeightsDynamics:
+    """Dynamics off: statesim's spell distribution in the displacement year,
+    everyone re-employed from the next year at a flat pay factor, no
+    inactivity. Reproduces statesim's year-one world exactly."""
+
+    spell_weights: Mapping = None
+    pay_factor: float = 1 - se.REEMPLOYMENT_PENALTY
+
+    def _w(self):
+        return {int(s): float(w) for s, w in (self.spell_weights or se.SPELL_WEIGHTS).items()}
+
+    def year_states(self, band, lag):
+        if lag > 0:
+            return {YearState(0, 0, "re", self.pay_factor): 1.0}
+        return {(YearState(s, min(s, JSA_MAX_MONTHS), "re", self.pay_factor) if s < 12
+                 else YearState(12, JSA_MAX_MONTHS, "out")): w for s, w in self._w().items()}
+
+    def unemployed_share(self, band, lag):
+        return sum(s / 12 * w for s, w in self._w().items()) if lag == 0 else 0.0
+
+
+@dataclass(frozen=True)
+class HazardDynamics:
+    """Adapter from item C's interface to within-year year states.
+
+    Evaluates ``state_probabilities`` on a grid of ``steps_per_month`` points
+    a month. Within-year flows into re-employment and inactivity are the
+    increments of their probabilities (net flows; negative increments, which a
+    model with returns from inactivity could produce, are clipped and reported
+    by ``check``). An exit at a step is placed at the step midpoint
+    (trapezoid rule on the survival curve) and tent-binned onto RUN_GRID.
+    """
+
+    state_probabilities: StateProbabilities
+    pay_factor: PayFactor = lambda lag_years: 1 - se.REEMPLOYMENT_PENALTY  # noqa: E731
+    steps_per_month: int = 4
+
+    def _grid(self, band, lag):
+        n = 12 * self.steps_per_month
+        months = 12 * lag + np.arange(n + 1) / self.steps_per_month
+        tab = np.array([[float(self.state_probabilities(band, float(m))[k]) for k in ("out", "reemployed", "inactive")]
+                        for m in months])
+        if np.any(np.abs(tab.sum(axis=1) - 1) > 1e-9) or np.any(tab < -1e-12):
+            raise ValueError(f"state_probabilities({band!r}, lag {lag}) must be non-negative and sum to one")
+        return months - 12 * lag, tab
+
+    def check(self, band, lag) -> float:
+        """Total negative increment clipped (zero for absorbing exits)."""
+        _, tab = self._grid(band, lag)
+        return float(-np.minimum(np.diff(tab[:, 1:], axis=0), 0).sum())
+
+    def year_states(self, band, lag):
+        x, tab = self._grid(band, lag)
+        pf = float(self.pay_factor(lag))
+        jsa_on = lag == 0
+        out: dict = {}
+        _add(out, YearState(0, 0, "re", pf), tab[0, 1])
+        _add(out, YearState(12, 0, "inactive"), tab[0, 2])
+        flows = np.maximum(np.diff(tab[:, 1:], axis=0), 0)
+        mid = (x[:-1] + x[1:]) / 2
+        for k, s in enumerate(mid):
+            d_re, d_in = flows[k]
+            if d_re:
+                for g, a in tent(s):
+                    st = (YearState(g, min(g, JSA_MAX_MONTHS) if jsa_on else 0, "re", pf) if g < 12
+                          else YearState(12, JSA_MAX_MONTHS if jsa_on else 0, "out"))
+                    _add(out, st, d_re * a)
+            if d_in:
+                for g, a in (tent(min(s, JSA_MAX_MONTHS), (0, 3, 6)) if jsa_on else [(0, 1.0)]):
+                    _add(out, YearState(12, g, "inactive"), d_in * a)
+        _add(out, YearState(12, JSA_MAX_MONTHS if jsa_on else 0, "out"), tab[-1, 0])
+        total = sum(out.values())
+        return {k: v / total for k, v in out.items()}
+
+    def unemployed_share(self, band, lag):
+        _, tab = self._grid(band, lag)
+        return float(((tab[:-1, 0] + tab[1:, 0]) / 2).mean())
+
+
+def hazard_state_probabilities(hazards=(0.206, 0.192, 0.068), breaks=(6.0, 12.0)) -> StateProbabilities:
+    """Round-4 piecewise-constant exit hazards (UNEM01 2025 fit) as a C stub:
+    every exit goes to re-employment (no inactivity split)."""
+    def survival(m):
+        s, lo = 1.0, 0.0
+        for h, hi in zip(hazards, tuple(breaks) + (np.inf,)):
+            s *= np.exp(-h * (min(m, hi) - lo))
+            if m <= hi:
+                break
+            lo = hi
+        return float(s)
+
+    def state_probabilities(band, lag_months):
+        s = survival(lag_months)
+        return {"out": s, "reemployed": 1 - s, "inactive": 0.0}
+    return state_probabilities
+
+
+# ------------------------------------------------------------------ displacement
+def rule_probabilities(rule: str, rate: float, *, weight, eligible, employed, group, exposure,
+                       age, earnings) -> np.ndarray:
+    """statesim.results.rule_probabilities with the aggregate rate as an argument.
+
+    The quota is ``rate`` times ALL baseline employees in every rule. Equal to
+    the frozen statesim function at its RATE (tests/dynamics/test_dyn_engine.py).
+    """
+    from statesim import results as sr  # constants and the weighted quantile only
+
+    el, w, g = np.asarray(eligible, bool), np.asarray(weight, float), np.asarray(group)
+    employed = np.asarray(employed, bool)
+    exposure, age, earn = np.asarray(exposure, float), np.asarray(age, float), np.asarray(earnings, float)
+    quota = rate * float(w[employed].sum())
+    expo = exposure - exposure[employed].min()
+    p = np.zeros(len(w))
+    if rate <= 0:
+        return p
+    if rule in ("exposure", "junior", "uniform"):
+        e = np.ones_like(expo) if rule == "uniform" else expo
+        groups = np.unique(g[el])
+        emp = {k: float(w[el & (g == k)].sum()) for k in groups}
+        mean_e = {k: float(np.average(e[el & (g == k)], weights=w[el & (g == k)])) for k in groups}
+        raw = {k: emp[k] * mean_e[k] for k in groups}
+        if sum(raw.values()) <= 0:
+            raw = dict(emp)
+        scale = quota / sum(raw.values())
+        tilt = np.where(age < 25, sr.JUNIOR_MULT, 1.0) if rule == "junior" else np.ones(len(w))
+        for k in groups:
+            m = np.flatnonzero(el & (g == k))
+            if raw[k] > 0:
+                p[m] = shocks.prescribed_inclusion_probabilities(w[m], raw[k] * scale, tilt[m])
+        return p
+    idx = np.flatnonzero(el)
+    if rule == "compression":
+        med_e = sr._weighted_quantile(exposure[el], w[el], 0.5)
+        top = sr._weighted_quantile(earn[el], w[el], 2 / 3)
+        tilt = np.where((exposure > med_e) & (earn >= top), sr.COMPRESSION_MULT, 1.0)
+    elif rule == "top_loaded":
+        med = sr._weighted_quantile(earn[el], w[el], 0.5)
+        tilt = np.where(expo > 0, expo, 1e-9) * np.where(age < 25, sr.JUNIOR_MULT, 1.0) \
+            * np.where(earn >= med, sr.HIGH_WAGE_MULT, sr.LOW_WAGE_MULT)
+    else:
+        raise ValueError(rule)
+    p[idx] = shocks.prescribed_inclusion_probabilities(w[idx], quota, tilt[idx])
+    return p
+
+
+def cohort_probabilities(inclusion: Callable[[float], np.ndarray], cumulative: Sequence[float]) -> np.ndarray:
+    """P_i(displaced in cohort c) = pi_i(C_c) - pi_i(C_{c-1}); shape (n_cohorts, n).
+
+    Cohorts are mutually exclusive and sum to pi_i(C_T); quotas are shares of
+    baseline employees, and capping at one is respected because pi is
+    monotone in the rate (checked).
+    """
+    levels = [inclusion(c) for c in cumulative]
+    prev = np.zeros_like(levels[0])
+    out = []
+    for lv in levels:
+        d = lv - prev
+        if np.any(d < -1e-12):
+            raise ValueError("inclusion probabilities must be monotone in the cumulative rate")
+        out.append(np.maximum(d, 0.0))
+        prev = lv
+    return np.array(out)
+
+
+def rank_by_probability(hh_index: np.ndarray, eligible: np.ndarray, p_ref: np.ndarray) -> np.ndarray:
+    """Within-household rank of eligible people by descending p_ref (ties: person order).
+
+    Fix p_ref once (inclusion at the path's final cumulative rate) so ranks
+    are the same in every year.
+    """
+    hh_index = np.asarray(hh_index)
+    idx = np.flatnonzero(eligible)
+    order = idx[np.lexsort((idx, -np.asarray(p_ref, float)[idx], hh_index[idx]))]
+    rank = np.full(len(hh_index), -1)
+    seen: dict = {}
+    for i in order:
+        h = hh_index[i]
+        rank[i] = seen.get(h, 0)
+        seen[h] = rank[i] + 1
+    return rank
+
+
+def single_masks(K: int) -> tuple[int, ...]:
+    """b = 0 plus one displaced rank (the 'single displacement' run design)."""
+    return (0,) + tuple(1 << r for r in range(K))
+
+
+def pair_masks(K: int) -> tuple[int, ...]:
+    """Single displacement plus the pair of ranks 0 and 1."""
+    return single_masks(K) + ((0b11,) if K >= 2 else ())
+
+
+def full_masks(K: int) -> tuple[int, ...]:
+    return tuple(range(2 ** K))
+
+
+def collapse(b: int, allowed: Iterable[int]) -> int:
+    """Map mask b onto an allowed mask by dropping its highest-rank bits.
+
+    Ranks are ordered by descending risk, so a multiply-displaced household
+    is represented by the displacement of its highest-risk members, never
+    sent to baseline (Fable 5.2 review).
+    """
+    allowed = set(allowed)
+    while b not in allowed:
+        b &= ~(1 << (b.bit_length() - 1))
+    return b
+
+
+# ------------------------------------------------------------------ the engine
+@dataclass
+class People:
+    """Person arrays the engine needs (baseline cross-section of one period)."""
+
+    hh_index: np.ndarray
+    weight: np.ndarray
+    eligible: np.ndarray
+    age: np.ndarray
+    n_hh: int
+
+
+class CohortEngine:
+    """Household weights over (mask, mode, year state) for each year of a path.
+
+    ``cohorts``: array (n_years, n_people) of P_i(displaced in cohort c);
+    ``dynamics``: maps (age band, lag) to a distribution over YearState;
+    ``masks``: allowed masks (``single_masks(K)``, ``pair_masks``, ``full_masks``).
+    """
+
+    def __init__(self, people: People, cohorts: np.ndarray, rank: np.ndarray, K: int, dynamics: Dynamics,
+                 masks: Sequence[int] | None = None, q: float = se.TAKEUP_Q):
+        self.pp, self.cohorts, self.rank, self.K = people, np.asarray(cohorts, float), np.asarray(rank), K
+        self.dynamics = dynamics
+        self.masks = tuple(full_masks(K) if masks is None else masks)
+        if 0 not in self.masks:
+            raise ValueError("mask 0 must be allowed")
+        self.q = q  # round-4 q' used when weights() gets no claim array (F stub)
+        self.band = age_band(people.age)
+        self._ys: dict = {}
+
+    # ---- person level
+    def displaced_by(self, t: int) -> np.ndarray:
+        return self.cohorts[: t + 1].sum(axis=0)
+
+    def _year_states(self, band, lag):
+        if (band, lag) not in self._ys:
+            self._ys[(band, lag)] = dict(self.dynamics.year_states(band, lag))
+        return self._ys[(band, lag)]
+
+    def person_state_distribution(self, t: int) -> tuple[list, np.ndarray]:
+        """(states, Q) with Q[i, j] = P(state j | i displaced by year t)."""
+        states: dict = {}
+        p_t = self.displaced_by(t)
+        rows = []
+        for c in range(t + 1):
+            for band in np.unique(self.band):
+                for st, pr in self._year_states(band, t - c).items():
+                    j = states.setdefault(st, len(states))
+                    rows.append((c, band, j, pr))
+        Q = np.zeros((len(p_t), len(states)))
+        safe = np.where(p_t > 0, p_t, 1.0)
+        for c, band, j, pr in rows:
+            sel = self.band == band
+            Q[sel, j] += self.cohorts[c, sel] / safe[sel] * pr
+        return list(states), Q
+
+    def lost_pay_share(self, t: int) -> np.ndarray:
+        """Expected share of annual pay person i loses in year t (unconditional)."""
+        out = np.zeros(len(self.pp.weight))
+        for c in range(t + 1):
+            for band in np.unique(self.band):
+                sel = self.band == band
+                lps = sum(pr * st.lost_pay_share for st, pr in self._year_states(band, t - c).items())
+                out[sel] += self.cohorts[c, sel] * lps
+        return out
+
+    def unemployed(self, t: int) -> float:
+        """Expected weighted number of displaced people unemployed, averaged over year t."""
+        tot = 0.0
+        for c in range(t + 1):
+            for band in np.unique(self.band):
+                sel = self.band == band
+                tot += float((self.pp.weight * self.cohorts[c])[sel].sum()) * self.dynamics.unemployed_share(band, t - c)
+        return tot
+
+    # ---- coverage
+    def coverage(self, t: int) -> dict:
+        """Expected displaced weight not represented exactly in year t.
+
+        ``rank_gap``: held by people ranked K or beyond (treated as survivors);
+        ``second_order_gap``: displaced people in households whose mask is
+        collapsed onto a smaller allowed mask (multiply-displaced).
+        """
+        w, p = self.pp.weight, self.displaced_by(t)
+        el = self.rank >= 0
+        expected = float((w * p)[el].sum())
+        rank_gap = se.coverage_gap(p, w, self.rank, self.K)
+        probs = se.state_probabilities(p, self.pp.hh_index, self.rank, self.K, self.pp.n_hh)
+        member_w = np.zeros((self.K, self.pp.n_hh))
+        for r in range(self.K):
+            sel = self.rank == r
+            member_w[r, self.pp.hh_index[sel]] = w[sel]
+        second = 0.0
+        for b in range(2 ** self.K):
+            dropped = b & ~collapse(b, self.masks)
+            for r in range(self.K):
+                if (dropped >> r) & 1:
+                    second += float((probs[b] * member_w[r]).sum())
+        return {"expected_displaced": expected, "rank_gap": rank_gap, "second_order_gap": second,
+                "gap_share": (rank_gap + second) / expected if expected else 0.0}
+
+    # ---- household weights
+    def weights(self, t: int, claim: np.ndarray | None = None) -> Iterator[tuple[tuple, np.ndarray]]:
+        """Yield ((b, mode, state), household weight) for year t.
+
+        Households with no displaced member in mask b carry mode "flag" and
+        state NONE. Weights of each household sum to one over all keys.
+        ``claim`` is the household probability of the claim mode in year t
+        (from ``persistent_claim``); it defaults to the constant q'.
+        """
+        n_hh, hh = self.pp.n_hh, self.pp.hh_index
+        p_t = self.displaced_by(t)
+        probs = se.state_probabilities(p_t, hh, self.rank, self.K, n_hh)
+        merged: dict = {}
+        for b in range(2 ** self.K):
+            kb = collapse(b, self.masks)
+            merged[kb] = merged.get(kb, 0.0) + probs[b]
+        states, Q = self.person_state_distribution(t)
+        Qr = np.zeros((self.K, n_hh, len(states)))
+        present = np.zeros((self.K, n_hh), bool)
+        for r in range(self.K):
+            sel = self.rank == r
+            Qr[r, hh[sel]] = Q[sel]
+            present[r, hh[sel]] = True
+        q = np.clip(np.full(n_hh, self.q) if claim is None else np.asarray(claim, float), 0.0, 1.0)
+        for b in sorted(merged):
+            pb = merged[b]
+            bits = [r for r in range(self.K) if (b >> r) & 1]
+            has = np.zeros(n_hh, bool)
+            mix = np.zeros((n_hh, len(states)))
+            for r in bits:
+                has |= present[r]
+                mix += Qr[r]
+            n_bits = np.zeros(n_hh)
+            for r in bits:
+                n_bits += present[r]
+            mix /= np.maximum(n_bits, 1)[:, None]
+            none_w = np.where(has, 0.0, pb)
+            if none_w.any():
+                yield (b, "flag", NONE), none_w
+            if not bits:
+                continue
+            for j, st in enumerate(states):
+                wj = np.where(has, pb * mix[:, j], 0.0)
+                if not wj.any():
+                    continue
+                for m, wm in (("flag", wj * (1 - q)), ("claim", wj * q)):
+                    if wm.any():
+                        yield (b, m, st), wm
+
+    # ---- closed account
+    def account(self, t: int, path, *, earnings, employer_ni, employer_pension, complementarity,
+                baseline_dividends: float, account: Account = statesim_account, params=None) -> dict:
+        """Closed account for year t, computed ex ante from person arrays.
+
+        Labour cost saved: expected lost pay share x (pay + employer NI +
+        employer pension), summed over cohorts; survivor cost: uplift paid to
+        eligible employees not displaced by t, with employer NI at the margin
+        (statesim.results.closed_account conventions). The dividend factor is
+        1 + UK-household payout / baseline dividends and can fall below one if
+        the account's profit is negative (item E defines that rule).
+        """
+        w, el = self.pp.weight, np.asarray(self.pp.eligible, bool)
+        e = np.asarray(earnings, float)
+        lost = self.lost_pay_share(t)
+        saved = float((w * lost * (e + np.asarray(employer_ni, float) + np.asarray(employer_pension, float)))[el].sum())
+        th = np.asarray(complementarity, float)
+        th_bar = float((th * w)[el].sum() / w[el].sum())
+        upl = path.survivor_uplift(t) * th / th_bar * e
+        paid = float((w * (1 - self.displaced_by(t)) * upl * (1 + se.EMPLOYER_NI_MARGINAL))[el].sum())
+        acc = dict(account(saved, paid, params))
+        acc.update(labour_cost_saved=saved, survivor_uplift_paid=paid, baseline_dividends=baseline_dividends,
+                   dividend_factor=1 + acc["uk_household_payout"] / baseline_dividends)
+        return acc
+
+
+# ------------------------------------------------------------------ outcomes
+def benefit_mix(months_out: int, jsa_months: int, b_out_jsa, b_out, b_re):
+    """statesim.engine.benefit_mix with JSA months separate from months out
+    (exit to inactivity before JSA runs out; no JSA after the first year)."""
+    if not 0 <= jsa_months <= min(months_out, JSA_MAX_MONTHS):
+        raise ValueError("JSA months must lie within months out and the 6-month limit")
+    j = min(jsa_months, JSA_MAX_MONTHS)
+    return (j / 12) * b_out_jsa + ((months_out - j) / 12) * b_out + ((12 - months_out) / 12) * b_re
+
+
+def run_type(state: YearState | None) -> str:
+    """The simulation run whose taxes represent a year state.
+
+    "re" for no months out; "tax{s}" for s months out then re-employed (and
+    "tax12" for a whole year without pay with JSA; "out" without JSA). The
+    tax{s} runs carry min(s, 6) JSA months in taxable income, a small bias for
+    states with fewer JSA months (docs/dynamics/engine.md).
+    """
+    if state is None or state.months_out == 0:
+        return "re"
+    if state.months_out == 12 and state.jsa_months == 0:
+        return "out"  # a whole year without pay or JSA (lag >= 1): no JSA in taxable income
+    return f"tax{state.months_out}"
+
+
+def household_outcome(get: Callable[[str], Mapping], state: YearState | None) -> dict:
+    """gov, equivalised BHC/AHC income and thresholds for one key.
+
+    ``get(run)`` returns the saved arrays of a run ("out_jsa", "out", "re",
+    "tax3".."tax12") for the key's mask and mode. Mirrors
+    statesim.results._household with the generalised benefit mix.
+    """
+    if state is None or state.months_out == 0:
+        t = get("re")
+        gov, hbai = t["gov_balance"], t["hbai_household_net_income"]
+    else:
+        t = get(run_type(state))
+        bmix = benefit_mix(state.months_out, state.jsa_months, get("out_jsa")["household_benefits"],
+                           get("out")["household_benefits"], get("re")["household_benefits"])
+        gov = t["gov_balance"] + t["household_benefits"] - bmix
+        hbai = np.maximum(0, t["hbai_household_net_income"] - t["household_benefits"] + bmix)
+    h0 = t["hbai_household_net_income"]
+    fac = np.divide(t["equiv_hbai_household_net_income"], h0, out=np.zeros_like(h0), where=h0 > 0)
+    housing = h0 - t["hbai_household_net_income_ahc"]
+    ha = t["hbai_household_net_income_ahc"]
+    fac_a = np.divide(t["equiv_hbai_household_net_income_ahc"], ha, out=fac.copy(), where=ha > 0)
+    return {"gov": gov, "eq": hbai * fac, "eqa": (hbai - housing) * fac_a,
+            "thr": t["poverty_threshold_bhc"], "thra": t["poverty_threshold_ahc"]}
+
+
+def outcome_stream(weights: Iterable[tuple[tuple, np.ndarray]], lookup: Callable[[int, str, str], Mapping]):
+    """(weight, outcome) pairs for statesim.results.summarise.
+
+    ``lookup(b, mode, run)`` returns saved run arrays for mask b and mode.
+    """
+    for (b, m, st), w in weights:
+        yield w, household_outcome(lambda run, b=b, m=m: lookup(b, m, run), st)
+
+
+def runs_needed(keys: Iterable[tuple]) -> set[tuple[int, str, str]]:
+    """Distinct (mask, mode, run) simulations a set of weight keys reads."""
+    need = set()
+    for b, m, st in keys:
+        if st is None or st.months_out == 0:
+            need.add((b, m, "re"))
+        else:
+            need |= {(b, m, run_type(st)), (b, m, "out_jsa"), (b, m, "out"), (b, m, "re")}
+    return need
