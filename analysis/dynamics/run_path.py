@@ -115,10 +115,27 @@ def uplift_family(closure: str) -> str:
 
 
 def run_name(args, inactive: str | None = None) -> str:
+    """Array directory. Round-4/(a) arrays do not depend on the dynamics (the
+    full run set is simulated and survivors get u_t), so the dynamics are
+    chosen when summarising; closure (b) arrays carry their dynamics tag."""
     if args.smoke or args.compare_smoke:
         return "smoke"
+    stem = f"{args.path}_{args.rule}_{args.masks}K{args.K}_{args.rank}"
+    if uplift_family(args.closure) == "u4":
+        return f"{stem}_u4"
+    return f"{stem}_{dyn_tag(dyn_settings(args, inactive))}_ub"
+
+
+def plan_name(args, inactive: str | None = None) -> str:
     return (f"{args.path}_{args.rule}_{dyn_tag(dyn_settings(args, inactive))}_{args.masks}K{args.K}_{args.rank}"
             f"_{uplift_family(args.closure)}")
+
+
+def all_runs(masks) -> list[tuple[int, str, str]]:
+    """Every run any dynamics can read for these masks: b = 0 baseline-state
+    run plus all run types in both modes for each displaced mask."""
+    return sorted({(0, "flag", "re")} | {(b, m, rt) for b in masks if b for m in de.MODES for rt in RUN_TYPES},
+                  key=str)
 
 
 # ------------------------------------------------------------------ loading
@@ -226,8 +243,12 @@ def run_args(args, t: int) -> dict:
     out = {"K": args.K, "masks": args.masks, "dynamics": args.dynamics, "t": t, "rank": args.rank,
            "rule": args.rule, "path": args.path, "dividend_factor": args.dividend_factor}
     if not (args.smoke or args.compare_smoke):  # the smoke keeps its original settings record
-        out.update(dyn=dyn_settings(args), uplift=uplift_family(args.closure), closure=args.closure,
-                   factors=list(factors_of(args)))
+        fam = uplift_family(args.closure)
+        out.update(uplift=fam, factors=list(factors_of(args)))
+        if fam == "ub":  # (b) arrays depend on the dynamics through lam and S_t
+            out.update(dyn=dyn_settings(args), closure="b")
+        else:
+            del out["dynamics"]
     return out
 
 
@@ -251,9 +272,11 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
     if args.dividend_factor is not None:  # override (smoke at 1.00 against central_f100)
         plan["account"]["dividend_factor_ex_ante"] = plan["account"]["dividend_factor"]
         plan["account"]["dividend_factor"] = args.dividend_factor
-    elif args.closure in plan["g6_outside_factors"]:
-        raise RuntimeError(f"G6: closure {args.closure} factor {plan['account']['dividend_factor']:.4f} "
-                           f"outside the run factors {factors}")
+    elif plan["g6_outside_factors"]:  # --summarise refuses to extrapolate; flag it now
+        print(f"[{path.years[t]}] G6 flag: closures {plan['g6_outside_factors']} outside the run factors {factors}",
+              flush=True)
+    if not (args.smoke or args.compare_smoke) and uplift_family(args.closure) == "u4":
+        plan["runs"] = all_runs(eng.masks)  # arrays usable under any dynamics
     prev = out / "plan.json"
     if prev.exists() and json.loads(prev.read_text()).get("args") != run_args(args, t):
         raise RuntimeError(f"{out} holds arrays from other settings; use another --out")
@@ -261,7 +284,9 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
     prev.write_text(json.dumps({**plan, "runs": [list(r) for r in plan["runs"]]}, indent=2, default=float))
     hh_index, n_hh, K = d["hh_index"], d["n_hh"], eng.K
     np.savez_compressed(out / "engine.npz", cohorts=eng.cohorts, rank=rank, hh_index=hh_index,
-                        weight=d["weight"], eligible=d["eligible"], age=d["age"])
+                        weight=d["weight"], eligible=d["eligible"], age=d["age"], earnings=d["earnings"],
+                        employer_ni=d["employer_ni"], employer_pension=d["employer_pension"],
+                        complementarity=d["complementarity"], dividends=d["dividends"])
     base = d["sim"]
     c = lambda v, m: base.calculate(v, period=period, map_to=m).values  # noqa: E731
     if not (out / "baseline_flag.npz").exists():
@@ -332,8 +357,15 @@ def interpolation_weight(f: float, factors) -> float:
     return (f - lo) / (hi - lo)
 
 
-def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None) -> dict:
-    """Expected outcomes of one year from its saved runs (no simulations)."""
+def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None) -> dict:
+    """Expected outcomes of one year from its saved runs (no simulations).
+
+    ``dyn``: dynamics settings to score with (default: those saved with the
+    plan). Round-4/(a) arrays can be scored under any dynamics: the closed
+    account is recomputed from the saved person arrays with those dynamics
+    and the outcomes interpolated at that closure's own dividend factor.
+    Closure (b) arrays only under the dynamics they were made with.
+    """
     from statesim import results as sr
 
     plan = json.loads((out / "plan.json").read_text())
@@ -343,13 +375,27 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     people = de.People(z["hh_index"], z["weight"], z["eligible"].astype(bool), z["age"], n_hh)
     args = plan.get("args", {})
     K = int(args.get("K", 4))
-    dyn = args.get("dyn", args.get("dynamics", "off"))
+    saved_dyn = args.get("dyn", plan.get("dyn", args.get("dynamics", "off")))
+    dyn = saved_dyn if dyn is None else dyn
+    family = args.get("uplift", "u4")
+    closure = closure or args.get("closure", "round4")
+    if uplift_family(closure) != family:
+        raise RuntimeError(f"closure {closure} pays survivors differently from these arrays ({family})")
+    if family == "ub" and dyn != saved_dyn:
+        raise RuntimeError("closure (b) arrays can only be scored under the dynamics they were made with")
     eng = de.CohortEngine(people, z["cohorts"], z["rank"], K, dynamics(dyn), masks=MASKS[args["masks"]](K), q=q)
     t = int(args["t"])
-    closure = closure or args.get("closure", "round4")
-    acc = plan["account"] if closure == args.get("closure", "round4") else plan["accounts"][closure]
-    if uplift_family(closure) != args.get("uplift", "u4"):
-        raise RuntimeError(f"closure {closure} pays survivors differently from these arrays ({args.get('uplift')})")
+    if "earnings" in z:  # recompute the account under the scoring dynamics
+        path = dp.PATHS[args["path"]]()
+        acc = eng.account(t, path, closure=closure, lam=plan.get("lam"), earnings=z["earnings"],
+                          employer_ni=z["employer_ni"], employer_pension=z["employer_pension"],
+                          complementarity=z["complementarity"],
+                          baseline_dividends=float((z["weight"] * z["dividends"]).sum()))
+        ran = plan["account"]["survivor_uplift_rate"]
+        if abs(acc["survivor_uplift_rate"] - ran) > 1e-12 * max(1.0, abs(ran)):
+            raise RuntimeError("survivor uplift differs from the one these arrays were run with")
+    else:  # arrays saved before the account arrays were kept (the smoke)
+        acc = plan["account"] if closure == args.get("closure", "round4") else plan["accounts"][closure]
     factors = args.get("factors", [args.get("dividend_factor")])
     alpha = interpolation_weight(acc["dividend_factor"], factors) if len(factors) == 2 else 0.0
     cache: dict = {}
@@ -375,12 +421,13 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
 
     res = sr.summarise(st, stream())
     # gate U1: statesim's SPELL_WEIGHTS sum to 0.999999 and are used unnormalised
-    tol = 1e-12 + (abs(1 - sum(se.SPELL_WEIGHTS.values())) if args.get("dynamics") == "off" else 0.0)
+    off = (dyn if isinstance(dyn, str) else dyn.get("dynamics")) == "off"
+    tol = 1e-12 + (abs(1 - sum(se.SPELL_WEIGHTS.values())) if off else 0.0)
     if np.abs(total - 1).max() > tol:
         raise RuntimeError(f"household weights do not sum to one (max error {np.abs(total - 1).max():.2e})")
     res["cost_bn"] -= acc["corporation_tax"] / 1e9
     res.update(year=plan["year"], projection=plan["projection"], coverage=plan["coverage"], closure=closure,
-               dividend_factor=acc["dividend_factor"], alpha=alpha)
+               dyn=dyn, dividend_factor=acc["dividend_factor"], profit_bn=acc["profit"] / 1e9, alpha=alpha)
     return res
 
 
@@ -556,8 +603,9 @@ def main(argv=None) -> None:  # pragma: no cover - remote
         return
     ts = [t for t, y in enumerate(path.years) if not args.years or y in args.years]
     if args.summarise:
-        res = [summarise_year(root / str(path.years[t]), closure=args.closure) for t in ts]
-        (SUMMARY_ROOT / f"{run_name(args)}_{args.closure}_summary.json").write_text(
+        dyn = None if args.smoke else dyn_settings(args)
+        res = [summarise_year(root / str(path.years[t]), closure=args.closure, dyn=dyn) for t in ts]
+        (SUMMARY_ROOT / f"{plan_name(args)}_{args.closure}_summary.json").write_text(
             json.dumps(res, indent=2, default=float))
         print(json.dumps(res, indent=2, default=float))
         return
@@ -601,7 +649,7 @@ def main(argv=None) -> None:  # pragma: no cover - remote
             run_year(d, eng, rank, path, t, out, args, lam=lam.get(v))
     if args.plan:
         for v in variants:
-            (SUMMARY_ROOT / f"{run_name(args, v)}_plan.json").write_text(
+            (SUMMARY_ROOT / f"{plan_name(args, v)}_plan.json").write_text(
                 json.dumps(plans[v], indent=2, default=float))
 
 

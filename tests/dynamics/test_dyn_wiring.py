@@ -206,9 +206,15 @@ def test_parse_defaults_and_names():
     a = rp.parse([])
     assert a.dynamics == "hazard" and tuple(a.factors) == rp.FACTORS and a.closure == "round4"
     assert rp.factors_of(a) == (0.95, 1.20)
-    assert rp.run_name(a) == "linear_exposure_hazard-idefault-all-jsaunemployed_pairK4_risk_u4"
-    assert rp.run_name(rp.parse(["--closure", "b"])).endswith("_ub")
-    assert rp.run_name(rp.parse(["--closure", "a"])) == rp.run_name(a)  # (a) reuses round 4's arrays
+    # round-4/(a) arrays do not depend on the dynamics; (b) arrays do
+    assert rp.run_name(a) == "linear_exposure_pairK4_risk_u4"
+    assert rp.run_name(rp.parse(["--dynamics", "off"])) == rp.run_name(a)
+    assert rp.run_name(rp.parse(["--closure", "a"])) == rp.run_name(a)
+    assert rp.run_name(rp.parse(["--closure", "b"])) == "linear_exposure_pairK4_risk_hazard-idefault-all-jsaunemployed_ub"
+    assert rp.plan_name(a) == "linear_exposure_hazard-idefault-all-jsaunemployed_pairK4_risk_u4"
+    assert "dyn" not in rp.run_args(a, 0) and "dynamics" not in rp.run_args(a, 0)
+    assert rp.run_args(rp.parse(["--closure", "b"]), 0)["dyn"]["inactive_share"] == "default"
+    assert len(rp.all_runs(de.pair_masks(4))) == 71
     s = rp.parse(["--smoke"])
     assert rp.run_name(s) == "smoke" and rp.factors_of(s) == (1.0,) and s.dynamics == "off"
     assert set(rp.run_args(s, 0)) == {"K", "masks", "dynamics", "t", "rank", "rule", "path", "dividend_factor"}
@@ -218,3 +224,64 @@ def test_parse_defaults_and_names():
     d = rp.dynamics(rp.dyn_settings(rp.parse(["--inactive-share", "0", "--jsa", "round4"])))
     assert isinstance(d, de.HazardDynamics) and d.jsa == "round4"
     assert isinstance(rp.dynamics("off"), de.SpellWeightsDynamics)
+
+
+def _fake_year(tmp, factors=(0.95, 1.20), seed=7):
+    """A saved year (plan, engine and person arrays, baseline, runs at two factors) on fakes."""
+    import json
+
+    pp, arr, p = fake_people(seed=seed)
+    path = dp.linear_path()
+    cohorts = de.cohort_probabilities(lambda c: p * c / 0.07, path.cumulative)
+    rank = de.rank_by_probability(pp.hh_index, pp.eligible, cohorts.sum(axis=0))
+    t = 1
+    eng = de.CohortEngine(pp, cohorts, rank, 2, c_dyn(None), masks=de.pair_masks(2))
+    plan = {"year": path.years[t], "projection": False, "coverage": {}, "lam": None,
+            "account": eng.account(t, path, **arr),
+            "args": {"K": 2, "masks": "pair", "t": t, "rank": "risk", "rule": "exposure", "path": "linear",
+                     "dividend_factor": None, "uplift": "u4", "factors": list(factors)}}
+    (tmp / "plan.json").write_text(json.dumps(plan, default=float))
+    np.savez(tmp / "engine.npz", cohorts=cohorts, rank=rank, hh_index=pp.hh_index, weight=pp.weight,
+             eligible=pp.eligible, age=pp.age, earnings=arr["earnings"], employer_ni=arr["employer_ni"],
+             employer_pension=arr["employer_pension"], complementarity=arr["complementarity"],
+             dividends=np.full(len(p), 2e8 / pp.weight.sum()))
+    rng = np.random.default_rng(seed)
+    n = pp.n_hh
+    h = rng.uniform(8e3, 4e4, n)
+    np.savez(tmp / "baseline_flag.npz", hh_w=rng.uniform(100, 300, n), hh_n=np.full(n, 2.0),
+             gov_balance=rng.normal(0, 3e3, n), equiv_hbai_household_net_income=h / 1.5,
+             equiv_hbai_household_net_income_ahc=(h - 3e3) / 1.5, poverty_threshold_bhc=np.full(n, 15e3),
+             poverty_threshold_ahc=np.full(n, 12e3))
+    for k, f in enumerate(factors):
+        d = tmp / f"f{f:.2f}"
+        d.mkdir()
+        for i, (b, m, rt) in enumerate(rp.all_runs(de.pair_masks(2))):
+            r = np.random.default_rng(1000 + i)
+            hh = r.uniform(5e3, 5e4, n)
+            np.savez(d / f"s{b:02d}_{m}_{rt}.npz", gov_balance=r.normal(0, 4e3, n) + 1e3 * k,
+                     household_benefits=r.uniform(0, 6e3, n), hbai_household_net_income=hh,
+                     equiv_hbai_household_net_income=hh / 1.5, hbai_household_net_income_ahc=hh - 2e3,
+                     equiv_hbai_household_net_income_ahc=(hh - 2e3) / 1.5,
+                     poverty_threshold_bhc=np.full(n, 15e3), poverty_threshold_ahc=np.full(n, 12e3))
+
+
+def test_summarise_two_factors_any_dynamics(tmp_path):
+    """One set of round-4 arrays scores round 4 and (a) under any dynamics, by interpolation."""
+    _fake_year(tmp_path)
+    w = dict(np.load(tmp_path / "baseline_flag.npz"))["hh_w"]
+    dyns = [{"dynamics": "hazard", "inactive_share": "default", "age_bands": "all", "jsa": "unemployed"},
+            {"dynamics": "hazard", "inactive_share": "0", "age_bands": "all", "jsa": "round4"},
+            {"dynamics": "off"}]
+    for dyn in dyns:
+        r4 = rp.summarise_year(tmp_path, closure="round4", dyn=dyn)
+        ra = rp.summarise_year(tmp_path, closure="a", dyn=dyn)
+        for r in (r4, ra):
+            assert r["alpha"] == pytest.approx((r["dividend_factor"] - 0.95) / 0.25)
+        # every run's gov is +1,000 at the upper factor, so cost + corporation tax is linear in alpha
+        ct = lambda x: 0.25 * x["profit_bn"]  # noqa: E731
+        got = (ra["cost_bn"] + ct(ra)) - (r4["cost_bn"] + ct(r4))
+        assert got == pytest.approx(-(ra["alpha"] - r4["alpha"]) * 1e3 * w.sum() / 1e9, rel=1e-6)  # float cancellation
+    assert rp.summarise_year(tmp_path, dyn=dyns[0])["dividend_factor"] != \
+        rp.summarise_year(tmp_path, dyn=dyns[1])["dividend_factor"]
+    with pytest.raises(RuntimeError, match="survivors differently"):
+        rp.summarise_year(tmp_path, closure="b", dyn=dyns[0])

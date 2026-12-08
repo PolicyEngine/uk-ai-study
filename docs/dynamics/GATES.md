@@ -92,6 +92,8 @@ Notation: P_i(t) = `displaced_by(t)`; L_i = pay + employer NI + employer pension
 
 ### Tests 1-4 (2026-12-08, branch `dynamics-wiring`)
 
+**Not reviewed by Fable 5.2.** The Fable 5.2 usage limit was reached on 2026-12-08 (resets 14 December); the "Reviewed by Fable 5.2" line above covers the earlier records only. A bug-check review by another model was done and its fixes are included, but it gives no rulings. Open rulings for Fable: (a) differencing only P(re-employed) in `HazardDynamics`; (b) the unemployed-months JSA rule versus a per-person alternative with the same aggregate; (c) which λ for closure (b) is "as pre-registered" (0.5415 at share 0, 0.4207 at C's default); (d) path-run defaults (C all-ages band, default share, `--jsa unemployed`, round-4 arrays, factors 0.95/1.20); (e) G3 judged only at share 0 for now; (f) launching the two-year pilot.
+
 No shocked simulation was run. Tests 1 and 4 read statesim's saved `central_f100`/`central_f115` arrays. Test 2-3 plans loaded one baseline per period under the shared heavy-job lock (about 6 minutes for both paths).
 
 **1. Pair-mask truncation** (`run_path.py --gate-statesim`, `dynamics_results/run_path/gate_G1a.json`). Single 7% cohort, statesim's person-order ranks, K = 4, f100/f115 blend; G1a still passes (differences ≤ 2e-13). The pair mask is ranks 0 and 1 together in **person order**, because the saved arrays use person-order ranks; path runs use risk ranks.
@@ -99,10 +101,10 @@ No shocked simulation was run. Tests 1 and 4 read statesim's saved `central_f100
 | Masks | Gap share | Cost £bn | BHC pt | AHC pt | Gini pt |
 |---|---|---|---|---|---|
 | Full (reference) | 0.23% (rank gap only) | 2.944 | +0.524 | +0.461 | +0.184 |
-| Single minus full | 3.63% | −0.812 | −0.033 | −0.043 | −0.010 |
-| Single + pair minus full | 1.05% | −0.148 | −0.003 | −0.006 | +0.001 |
+| Single minus full | 3.63% (second-order 3.40%) | −0.812 | −0.033 | −0.043 | −0.010 |
+| Single + pair minus full | 1.05% (second-order 0.82%) | −0.148 | −0.003 | −0.006 | +0.001 |
 
-The pair mask removes 82% of the single-mask cost truncation; what is left is 5.0% of the net cost at a 1.05% gap. On the path (risk ranks) the gap is at most 0.73% in year 10 (G2), so the truncation should be under about £0.1bn a year at this ratio. Poverty and Gini truncation with the pair mask are negligible.
+The pair mask removes 82% of the single-mask cost truncation; what is left is £0.148bn, 5.0% of the net cost. Against full masks only the second-order gap counts (full masks carry the 0.23% rank gap too): 0.82% for single plus pair, 3.40% for single, so about £0.18bn and £0.24bn per point of second-order gap respectively. On the path (risk ranks) the total gap is at most 0.73% in year 10 (G2), so the pair-mask truncation should stay under about £0.13bn a year, a pro-rata reading only. Poverty and Gini truncation with the pair mask are negligible.
 
 **2. Item C wired as `HazardDynamics`** (`--dynamics hazard`, C's all-ages band, `dynamics_results/run_path/*hazard*_plan.json`, summary `plan_hazard_closures_summary.json`). Only P(re-employed) is differenced (absorbing in C); P(inactive) is read as a level, so its fall after about 12 months needs no negative flows. `HazardDynamics.check` is exactly 0 for every band, lag 0-9 and inactive share 0, 0.253 and 0.412 (tests), and 0 in every plan year. With inactive share 0, year-1 lost pay is 0.43628 against statesim's 0.43592.
 
@@ -138,10 +140,10 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is 5.
 | | 2030 | 8.29 / 64.88 / 16.97 | 1.0145 / 1.1137 / 1.0298 | 0.59 |
 | | 2036 | −14.76 / 107.25 / 10.57 | 0.9759 / 1.1754 / 1.0173 | 0.23 |
 
-- Round 4 still turns negative (linear, share 0: 2029, −£12.9bn in 2036, matching the dynamics-off record). C's default share delays this to 2033 and halves year 10, because inactivity raises current lost pay.
+- Round 4 still turns negative in 2029 on the linear path at share 0, as with dynamics off, but by less: +0.99, −0.56 … −12.85 £bn against the dynamics-off +0.28, −1.61 … −14.28. Spells beyond 12 months add lost pay at lags of one year or more (about 0.10 of one cohort's labour cost by year 10, roughly £1.4bn). C's default share delays the sign change to 2033 and roughly halves year 10, because inactivity raises current lost pay.
 - (a) does not depend on dynamics; its year-10 factor is 1.1754 (pre-registered "about 1.175"). (b) is positive in every year by construction; it cuts the survivor uplift to between 23% and 35% of the round-4 rate by year 10.
 - **G6:** every closure-year factor on both paths and both shares lies in [0.9702, 1.1754], inside the run factors [0.95, 1.20]; nothing would be extrapolated.
-- **Two-factor design** is the default for path runs (`--factors 0.95 1.20`, arrays in `f0.95/` and `f1.20/`, interpolated per closure in `--summarise`, which refuses to extrapolate). Run count from the plan: **143 a year** (71 state runs × 2 factors + baseline), so the two-year pilot is **286 runs**, not 144, and the full path about 1,430. Closure (b) needs its own arrays (`_ub` directories).
+- **Two-factor design** is the default for path runs (`--factors 0.95 1.20`, arrays in `f0.95/` and `f1.20/`, interpolated per closure in `--summarise`, which refuses to extrapolate). Run count from the plan: **143 a year** (71 state runs × 2 factors + baseline), so the two-year pilot is **286 runs**, not 144, and the full path about 1,430. Closure (b) needs its own arrays (`_ub` directories, tagged with their dynamics). Round-4/(a) arrays do not depend on the dynamics: `run_year` simulates the full run set (71 per factor) and pays survivors u_t, `engine.npz` keeps the person arrays of the account, and `--summarise` takes the dynamics flags, recomputes the account and interpolates at each closure's factor (test on fake two-factor arrays). Inactive share, JSA treatment and age bands are therefore scoring-time choices.
 
 **4. Engine + C on a single 7% cohort against `rerun.json`** (`run_path.py --gate-spells`, `dynamics_results/run_path/gate_spells_single_cohort.json`). Statesim's rule probabilities, person-order ranks, K = 4 full masks, f100/f115 blend at the engine's own round-4 closed-account factor, corporation tax netted.
 
@@ -154,8 +156,13 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is 5.
 | 0.412 (raw X02) | unemployed months only | 3.543 | +1.198 | +1.249 | +0.502 | 1.0971 | 3.48 |
 
 - **Reproduction passes:** with round 4's JSA treatment the engine matches every `with_jsa` row within £0.0012bn and 0.0002pt (tolerance £0.1bn and 0.03pt). The residual is the binning (4 grid steps a month against the rerun's 0.01 months). There is no JSA gap to explain once the treatment is the same.
-- **Correct treatment** pays JSA only in unemployed months: jobs found at s carry min(s, 6) months, the unemployed at year end 6, and the inactive the rest of the expected unemployed months in the first six (mean 2.4 months). Total JSA months per displaced worker are 3.47, almost the 3.45 of share 0, because the exit hazard from unemployment is unchanged; only the destination changes. **The default-split cost is £3.32bn** (−£0.31bn against round 4's treatment), inside the [£1.50bn, £3.62bn] bracket of the rerun; BHC +0.93pt, inside [0.91, 1.01]. Against the round-4 central (£2.94bn, +0.52pt) the inactivity effect is +£0.37bn and +0.40pt.
+- **Correct treatment** pays JSA only in unemployed months: jobs found at s carry min(s, 6) months, the unemployed at year end 6, and the inactive the rest of the expected unemployed months in the first six (mean 2.4 months). Total JSA months per displaced worker are 3.47, almost the 3.45 of share 0, because the exit hazard from unemployment is unchanged; only the destination changes. **The default-split cost is £3.32bn** (−£0.31bn against round 4's treatment), inside the [£1.50bn, £3.62bn] bracket of the rerun. The cost depends only on aggregate JSA months, so it does not depend on how those months are spread across people. BHC +0.93pt does depend on the spread, so report it as bracketed by [0.91, 1.01]. Against the round-4 central (£2.94bn, +0.52pt) the inactivity effect is +£0.37bn and +0.40pt.
 - Remaining bias: inactive states with 3 JSA months read the `tax12` run, which taxes 6 JSA months (at most about £500 a person at the basic rate).
+
+### Amendment (2026-12-08, branch `dynamics-wiring`)
+
+- G6: path runs are no longer exempt. They run each year at the two bracketing factors 0.95 and 1.20 and interpolate at each closure's own factor; `--plan` lists any closure-year factor outside the run factors, and `--summarise` refuses to extrapolate.
+- Commands: path runs are 71 state runs a year at each factor, 143 a year with the baseline. `--dynamics hazard` (item C) is now the default; `--closure round4|a|b`; `--gate-spells` is test 4.
 
 ### Next tests, in order
 
