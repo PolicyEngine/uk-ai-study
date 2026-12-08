@@ -96,6 +96,10 @@ def test_input_validation():
         tk.claim_probability([1.0], [1.0], [False], q=1.2)
     with pytest.raises(ValueError):
         tk.claim_probability([1.0], [1.0], [False], elasticity=0.5)
+    with pytest.raises(ValueError):
+        tk.claim_probability([np.nan], [1.0], [False])
+    with pytest.raises(ValueError):
+        tk.caseload_takeup([0.5], [0.0], [1.0])
 
 
 def test_jsa_months_capped_per_spell_not_per_year():
@@ -114,7 +118,11 @@ def test_jsa_months_capped_per_spell_not_per_year():
 def test_jsa_rates_and_age_cap():
     np.testing.assert_array_equal(tk.jsa_weekly_rate([18, 24, 25, 60]), [75.65, 75.65, 95.55, 95.55])
     assert tk.JSA_MAX_WEEKS * tk.JSA_RATE_25_PLUS == pytest.approx(2484.30)
-    assert tk.jsa_upper_age(2027) == 66 and tk.jsa_upper_age(2028) == 67 and tk.jsa_upper_age(2036) == 67
+    np.testing.assert_array_equal(tk.jsa_weekly_rate([24, 25], 99.0, 78.0), [78.0, 99.0])
+    assert tk.jsa_upper_age(2027) == 67 and tk.jsa_upper_age(2036) == 67
+    assert tk.jsa_upper_age(2027, round4=True) == 66
+    with pytest.raises(ValueError):
+        tk.jsa_upper_age(2044)
 
 
 def test_expenditure_takeup_equals_caseload_at_flat_q():
@@ -131,3 +139,15 @@ def test_expenditure_takeup_exceeds_caseload_with_gradient():
         assert tk.expenditure_takeup(p, ENT, w) > tk.caseload_takeup(p, ENT, w)
     # the DWP benchmark has the same direction
     assert tk.R_DWP_EXPENDITURE_FYE2025 > tk.R_DWP_CASELOAD_FYE2025
+
+
+def test_gradient_implied_overall_elasticity_below_cited_range():
+    # eps applied to q' implies an elasticity of r of eps * q'(1 - r0) / r at E_ref
+    q, r0 = engine.TAKEUP_Q, tk.R0_DISPLACED_FLAGS
+    r = tk.takeup_rate(q, r0)
+    h = 1e-4
+    lo, hi = (tk.claim_probability([4000 * (1 + d)], [0.0], [False], elasticity=0.78,
+                                   ref_entitlement=4000.0)[0] for d in (-h, h))
+    implied = (r0 + (1 - r0) * hi - (r0 + (1 - r0) * lo)) / (2 * h) / r
+    assert implied == pytest.approx(0.78 * q * (1 - r0) / r, rel=1e-3)
+    assert implied < min(tk.ANDERSON_MEYER_ELASTICITY)
