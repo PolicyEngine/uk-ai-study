@@ -254,3 +254,22 @@ to be run remotely by a dynamics-owned script (item B / wave 2) that calls `indi
 - After the C-AIOE seed-0 cell the run stops if the cost differs from the frozen `results/robustness/index_sensitivity_full.json` value.
 - Cells are stamped with the certified data build and written atomically; a run without `--resume` refuses to overwrite existing cells.
 - Remote only: 120 simulations plus one baseline. `python analysis/dynamics/index_runs.py`; smoke `--seeds 2 --measures c_aioe ilo_genai_2025`.
+
+### Results (run 2026-12-08, 20 draws per index, data build `microcosm-uk-2024-25-national-20261107T020434Z-eeb6093e`, tax year 2027-28)
+
+Means ± Monte Carlo SE over seeds 0-19. Differences against C-AIOE are per seed; t has no multiplicity adjustment. The C-AIOE seed-0 cell reproduces the frozen £7.329972bn.
+
+| Index | Cost £bn | Poverty BHC pp | Gini pp | Decile 1 / 10 displaced % | Central cost per displaced £k | Cost diff vs C-AIOE (t) |
+|---|---|---|---|---|---|---|
+| C-AIOE | 7.18 ± 0.46 | 2.38 ± 0.04 | 1.73 ± 0.02 | 0.75 / 5.63 | 3.55 | — |
+| Felten AIOE | 7.91 ± 0.50 | 2.50 ± 0.05 | 1.79 ± 0.03 | 0.74 / 5.76 | 3.86 | +0.73 (0.9) |
+| Eloundou β | 6.23 ± 0.55 | 2.41 ± 0.05 | 1.79 ± 0.02 | 0.80 / 5.44 | 3.04 | −0.95 (−1.2) |
+| DfE AIOE | 8.54 ± 0.47 | 2.42 ± 0.06 | 1.73 ± 0.03 | 0.78 / 5.78 | 4.18 | +1.36 (2.1) |
+| DfE LLM | 6.29 ± 0.44 | 2.44 ± 0.05 | 1.79 ± 0.03 | 0.76 / 5.48 | 3.11 | −0.89 (−1.1) |
+| ILO 2025 | 5.48 ± 0.35 | 2.46 ± 0.05 | 1.82 ± 0.02 | 0.79 / 5.38 | 2.69 | −1.70 (−2.9) |
+
+- Gini rises and decile 10 is displaced more than decile 1 in every draw under every index (gate closed for ILO).
+- Poverty and Gini barely move across indices (within about 0.1 points); the cost is what moves.
+- Only ILO's lower cost is clearly distinguishable from C-AIOE (t −2.9, about the Bonferroni threshold for five comparisons); DfE AIOE's higher cost is marginal (t 2.1); the rest are within noise. ILO's lower cost per displaced worker follows from moving displacement into administrative work, which pays less than professional work, so less tax is lost per job.
+- The realised cost correlation with C-AIOE under the same seed is −0.55 to 0, so pairing gave no variance reduction, as expected.
+- The seed-0 single-draw table in Paper A (`results/robustness/index_sensitivity_full.json`) is misleading on cost: Eloundou's £3.2bn there is £6.2bn over 20 draws, and Felten's £9.3bn is £7.9bn. Paper A's index-sensitivity statement should move to multi-draw means.
