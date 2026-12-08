@@ -22,7 +22,7 @@ exposure(groups, measure="c_aioe", normalisation="min_shift")  # per-person arra
 - Unknown codes return NaN, as in `exposure_for_major_group`. The caller imputes, as `index_sensitivity.py`
   does: the employment-weighted mean of the matched employed, computed on the normalised values. `shocks.py`
   then re-shifts by the employed minimum, which leaves min-shift and rank values unchanged because their
-  minimum is already 0.
+  minimum is already 0, provided the zero group has employees (true for all nine groups in Microcosm).
 
 Fable 5.2 ruled on the rank definition (2026-12-08):
 - Raw ranks, rank/n and (rank-1)/(n-1) give identical quotas after `shocks.py` re-shifts and rescales.
@@ -84,15 +84,16 @@ unnecessary, because a value below 1 would reflect crosswalk noise.
   - a GitHub repository search;
   - the journal article page, which returned HTTP 403.
 - The journal data-availability statement is **unverified**.
-- The index is built on 1,100 task x SOC2010 sub-major cells and reported at 3-digit SOC. A SOC2010 to
+- The index is built on 1,100 task x SOC2010 sub-major cells, computed per worker, and used at 3-digit SOC2010 in its tables. A SOC2010 to
   SOC2020 chain would be needed if scores appear.
 - Follow-up: recheck after publication.
 
 ### Anthropic Economic Index: exists, not added
 
 - An occupation-level usage-based measure exists: `labor_market_impacts/job_exposure.csv` in
-  huggingface.co/datasets/Anthropic/EconomicIndex (CC-BY data), field `observed_exposure`, 756 US SOC 2018
-  occupations.
+  huggingface.co/datasets/Anthropic/EconomicIndex, field `observed_exposure`; the downloaded file has 756
+  rows at US SOC 2018 6-digit (the report gives no count). The dataset card's text says "Data released under
+  CC-BY" (its YAML header says `license: mit`).
 - Source: Massenkoff & McCrory, "Labor market impacts of AI: A new measure and early evidence", Anthropic, 5
   March 2026.
 - The measure combines Eloundou β task feasibility with Claude usage, weighting automated use fully and
@@ -115,10 +116,14 @@ Pipeline: ISCO-08 occupation mean, then SOC2020 unit group, then major group.
   PolicyEngine/populace, pinned at commit `6ec6461d`.
 - **Raw files** are downloaded with `--download` into a directory outside the repo and read with a stdlib
   zip/xml reader. The reader refuses any part that contains a DTD. Run with `python -I`.
-- **Determinism.** A second build from a fresh download gave byte-identical CSVs and identical hashes.
+- **Determinism.** A second build from a fresh download gave byte-identical CSVs and identical hashes. The
+  build fails if a download's sha256 differs from the committed one (override with `--accept-new-hashes`),
+  and keeps the recorded retrieval date when it matches.
 
 Outputs:
 - `exposure_extra_ilo_isco08.csv`: ISCO mean, SD, task-recomputed mean, task count and gradient.
+- `exposure_extra_soc_isco_pairs.csv`: the 1,896 SOC2020 x ISCO-08 pairs with coding-index entry counts
+  (ONS, OGL), so every unit-group value can be recomputed offline (a test does).
 - `exposure_extra_unit_group.csv`: 412 rows with ASHE jobs.
 - `exposure_extra_major_group.csv`
 - `exposure_extra_sources.csv`: URL, retrieval date, sha256 and licence.
@@ -144,7 +149,8 @@ Coverage:
    - Spot values asserted in the build: 4132 Data entry clerks 0.70/0.03 (first row), 4131 0.65/0.05, 4311
      0.64/0.07, 2643 0.59/0.11, 9611 0.09/0.02, 9624 0.09/0.03 (last row).
    - A one-off parse of the PDF text matched 222 Table A1 rows. All 222 agree on mean, SD and gradient. The
-     remaining rows sit on pages whose extracted text is column-scrambled and were not parsed.
+     remaining rows sit on pages whose extracted text is column-scrambled and were not parsed. This comparison was a one-off and is not reproducible from the
+     repo (the PDF text extraction used macOS PDFKit); the spreadsheet-side checks are asserted in the build.
    - There are 13 Gradient 4 occupations, as stated on p. 40.
    - Source discrepancy: 7126 Plumbers and pipe fitters is published at 0.18, but its five task scores average
      0.1515. Every other occupation's published mean is its task mean rounded to 2 decimal places. It is not
@@ -189,7 +195,7 @@ Coverage:
    | task mean, unique pairs | 4, 1, 3, 2, 7, 6, 5, 9, 8 | 8 |
    | published mean, coding-index entry-weighted | 4, 7, 1, 3, 2, 8, 6, 5, 9 | 9 |
 
-   - The task-mean variant changes no group value by more than 0.0015.
+   - The task-mean variant changes no group value by more than 0.0011.
    - Entry weighting moves group 7 (sales and customer service) from 0.354 to 0.412, and from fifth to
      second. Two unit groups drive the move:
      - 7111 Sales and retail assistants (895,000 jobs): unique-pair mean 0.292, entry-weighted 0.365. 127 of
@@ -212,17 +218,12 @@ Coverage:
 
 ## Gate (Gini rises; decile-10 transition share above decile 1, under each index)
 
-Not run. It needs Microcosm, which does not run on this laptop, and in the dynamics track it belongs with the
-engine (item B, wave 2).
+**Not run; open for ILO.** It needs Microcosm, which does not run on this laptop.
 
-Paper A already reports the gate passing for the five packaged indices: Table `tab:indexsens`,
-`analysis/index_sensitivity.py`. For ILO, the follow-up is a remote run of that script with
-`ilo_genai_2025` added to its `MEASURES`, reading values through `uk_ai_study.dynamics.indices.exposure`.
-That is a one-line change to a file this item does not own:
-
-```
-python analysis/index_sensitivity.py   # remote, after adding ilo_genai_2025
-```
+Paper A already reports the gate passing for the five packaged indices (Table `tab:indexsens`). For ILO it is
+to be run remotely by a dynamics-owned script (item B / wave 2) that calls `indices.exposure` and writes to
+`dynamics_results/`. Do not edit or rerun `analysis/index_sensitivity.py`: it writes to the policed
+`results/robustness/`.
 
 ## Unverified or open
 
@@ -239,7 +240,8 @@ python analysis/index_sensitivity.py   # remote, after adding ilo_genai_2025
 ## Reproduce
 
 ```
-python -I analysis/dynamics/build_index_crosswalks.py --raw /tmp/raw_indices --download
+# raw dir: any fresh empty directory outside the repo; fails if upstream hashes changed
+/Users/vahid/uk-ai-study-rescue/env/.venv/bin/python -I analysis/dynamics/build_index_crosswalks.py --raw <raw-dir> --download
 /Users/vahid/uk-ai-study-rescue/env/.venv/bin/python analysis/dynamics/index_comparison.py   # writes dynamics_results/indices/
 /Users/vahid/uk-ai-study-rescue/env/.venv/bin/python -m pytest tests/dynamics
 ```

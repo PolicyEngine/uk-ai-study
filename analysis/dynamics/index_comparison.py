@@ -64,7 +64,10 @@ def top_bottom(unit: pd.DataFrame, k: int = 10) -> pd.DataFrame:
 
 def main(argv=None) -> dict:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=Path("dynamics_results/indices"))
+    ap.add_argument(
+        "--out", type=Path,
+        default=Path(__file__).resolve().parents[2] / "dynamics_results" / "indices",
+    )
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -101,7 +104,7 @@ def main(argv=None) -> dict:
     }
 
     rho_u.round(3).to_csv(args.out / "spearman_unit_group.csv")
-    n_u.to_csv(args.out / "spearman_unit_group_n.csv")
+    n_u.astype(int).to_csv(args.out / "spearman_unit_group_n.csv")
     rho_m.round(3).to_csv(args.out / "spearman_major_group.csv")
     values.round(4).to_csv(args.out / "major_group_values.csv")
     order.to_csv(args.out / "major_group_order.csv")

@@ -27,7 +27,10 @@ def test_raw_matches_frozen_packaged_lookup(measure):
     )
 
 
-@pytest.mark.parametrize("measure", ix.MEASURES)
+ALL = ix.MEASURES + ix.SENSITIVITY_MEASURES
+
+
+@pytest.mark.parametrize("measure", ALL)
 def test_min_shift_is_raw_minus_nine_group_min(measure):
     raw = ix.exposure(GROUPS, measure, "raw")
     shifted = ix.exposure(GROUPS, measure, "min_shift")
@@ -37,12 +40,13 @@ def test_min_shift_is_raw_minus_nine_group_min(measure):
     assert ix.exposure([4], measure, "min_shift")[0] == shifted[3]
 
 
-@pytest.mark.parametrize("measure", ix.MEASURES)
-def test_rank_bottom_zero_top_one(measure):
-    r = ix.exposure(GROUPS, measure, "rank")
-    assert r.min() == 0.0 and r.max() == 1.0
+@pytest.mark.parametrize("measure", ALL)
+def test_rank_is_ordinal_position_over_eight(measure):
     raw = ix.exposure(GROUPS, measure, "raw")
-    assert np.argmax(r) == np.argmax(raw) and np.argmin(r) == np.argmin(raw)
+    r = ix.exposure(GROUPS, measure, "rank")
+    assert len(set(raw)) == 9  # no ties in any packaged index
+    np.testing.assert_allclose(np.sort(r), np.arange(9) / 8)
+    np.testing.assert_array_equal(np.argsort(r), np.argsort(raw))
 
 
 def test_rank_ties_are_averaged():
@@ -62,19 +66,29 @@ def test_bad_measure_or_normalisation_raises():
         ix.exposure(GROUPS, "c_aioe", "zscore")
 
 
-def fake_persons(n=3000, seed=0):
+def fake_persons(n=3000, seed=0, missing_share=0.0):
     rng = np.random.default_rng(seed)
+    soc = rng.integers(1, 10, n).astype(float)
+    soc[rng.random(n) < missing_share] = np.nan
     return pd.DataFrame(
         {
             "employment_income": rng.choice([0.0, 25_000.0], n, p=[0.3, 0.7]),
             "weight": rng.uniform(100, 2000, n),
-            "soc_major_group": rng.integers(1, 10, n).astype(float),
+            "soc_major_group": soc,
             "age": rng.integers(18, 66, n),
         }
     )
 
 
-@pytest.mark.parametrize("measure", ix.MEASURES)
+def imputed(persons, values):
+    """The pipeline's fill: employment-weighted mean of the matched employed."""
+    emp = persons["employment_income"].to_numpy() > 0
+    w = persons["weight"].to_numpy()
+    ok = np.isfinite(values) & emp
+    return np.where(np.isfinite(values), values, np.average(values[ok], weights=w[ok]))
+
+
+@pytest.mark.parametrize("measure", ALL)
 def test_min_shift_reproduces_shocks_quotas(measure):
     """eq 3.4 quotas from raw exposure (shocks.py shifts internally) equal
     those from our min-shifted values: the shift is the same."""
@@ -84,6 +98,31 @@ def test_min_shift_reproduces_shocks_quotas(measure):
     ours = group_quotas(persons.assign(exposure=ix.exposure(g, measure, "min_shift")), 0.07)
     for k in raw:
         assert ours[k]["quota"] == pytest.approx(raw[k]["quota"], rel=1e-12)
+
+
+@pytest.mark.parametrize("measure", ("c_aioe", "ilo_genai_2025"))
+def test_min_shift_reproduces_shocks_quotas_with_missing_soc(measure):
+    persons = fake_persons(missing_share=0.1)
+    g = persons["soc_major_group"]
+    raw = group_quotas(persons.assign(exposure=imputed(persons, ix.exposure(g, measure, "raw"))), 0.07)
+    ours = group_quotas(
+        persons.assign(exposure=imputed(persons, ix.exposure(g, measure, "min_shift"))), 0.07
+    )
+    assert -1.0 in raw
+    for k in raw:
+        assert ours[k]["quota"] == pytest.approx(raw[k]["quota"], rel=1e-10)
+
+
+def test_rank_variants_give_identical_quotas():
+    """Why the rank scale does not matter: shocks.py re-shifts and rescales."""
+    persons = fake_persons()
+    g = persons["soc_major_group"]
+    r = ix.exposure(g, "ilo_genai_2025", "rank")  # (rank-1)/8
+    base = group_quotas(persons.assign(exposure=r), 0.07)
+    for variant in (r * 8 + 1, (r * 8 + 1) / 9):  # raw ranks, rank/n
+        q = group_quotas(persons.assign(exposure=variant), 0.07)
+        for k in base:
+            assert q[k]["quota"] == pytest.approx(base[k]["quota"], rel=1e-12)
 
 
 def test_rank_quotas_proportional_to_employment_times_rank():
@@ -125,6 +164,28 @@ def test_ilo_major_groups_reaggregate_from_unit_groups():
         np.testing.assert_allclose(agg, major[m], atol=1e-6)
 
 
+def test_ilo_unit_groups_recompute_from_committed_pairs():
+    """Unique-pair unweighted mean (headline) and entry-weighted sensitivity."""
+    from importlib import resources
+
+    path = resources.files("uk_ai_study.dynamics") / "data" / "exposure_extra_soc_isco_pairs.csv"
+    pairs = pd.read_csv(str(path), dtype={"soc2020_code": str, "isco08": str})
+    assert not pairs.duplicated(["soc2020_code", "isco08"]).any()
+    linked = pairs.merge(ilo_isco()["ilo_mean_2025"].reset_index(), on="isco08")
+    unique = linked.groupby("soc2020_code")["ilo_mean_2025"].mean()
+    weighted = linked.groupby("soc2020_code").apply(
+        lambda d: np.average(d["ilo_mean_2025"], weights=d["n_entries"]), include_groups=False
+    )
+    unit = ix.unit_group_table()
+    np.testing.assert_allclose(unit.loc[unique.index, "ilo_genai_2025"], unique, atol=1e-6)
+    np.testing.assert_allclose(
+        unit.loc[weighted.index, "ilo_genai_2025_entry_weighted"], weighted, atol=1e-6
+    )
+    # the doc's group 7 drivers
+    p7111 = pairs[pairs.soc2020_code == "7111"].set_index("isco08")["n_entries"]
+    assert p7111.sum() == 146 and p7111["5223"] == 127
+
+
 def test_ilo_coverage():
     unit = ix.unit_group_table()
     assert len(unit) == 412
@@ -153,6 +214,9 @@ def test_ilo_isco_reproduces_published_table_a1():
     assert occ.loc["9624", "ilo_mean_2025"] == pytest.approx(0.09)
     assert (occ["ilo_gradient_2025"] == "Exposed: Gradient 4").sum() == 13  # p. 40
     assert occ["ilo_mean_2025"].min() == pytest.approx(0.09)
+    # the single published-vs-task-mean discrepancy (7126 Plumbers)
+    gap = (occ["ilo_mean_2025"] - occ["ilo_task_mean_2025"]).abs()
+    assert list(gap.index[gap > 0.005 + 1e-9]) == ["7126"]
 
 
 def test_ilo_unit_group_extremes_match_source():
@@ -168,6 +232,20 @@ def test_ilo_benchmark_group_4_first():
     assert ix.major_group_table()["ilo_genai_2025"].idxmax() == 4
 
 
+@pytest.mark.parametrize(
+    "measure, order",
+    [
+        ("ilo_genai_2025", [4, 1, 3, 2, 7, 6, 5, 9, 8]),
+        ("ilo_genai_2025_task_mean", [4, 1, 3, 2, 7, 6, 5, 9, 8]),
+        ("ilo_genai_2025_entry_weighted", [4, 7, 1, 3, 2, 8, 6, 5, 9]),
+    ],
+)
+def test_ilo_variant_orders_as_documented(measure, order):
+    s = ix.major_group_table()[measure]
+    assert list(s.sort_values(ascending=False).index) == order
+    assert ix.group_values(measure, "min_shift").idxmin() == order[-1]
+
+
 def test_packaged_extremes_match_dfe_tables():
     unit = ix.unit_group_table()
     # DfE (2023) Table 2: telephone salespersons top for LLM; Table 3:
@@ -177,12 +255,25 @@ def test_packaged_extremes_match_dfe_tables():
     assert {"2431", "2421"} <= set(unit["dsit_aioe"].nlargest(5).index)
 
 
+def test_packaged_extremes_match_felten_and_eloundou():
+    unit = ix.unit_group_table()
+    # Eloundou et al. Table 4 (human beta): writers, translators, PR specialists
+    assert unit["eloundou_beta"].idxmax() == "2493"  # PR professionals
+    assert "3412" in unit["eloundou_beta"].nlargest(3).index  # authors, writers, translators
+    # Felten Appendix A: finance/analytical professionals top; physical
+    # performance and construction bottom
+    assert "2421" in unit["felten_aioe"].nlargest(3).index  # chartered accountants
+    assert unit["felten_aioe"].idxmin() == "3431"  # sports players
+
+
 def test_unit_and_major_spearman():
     unit = ix.unit_group_table()
     rho, n = ix.spearman(unit["c_aioe"], unit["ilo_genai_2025"])
-    assert n == 408 and 0.7 < rho < 1.0
-    rho_m, n_m = ix.spearman(ix.major_group_table()["c_aioe"], ix.major_group_table()["ilo_genai_2025"])
-    assert n_m == 9 and rho_m > 0.8
+    assert n == 408 and rho == pytest.approx(0.86, abs=0.005)
+    assert ix.spearman(unit["c_aioe"], unit["dsit_llm"])[1] == 412
+    major = ix.major_group_table()
+    rho_m, n_m = ix.spearman(major["c_aioe"], major["ilo_genai_2025"])
+    assert n_m == 9 and rho_m == pytest.approx(0.97, abs=0.005)
 
 
 def test_spearman_helper_known_value():

@@ -26,6 +26,7 @@ Run (from the repo root; -I keeps the raw directory off sys.path):
 
 Outputs (uk_ai_study/dynamics/data/):
     exposure_extra_ilo_isco08.csv   ILO occupation means at ISCO-08 (427 rows)
+    exposure_extra_soc_isco_pairs.csv  SOC2020 x ISCO-08 pairs, coding-index entry counts
     exposure_extra_unit_group.csv   SOC2020 unit groups (412 rows)
     exposure_extra_major_group.csv  SOC2020 major groups (9 rows)
     exposure_extra_sources.csv      provenance
@@ -167,6 +168,8 @@ def download(raw: Path) -> None:
         if not path.exists():
             print(f"downloading {name}")
             subprocess.run(
+                # ons.gov.uk and bls.gov refuse requests without a browser-like
+                # User-Agent; the string carries no identity.
                 ["curl", "-sSfL", "-A", "Mozilla/5.0", "-o", str(path), url], check=True
             )
 
@@ -235,7 +238,7 @@ def unit_groups(occ: pd.DataFrame, pairs: pd.DataFrame, raw: Path) -> pd.DataFra
             "ilo_genai_2025": grp["ilo_mean_2025"].mean(),
             "ilo_genai_2025_entry_weighted": grp.apply(
                 lambda g: np.average(g["ilo_mean_2025"], weights=g["n_entries"]),
-                include_groups=False,
+                include_groups=False,  # pandas >= 2.2
             ),
             "ilo_genai_2025_task_mean": grp["ilo_task_mean_2025"].mean(),
             "ilo_n_isco_links": grp.size(),
@@ -300,18 +303,46 @@ def check_aggregator(raw: Path) -> float:
     return gap
 
 
+def sources_table(raw: Path, retrieved: str, accept_new: bool) -> pd.DataFrame:
+    """Provenance rows. Downloads must match the committed hashes (and then
+    keep the committed retrieval date) unless ``accept_new`` is set."""
+    path = OUT / "exposure_extra_sources.csv"
+    old = pd.read_csv(path).set_index("file") if path.exists() else None
+    rows = []
+    for name, url in SOURCES.items():
+        digest = sha256(raw / name)
+        date = retrieved
+        if old is not None and name in old.index:
+            if old.loc[name, "sha256"] == digest:
+                date = old.loc[name, "retrieved"]
+            elif not accept_new:
+                sys.exit(
+                    f"{name}: sha256 {digest} differs from the committed "
+                    f"{old.loc[name, 'sha256']}; upstream changed. Inspect, then "
+                    "rerun with --accept-new-hashes."
+                )
+        rows.append(
+            {"file": name, "url": url, "retrieved": date, "sha256": digest,
+             "licence": LICENCES[name]}
+        )
+    return pd.DataFrame(rows)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--raw", type=Path, required=True, help="raw download dir, outside the repo")
     ap.add_argument("--download", action="store_true")
     ap.add_argument("--retrieved", default=dt.date.today().isoformat(),
-                    help="retrieval date recorded in the sources file")
+                    help="retrieval date recorded for new or changed files")
+    ap.add_argument("--accept-new-hashes", action="store_true",
+                    help="allow raw files whose sha256 differs from the committed one")
     args = ap.parse_args(argv)
     raw = args.raw.resolve()
     if REPO in raw.parents or raw == REPO:
         sys.exit("--raw must be outside the repository")
     if args.download:
         download(raw)
+    sources = sources_table(raw, args.retrieved, args.accept_new_hashes)
 
     gap = check_aggregator(raw)
     print(f"aggregator check: max |gap| vs packaged major groups = {gap:.2e}")
@@ -329,20 +360,14 @@ def main(argv: list[str] | None = None) -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     occ.round(6).to_csv(OUT / "exposure_extra_ilo_isco08.csv", index=False)
+    # the SOC2020 x ISCO-08 pairs (ONS, OGL), so unit-group values can be
+    # recomputed offline
+    pairs.rename(columns={"soc2020": "soc2020_code"}).to_csv(
+        OUT / "exposure_extra_soc_isco_pairs.csv", index=False
+    )
     unit.round(6).to_csv(OUT / "exposure_extra_unit_group.csv", index=False)
     major.round(6).to_csv(OUT / "exposure_extra_major_group.csv", index=False)
-    pd.DataFrame(
-        [
-            {
-                "file": name,
-                "url": url,
-                "retrieved": args.retrieved,
-                "sha256": sha256(raw / name),
-                "licence": LICENCES[name],
-            }
-            for name, url in SOURCES.items()
-        ]
-    ).to_csv(OUT / "exposure_extra_sources.csv", index=False)
+    sources.to_csv(OUT / "exposure_extra_sources.csv", index=False)
     print(major.to_string(index=False))
 
 
