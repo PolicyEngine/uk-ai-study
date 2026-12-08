@@ -4,13 +4,20 @@ Builds, for each year of a scenario path, the household state simulations the
 engine's weights read, through the shared constructor
 ``uk_ai_study.shocks.build_shocked_simulation`` (as statesim/run.py does), and
 summarises them with the engine's exact expectations. Remote only: every mode
-except ``--gate-statesim`` loads Microcosm. Never run on the author's laptop.
+except ``--gate-statesim`` and ``--gate-spells`` loads Microcosm.
 
 Modes (docs/dynamics/engine.md, docs/dynamics/GATES.md):
 
   --plan        person arrays only (one baseline load per period, no shocked
-                simulations): coverage gaps, closed-account path, run counts.
-  (default)     simulations for the requested years, resumable.
+                simulations): coverage gaps, the closed account under the three
+                pre-registered closures, unemployed and inactive stocks, run
+                counts. ``--inactive-share`` takes several values here, each
+                planned on the same baseline load.
+  (default)     simulations for the requested years, resumable. Each run is
+                made at two bracketing dividend factors (``--factors``, default
+                0.95 and 1.20) so one set of arrays scores closures round4 and
+                (a) by interpolation; closure (b) changes survivor pay and needs
+                its own arrays.
   --smoke       one year, single 7% cohort, dynamics off, statesim's person-order
                 ranks, single-displacement masks at K=4, dividend factor 1.00
                 (57 runs plus the baseline); then ``--compare-smoke`` checks them
@@ -18,10 +25,15 @@ Modes (docs/dynamics/engine.md, docs/dynamics/GATES.md):
                 the same states (gate G1b).
   --summarise   expected cost, poverty and Gini per year from saved runs.
   --gate-statesim  gate G1a: engine weights on statesim's saved central arrays
-                must reproduce statesim.results.evaluate (no simulations).
+                must reproduce statesim.results.evaluate (no simulations); also
+                the single- and pair-mask truncation against full masks.
+  --gate-spells engine + item C on a single 7% cohort on statesim's saved
+                central arrays, against dynamics_results/spells_round4/rerun.json.
 
-C, E and F are stubs until wave 2: dynamics "off" (statesim spells) or
-"hazard" (round-4 UNEM01 hazards), statesim's closed account, constant q'.
+Dynamics: "hazard" (default) is item C's ``spells.state_probabilities``
+through ``HazardDynamics``; "off" is statesim's spells; "hazard-stub" the
+round-4 hazards without inactivity. The closed account is item E's
+``closure.account``; take-up is the constant q' (item F is not wired).
 """
 from __future__ import annotations
 
@@ -46,16 +58,70 @@ ARRAY_ROOT = Path.home() / "uk-ai-study-rescue" / "dynamics-arrays"
 SUMMARY_ROOT = ROOT / "dynamics_results" / "run_path"
 RUN_TYPES = ("out_jsa", "out", "re", "tax3", "tax6", "tax9", "tax12")
 MASKS = {"single": de.single_masks, "pair": de.pair_masks, "full": de.full_masks}
+CLOSURES = ("round4", "a", "b")
+#: bracketing dividend factors for path runs (GATES.md, "Design consequence")
+FACTORS = (0.95, 1.20)
+NAMES = ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp")
 
 
-def dynamics(name: str):
+# ------------------------------------------------------------------ settings
+def inactive_value(tag: str):
+    """``--inactive-share`` value: 'default' (C's derived share), 'x02' (raw X02) or a number."""
+    from uk_ai_study.dynamics import spells
+
+    if tag == "default":
+        return None
+    if tag == "x02":
+        return spells.x02_split()["inactive_share"]
+    return float(tag)
+
+
+def dyn_settings(args, inactive: str | None = None) -> dict:
+    """The dynamics settings saved with a run and used to rebuild it."""
+    if args.dynamics != "hazard":
+        return {"dynamics": args.dynamics}
+    return {"dynamics": "hazard", "inactive_share": inactive or args.inactive_share[0],
+            "age_bands": args.age_bands, "jsa": args.jsa}
+
+
+def dyn_tag(s: dict) -> str:
+    if s["dynamics"] != "hazard":
+        return s["dynamics"]
+    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}"
+
+
+def dynamics(s):
+    """Dynamics object from saved settings (a dict, or a bare name for old plans)."""
+    s = {"dynamics": s} if isinstance(s, str) else s
+    name = s["dynamics"]
     if name == "off":
         return de.SpellWeightsDynamics()
+    if name == "hazard-stub":
+        return de.HazardDynamics(de.hazard_state_probabilities(), jsa=s.get("jsa", "unemployed"))
     if name == "hazard":
-        return de.HazardDynamics(de.hazard_state_probabilities())
+        sp = de.spells_state_probabilities(by_age=s.get("age_bands", "all") == "by-age",
+                                           inactive_share=inactive_value(str(s.get("inactive_share", "default"))))
+        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"))
     raise ValueError(name)
 
 
+def factors_of(args) -> tuple[float, ...]:
+    return (args.dividend_factor,) if args.dividend_factor is not None else tuple(args.factors)
+
+
+def uplift_family(closure: str) -> str:
+    """Closures round4 and (a) pay survivors the same; (b) needs its own arrays."""
+    return "ub" if closure == "b" else "u4"
+
+
+def run_name(args, inactive: str | None = None) -> str:
+    if args.smoke or args.compare_smoke:
+        return "smoke"
+    return (f"{args.path}_{args.rule}_{dyn_tag(dyn_settings(args, inactive))}_{args.masks}K{args.K}_{args.rank}"
+            f"_{uplift_family(args.closure)}")
+
+
+# ------------------------------------------------------------------ loading
 def _set_checked(sim, var, values, period):  # pragma: no cover - needs Microcosm
     sim.set_input(var, period, values)
     got = np.asarray(sim.calculate(var, period=period).values)
@@ -92,8 +158,8 @@ def load_year(period: int):  # pragma: no cover - needs Microcosm
     return d
 
 
-def build_engine(d: dict, path: dp.ScenarioPath, args) -> tuple[de.CohortEngine, np.ndarray]:
-    """Engine for a path on one period's person arrays.
+def cohorts_and_rank(d: dict, path: dp.ScenarioPath, args) -> tuple[np.ndarray, np.ndarray]:
+    """Cohort probabilities and within-household ranks for a path.
 
     Weights scale uniformly between periods (ONS population growth), so the
     inclusion probabilities, cohorts and ranks are the same in every year.
@@ -104,30 +170,72 @@ def build_engine(d: dict, path: dp.ScenarioPath, args) -> tuple[de.CohortEngine,
     cohorts = de.cohort_probabilities(incl, path.cumulative)
     rank = (se.within_household_rank(d["hh_index"], d["eligible"]) if args.rank == "person"
             else de.rank_by_probability(d["hh_index"], d["eligible"], cohorts.sum(axis=0)))
+    return cohorts, rank
+
+
+def make_engine(d, cohorts, rank, args, dyn) -> de.CohortEngine:
     people = de.People(d["hh_index"], d["weight"], d["eligible"], d["age"], d["n_hh"])
-    return de.CohortEngine(people, cohorts, rank, args.K, dynamics(args.dynamics),
-                           masks=MASKS[args.masks](args.K)), rank
+    return de.CohortEngine(people, cohorts, rank, args.K, dyn, masks=MASKS[args.masks](args.K))
 
 
-def year_plan(eng: de.CohortEngine, d: dict, path, t: int) -> dict:
-    acc = eng.account(t, path, earnings=d["earnings"], employer_ni=d["employer_ni"],
-                      employer_pension=d["employer_pension"], complementarity=d["complementarity"],
-                      baseline_dividends=float((d["weight"] * d["dividends"]).sum()))
+def build_engine(d: dict, path: dp.ScenarioPath, args) -> tuple[de.CohortEngine, np.ndarray]:
+    cohorts, rank = cohorts_and_rank(d, path, args)
+    return make_engine(d, cohorts, rank, args, dynamics(dyn_settings(args))), rank
+
+
+def account_arrays(d: dict) -> dict:
+    return dict(earnings=d["earnings"], employer_ni=d["employer_ni"], employer_pension=d["employer_pension"],
+                complementarity=d["complementarity"],
+                baseline_dividends=float((d["weight"] * d["dividends"]).sum()))
+
+
+def closure_lambda(d: dict, args, dyn) -> float:
+    """lam of closure (b): U/S of the single-cohort 7% path at t = 0, same rule and dynamics."""
+    sc = dp.single_cohort_path()
+    cohorts, rank = cohorts_and_rank(d, sc, args)
+    eng = make_engine(d, cohorts, rank, args, dyn)
+    return de.closure_lambda(eng, sc, **account_arrays(d))
+
+
+# ------------------------------------------------------------------ plan
+def year_plan(eng: de.CohortEngine, d: dict, path, t: int, *, closure: str = "round4", lam: float | None = None,
+              factors=FACTORS) -> dict:
+    arr = account_arrays(d)
+    accounts = {c: eng.account(t, path, closure=c, lam=lam, **arr) for c in CLOSURES if c != "b" or lam is not None}
     keys = [k for k, _ in eng.weights(t)]
     pfs = sorted({st.pay_factor for _, _, st in keys if st is not None and st.months_out < 12})
-    return {"year": path.years[t], "period": path.simulation_period(t), "projection": path.is_projection(t),
+    lo, hi = min(factors), max(factors)
+    plan = {"year": path.years[t], "period": path.simulation_period(t), "projection": path.is_projection(t),
             "cumulative": path.cumulative[t], "survivor_uplift": path.survivor_uplift(t),
-            "coverage": eng.coverage(t), "account": acc, "pay_factors": pfs,
-            "unemployed": eng.unemployed(t), "runs": sorted(de.runs_needed(keys), key=str)}
+            "coverage": eng.coverage(t), "closure": closure, "lam": lam, "account": accounts[closure],
+            "accounts": accounts, "pay_factors": pfs, "unemployed": eng.unemployed(t),
+            # gate G6: a closure-year factor outside the run factors cannot be interpolated
+            "g6_outside_factors": sorted(c for c, a in accounts.items()
+                                         if len(factors) > 1 and not lo <= a["dividend_factor"] <= hi),
+            "runs": sorted(de.runs_needed(keys), key=str)}
+    if hasattr(eng.dynamics, "months_in"):
+        bands = np.unique(eng.band)
+        plan.update(inactive=eng.stock(t, "inactive"), unemployed_by_duration=eng.unemployed_by_duration(t),
+                    hazard_check=max(eng.dynamics.check(b, lag) for b in bands for lag in range(t + 1)))
+    return plan
 
 
+# ------------------------------------------------------------------ runs
 def run_args(args, t: int) -> dict:
     """The settings a year's saved arrays depend on (checked on resume)."""
-    return {"K": args.K, "masks": args.masks, "dynamics": args.dynamics, "t": t, "rank": args.rank,
-            "rule": args.rule, "path": args.path, "dividend_factor": args.dividend_factor}
+    out = {"K": args.K, "masks": args.masks, "dynamics": args.dynamics, "t": t, "rank": args.rank,
+           "rule": args.rule, "path": args.path, "dividend_factor": args.dividend_factor}
+    if not (args.smoke or args.compare_smoke):  # the smoke keeps its original settings record
+        out.update(dyn=dyn_settings(args), uplift=uplift_family(args.closure), closure=args.closure,
+                   factors=list(factors_of(args)))
+    return out
 
 
-def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args) -> None:  # pragma: no cover
+def factor_dir(out: Path, fac: float, factors) -> Path:
+    return out if len(factors) == 1 else out / f"f{fac:.2f}"
+
+
+def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args, lam=None) -> None:  # pragma: no cover
     import displaced_takeup_runs as tk
     from statesim.run import outcomes
     from uk_ai_study import shocks
@@ -135,13 +243,17 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args)
 
     period = path.simulation_period(t)
     out.mkdir(parents=True, exist_ok=True)
-    plan = year_plan(eng, d, path, t)
+    factors = factors_of(args)
+    plan = year_plan(eng, d, path, t, closure=args.closure, lam=lam, factors=factors)
     if len(plan["pay_factors"]) > 1:
         raise NotImplementedError("lag-varying pay factors need one 're' run per factor (wave 2)")
     pf = plan["pay_factors"][0] if plan["pay_factors"] else 1 - se.REEMPLOYMENT_PENALTY
     if args.dividend_factor is not None:  # override (smoke at 1.00 against central_f100)
         plan["account"]["dividend_factor_ex_ante"] = plan["account"]["dividend_factor"]
         plan["account"]["dividend_factor"] = args.dividend_factor
+    elif args.closure in plan["g6_outside_factors"]:
+        raise RuntimeError(f"G6: closure {args.closure} factor {plan['account']['dividend_factor']:.4f} "
+                           f"outside the run factors {factors}")
     prev = out / "plan.json"
     if prev.exists() and json.loads(prev.read_text()).get("args") != run_args(args, t):
         raise RuntimeError(f"{out} holds arrays from other settings; use another --out")
@@ -163,46 +275,64 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args)
     el, w, e = d["eligible"], d["weight"], d["earnings"]
     th = d["complementarity"]
     th_bar = float((th * w)[el].sum() / w[el].sum())
-    upl = path.survivor_uplift(t) * th / th_bar * e
-    fac = plan["account"]["dividend_factor"]
-    for b, m, rt in plan["runs"]:
-        key = f"s{b:02d}_{m}_{rt}"
-        if (out / f"{key}.npz").exists():
-            continue
-        t0 = time.time()
-        mask = se.state_mask(rank, b, K)
-        surv = np.where(el & ~mask, e + upl, np.where(mask, 0.0, e))
-        if rt == "re":
-            pay, work = np.where(mask, pf * e, surv), 1.0
-        elif rt.startswith("tax"):
-            s = int(rt[3:])
-            pay, work = np.where(mask, (12 - s) / 12 * pf * e, surv), (12 - s) / 12
-        else:
-            pay, work = np.where(mask, 0.0, surv), 0.0
-        tab = d["persons"].copy()
-        tab["employment_income"] = np.where(d["employed"], pay, tab["employment_income"].to_numpy(float))
-        tab["displaced"] = mask & (work == 0)
-        tab["dividend_income"] = d["dividends"] * fac
-        sim = shocks.build_shocked_simulation(None, tab, period, base_arrays=d["arrays"])
-        if 0 < work < 1:
-            for v in shocks.TRANSITION_ZEROED_VARIABLES:
-                vals = np.asarray(d["arrays"][v], float).copy()
-                vals[mask] *= work
-                sim.set_input(v, period, vals)
-        if m == "claim":
-            d_bu = np.isin(d["bu_id"], np.unique(d["person_bu"][mask]))
-            _set_checked(sim, "would_claim_uc", d["base_flags"] | d_bu, period)
-        jsa_months = 12 if rt == "out_jsa" else (min(int(rt[3:]), 6) if rt.startswith("tax") else 0)
-        if jsa_months:
-            sim.set_input("jsa_contrib_reported", period, np.where(mask, award52 * jsa_months / 12, d["base_jsa"]))
-        np.savez_compressed(out / f"{key}.npz", **outcomes(sim, hh_index, n_hh, period))
-        del sim, tab
-        gc.collect()
-        print(f"[{path.years[t]}] {key} {time.time() - t0:.1f}s", flush=True)
+    upl = plan["account"]["survivor_uplift_rate"] * th / th_bar * e  # u_t, or u_t^b under closure (b)
+    for fac in (factors if args.dividend_factor is None else (plan["account"]["dividend_factor"],)):
+        fdir = factor_dir(out, fac, factors)
+        fdir.mkdir(parents=True, exist_ok=True)
+        for b, m, rt in plan["runs"]:
+            key = f"s{b:02d}_{m}_{rt}"
+            if (fdir / f"{key}.npz").exists():
+                continue
+            t0 = time.time()
+            mask = se.state_mask(rank, b, K)
+            surv = np.where(el & ~mask, e + upl, np.where(mask, 0.0, e))
+            if rt == "re":
+                pay, work = np.where(mask, pf * e, surv), 1.0
+            elif rt.startswith("tax"):
+                s = int(rt[3:])
+                pay, work = np.where(mask, (12 - s) / 12 * pf * e, surv), (12 - s) / 12
+            else:
+                pay, work = np.where(mask, 0.0, surv), 0.0
+            tab = d["persons"].copy()
+            tab["employment_income"] = np.where(d["employed"], pay, tab["employment_income"].to_numpy(float))
+            tab["displaced"] = mask & (work == 0)
+            tab["dividend_income"] = d["dividends"] * fac
+            sim = shocks.build_shocked_simulation(None, tab, period, base_arrays=d["arrays"])
+            if 0 < work < 1:
+                for v in shocks.TRANSITION_ZEROED_VARIABLES:
+                    vals = np.asarray(d["arrays"][v], float).copy()
+                    vals[mask] *= work
+                    sim.set_input(v, period, vals)
+            if m == "claim":
+                d_bu = np.isin(d["bu_id"], np.unique(d["person_bu"][mask]))
+                _set_checked(sim, "would_claim_uc", d["base_flags"] | d_bu, period)
+            jsa_months = 12 if rt == "out_jsa" else (min(int(rt[3:]), 6) if rt.startswith("tax") else 0)
+            if jsa_months:
+                sim.set_input("jsa_contrib_reported", period, np.where(mask, award52 * jsa_months / 12, d["base_jsa"]))
+            np.savez_compressed(fdir / f"{key}.npz", **outcomes(sim, hh_index, n_hh, period))
+            del sim, tab
+            gc.collect()
+            print(f"[{path.years[t]}] f{fac:.2f} {key} {time.time() - t0:.1f}s", flush=True)
     (out / "DONE").write_text(time.strftime("%F %T"))
 
 
-def summarise_year(out: Path, q: float = se.TAKEUP_Q) -> dict:
+# ------------------------------------------------------------------ summaries
+def blend(oa: dict, ob: dict | None, alpha: float) -> dict:
+    """Linear interpolation of household outcomes between two dividend factors."""
+    if ob is None or not alpha:
+        return oa
+    return {k: oa[k] + alpha * (ob[k] - oa[k]) for k in oa}
+
+
+def interpolation_weight(f: float, factors) -> float:
+    """alpha of factor f between the two run factors; gate G6 forbids extrapolation."""
+    lo, hi = factors
+    if not lo - 1e-12 <= f <= hi + 1e-12:
+        raise RuntimeError(f"G6: dividend factor {f:.4f} outside the run factors [{lo}, {hi}]; no extrapolation")
+    return (f - lo) / (hi - lo)
+
+
+def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations)."""
     from statesim import results as sr
 
@@ -213,40 +343,66 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q) -> dict:
     people = de.People(z["hh_index"], z["weight"], z["eligible"].astype(bool), z["age"], n_hh)
     args = plan.get("args", {})
     K = int(args.get("K", 4))
-    eng = de.CohortEngine(people, z["cohorts"], z["rank"], K, dynamics(args.get("dynamics", "off")),
-                          masks=MASKS[args["masks"]](K), q=q)
+    dyn = args.get("dyn", args.get("dynamics", "off"))
+    eng = de.CohortEngine(people, z["cohorts"], z["rank"], K, dynamics(dyn), masks=MASKS[args["masks"]](K), q=q)
     t = int(args["t"])
+    closure = closure or args.get("closure", "round4")
+    acc = plan["account"] if closure == args.get("closure", "round4") else plan["accounts"][closure]
+    if uplift_family(closure) != args.get("uplift", "u4"):
+        raise RuntimeError(f"closure {closure} pays survivors differently from these arrays ({args.get('uplift')})")
+    factors = args.get("factors", [args.get("dividend_factor")])
+    alpha = interpolation_weight(acc["dividend_factor"], factors) if len(factors) == 2 else 0.0
     cache: dict = {}
 
-    def lookup(b, m, run):
-        k = f"s{b:02d}_{m}_{run}"
-        if k not in cache:
-            cache[k] = dict(np.load(out / f"{k}.npz"))
-        return cache[k]
+    def lookup(fdir):
+        def get(b, m, run):
+            k = (fdir, f"s{b:02d}_{m}_{run}")
+            if k not in cache:
+                cache[k] = dict(np.load(fdir / f"{k[1]}.npz"))
+            return cache[k]
+        return get
 
+    dirs = [factor_dir(out, f, factors) for f in factors]
     st = type("S", (), {"base": base, "n_hh": n_hh})()
     total = np.zeros(n_hh)
 
-    def checked():
-        for key, w in eng.weights(t):
+    def stream():
+        for (b, m, s), w in eng.weights(t):
             total[:] += w
-            yield key, w
+            oa = de.household_outcome(lambda r: lookup(dirs[0])(b, m, r), s)
+            ob = de.household_outcome(lambda r: lookup(dirs[1])(b, m, r), s) if len(dirs) == 2 and alpha else None
+            yield w, blend(oa, ob, alpha)
 
-    res = sr.summarise(st, de.outcome_stream(checked(), lookup))
+    res = sr.summarise(st, stream())
     # gate U1: statesim's SPELL_WEIGHTS sum to 0.999999 and are used unnormalised
     tol = 1e-12 + (abs(1 - sum(se.SPELL_WEIGHTS.values())) if args.get("dynamics") == "off" else 0.0)
     if np.abs(total - 1).max() > tol:
         raise RuntimeError(f"household weights do not sum to one (max error {np.abs(total - 1).max():.2e})")
-    res["cost_bn"] -= plan["account"]["corporation_tax"] / 1e9
-    res.update(year=plan["year"], projection=plan["projection"], coverage=plan["coverage"])
+    res["cost_bn"] -= acc["corporation_tax"] / 1e9
+    res.update(year=plan["year"], projection=plan["projection"], coverage=plan["coverage"], closure=closure,
+               dividend_factor=acc["dividend_factor"], alpha=alpha)
     return res
 
 
-def gate_statesim(rule: str = "exposure") -> dict:  # pragma: no cover - needs statesim's saved arrays
-    """G1a: engine weights on statesim's saved central arrays == statesim.results.evaluate."""
+# ------------------------------------------------------------------ gates on statesim's saved arrays
+def _statesim_settings():  # pragma: no cover - needs statesim's saved arrays
     from statesim import results as sr
 
-    f100, f115 = sr.Setting("central_f100"), sr.Setting("central_f115")
+    return sr, sr.Setting("central_f100"), sr.Setting("central_f115")
+
+
+def _stream(f100, f115, people, p, dyn, masks, alpha):  # pragma: no cover - needs statesim's saved arrays
+    eng = de.CohortEngine(people, p[None, :], f100.pp["rank"], f100.K, dyn, masks=masks)
+    for (b, m, st), w in eng.weights(0):
+        oa = de.household_outcome(lambda r: f100.run(f"s{b:02d}_{m}_{r}"), st)
+        ob = de.household_outcome(lambda r: f115.run(f"s{b:02d}_{m}_{r}"), st) if alpha else None
+        yield w, blend(oa, ob, alpha)
+
+
+def gate_statesim(rule: str = "exposure") -> dict:  # pragma: no cover - needs statesim's saved arrays
+    """G1a: engine weights on statesim's saved central arrays == statesim.results.evaluate,
+    plus the truncation of single and pair masks against full masks (person-order ranks)."""
+    sr, f100, f115 = _statesim_settings()
     sw = {str(k): v for k, v in se.SPELL_WEIGHTS.items()}
     ref = sr.evaluate(f100, f115, rule, sw, se.TAKEUP_Q)
     p = sr.rule_probabilities(f100, rule)
@@ -257,28 +413,72 @@ def gate_statesim(rule: str = "exposure") -> dict:  # pragma: no cover - needs s
     alpha = (acc["dividend_factor"] - fa) / (fb - fa)
     if not fa <= acc["dividend_factor"] <= fb:  # gate G6
         raise RuntimeError(f"dividend factor {acc['dividend_factor']:.4f} outside [{fa}, {fb}]: no extrapolation")
-
-    def stream(masks, alpha=alpha):
-        eng = de.CohortEngine(people, p[None, :], pp["rank"], f100.K, de.SpellWeightsDynamics(), masks=masks)
-        for (b, m, st), w in eng.weights(0):
-            oa = de.household_outcome(lambda r: f100.run(f"s{b:02d}_{m}_{r}"), st)
-            if not alpha:
-                yield w, oa
-                continue
-            ob = de.household_outcome(lambda r: f115.run(f"s{b:02d}_{m}_{r}"), st)
-            yield w, {k: oa[k] + alpha * (ob[k] - oa[k]) for k in oa}
-
-    got = sr.summarise(f100, stream(de.full_masks(f100.K)))
-    single = sr.summarise(f100, stream(de.single_masks(f100.K)))
-    single_f100 = sr.summarise(f100, stream(de.single_masks(f100.K), alpha=0.0))  # G1b reference
-    for r in (got, single, single_f100):
+    off = de.SpellWeightsDynamics()
+    run = lambda masks, a=alpha: sr.summarise(f100, _stream(f100, f115, people, p, off, masks, a))  # noqa: E731
+    got, single, pair = run(de.full_masks(f100.K)), run(de.single_masks(f100.K)), run(de.pair_masks(f100.K))
+    single_f100 = run(de.single_masks(f100.K), 0.0)  # G1b reference
+    for r in (got, single, pair, single_f100):
         r["cost_bn"] -= acc["corporation_tax"] / 1e9
-    names = ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp")
-    diff = {k: got[k] - ref[k] for k in names}
+    diff = {k: got[k] - ref[k] for k in NAMES}
     ok = all(abs(v) <= 1e-9 * max(1.0, abs(ref[k])) for k, v in diff.items())
-    return {"pass": ok, "engine": got, "statesim": {k: ref[k] for k in names}, "diff": diff,
-            "single_mask_truncation": {k: single[k] - got[k] for k in names},
-            "single_mask_f100": {k: single_f100[k] for k in names}}
+    coverage = {name: de.CohortEngine(people, p[None, :], pp["rank"], f100.K, off, masks=m(f100.K)).coverage(0)
+                for name, m in MASKS.items()}
+    return {"pass": ok, "engine": got, "statesim": {k: ref[k] for k in NAMES}, "diff": diff, "coverage": coverage,
+            "single_mask_truncation": {k: single[k] - got[k] for k in NAMES},
+            "pair_mask_truncation": {k: pair[k] - got[k] for k in NAMES},
+            "pair_mask_note": "pair = single displacement plus person-order ranks 0 and 1 together "
+                              "(statesim's saved arrays use person-order ranks, not risk ranks)",
+            "single_mask_f100": {k: single_f100[k] for k in NAMES}}
+
+
+def gate_spells(rule: str = "exposure", rerun_path: Path = ROOT / "dynamics_results" / "spells_round4" / "rerun.json"
+                ) -> dict:  # pragma: no cover - needs statesim's saved arrays
+    """Engine + item C on a single 7% cohort (statesim's ranks, K = 4 full masks,
+    f100/f115 blend at the engine's own closed-account factor) against the
+    round-4 rescoring in rerun.json, under both JSA treatments."""
+    from uk_ai_study.dynamics import spells
+
+    sr, f100, f115 = _statesim_settings()
+    rerun = json.loads(rerun_path.read_text())["cases"]
+    p = sr.rule_probabilities(f100, rule)
+    pp = f100.pp
+    people = de.People(pp["hh_index"], pp["weight"], pp["eligible"].astype(bool), pp["age"], f100.n_hh)
+    path = dp.single_cohort_path()
+    if abs(path.survivor_uplift(0) - f100.cfg["wage_uplift"]) > 1e-12:
+        raise RuntimeError("single-cohort uplift differs from statesim's")
+    arrays = dict(earnings=pp["earnings"], employer_ni=pp["employer_ni"], employer_pension=pp["employer_pension"],
+                  complementarity=pp["complementarity"], baseline_dividends=float((pp["weight"] * pp["dividends"]).sum()))
+    fa, fb = f100.cfg["dividend_factor"], f115.cfg["dividend_factor"]
+    cases = {"inactive_0_refit": 0.0, "inactive_default": None,
+             "inactive_raw_x02": spells.x02_split()["inactive_share"]}
+    out = {}
+    for name, share in cases.items():
+        row = {"inactive_share": spells.derived_inactive_share() if share is None else share}
+        for jsa in ("round4", "unemployed"):
+            dyn = de.HazardDynamics(de.spells_state_probabilities(inactive_share=share), jsa=jsa)
+            eng = de.CohortEngine(people, p[None, :], pp["rank"], f100.K, dyn)
+            acc = eng.account(0, path, closure="round4", **arrays)
+            f = acc["dividend_factor"]
+            if not fa <= f <= fb:  # gate G6
+                raise RuntimeError(f"{name}: dividend factor {f:.4f} outside [{fa}, {fb}]")
+            ys = dyn.year_states("all", 0)
+            res = sr.summarise(f100, _stream(f100, f115, people, p, dyn, de.full_masks(f100.K), (f - fa) / (fb - fa)))
+            res["cost_bn"] -= acc["corporation_tax"] / 1e9
+            row[jsa] = {**{k: res[k] for k in NAMES}, "dividend_factor": f,
+                        "corporation_tax_bn": acc["corporation_tax"] / 1e9,
+                        "lost_pay_share": sum(pr * st.lost_pay_share for st, pr in ys.items()),
+                        "jsa_months": sum(pr * st.jsa_months for st, pr in ys.items()),
+                        "hazard_check": dyn.check("all", 0)}
+        ref = rerun[name]
+        row["rerun_with_jsa"] = ref["with_jsa"]
+        row["rerun_zero_jsa"] = ref["zero_jsa"]
+        row["rerun_dividend_factor"] = ref["dividend_factor"]
+        row["round4_minus_rerun_with_jsa"] = {k: row["round4"][k] - ref["with_jsa"][k] for k in NAMES}
+        row["unemployed_minus_round4"] = {k: row["unemployed"][k] - row["round4"][k] for k in NAMES}
+        out[name] = row
+        print(name, json.dumps({j: {k: round(row[j][k], 4) for k in NAMES} for j in ("round4", "unemployed")}),
+              flush=True)
+    return out
 
 
 def compare_smoke(out: Path, tol=None) -> dict:  # pragma: no cover - needs both sets of saved arrays
@@ -301,6 +501,7 @@ def compare_smoke(out: Path, tol=None) -> dict:  # pragma: no cover - needs both
     return {"pass": ok, "max_abs_diff_by_run": worst, "dividend_factor": f}
 
 
+# ------------------------------------------------------------------ CLI
 def parse(argv):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--path", default="linear", choices=sorted(dp.PATHS))
@@ -309,31 +510,45 @@ def parse(argv):
     a.add_argument("--masks", default="pair", choices=sorted(MASKS))
     a.add_argument("--rank", default="risk", choices=["risk", "person"])
     a.add_argument("--rule", default="exposure")
-    a.add_argument("--dynamics", default="off", choices=["off", "hazard"])
+    a.add_argument("--dynamics", default="hazard", choices=["off", "hazard", "hazard-stub"])
+    a.add_argument("--inactive-share", nargs="+", default=["default"],
+                   help="item C's share of unemployment exits to inactivity: 'default', 'x02' or a number "
+                        "(several only with --plan)")
+    a.add_argument("--age-bands", default="all", choices=["all", "by-age"])
+    a.add_argument("--jsa", default="unemployed", choices=["unemployed", "round4"])
+    a.add_argument("--closure", default="round4", choices=CLOSURES)
+    a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),
+                   help="bracketing dividend factors for path runs (interpolated per closure)")
     a.add_argument("--out", type=Path, default=ARRAY_ROOT)
     a.add_argument("--dividend-factor", type=float, default=None,
-                   help="override the ex ante dividend factor (the smoke uses 1.00)")
-    for flag in ("--plan", "--smoke", "--summarise", "--gate-statesim", "--compare-smoke"):
+                   help="override: run at this one factor only (the smoke uses 1.00)")
+    for flag in ("--plan", "--smoke", "--summarise", "--gate-statesim", "--gate-spells", "--compare-smoke"):
         a.add_argument(flag, action="store_true")
     args = a.parse_args(argv)
     if args.smoke or args.compare_smoke:
         args.path, args.years, args.dynamics, args.rank, args.K = "single_cohort", [2027], "off", "person", 4
-        args.masks, args.dividend_factor = "single", 1.0
+        args.masks, args.dividend_factor, args.closure = "single", 1.0, "round4"
+    if len(args.inactive_share) > 1 and not args.plan:
+        a.error("several --inactive-share values only with --plan")
+    if args.factors[0] >= args.factors[1]:
+        a.error("--factors must be increasing")
     return args
 
 
 def main(argv=None) -> None:  # pragma: no cover - remote
     args = parse(sys.argv[1:] if argv is None else argv)
     path = dp.PATHS[args.path]()
-    smoke = args.smoke or args.compare_smoke
-    name = "smoke" if smoke else f"{args.path}_{args.rule}_{args.dynamics}_{args.masks}K{args.K}_{args.rank}"
-    root = args.out / name
     SUMMARY_ROOT.mkdir(parents=True, exist_ok=True)
     if args.gate_statesim:
         res = gate_statesim(args.rule)
         (SUMMARY_ROOT / "gate_G1a.json").write_text(json.dumps(res, indent=2))
         print(json.dumps(res, indent=2))
         return
+    if args.gate_spells:
+        res = gate_spells(args.rule)
+        (SUMMARY_ROOT / "gate_spells_single_cohort.json").write_text(json.dumps(res, indent=2))
+        return
+    root = args.out / run_name(args)
     if args.compare_smoke:
         res = compare_smoke(root / "2027")
         (SUMMARY_ROOT / "gate_G1b.json").write_text(json.dumps(res, indent=2))
@@ -341,35 +556,53 @@ def main(argv=None) -> None:  # pragma: no cover - remote
         return
     ts = [t for t, y in enumerate(path.years) if not args.years or y in args.years]
     if args.summarise:
-        res = [summarise_year(root / str(path.years[t])) for t in ts]
-        (SUMMARY_ROOT / f"{name}_summary.json").write_text(json.dumps(res, indent=2, default=float))
+        res = [summarise_year(root / str(path.years[t]), closure=args.closure) for t in ts]
+        (SUMMARY_ROOT / f"{run_name(args)}_{args.closure}_summary.json").write_text(
+            json.dumps(res, indent=2, default=float))
         print(json.dumps(res, indent=2, default=float))
         return
+    variants = args.inactive_share if args.dynamics == "hazard" else [None]
+    need_lam = args.plan or args.closure == "b"
     loaded: dict = {}
-    plans = []
-    for t in ts:
+    lam: dict = {}
+    plans: dict = {v: [] for v in variants}
+    p0 = path.simulation_period(0)
+    for t in ([0] if need_lam and 0 not in ts else []) + ts:
         period = path.simulation_period(t)
         if period not in loaded:
             loaded.clear()
             gc.collect()
             loaded[period] = load_year(period)
         d = loaded[period]
-        eng, rank = build_engine(d, path, args)
-        if args.plan:
-            p = year_plan(eng, d, path, t)
-            p["n_runs"] = len(p.pop("runs")) + 1  # plus the baseline
-            plans.append(p)
-            print(json.dumps(p, default=float), flush=True)
-            continue
-        out = root / str(path.years[t])
-        if (out / "DONE").exists():
-            if json.loads((out / "plan.json").read_text()).get("args") != run_args(args, t):
-                raise RuntimeError(f"{out} is done under other settings; use another --out")
-            print(f"[{path.years[t]}] already done", flush=True)
-            continue
-        run_year(d, eng, rank, path, t, out, args)
+        cohorts, rank = cohorts_and_rank(d, path, args)
+        for v in variants:
+            dyn = dynamics(dyn_settings(args, v))
+            if need_lam and v not in lam:
+                if period != p0:
+                    raise RuntimeError("lam must be computed on the first year's period")
+                lam[v] = closure_lambda(d, args, dyn)
+            if t not in ts:
+                continue
+            eng = make_engine(d, cohorts, rank, args, dyn)
+            if args.plan:
+                p = year_plan(eng, d, path, t, closure=args.closure, lam=lam.get(v), factors=factors_of(args))
+                p["n_runs"] = len(p.pop("runs")) * len(factors_of(args)) + 1  # plus the baseline
+                p["dyn"] = dyn_settings(args, v)
+                plans[v].append(p)
+                print(json.dumps({k: p[k] for k in ("year", "unemployed", "n_runs")}, default=float),
+                      {c: round(a["profit"] / 1e9, 3) for c, a in p["accounts"].items()}, flush=True)
+                continue
+            out = root / str(path.years[t])
+            if (out / "DONE").exists():
+                if json.loads((out / "plan.json").read_text()).get("args") != run_args(args, t):
+                    raise RuntimeError(f"{out} is done under other settings; use another --out")
+                print(f"[{path.years[t]}] already done", flush=True)
+                continue
+            run_year(d, eng, rank, path, t, out, args, lam=lam.get(v))
     if args.plan:
-        (SUMMARY_ROOT / f"{name}_plan.json").write_text(json.dumps(plans, indent=2, default=float))
+        for v in variants:
+            (SUMMARY_ROOT / f"{run_name(args, v)}_plan.json").write_text(
+                json.dumps(plans[v], indent=2, default=float))
 
 
 if __name__ == "__main__":

@@ -28,10 +28,10 @@ Outcomes are exact first-order expectations over household states, with no rando
 | E | `account(labour_cost_saved, survivor_cost, params)` | Mapping with at least `corporation_tax` and `uk_household_payout` in £. PR #40 matches this, and its lines stay signed when the net saving is negative. The engine passes **private-employer** cost only: the eligible universe is private employees, and the cost covers pay, employer NI and employer pensions. Round-4 `opencap` arrays (`universe: all`) must never be fed in. |
 | F | `claim_probability(entitlement, months_out, base_flag, *, prior=None)` | Probability in [0, 1] for each unit. `months_out` is the spell clock and `prior` is last year's probability. Take-up is one persistent draw per unit (PR #41). `persistent_claim()` chains F over years through `prior`, and the year-t array goes to `CohortEngine.weights(t, claim=...)`. The engine never re-mixes take-up each year. |
 
-Until wave 2, `run_path.py` uses stubs:
+Wiring in `run_path.py` (PR `dynamics-wiring`):
 
-- C: `SpellWeightsDynamics`, which is "dynamics off": statesim spells in year 0 and re-employment at 0.9 afterwards. A `--dynamics hazard` option uses the round-4 UNEM01 hazards instead (`hazard_state_probabilities`).
-- E: `statesim_account`, which is statesim's `closed_account`.
+- C is wired: `--dynamics hazard` (the default) is `HazardDynamics` over item C's `spells.state_probabilities`, through `spells_state_probabilities`. `--inactive-share` takes `default` (C's derived 0.253), `x02` (0.412) or a number. `--age-bands all` (default) uses C's all-ages band, the round-4 reading and the reference of G3 and G5; `by-age` maps the engine's labels onto C's bands (16-17 and 18-24 to 16-24, 50-64 and 65+ to 50+). `--dynamics off` is `SpellWeightsDynamics` (statesim spells in year 0, re-employment at 0.9 afterwards; the smoke); `hazard-stub` is the round-4 hazards with no inactivity.
+- E is wired: `CohortEngine.account` splits through item E's `closure.account` (reference parameters equal statesim's `closed_account`, test) under closure `round4`, `a` or `b` (below).
 - F: constant q' = 0.75 for every household with a displaced member. This is a stub only: it keeps 75% of every ever-displaced household in claim mode for ten years. Wave 2 must map F's benefit-unit probabilities to the household array `weights(claim=...)` takes, through `persistent_claim`, and let the claim depend on the state, so that the link between long spells and claiming is kept (Fable 5.2).
 
 ## How a year is computed
@@ -41,10 +41,11 @@ Until wave 2, `run_path.py` uses stubs:
    - pi is monotone in R, because the water-filling tilts do not depend on the rate. Cohorts are therefore mutually exclusive, non-negative (checked) and sum to pi_i(C_T).
    - Weights scale uniformly between periods (see GATES step 0), so pi, the cohorts and the ranks are the same in every year.
 2. **Year states.** C's probabilities are evaluated on a grid of 4 steps a month (`HazardDynamics`).
-   - Within-year flows into re-employment and into inactivity are the increments of their probabilities. Each exit sits at the midpoint of its step, which amounts to the trapezoid rule on survival, and is tent-binned onto the run grid. Tent weights preserve means of linear functions, so the lost pay share and the JSA months are preserved.
-   - People re-employed before the year starts have months_out 0. People inactive before the year starts have a full inactive year.
-   - JSA is paid only in the lag-0 year, for min(s, 6) months, and never after an exit to inactivity.
-   - Negative increments, which a C model with returns from inactivity could produce, are clipped. `check()` reports them.
+   - Only P(re-employed) is differenced. Re-employment is absorbing in C, so its increments are the distribution of the time to the first job at every lag; a negative increment is an error, never clipped. P(inactive) is never differenced: in C it peaks near 12 months and then falls as people return (docs/dynamics/spells.md), so differencing it would need negative flows.
+   - A job found in a step sits at the step midpoint (trapezoid rule) with that many months without pay, tent-binned onto the run grid. Tent weights preserve means of linear functions, so the lost pay share and JSA months are preserved.
+   - People re-employed before the year starts have months_out 0. Everyone not re-employed at year end has a full year without pay, split between "out" and "inactive" by the end-of-year levels. Masses and months without pay are exact (tests); someone inactive at the start who finds a job mid-year is a job found at that month.
+   - JSA is paid only in the lag-0 year. `--jsa unemployed` (default) pays it only in months spent unemployed: a job found at s carries min(s, 6) months, the unemployed at year end 6, and those inactive at year end the rest of the cohort's expected JSA months, ∫₀⁶ P(out) dm (expected unemployed months capped at 6), as a tent-binned mean on 0/3/6. This is exact in aggregate if unemployment runs from displacement to the exit; people re-employed through inactivity keep min(s, 6) and the inactive absorb the difference. `--jsa round4` pays every month without work up to 6, inactive included (statesim and the `with_jsa` rows of `spells_round4_rerun.py`).
+   - `check()` returns the total adjustment made (float noise in re-employment increments plus any clamp of the inactive JSA months). It is zero for C at every lag, band and inactive share tested.
 3. **Household weights.** Members are ranked within each household by descending pi_i(C_T), with ties broken by person order. The ranking is fixed for all years (Fable).
    - Masks over the top K ranks get statesim's independent `state_probabilities` at pi_i(C_t).
    - A mask outside the allowed set is collapsed onto an allowed mask by dropping its highest-rank bits. A multiply-displaced household is therefore represented by its highest-risk members and never falls to baseline (Fable). That mass is the second-order coverage gap.
@@ -53,17 +54,18 @@ Until wave 2, `run_path.py` uses stubs:
 4. **Outcomes.** `household_outcome` mirrors `statesim.results._household`.
    - `tax{s}` runs give the taxes and the benefit mix gives the benefits.
    - A whole year without pay and without JSA reads the `out` run, so it carries no JSA in taxable income.
-5. **Closed account, ex ante.** The account is computed from person arrays before any simulation.
-   - Labour cost saved = Σ w × E[lost pay share] × (pay + employer NI + employer pension).
-   - Survivor cost = Σ w (1 − pi(C_t)) × uplift_t × θ/θ̄ × pay × 1.15.
-   - Both use statesim's conventions on the private universe.
-   - The dividend factor is 1 + payout / baseline dividends. Each year's simulations run at that factor directly, which halves the runs compared with statesim's f100/f115 interpolation (Fable). Gate G6 flags any factor outside [1.00, 1.15] wherever interpolation is used (E's request).
+5. **Closed account, ex ante.** The account is computed from person arrays before any simulation, under three closures pre-registered in GATES.md (`--closure`, default `round4`; `--plan` records all three).
+   - `round4`: labour cost saved S_t = Σ w × E[lost pay share in year t] × (pay + employer NI + employer pension); survivor cost U_t = u_t B_t with B_t = Σ w (1 − pi(C_t)) θ/θ̄ × pay × 1.15. Both use statesim's conventions on the private universe.
+   - `a`: saved S_t^a = Σ w pi(C_t) × (pay + employer NI + employer pension), lost-pay share 1 at every lag; U_t unchanged. A single 7% cohort equals `statesim.results.closed_account` with spells {12: 1.0} (test).
+   - `b`: S_t as round 4; uplift rate u_t^b = min(u_t, λ S_t / B_t), so profit ≥ (1 − λ) S_t. λ = U/S of the single-cohort 7% path at t = 0, computed at run time on the first year's period with the same rule and dynamics (`closure_lambda`). The simulations pay survivors u_t^b, so (b) needs its own arrays.
+   - The dividend factor is 1 + UK-household payout / baseline dividends.
+   - **Two bracketing factors.** Path runs simulate every state at dividend factors 0.95 and 1.20 (`--factors`) and interpolate household outcomes at each closure's own factor, as round 4 did between 1.00 and 1.15. One set of arrays then scores `round4` and `a` under any dynamics; `b` needs its own (`_ub` directory suffix). Gate G6 forbids extrapolation: `--plan` lists every closure-year factor outside the run factors, a run stops if its own closure's factor is outside, and `--summarise` refuses to extrapolate. `--dividend-factor` runs a single factor (the smoke, at 1.00).
 
 ## Run design and budget
 
 Each (mask, mode) pair needs 7 run types: `out_jsa`, `out`, `re`, `tax3`, `tax6`, `tax9` and `tax12`. `tax12` carries 6 months of JSA and differs from both `out` and `out_jsa`, so it cannot be dropped (Fable).
 
-- **Path runs: single displacement plus the pair mask (ranks 0 and 1) at K = 4, in every year.** That is 1 + 5 × 7 × 2 = **71 runs a year**, plus 1 baseline, or about 720 runs over ten years. PLAN estimated about 24 a year and about 250 in total.
+- **Path runs: single displacement plus the pair mask (ranks 0 and 1) at K = 4, in every year.** That is 1 + 5 × 7 × 2 = **71 state runs a year at each dividend factor**; with the two bracketing factors, 142 runs plus 1 baseline a year, about 1,430 over ten years. PLAN estimated about 24 a year and about 250 in total.
   - The pair mask is used in every year, not only where the second-order gap fails, so the series has no method break (Fable 5.2). G2 decides whether more is needed.
   - K = 2 or 3 cannot pass the coverage gate: Phase 1 found 98.7% coverage at K = 3 (26,000 workers missed, about £0.4bn; `docs/referee/phase1-results.md`).
 - **Smoke (G1b):** single displacement at K = 4, 1 + 4 × 7 × 2 = 57 runs plus 1 baseline.
@@ -92,8 +94,8 @@ Each (mask, mode) pair needs 7 run types: `out_jsa`, `out`, `re`, `tax3`, `tax6`
 - **Static ageing.** No re-displacement, no entrants, and age bands fixed at baseline age, so a 64-year-old stays 50–64 for ten years and nobody reaches State Pension age.
 - **Wages after re-employment.** The re-employed never receive the survivor uplift, and the 10% penalty is permanent unless C supplies a recovering `pay_factor`.
 - **Timing.** Cohorts are displaced at the start of the tax year, as in statesim.
-- **Inactivity.** It is absorbing only if C's probabilities make it so; the engine just reads net flows. Fable advises making permanent inactivity a lead sensitivity in C, because ten years of inactivity with no ageing is easy to attack.
-- **JSA in taxable income.** `tax{s}` runs tax min(s, 6) months of JSA, which biases states with fewer JSA months. These are exits after year 1 and exits to inactivity before month 6. The bias is at most about £500 of tax per affected person a year at the basic rate, and about £1,000 at the higher rate (26 weeks × £95.55 × 40%).
+- **Inactivity.** It is absorbing only if C's probabilities make it so; the engine reads levels and the re-employment curve only. Fable advises making permanent inactivity a lead sensitivity in C, because ten years of inactivity with no ageing is easy to attack.
+- **JSA in taxable income.** `tax{s}` runs tax min(s, 6) months of JSA, which biases states with fewer JSA months. These are jobs found after year 1 (no JSA, but `tax{s}` taxes min(s, 6) months) and exits to inactivity before month 6 under `--jsa unemployed` (inactive states with 3 JSA months read `tax12`, which taxes 6). States with no JSA months and a full year without pay read the `out` run. The bias is at most about £500 of tax per affected person a year at the basic rate, and about £1,000 at the higher rate (26 weeks × £95.55 × 40%).
 - **Negative profit is a specification artefact, not a finding (Fable 5.2).** The survivor uplift scales with cumulative displacement, but the saving counts only the current year's lost pay, and it treats re-employed workers' wages as a cost that produces no output. Read literally, the closed account says adoption lowers profits by £12.6bn in year 10, which a referee would see as an inconsistency. Two alternative closures are to be pre-registered with item E and shown beside the round-4 closure: (a) saved cost counts the cumulative displaced pay, and (b) the uplift is tied to the net saving (GATES G7).
 - **Common state in multi-member masks.** All displaced members of a mask share one year state. This is exact for single-member masks; for the rest the error is bounded by the second-order mass.
 - **Collapse across cohorts.** When a mask is collapsed onto its highest-risk members, it can keep a member re-employed years ago and drop one who is unemployed now. G2 bounds this mass.

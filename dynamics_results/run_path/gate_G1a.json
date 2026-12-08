@@ -1,0 +1,60 @@
+{
+  "pass": true,
+  "engine": {
+    "cost_bn": 2.943965672779231,
+    "pov_bhc_pp": 0.5242711491337435,
+    "pov_ahc_pp": 0.4605875882469566,
+    "gini_change_pp": 0.1837168883883189
+  },
+  "statesim": {
+    "cost_bn": 2.9439656727792327,
+    "pov_bhc_pp": 0.5242711491337435,
+    "pov_ahc_pp": 0.4605875882469566,
+    "gini_change_pp": 0.18371688838842992
+  },
+  "diff": {
+    "cost_bn": -1.7763568394002505e-15,
+    "pov_bhc_pp": 0.0,
+    "pov_ahc_pp": 0.0,
+    "gini_change_pp": -1.1102230246251565e-13
+  },
+  "coverage": {
+    "single": {
+      "expected_displaced": 2032236.0523930823,
+      "rank_gap": 4628.597081600909,
+      "second_order_gap": 69142.28944848577,
+      "gap_share": 0.03630035322088541
+    },
+    "pair": {
+      "expected_displaced": 2032236.0523930823,
+      "rank_gap": 4628.597081600909,
+      "second_order_gap": 16725.494218484033,
+      "gap_share": 0.010507682547477293
+    },
+    "full": {
+      "expected_displaced": 2032236.0523930823,
+      "rank_gap": 4628.597081600909,
+      "second_order_gap": 0.0,
+      "gap_share": 0.002277588312711239
+    }
+  },
+  "single_mask_truncation": {
+    "cost_bn": -0.8116939446944311,
+    "pov_bhc_pp": -0.033183184031305435,
+    "pov_ahc_pp": -0.043299274968497004,
+    "gini_change_pp": -0.009603690048798352
+  },
+  "pair_mask_truncation": {
+    "cost_bn": -0.14825417529605645,
+    "pov_bhc_pp": -0.0027476408701554433,
+    "pov_ahc_pp": -0.005514913197423477,
+    "gini_change_pp": 0.0009736636008117472
+  },
+  "pair_mask_note": "pair = single displacement plus person-order ranks 0 and 1 together (statesim's saved arrays use person-order ranks, not risk ranks)",
+  "single_mask_f100": {
+    "cost_bn": 3.789960515753493,
+    "pov_bhc_pp": 0.4933264391698767,
+    "pov_ahc_pp": 0.43064111103578495,
+    "gini_change_pp": 0.10196146283220076
+  }
+}

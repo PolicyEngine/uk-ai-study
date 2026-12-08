@@ -7,7 +7,9 @@ rank trick (``state_probabilities`` over displacement masks of a household's
 K highest-risk eligible employees) and its expectation, benefit-mix and
 take-up conventions, generalised to several cohorts (docs/dynamics/engine.md).
 
-What the engine consumes (frozen interfaces; stubs until items C, E, F land):
+What the engine consumes (frozen interfaces; C is wired through
+``spells_state_probabilities`` and E through ``CohortEngine.account``; F is
+still the constant q'):
 
 - C ``state_probabilities(age_band: str, lag_months: float) -> Mapping`` with
   keys "out", "reemployed", "inactive" (probabilities summing to one) for a
@@ -174,57 +176,145 @@ class HazardDynamics:
     """Adapter from item C's interface to within-year year states.
 
     Evaluates ``state_probabilities`` on a grid of ``steps_per_month`` points
-    a month. Within-year flows into re-employment and inactivity are the
-    increments of their probabilities (net flows; negative increments, which a
-    model with returns from inactivity could produce, are clipped and reported
-    by ``check``). An exit at a step is placed at the step midpoint
-    (trapezoid rule on the survival curve) and tent-binned onto RUN_GRID.
+    a month. Only the re-employment curve is differenced: re-employment is
+    absorbing in C, so its increments are the distribution of the time to the
+    first job at every lag, and are required to be non-negative (an error,
+    never a clip). P(inactive) can fall after about 12 months, as people
+    return to work or to unemployment (docs/dynamics/spells.md), so it is
+    never differenced. A job found at a step sits at the step midpoint
+    (trapezoid rule) and is tent-binned onto RUN_GRID with months without pay
+    equal to its time; everyone not re-employed by the end of the year has a
+    full year without pay and is split between "out" and "inactive" by the
+    end-of-year levels. Masses and months without pay are therefore exact.
+
+    JSA is paid in the lag-0 year only (26 weeks from the start of the claim):
+
+    - ``jsa="unemployed"`` (default): JSA only in months spent unemployed.
+      A job found at s carries min(s, 6) JSA months; the unemployed at year
+      end carry 6. Those inactive at year end carry the rest of the cohort's
+      expected JSA months, ``int_0^6 P(out) dm`` (expected unemployed months
+      in the first six, i.e. expected unemployed months capped at 6), as a
+      tent-binned mean on (0, 3, 6). Exact in aggregate if unemployment runs
+      from displacement to the exit; people re-employed through inactivity
+      keep min(s, 6) and the inactive absorb the difference
+      (docs/dynamics/engine.md). A negative remainder is clamped and
+      reported by ``check``.
+    - ``jsa="round4"``: every month without work up to 6 carries JSA,
+      including after an exit to inactivity (statesim and
+      ``spells_round4_rerun.py``'s ``with_jsa`` rows).
     """
 
     state_probabilities: StateProbabilities
     pay_factor: PayFactor = lambda lag_years: 1 - se.REEMPLOYMENT_PENALTY  # noqa: E731
     steps_per_month: int = 4
+    jsa: str = "unemployed"
+
+    def __post_init__(self):
+        if self.jsa not in ("unemployed", "round4"):
+            raise ValueError(f"jsa must be 'unemployed' or 'round4', got {self.jsa!r}")
 
     def _grid(self, band, lag):
         n = 12 * self.steps_per_month
         months = 12 * lag + np.arange(n + 1) / self.steps_per_month
-        tab = np.array([[float(self.state_probabilities(band, float(m))[k]) for k in ("out", "reemployed", "inactive")]
-                        for m in months])
+        keys = ("out", "reemployed", "inactive")
+        try:  # C accepts arrays of lags; scalar-only fakes fall back to a loop
+            res = self.state_probabilities(band, months)
+            tab = np.column_stack([np.broadcast_to(np.asarray(res[k], float), months.shape) for k in keys])
+        except (TypeError, ValueError):
+            tab = np.array([[float(self.state_probabilities(band, float(m))[k]) for k in keys] for m in months])
         if np.any(np.abs(tab.sum(axis=1) - 1) > 1e-9) or np.any(tab < -1e-12):
             raise ValueError(f"state_probabilities({band!r}, lag {lag}) must be non-negative and sum to one")
         return months - 12 * lag, tab
 
+    def _job_flows(self, band, lag):
+        x, tab = self._grid(band, lag)
+        d_re = np.diff(tab[:, 1])
+        if np.any(d_re < -1e-12):
+            raise ValueError(f"P(reemployed) falls at lag {lag} ({band!r}): re-employment must be absorbing")
+        return x, tab, np.maximum(d_re, 0.0)  # removes float noise below 1e-12 only
+
+    def _inactive_jsa(self, x, tab, d_re) -> tuple[float, float]:
+        """(mean JSA months of those inactive at the end of year 0, amount clamped)."""
+        in_end = tab[-1, 2]
+        if in_end <= 0:
+            return 0.0, 0.0
+        if self.jsa == "round4":
+            return float(JSA_MAX_MONTHS), 0.0
+        k = x <= JSA_MAX_MONTHS + 1e-12
+        expected = float(np.trapezoid(tab[k, 0], x[k]))  # E[unemployed months in the first 6]
+        mid = (x[:-1] + x[1:]) / 2
+        re_jsa = float((d_re * np.minimum(mid, JSA_MAX_MONTHS)).sum())
+        rest = expected - re_jsa - JSA_MAX_MONTHS * tab[-1, 0]
+        mean = rest / in_end
+        clamped = min(max(mean, 0.0), float(JSA_MAX_MONTHS))
+        return clamped, abs(mean - clamped) * in_end
+
     def check(self, band, lag) -> float:
-        """Total negative increment clipped (zero for absorbing exits)."""
-        _, tab = self._grid(band, lag)
-        return float(-np.minimum(np.diff(tab[:, 1:], axis=0), 0).sum())
+        """Total adjustment made: negative re-employment increments (an error
+        above 1e-12, so only float noise) plus any clamp of the inactive JSA
+        months. Zero for C's probabilities."""
+        x, tab = self._grid(band, lag)
+        noise = float(-np.minimum(np.diff(tab[:, 1]), 0).sum())
+        if lag > 0:
+            return noise
+        return noise + self._inactive_jsa(x, tab, np.maximum(np.diff(tab[:, 1]), 0.0))[1]
 
     def year_states(self, band, lag):
-        x, tab = self._grid(band, lag)
+        x, tab, d_re = self._job_flows(band, lag)
         pf = float(self.pay_factor(lag))
-        jsa_on = lag == 0
+        lag0 = lag == 0
+        jsa_full = JSA_MAX_MONTHS if lag0 else 0
         out: dict = {}
         _add(out, YearState(0, 0, "re", pf), tab[0, 1])
-        _add(out, YearState(12, 0, "inactive"), tab[0, 2])
-        flows = np.maximum(np.diff(tab[:, 1:], axis=0), 0)
         mid = (x[:-1] + x[1:]) / 2
-        for k, s in enumerate(mid):
-            d_re, d_in = flows[k]
-            if d_re:
+        for s, d in zip(mid, d_re):
+            if d:
                 for g, a in tent(s):
-                    st = (YearState(g, min(g, JSA_MAX_MONTHS) if jsa_on else 0, "re", pf) if g < 12
-                          else YearState(12, JSA_MAX_MONTHS if jsa_on else 0, "out"))
-                    _add(out, st, d_re * a)
-            if d_in:
-                for g, a in (tent(min(s, JSA_MAX_MONTHS), (0, 3, 6)) if jsa_on else [(0, 1.0)]):
-                    _add(out, YearState(12, g, "inactive"), d_in * a)
-        _add(out, YearState(12, JSA_MAX_MONTHS if jsa_on else 0, "out"), tab[-1, 0])
+                    st = (YearState(g, min(g, JSA_MAX_MONTHS) if lag0 else 0, "re", pf) if g < 12
+                          else YearState(12, jsa_full, "out"))
+                    _add(out, st, d * a)
+        _add(out, YearState(12, jsa_full, "out"), tab[-1, 0])
+        if lag0:
+            mean, _ = self._inactive_jsa(x, tab, d_re)
+            for g, a in tent(mean, (0, 3, 6)):
+                _add(out, YearState(12, g, "inactive"), tab[-1, 2] * a)
+        else:
+            _add(out, YearState(12, 0, "inactive"), tab[-1, 2])
         total = sum(out.values())
-        return {k: v / total for k, v in out.items()}
+        if abs(total - 1) > 1e-9:  # pragma: no cover - guarded by _grid
+            raise RuntimeError(f"year states sum to {total}")
+        return out
+
+    def months_in(self, band, lag, key: str = "out", m0: float = 0.0, m1: float = 12.0) -> float:
+        """Expected months in state ``key`` between months m0 and m1 of the lag year."""
+        x, tab = self._grid(band, lag)
+        j = ("out", "reemployed", "inactive").index(key)
+        k = (x >= m0 - 1e-12) & (x <= m1 + 1e-12)
+        return float(np.trapezoid(tab[k, j], x[k]))
 
     def unemployed_share(self, band, lag):
-        _, tab = self._grid(band, lag)
-        return float(((tab[:-1, 0] + tab[1:, 0]) / 2).mean())
+        return self.months_in(band, lag, "out") / 12
+
+    def inactive_share(self, band, lag):
+        return self.months_in(band, lag, "inactive") / 12
+
+
+def spells_state_probabilities(*, by_age: bool = False, **kw) -> StateProbabilities:
+    """Item C's ``spells.state_probabilities`` behind the engine's interface.
+
+    ``by_age=False`` uses C's all-ages band (the round-4 reading and the G3/G5
+    references); ``True`` maps the engine's UNEM01 labels onto C's bands
+    (16-17 and 18-24 pooled as 16-24 by C; 50-64 and 65+ as 50+). ``kw`` goes to
+    C unchanged (``inactive_share``, ``hazard_scale``, ``inactive_returns``,
+    ``never_return``, ``window``). C takes one band per call.
+    """
+    from uk_ai_study.dynamics import spells
+
+    to_c = {"50-64": "50+", "65+": "50+"}
+
+    def state_probabilities(band, lag_months):
+        return spells.state_probabilities(to_c.get(band, band) if by_age else "all", lag_months, **kw)
+    return state_probabilities
 
 
 def hazard_state_probabilities(hazards=(0.206, 0.192, 0.068), breaks=(6.0, 12.0)) -> StateProbabilities:
@@ -510,28 +600,96 @@ class CohortEngine:
 
     # ---- closed account
     def account(self, t: int, path, *, earnings, employer_ni, employer_pension, complementarity,
-                baseline_dividends: float, account: Account = statesim_account, params=None) -> dict:
+                baseline_dividends: float, closure: str = "round4", lam: float | None = None,
+                account: Account | None = None, params=None) -> dict:
         """Closed account for year t, computed ex ante from person arrays.
 
-        Labour cost saved: expected lost pay share x (pay + employer NI +
-        employer pension), summed over cohorts; survivor cost: uplift paid to
-        eligible employees not displaced by t, with employer NI at the margin
-        (statesim.results.closed_account conventions). The dividend factor is
-        1 + UK-household payout / baseline dividends and can fall below one if
-        the account's profit is negative (item E defines that rule).
+        Notation (docs/dynamics/GATES.md, "Alternative closures"): L_i = pay +
+        employer NI + employer pension of eligible (private) employees, P_i(t)
+        = ``displaced_by(t)``, B_t = sum w (1 - P_i(t)) (theta_i / theta_bar) e_i
+        x 1.15 and u_t = ``path.survivor_uplift(t)``.
+
+        - ``"round4"``: saved S_t = sum w (expected lost pay share in year t) L_i,
+          summed over cohorts; survivor cost U_t = u_t B_t
+          (statesim.results.closed_account conventions).
+        - ``"a"``: saved S_t^a = sum w P_i(t) L_i (cumulative displaced pay,
+          lost-pay share 1 at every lag); U_t unchanged.
+        - ``"b"``: S_t as round 4; the uplift rate is cut to
+          u_t^b = min(u_t, lam S_t / B_t), so U_t^b = min(U_t, lam S_t) and
+          profit >= (1 - lam) S_t. ``lam`` is U/S of the single-cohort 7% path at
+          t = 0 (``closure_lambda``).
+
+        ``account`` splits (saved, survivor cost) into lines; default item E's
+        ``closure.account`` (reference parameters reproduce round 4). The
+        dividend factor is 1 + UK-household payout / baseline dividends and
+        falls below one if profit is negative. ``survivor_uplift_rate`` is the
+        rate the simulations must pay survivors (u_t, or u_t^b under "b").
         """
+        if account is None:
+            from uk_ai_study.dynamics.closure import account
         w, el = self.pp.weight, np.asarray(self.pp.eligible, bool)
         e = np.asarray(earnings, float)
-        lost = self.lost_pay_share(t)
-        saved = float((w * lost * (e + np.asarray(employer_ni, float) + np.asarray(employer_pension, float)))[el].sum())
+        cost = e + np.asarray(employer_ni, float) + np.asarray(employer_pension, float)
+        p_t = self.displaced_by(t)
+        s4 = float((w * self.lost_pay_share(t) * cost)[el].sum())
+        s_a = float((w * p_t * cost)[el].sum())
         th = np.asarray(complementarity, float)
         th_bar = float((th * w)[el].sum() / w[el].sum())
-        upl = path.survivor_uplift(t) * th / th_bar * e
-        paid = float((w * (1 - self.displaced_by(t)) * upl * (1 + se.EMPLOYER_NI_MARGINAL))[el].sum())
-        acc = dict(account(saved, paid, params))
-        acc.update(labour_cost_saved=saved, survivor_uplift_paid=paid, baseline_dividends=baseline_dividends,
+        base = float((w * (1 - p_t) * th / th_bar * e * (1 + se.EMPLOYER_NI_MARGINAL))[el].sum())
+        rate = path.survivor_uplift(t)
+        paid = rate * base
+        if closure == "round4":
+            saved = s4
+        elif closure == "a":
+            saved = s_a
+        elif closure == "b":
+            if lam is None or not 0 <= lam < 1:
+                raise ValueError("closure 'b' needs lam in [0, 1)")
+            saved = s4
+            if paid > lam * s4:
+                paid = lam * s4
+                rate = paid / base
+        else:
+            raise ValueError(f"unknown closure {closure!r}")
+        acc = dict(account(float(saved), float(paid), params))
+        acc.pop("params", None)
+        acc.update(closure=closure, lam=lam, labour_cost_saved=saved, survivor_uplift_paid=paid,
+                   survivor_uplift_rate=rate, survivor_uplift_rate_round4=path.survivor_uplift(t),
+                   lost_pay_saved_round4=s4, cumulative_pay_displaced=s_a, uplift_base=base,
+                   baseline_dividends=baseline_dividends,
                    dividend_factor=1 + acc["uk_household_payout"] / baseline_dividends)
         return acc
+
+    def stock(self, t: int, key: str = "out", m0: float = 0.0, m1: float = 12.0, lags=None) -> float:
+        """Expected weighted number of displaced people in state ``key``,
+        averaged over year t, counting months m0..m1 of cohorts at ``lags``
+        (default all). Needs dynamics with ``months_in`` (HazardDynamics)."""
+        tot = 0.0
+        for c in range(t + 1):
+            if lags is not None and t - c not in lags:
+                continue
+            for band in np.unique(self.band):
+                sel = self.band == band
+                tot += float((self.pp.weight * self.cohorts[c])[sel].sum()) \
+                    * self.dynamics.months_in(band, t - c, key, m0, m1) / 12
+        return tot
+
+    def unemployed_by_duration(self, t: int) -> dict:
+        """Year-t average unemployed stock by elapsed duration (cohorts displaced
+        at the start of their year): <6 and 6-12 months from lag 0, 12-24 from
+        lag 1, 24+ from older lags (gate G3)."""
+        out = {"lt6": self.stock(t, "out", 0, 6, lags={0}), "m6_12": self.stock(t, "out", 6, 12, lags={0}),
+               "m12_24": self.stock(t, "out", lags={1}), "gt24": self.stock(t, "out", lags=set(range(2, t + 1)))}
+        tot = sum(out.values())
+        return {**out, "shares": {k: v / tot if tot else 0.0 for k, v in out.items()}}
+
+
+def closure_lambda(eng: "CohortEngine", path, **arrays) -> float:
+    """lam = U / S of a single-cohort engine at t = 0 under the round-4 account
+    (closure (b), GATES.md). ``eng`` must hold the single 7% cohort with the
+    dynamics in use; ``arrays`` are those of ``CohortEngine.account``."""
+    acc = eng.account(0, path, closure="round4", **arrays)
+    return acc["survivor_uplift_paid"] / acc["labour_cost_saved"]
 
 
 # ------------------------------------------------------------------ outcomes
