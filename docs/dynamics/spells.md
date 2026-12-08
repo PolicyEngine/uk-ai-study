@@ -239,3 +239,19 @@ now made: the extractor reproduces the committed CSV header, unsourced claims ar
 unverified, and the Paper A flag wording is narrowed. Its non-blocking test and extraction suggestions
 were also taken up: per-band steady-state tests, absorbing closed form, re-entry, the implied 16-17 check,
 a hand-built job-loser panel, and labels checked in full.
+
+## Round-4 central case rescored with exits to inactivity
+
+`analysis/dynamics/spells_round4_rerun.py` recomputes round 4's year-one spell weights (run points 0/3/6/9/12 months) from `state_probabilities`, treating P(re-employed) as the distribution of time to the first job, and rescores the saved round-4 state arrays (`central_f100`/`central_f115`, exposure rule, q' = 0.75, closed account) through `statesim.results.evaluate`. No new simulation. Run 2026-12-08; output `dynamics_results/spells_round4/rerun.json`.
+
+| Case | Inactive share of exits | Lost pay share | Cost £bn | Poverty BHC pp | Poverty AHC pp | Gini pp |
+|---|---|---|---|---|---|---|
+| Round 4 as published | 0 | 0.436 | 2.94 | 0.52 | 0.46 | 0.18 |
+| Refit, no inactivity (check) | 0 | 0.436 | 2.95 | 0.52 | 0.46 | 0.18 |
+| Default split | 0.253 | 0.561 | 3.62 | 0.91 | 0.91 | 0.37 |
+| Raw X02 share | 0.412 | 0.641 | 4.04 | 1.16 | 1.20 | 0.48 |
+
+- The refit with no inactivity reproduces round 4's spell weights to within 0.0003 and its results to £0.005bn.
+- Cost rises by about a quarter to two fifths; the poverty and Gini rises roughly double, because the extra months without work fall on displaced households near the poverty line.
+- The saved runs pay JSA for the first min(s, 6) months of a spell, which people moving to inactivity would not get. Without any JSA the cost is £0.07-0.08bn lower and poverty 0.01-0.02 points higher in every row, so the approximation does not drive the result.
+- Not yet tested: the 2008-10 backcast gate (it uses random-draw uniform displacement outside statesim) and age-specific spells.
