@@ -13,7 +13,7 @@ Each £1 saved goes to exactly one of seven lines, and the lines sum to the savi
 |---|---|---|
 | Survivor uplift | `S` (input) | Surviving workers (already in the household simulation) |
 | Price pass-through | `pi * N` | Buyers, through lower prices (not distributed here) |
-| Non-profit leakage | `(1 - phi)(1 - pi) N` | Replacement inputs (AI services, capital costs) or profit not taxed in the UK |
+| Non-profit leakage | `(1 - phi)(1 - pi) N` | Replacement inputs (AI services, capital costs) and any other cost that keeps the saving out of reported profit |
 | Corporation tax | `t P` | Exchequer |
 | Retained profit | `(1 - payout)(1 - t) P` | Companies (accrues to owners as unrealised value, not distributed here) |
 | UK-household dividends | `s * payout * (1 - t) P` | UK households, as taxable dividends |
@@ -31,18 +31,27 @@ Public-sector employers are excluded because their saving cannot become company 
 
 **Not included.** No reinvestment-to-wage-growth channel, no capital accumulation, no price-level effect on
 real incomes, no loss-relief timing, no profit shifting. Those are general-equilibrium questions for OG-UK
-(Paper B, #13). If survivors cost more than the saving, `N < 0` and every profit-side line turns negative in
-proportion.
+(Paper B, #13).
+
+**Negative net saving.** If survivors cost more than the saving, `N < 0` and every line except the survivor
+uplift turns negative in proportion: price pass-through becomes a price rise, leakage and profit turn
+negative, corporation tax falls (no loss-relief timing) and `dividend_factor` drops below 1. The lines still
+sum to the saving, and the result carries `net_saving_negative = True`; the engine decides how to treat it.
+
+**Caller contract.** Inputs are finite non-negative scalars. The engine (item B) must pass private-employer
+amounts only: round-4 `opencap` runs use `universe: all` and must not be fed in unfiltered.
 
 ## Parameters and sources
 
 Provenance tags as in `PLAN.md`: [repo], [web] (checked on the source page in this session), [choice].
+Symbols map to `ClosureParams` fields: `t` = `ct_rate`, `s` = `uk_share`, `omega` = `wage_shift`; `payout`,
+`phi` and `pi` keep their names.
 
 | Parameter | Default | Range | Source and status |
 |---|---|---|---|
 | Corporation tax `t` | 0.25 | none | UK main rate from 1 April 2023 [repo, round 4]. Static: no allowances, small-profits rate or marginal relief. |
 | Payout | 0.5 | 0.36-0.82 | **[choice, round 4]**. Range: constructed average payout, ONS sector accounts (below). |
-| UK-household share `s` | 0.5 | 0.1-0.5 | **[choice, round 4], unverified as a point value.** Floor: ONS quoted shares, individuals 11.6 per cent (below). |
+| UK-household share `s` | 0.5 | 0.1-0.5 | **[choice, round 4], unverified as a point value.** ONS direct household holdings of quoted shares: 11.6 per cent; lower end set at 0.1 (below). |
 | Profit share `phi` | 1 | 0.5-1 | [choice]. 1 is the round-4 corner: zero cost of the replacing inputs. 0.5 has no source. |
 | Price pass-through `pi` | 0 | 0, 0.5, 1 | Corners 0 and 1; 0.5 is a labelled midpoint [choice]. Harasztosi and Lindner (2019) as analogy only (below). |
 | Wage shifting `omega` (memo) | 0 | 0-0.49 | Arulampalam, Devereux and Maffini (2012), memo only (below). |
@@ -76,15 +85,18 @@ What this does and does not support:
 
 - **0.5 cannot be a quoted-share figure.** Rest of the world holds 58.8 per cent, so all UK sectors together
   hold 41.2 per cent of quoted shares, and households hold far less directly.
-- **11.6 per cent is a floor**, so the range starts at 0.1. UK households also hold quoted shares through
-  unit and investment trusts, but those returns are taxed differently or sheltered (ISAs).
+- **11.6 per cent is direct household holdings of quoted shares, not a floor on `s`.** `s` counts taxable
+  dividends, and ONS "Individuals" likely includes ISA and nominee holdings whose dividends are untaxed. It
+  anchors the lower end of the range, set at 0.1. Households also hold quoted shares through unit and
+  investment trusts.
 - **The case for 0.5 rests on unquoted owner-managed companies**, where household ownership is near
   complete and dividends are a large part of owners' pay. This is unverified as a share of the profit that
   AI displacement would raise; it is a round-4 choice.
-- **Consistency check, not a source.** Baseline household dividends in the model are £95.9bn (round-4 JSON),
-  against private non-financial corporations' dividends paid of £189-230bn in 2023-2025 (ONS series RVFT),
-  a ratio of 0.42-0.51. The numerator includes dividends from financial and overseas companies and the
-  denominator is gross of intra-sector payments, so it is rough.
+- **No aggregate check pins `s`.** Baseline household dividends in the model are £95.9bn (round-4 JSON).
+  Against gross PNFC dividends paid (£189-230bn in 2023-2025, RVFT) the ratio is 0.42-0.51, but that base
+  is the one the payout section calls unusable. On the net basis below, 2025 distributable payout is about
+  0.44 x (265.5 - 84.2) = £80bn, below household dividends, so the ratio exceeds 1 (household dividends also
+  come from financial, overseas and owner-managed companies). The comparison is uninformative either way.
 - Because 0.5 sits at the top of its range, the `s` sensitivity is one-sided: run 0.1 and 0.3.
 
 ### Payout ratio
@@ -102,7 +114,8 @@ Blue Book (release 30 October 2026), so the vintages differ.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Payout | 0.73 | 0.64 | 0.73 | 0.77 | 0.42 | 0.63 | 0.82 | 0.51 | 0.36 | 0.47 | 0.44 |
 
-Range 0.36-0.82, mean 0.59, median 0.63. Caveats:
+Range 0.36-0.82, mean 0.59, median 0.63. The series and the calculation are in `closure.py`
+(`PNFC_SERIES`, `constructed_payout`), and a test recomputes the range that sets the case bounds. Caveats:
 
 - The gross version (dividends paid over post-tax operating surplus) is 0.96-1.20 in every year, because
   dividends are also paid out of dividends and interest received. It is not a usable payout ratio.
@@ -110,6 +123,7 @@ Range 0.36-0.82, mean 0.59, median 0.63. Caveats:
   property income received and paid (interest). It is a rough average, not a measured ratio.
 - An average payout is not the marginal payout of a profit windfall. Under dividend smoothing the marginal
   payout is plausibly lower, which is the defence of keeping 0.5, below the constructed mean and median.
+  But 0.5 sits at the top of the 2022-2025 values (0.36-0.51), so recent years point lower.
 - Retained profit accrues to the same owners as unrealised value; the static closure does not distribute it.
 
 ### Price pass-through `pi`
@@ -167,7 +181,8 @@ round-4 rule is consistent with the line's definition. Two caveats:
 
 All at `t = 0.25` and round-4 inputs at 7 per cent displacement (labour cost saved £53.43bn, survivor uplift
 £28.95bn, net saving £24.47bn). £bn, with per £100 of labour cost saved in brackets. Lower and upper are
-**bounds** that compound extremes, not scenarios. The middle case is called **reference (round 4)**, not
+**bounds on UK-household dividends** that compound extremes, not scenarios (the upper bound leaves
+corporation tax unchanged). The middle case is called **reference (round 4)**, not
 central: it sits at the corner for `phi` and `pi` and at the top of the `s` range, so it leans towards high
 profit.
 
@@ -201,10 +216,15 @@ show the lower bound beside the reference.
   payout raises baseline household dividends by 4.8 per cent. None is implausible for a 7 per cent
   displacement of employees.
 - **Wage-shifting memo** leaves every line unchanged (tested).
+- **Doc tables are tested.** Every figure in the two case tables is pinned in `test_cases_match_doc_table`.
+- **Note for item B.** Round 4 interpolates household outcomes between dividend factors 1.00 and 1.15. The
+  upper bound gives 1.079 at 7 per cent; higher displacement could push the factor above 1.15, which would be
+  extrapolation and needs a gate.
 
 ## Unverified or choices
 
-- `s = 0.5` as a point value (only the 0.116 floor is sourced).
+- `s = 0.5` as a point value (only direct household holdings of quoted shares, 0.116, are sourced, and they
+  do not bound taxable dividends).
 - Payout 0.5 (the 0.36-0.82 range is a constructed average, not a published ratio).
 - `phi` below 1, including 0.5 in the lower bound.
 - `pi = 0.5` midpoint.

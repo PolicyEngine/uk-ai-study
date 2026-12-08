@@ -30,12 +30,17 @@ Input definition. In round 4 ``labour_cost_saved`` is the expected first-year
 labour cost saved by *private* employers only, and it includes pay, employer NI
 and employer pension contributions (``statesim/results.py``), not wages plus NI
 alone. ``survivor_cost`` is the survivor uplift those employers pay, with
-employer NI. Both in £ (any unit, as long as they share it).
+employer NI. Both are finite non-negative scalars in £ (any unit, as long as
+they share it). The caller must pass private-employer amounts only: public
+employers' savings cannot become company profit (round-4 ``opencap`` runs use
+``universe: all`` and must not be fed in unfiltered).
 
 Sources and ranges for every parameter: ``docs/dynamics/closure.md``.
 """
 from __future__ import annotations
 
+import math
+import numbers
 from dataclasses import asdict, dataclass, replace
 
 #: Line order of the account; these lines sum to ``labour_cost_saved``.
@@ -58,7 +63,8 @@ class ClosureParams:
     payout: share of post-tax profit paid out [choice, round 4]; constructed
         ONS average range 0.36-0.82.
     uk_share: share ``s`` of the payout reaching UK households as taxable
-        dividends [choice, round 4]; range 0.1-0.5 (ONS quoted-share floor 0.116).
+        dividends [choice, round 4]; range 0.1-0.5. ONS direct household
+        holdings of quoted shares are 11.6%; the lower end is set at 0.1.
     phi: share of the post-pass-through net saving that becomes taxable profit.
     pi: price pass-through share of the net saving; corners 0 and 1.
     wage_shift: share of corporation tax borne by workers (memo only).
@@ -81,8 +87,32 @@ class ClosureParams:
         return replace(self, **kwargs)
 
 
+#: ONS sector accounts, private non-financial corporations, £m, current prices
+#: (fetched from the ONS time-series API, December 2026). RVFT dividends paid
+#: (D.421 use), ROAZ distributed income received (D.42 resource), RPLA taxes on
+#: income (D.51) -- UKEA, seasonally adjusted, release 30 Sep 2026; FACU net
+#: operating surplus (B.2n), Blue Book, release 30 Oct 2026.
+PNFC_SERIES = {
+    "year": (2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025),
+    "RVFT": (178870, 160057, 173699, 199662, 198793, 170313, 210223, 198752, 207098, 229921, 188835),
+    "ROAZ": (52664, 54665, 48733, 66634, 121355, 63795, 67237, 99140, 128486, 137082, 109450),
+    "FACU": (211431, 205525, 215274, 219156, 227304, 213504, 230574, 263970, 292118, 275868, 265498),
+    "RPLA": (38164, 41746, 43787, 45536, 42874, 43396, 55393, 68572, 75413, 79929, 84187),
+}
+
+
+def constructed_payout(series: dict = PNFC_SERIES) -> dict:
+    """Constructed average payout by year: (RVFT - ROAZ) / (FACU - RPLA).
+
+    An author's construction, not a published ratio (docs/dynamics/closure.md).
+    """
+    return {y: (pd - rc) / (nos - tx) for y, pd, rc, nos, tx in
+            zip(series["year"], series["RVFT"], series["ROAZ"], series["FACU"], series["RPLA"])}
+
+
 #: Named parameter sets (docs/dynamics/closure.md, "Cases"). Lower and upper
-#: are bounds that compound extremes, not scenarios. Price pass-through is a
+#: are bounds on UK-household dividends that compound extremes, not scenarios;
+#: payout bounds are the min and max of ``constructed_payout()``, rounded. Price pass-through is a
 #: separate axis, applied to the reference case.
 CASES = {
     "lower_bound": ClosureParams(phi=0.5, payout=0.36, uk_share=0.1),
@@ -99,16 +129,21 @@ def account(labour_cost_saved: float, survivor_cost: float,
 
     Returns a dict with the seven ``LINES`` (same unit as the inputs), their
     shares of ``labour_cost_saved`` per £100 under ``"per_100"``, the round-4
-    keys ``profit``, ``corporation_tax`` and ``uk_household_payout``, and the
-    memo ``memo_wage_shifting``.
+    keys ``profit``, ``corporation_tax`` and ``uk_household_payout`` (equal to
+    ``uk_household_dividends``), the memo ``memo_wage_shifting`` and the flag
+    ``net_saving_negative``.
 
-    If survivors cost more than the saving, the net saving is negative and
-    every profit-side line turns negative proportionally (a loss reduces tax
-    in this static account; no loss-relief timing is modelled).
+    Inputs are finite non-negative scalars. If survivors cost more than the
+    saving, the net saving is negative and every line except the survivor
+    uplift turns negative in proportion: price pass-through becomes a price
+    rise, leakage and profit turn negative, corporation tax falls (no
+    loss-relief timing), and ``dividend_factor`` drops below 1. The lines still
+    sum to the saving; the caller decides how to treat that case.
     """
     p = params or ClosureParams()
-    if labour_cost_saved < 0 or survivor_cost < 0:
-        raise ValueError("labour_cost_saved and survivor_cost must be non-negative")
+    for name, value in (("labour_cost_saved", labour_cost_saved), ("survivor_cost", survivor_cost)):
+        if not isinstance(value, numbers.Real) or not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be a finite non-negative scalar, got {value!r}")
     net = labour_cost_saved - survivor_cost
     price = p.pi * net
     leakage = (1.0 - p.phi) * (1.0 - p.pi) * net
@@ -126,8 +161,9 @@ def account(labour_cost_saved: float, survivor_cost: float,
         "uk_household_dividends": uk,
         "overseas_and_institutional": paid_out - uk,
     }
+    # per_100 is undefined when nothing is saved; NaN rather than a silent zero
     per_100 = ({k: 100.0 * v / labour_cost_saved for k, v in lines.items()}
-               if labour_cost_saved > 0 else {k: 0.0 for k in lines})
+               if labour_cost_saved > 0 else {k: math.nan for k in lines})
     return {
         **lines,
         "per_100": per_100,
@@ -136,6 +172,7 @@ def account(labour_cost_saved: float, survivor_cost: float,
         "profit": profit,
         "uk_household_payout": uk,
         "memo_wage_shifting": p.wage_shift * tax,
+        "net_saving_negative": net < 0,
         "params": asdict(p),
     }
 
