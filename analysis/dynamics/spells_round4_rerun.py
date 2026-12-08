@@ -12,8 +12,10 @@ weights, and rescores the saved round-4 state arrays through
 
 Approximation: the saved runs pay new-style JSA for the first min(s, 6) months
 of a spell of s months. People who move to inactivity would not get JSA, so
-the JSA rows slightly overstate benefits; the ``no_jsa`` rows bound it from
-the other side.
+the ``with_jsa`` rows overstate benefits. The ``zero_jsa`` rows bound it from
+the other side: the monthly benefit mix with no JSA months,
+(s/12) * b_out + ((12 - s)/12) * b_re (Fable 5.2 review). The script stops if
+a dividend factor falls outside the saved runs' [1.00, 1.15] range (gate G6).
 
     python analysis/dynamics/spells_round4_rerun.py
 
@@ -70,8 +72,14 @@ def main() -> None:  # pragma: no cover - needs the saved round-4 state arrays
     for name, w in cases.items():
         sw = {str(k): float(v) for k, v in w.items()}
         row = {"spell_weights": sw, "lost_pay_share": engine.lost_pay_share({int(k): v for k, v in sw.items()})}
-        for label, mix in (("with_jsa", True), ("no_jsa", False)):
-            e = sr.evaluate(f100, f115, "exposure", sw, q) if mix else _evaluate_no_jsa(sr, f100, f115, sw, q)
+        acc = sr.closed_account(f100, sr.rule_probabilities(f100, "exposure"), sw, f100.cfg["penalty"])
+        lo, hi = f100.cfg["dividend_factor"], f115.cfg["dividend_factor"]
+        if not lo <= acc["dividend_factor"] <= hi:
+            raise SystemExit(f"{name}: dividend factor {acc['dividend_factor']:.4f} outside [{lo}, {hi}]")
+        row["closed_account_bn"] = {k: acc[k] / 1e9 for k in ("profit", "corporation_tax", "uk_household_payout")}
+        row["dividend_factor"] = acc["dividend_factor"]
+        for label in ("with_jsa", "zero_jsa"):
+            e = sr.evaluate(f100, f115, "exposure", sw, q) if label == "with_jsa" else _evaluate_zero_jsa(sr, engine, f100, f115, sw, q)
             row[label] = {k: e[k] for k in ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp")}
         out["cases"][name] = row
         print(name, round(row["lost_pay_share"], 4), row["with_jsa"], flush=True)
@@ -80,15 +88,19 @@ def main() -> None:  # pragma: no cover - needs the saved round-4 state arrays
     print("wrote", OUT / "rerun.json")
 
 
-def _evaluate_no_jsa(sr, f100, f115, sw, q):  # pragma: no cover
-    """``statesim.results.evaluate`` with the JSA benefit mix switched off."""
-    p = sr.rule_probabilities(f100, "exposure")
-    acc = sr.closed_account(f100, p, sw, f100.cfg["penalty"])
-    fa, fb = f100.cfg["dividend_factor"], f115.cfg["dividend_factor"]
-    alpha = (acc["dividend_factor"] - fa) / (fb - fa)
-    res = sr.summarise(f100, sr.combos(f100, p, sw, q, mix=False, other=f115, alpha=alpha))
-    res["cost_bn"] -= acc["corporation_tax"] / 1e9
-    return res
+def _evaluate_zero_jsa(sr, engine, f100, f115, sw, q):  # pragma: no cover
+    """``statesim.results.evaluate`` with the monthly benefit mix paying no JSA months."""
+    original = engine.benefit_mix
+    engine.benefit_mix = zero_jsa_mix
+    try:
+        return sr.evaluate(f100, f115, "exposure", sw, q)
+    finally:
+        engine.benefit_mix = original
+
+
+def zero_jsa_mix(s, b_out_jsa, b_out, b_re):
+    """Monthly UC assessment for a spell of s months with no JSA months."""
+    return (s / 12) * b_out + ((12 - s) / 12) * b_re
 
 
 if __name__ == "__main__":

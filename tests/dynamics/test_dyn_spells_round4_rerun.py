@@ -29,3 +29,9 @@ def test_inactivity_moves_mass_to_full_year():
     w0, wd, wr = (rr.run_point_weights(s) for s in (0.0, None, 0.412))
     assert w0[12] < wd[12] < wr[12]
     assert engine.lost_pay_share(w0) < engine.lost_pay_share(wd) < engine.lost_pay_share(wr)
+
+
+def test_zero_jsa_mix_pays_no_jsa_months():
+    assert rr.zero_jsa_mix(6, 999.0, 10.0, 20.0) == pytest.approx(0.5 * 10 + 0.5 * 20)
+    assert rr.zero_jsa_mix(0, 999.0, 10.0, 20.0) == pytest.approx(20.0)
+    assert rr.zero_jsa_mix(12, 999.0, 10.0, 20.0) == pytest.approx(10.0)

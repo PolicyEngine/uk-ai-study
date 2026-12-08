@@ -242,16 +242,19 @@ a hand-built job-loser panel, and labels checked in full.
 
 ## Round-4 central case rescored with exits to inactivity
 
-`analysis/dynamics/spells_round4_rerun.py` recomputes round 4's year-one spell weights (run points 0/3/6/9/12 months) from `state_probabilities`, treating P(re-employed) as the distribution of time to the first job, and rescores the saved round-4 state arrays (`central_f100`/`central_f115`, exposure rule, q' = 0.75, closed account) through `statesim.results.evaluate`. No new simulation. Run 2026-12-08; output `dynamics_results/spells_round4/rerun.json`.
+`analysis/dynamics/spells_round4_rerun.py` recomputes round 4's year-one spell weights (run points 0/3/6/9/12 months) from `state_probabilities`, treating P(re-employed) as the distribution of time to the first job, and rescores the saved round-4 state arrays (`central_f100`/`central_f115`, exposure rule, q' = 0.75, closed account) through `statesim.results.evaluate`. No new simulation. Run 2026-12-08, revised after the Fable 5.2 review; output `dynamics_results/spells_round4/rerun.json`.
 
-| Case | Inactive share of exits | Lost pay share | Cost £bn | Poverty BHC pp | Poverty AHC pp | Gini pp |
-|---|---|---|---|---|---|---|
-| Round 4 as published | 0 | 0.436 | 2.94 | 0.52 | 0.46 | 0.18 |
-| Refit, no inactivity (check) | 0 | 0.436 | 2.95 | 0.52 | 0.46 | 0.18 |
-| Default split | 0.253 | 0.561 | 3.62 | 0.91 | 0.91 | 0.37 |
-| Raw X02 share | 0.412 | 0.641 | 4.04 | 1.16 | 1.20 | 0.48 |
+| Case | Inactive share | Lost pay | Cost £bn, JSA as round 4 | Cost £bn, zero JSA | Poverty BHC pp (round-4 JSA / zero JSA) | Gini pp | Corporation tax £bn | Dividend factor |
+|---|---|---|---|---|---|---|---|---|
+| Round 4 as published | 0 | 0.436 | 2.94 | 1.15 | 0.52 / 0.60 | 0.18 / 0.22 | 6.12 | 1.048 |
+| Refit, no inactivity (check) | 0 | 0.436 | 2.95 | 1.15 | 0.52 / 0.60 | 0.18 / 0.22 | 6.13 | 1.048 |
+| Default split | 0.253 | 0.561 | 3.62 | 1.50 | 0.91 / 1.01 | 0.37 / 0.42 | 9.97 | 1.078 |
+| Raw X02 share | 0.412 | 0.641 | 4.04 | 1.72 | 1.16 / 1.29 | 0.48 / 0.55 | 12.41 | 1.097 |
 
 - The refit with no inactivity reproduces round 4's spell weights to within 0.0003 and its results to £0.005bn.
-- Cost rises by about a quarter to two fifths; the poverty and Gini rises roughly double, because the extra months without work fall on displaced households near the poverty line.
-- The saved runs pay JSA for the first min(s, 6) months of a spell, which people moving to inactivity would not get. Without any JSA the cost is £0.07-0.08bn lower and poverty 0.01-0.02 points higher in every row, so the approximation does not drive the result.
-- Not yet tested: the 2008-10 backcast gate (it uses random-draw uniform displacement outside statesim) and age-specific spells.
+- **Poverty and Gini are robust:** the BHC poverty rise goes from about 0.5 to 0.9-1.0 points (default) and 1.2-1.3 (raw X02) whichever JSA treatment is used. The doubling is the reweighting of round 4's own runs toward its 12-month stress row (+2.35pt BHC, +1.04pt Gini at full weight).
+- **Cost is not pinned down:** "JSA as round 4" pays new-style JSA for the first min(s, 6) months, which people moving to inactivity would not get; "zero JSA" pays none at all, a lower bound. JSA alone moves the cost by about £1.8-2.3bn, larger than the inactivity effect itself (+£0.7-1.1bn on round 4's JSA treatment, +£0.35-0.57bn with zero JSA). The right row pays JSA only for months spent unemployed; that needs the engine with item C wired (`HazardDynamics`), not this rescoring.
+- The cost is net of corporation tax, which rises with the lost pay share under round 4's fixed-output closed account (£6.1bn to £10.0bn and £12.4bn); the household-side cost rises far more than the net figure.
+- The inactive share comes from all unemployed people (X02), not displaced employees, so it is probably an upper range; Upward and Wright's first-year pay loss including zeros (about 0.37-0.38) sits closest to round 4's 0.436.
+- Not yet tested: the 2008-10 backcast gate (G4), which may move the wrong way with longer spells, and age-specific spells.
+- Suggested reading for Paper A: a labelled sensitivity range on poverty, not a new central case; whether Paper A changes is the author's decision.

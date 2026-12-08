@@ -10,17 +10,23 @@
         "12": 0.124156
       },
       "lost_pay_share": 0.4359231,
+      "closed_account_bn": {
+        "profit": 24.473237948265012,
+        "corporation_tax": 6.118309487066253,
+        "uk_household_payout": 4.588732115299689
+      },
+      "dividend_factor": 1.0478610890043243,
       "with_jsa": {
         "cost_bn": 2.9439656727792327,
         "pov_bhc_pp": 0.5242711491337435,
         "pov_ahc_pp": 0.4605875882469566,
         "gini_change_pp": 0.18371688838842992
       },
-      "no_jsa": {
-        "cost_bn": 2.87853208539929,
-        "pov_bhc_pp": 0.5326366680010608,
-        "pov_ahc_pp": 0.47185248591868645,
-        "gini_change_pp": 0.18605432237217556
+      "zero_jsa": {
+        "cost_bn": 1.1465378014046106,
+        "pov_bhc_pp": 0.5988026125501854,
+        "pov_ahc_pp": 0.5593797923470253,
+        "gini_change_pp": 0.21637990020729747
       }
     },
     "inactive_0_refit": {
@@ -32,17 +38,23 @@
         "12": 0.12414208885430413
       },
       "lost_pay_share": 0.4362101995777017,
+      "closed_account_bn": {
+        "profit": 24.508424010965694,
+        "corporation_tax": 6.1271060027414235,
+        "uk_household_payout": 4.595329502056067
+      },
+      "dividend_factor": 1.0479299006295857,
       "with_jsa": {
         "cost_bn": 2.948965217262317,
         "pov_bhc_pp": 0.5247163255429268,
         "pov_ahc_pp": 0.461259969867772,
         "gini_change_pp": 0.18384757699630994
       },
-      "no_jsa": {
-        "cost_bn": 2.883378404316562,
-        "pov_bhc_pp": 0.5331021764149327,
-        "pov_ahc_pp": 0.4725436385364357,
-        "gini_change_pp": 0.1861892274597321
+      "zero_jsa": {
+        "cost_bn": 1.1499989728568965,
+        "pov_bhc_pp": 0.5993281702111712,
+        "pov_ahc_pp": 0.5601403615191763,
+        "gini_change_pp": 0.21654514801194846
       }
     },
     "inactive_default": {
@@ -54,17 +66,23 @@
         "12": 0.3043744643430445
       },
       "lost_pay_share": 0.5614768438830952,
+      "closed_account_bn": {
+        "profit": 39.86072803076543,
+        "corporation_tax": 9.965182007691357,
+        "uk_household_payout": 7.473886505768517
+      },
+      "dividend_factor": 1.0779536347454537,
       "with_jsa": {
         "cost_bn": 3.62191038410727,
         "pov_bhc_pp": 0.9066183720493668,
         "pov_ahc_pp": 0.9106381745768292,
         "gini_change_pp": 0.3662955343653018
       },
-      "no_jsa": {
-        "cost_bn": 3.5456453406572894,
-        "pov_bhc_pp": 0.91776026169507,
-        "pov_ahc_pp": 0.9240175390727348,
-        "gini_change_pp": 0.36932452987008535
+      "zero_jsa": {
+        "cost_bn": 1.503895683970084,
+        "pov_bhc_pp": 1.0140406418187446,
+        "pov_ahc_pp": 1.0440180019962328,
+        "gini_change_pp": 0.4182502623600204
       }
     },
     "inactive_raw_x02": {
@@ -76,17 +94,23 @@
         "12": 0.4205014156634339
       },
       "lost_pay_share": 0.6411288178128796,
+      "closed_account_bn": {
+        "profit": 49.62263493206305,
+        "corporation_tax": 12.405658733015763,
+        "uk_household_payout": 9.304244049761822
+      },
+      "dividend_factor": 1.0970445084599414,
       "with_jsa": {
         "cost_bn": 4.039866315391951,
         "pov_bhc_pp": 1.1618357512344102,
         "pov_ahc_pp": 1.2028805864101935,
         "gini_change_pp": 0.4825637460243448
       },
-      "no_jsa": {
-        "cost_bn": 3.957426918736548,
-        "pov_bhc_pp": 1.174402573188601,
-        "pov_ahc_pp": 1.2174856022928744,
-        "gini_change_pp": 0.4860106830801958
+      "zero_jsa": {
+        "cost_bn": 1.7212896430029314,
+        "pov_bhc_pp": 1.290308841860033,
+        "pov_ahc_pp": 1.362394090435937,
+        "gini_change_pp": 0.5467323241615363
       }
     }
   }
