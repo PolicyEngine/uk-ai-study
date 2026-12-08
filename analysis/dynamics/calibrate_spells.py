@@ -55,7 +55,7 @@ UNEM01_BANDS = {
     "25-49": ("25-49", ("YBYH", "YBYK", "YBYN", "YBYT")),
     "50+": ("50 and over", ("YBYW", "YBYZ", "YBZC", "YBZI")),
 }
-DURATION_LABELS = ("Up to 6 months", "Over 6 and up to 12", "All over", "All over")
+DURATION_LABELS = ("Up to 6 months", "Over 6 and up to 12", "All over 12 months", "All over 24 months")
 
 
 def _num(x: str):
@@ -87,7 +87,7 @@ def extract_unem01(path: Path) -> list[dict]:
         # within a band: All, rate, <6, 6-12, >12, %>12, >24
         cols = (start + 2, start + 3, start + 4, start + 6)
         for col, want, code in zip(cols, DURATION_LABELS, codes):
-            if not head_dur[col].strip().startswith(want):
+            if not " ".join(head_dur[col].split()).startswith(want):
                 raise ValueError(f"{band}: column {col} is {head_dur[col]!r}, expected {want!r}")
             # the code row is misaligned for some bands in the ONS sheet, so
             # codes are recorded from our mapping and checked where present
@@ -137,7 +137,7 @@ def _write(path: Path, header: list[str], rows: list[dict]) -> None:
     with open(path, "w", newline="") as fh:
         for line in header:
             fh.write(f"# {line}\n")
-        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         for r in rows:
             w.writerow({k: ("" if v is None else (f"{v:.4f}" if isinstance(v, float) else v)) for k, v in r.items()})
@@ -148,7 +148,7 @@ def cmd_extract(a) -> None:
     # keep 2019 onwards (post-reweighting, note 2 of the sheet)
     unem = [r for r in unem if int(r["period"][-4:]) >= 2019]
     _write(DATA / "unem01_duration_stocks.csv", [
-        "ONS UNEM01 SA, Unemployment by age and duration (seasonally adjusted), People, UK, thousands x 1000",
+        "ONS UNEM01 SA, Unemployment by age and duration (seasonally adjusted), People, UK; values are persons (the sheet header says thousands)",
         f"Source: {UNEM01_URL} (file unem01sanov2026.xls, published 2026-11-17)",
         f"Retrieved {a.retrieved}; sha256 of the workbook {a.unem01_sha256}",
         "Columns: up to 6 months, over 6 up to 12, all over 12, all over 24 (levels); empty = suppressed (*)",

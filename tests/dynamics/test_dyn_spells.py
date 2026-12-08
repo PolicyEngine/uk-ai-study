@@ -26,13 +26,44 @@ def test_round4_hazards_give_round4_shares():
     np.testing.assert_allclose(sp.implied_shares(sp.ROUND4_HAZARDS), sp.ROUND4_SHARES, atol=6e-4)
 
 
-def test_steady_state_stock_by_simulation():
-    """A constant inflow run through the cohort path gives the UNEM01 stock shares."""
+@pytest.mark.parametrize("band", BANDS)
+def test_steady_state_stock_by_simulation(band):
+    """A constant inflow run through the cohort path gives the UNEM01 stock shares (published data)."""
     t = np.arange(0, 240, 0.1)
-    out = sp.state_probabilities("all", t, inactive_share=0.0)["out"]
+    out = sp.state_probabilities(band, t, inactive_share=0.0)["out"]
     bins = [(0, 6), (6, 12), (12, 24), (24, 240)]
     stock = np.array([out[(t >= a) & (t < b)].sum() for a, b in bins])
-    np.testing.assert_allclose(stock / stock.sum(), [0.591, 0.178, 0.129, 0.102], atol=3e-3)
+    np.testing.assert_allclose(stock / stock.sum(), sp.stock_shares(band), atol=3e-3)
+    if band == "all":
+        np.testing.assert_allclose(stock / stock.sum(), [0.591, 0.178, 0.129, 0.102], atol=3e-3)
+
+
+def test_absorbing_inactivity_closed_form():
+    t = np.array([1.0, 6, 12, 30, 100])
+    s = 0.3
+    p = sp.state_probabilities("all", t, inactive_share=s, inactive_returns=False)
+    surv = sp._survival(t, sp.hazards("all"))
+    np.testing.assert_allclose(p["inactive"], s * (1 - surv), atol=1e-12)
+    np.testing.assert_allclose(p["reemployed"], (1 - s) * (1 - surv), atol=1e-12)
+
+
+def test_reentry_restarts_duration():
+    """With returns on, unemployment exceeds the cohort survival (re-entrants), and the
+    re-entrants face the 0-6 month hazard: in the long run 'out' is far above the
+    12+ month survival tail alone would imply relative to the inactive pool."""
+    t = np.array([24.0, 60.0])
+    s = 0.412
+    on = sp.state_probabilities("all", t, inactive_share=s)
+    off = sp.state_probabilities("all", t, inactive_share=s, inactive_returns=False)
+    surv = sp._survival(t, sp.hazards("all"))
+    assert (on["out"] > surv).all() and np.allclose(off["out"], surv)
+    # re-entrants at duration 0 leave fast: their stock is about inflow x mean short spell,
+    # far below what a 12+ month hazard (0.068) would hold
+    x = sp.x02_split()
+    r_leave = sp._monthly_rate(x["h_i_to_e"] + x["h_i_to_u"])
+    r_iu = r_leave * x["h_i_to_u"] / (x["h_i_to_e"] + x["h_i_to_u"])
+    reentrants = on["out"][1] - surv[1]
+    assert reentrants < on["inactive"][1] * r_iu / 0.068
 
 
 def test_round4_mean_months_and_lost_pay_share():
@@ -138,6 +169,21 @@ def test_band_levels_add_up_to_total():
     np.testing.assert_allclose(sp._levels("16-24")[:3], direct, rtol=0.01)
 
 
+def test_implied_16_17_long_duration_matches_published_where_unsuppressed():
+    """The residual's 24+ column (which pins h3) implies the published 16-17 value."""
+    rows = [r for r in sp._read(sp.UNEM01_CSV) if r["period"].endswith("2025")]
+    by = {(r["period"], r["band"]): r for r in rows}
+    checked = 0
+    for (period, band), r in by.items():
+        if band != "16-17" or r["gt24"] == "":
+            continue
+        implied = (float(by[(period, "16+")]["gt24"]) - float(by[(period, "18-24")]["gt24"])
+                   - float(by[(period, "25-49")]["gt24"]) - float(by[(period, "50+")]["gt24"]))
+        assert implied == pytest.approx(float(r["gt24"]), abs=1.0)
+        checked += 1
+    assert checked == 3
+
+
 def test_pay_factor():
     assert sp.pay_factor(0) == pytest.approx(0.9)
     np.testing.assert_allclose(sp.pay_factor(np.array([0, 3, 9])), 0.9)
@@ -198,3 +244,32 @@ def test_lfs_panels_synthetic(tmp_path):
     assert set(res.band) == {"16-24", "25-49", "50+", "all"}
     sums = res.p_still + res.p_to_e + res.p_to_i
     np.testing.assert_allclose(sums, 1.0)
+
+
+def test_lfs_recent_job_losers_selection():
+    """Hand-built panel: only E(q-1) -> U(q) people enter the job-loser population."""
+    import pandas as pd
+
+    from uk_ai_study.dynamics import lfs_panels
+
+    rows = [
+        # E, U, E: job loser re-employed (pair q=1)
+        ([1, 5, 1, 1, 1], 30, 1.0),
+        # E, U, I: job loser to inactivity (pair q=1)
+        ([1, 5, 6, 6, 6], 30, 1.0),
+        # E, U, U, I: two job-loser pairs? only q=1 qualifies (q=2 has U at q-1)
+        ([1, 5, 5, 6, 6], 30, 2.0),
+        # I, U, E: entrant, not a job loser
+        ([6, 5, 1, 1, 1], 30, 5.0),
+        # missing next status is dropped
+        ([1, 5, -9, 1, 1], 30, 5.0),
+    ]
+    df = pd.DataFrame([r[0] for r in rows], columns=lfs_panels.INCAC_COLS)
+    df["AGE1"] = [r[1] for r in rows]
+    df["LGWT"] = [r[2] for r in rows]
+    res = lfs_panels.transitions(df, "recent_job_losers").set_index("band")
+    allr = res.loc["all"]
+    assert allr.pairs == 3 and allr.weight == pytest.approx(4.0)
+    assert allr.p_to_e == pytest.approx(0.25) and allr.p_to_i == pytest.approx(0.25)
+    assert allr.p_still == pytest.approx(0.5)
+    assert allr.inactive_share == pytest.approx(0.5)

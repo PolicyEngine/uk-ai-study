@@ -7,12 +7,12 @@ Status: draft for review (issue #32). Code: `uk_ai_study/dynamics/spells.py`, op
 
 > **Flag for Paper A (round 4).** Round 4's `lost_pay_share` (0.436) treats every exit from unemployment in
 > ONS UNEM01 as a new job. UNEM01 exits also include exits to economic inactivity. With the destination
-> split below, year-1 lost pay share for a displaced worker rises to **0.562** at the default and
-> **0.642** at the raw X02 share, 29 to 47 per cent above round 4. Round 4 therefore gives a lower bound on
-> year-1 earnings loss. The fiscal and income effects do not scale one-for-one, because people who leave for
-> inactivity have different benefit entitlements (no JSA; UC depends on the household). Do not quote a
-> revised Paper A figure from this alone. Raising this with the author, or changing Paper A text, is the
-> author's call.
+> split below, year-1 lost pay share for a displaced worker rises to **0.561** at the default and
+> **0.641** at the raw X02 share, 29 to 47 per cent above round 4. Within the range considered here
+> (inactive share 0 to 0.412), round 4 is the lowest case. The fiscal and income effects do not scale
+> one-for-one, because people who leave for inactivity have different benefit entitlements (no JSA; UC
+> depends on the household). Do not quote a revised Paper A figure from this alone. Whether to change
+> Paper A is the author's decision; this track changes no Paper A text.
 
 ## Interface
 
@@ -71,9 +71,9 @@ the four X02 quarters of 2025. On the November 2026 release this reproduces roun
 
 | Band | UNEM01 stock shares (%) | Monthly exit hazards | Mean months unemployed in year 1 (s = 0) | Year-1 lost pay share, s = 0 / 0.253 / 0.412 |
 |---|---|---|---|---|
-| all (16+) | 59.1 / 17.8 / 12.9 / 10.2 | 0.206 / 0.192 / 0.068 | 4.48 | 0.436 / 0.562 / 0.642 |
-| 16-24 | 64.4 / 16.5 / 13.3 / 5.8 | 0.301 / 0.116 / 0.100 | 3.49 | 0.362 / 0.502 / 0.591 |
-| 25-49 | 57.6 / 18.4 / 12.6 / 11.4 | 0.171 / 0.218 / 0.062 | 4.96 | 0.472 / 0.590 / 0.666 |
+| all (16+) | 59.1 / 17.8 / 12.9 / 10.2 | 0.206 / 0.192 / 0.068 | 4.48 | 0.436 / 0.561 / 0.641 |
+| 16-24 | 64.4 / 16.5 / 13.3 / 5.8 | 0.301 / 0.116 / 0.100 | 3.49 | 0.362 / 0.501 / 0.590 |
+| 25-49 | 57.6 / 18.4 / 12.6 / 11.4 | 0.171 / 0.218 / 0.062 | 4.96 | 0.472 / 0.590 / 0.665 |
 | 50+ | 51.9 / 18.8 / 12.7 / 16.6 | 0.117 / 0.243 / 0.047 | 5.87 | 0.541 / 0.645 / 0.711 |
 
 **Latest-12-month sensitivity** (`window="latest"`: UNEM01 to Jul-Sep 2026, X02 to Jul-Sep 2026):
@@ -95,15 +95,17 @@ the four X02 quarters of 2025. On the November 2026 release this reproduces roun
 
 - **Raw share** of unemployment exits going to inactivity: 20.1 / (28.7 + 20.1) = **0.412**.
 - **Implied exit rate.** The UNEM01 hazards imply that 38.4% of the steady-state stock leaves within a
-  quarter, against X02's 49.1%.
+  quarter, against X02's 49.1% (1 − still unemployed; U->E + U->I is 48.7%, as the published hazards sum
+  to 99.6%).
 - **Default `inactive_share` = 0.253** (`derived_inactive_share`). It is computed as 1 − 28.7 / 38.4, so
   that the model's job-finding flow out of the stock equals the X02 U->E hazard, which is the
   better-measured flow.
   - The excess of X02's total exit over the UNEM01 figure is attributed to spurious U<->I transitions.
   - LFS flows overstate transitions, particularly between unemployment and inactivity, because
     misreported status accumulates across quarters (Gomes 2009, Bank of England Working Paper 367, p.8;
-    published as Gomes 2012, *Labour Economics* 19(2), 165-175). ONS also notes an upward bias from
-    response error.
+    published as Gomes 2012, *Labour Economics* 19(2), 165-175). An ONS statement on upward bias from
+    response error was seen only second-hand and is **unverified**.
+  - The I->U return rate is used at face value, although it is subject to the same misclassification.
 - **Range [0, 0.412]:**
   - 0 is the round-4 reading.
   - 0.412 is raw X02.
@@ -115,8 +117,14 @@ State probabilities for the "all" band, with returns on:
 | inactive_share | Re-employed at 6 / 12 / 24 / 60 / 120 months | Inactive at the same lags | Unemployed at 12 months |
 |---|---|---|---|
 | 0 (round 4) | 0.709 / 0.908 / 0.959 / 0.996 / 1.000 | 0 | 0.092 |
-| 0.253 (default) | 0.546 / 0.727 / 0.829 / 0.956 / 0.995 | 0.156 / 0.167 / 0.116 / 0.035 / 0.004 | 0.106 |
-| 0.412 (raw X02) | 0.442 / 0.610 / 0.738 / 0.919 / 0.988 | 0.254 / 0.275 / 0.198 / 0.067 / 0.010 | 0.115 |
+| 0.253 (default) | 0.546 / 0.729 / 0.832 / 0.958 / 0.996 | 0.155 / 0.165 / 0.113 / 0.033 / 0.004 | 0.106 |
+| 0.412 (raw X02) | 0.443 / 0.612 / 0.742 / 0.923 / 0.990 | 0.253 / 0.273 / 0.194 / 0.063 / 0.009 | 0.115 |
+
+**Note for the engine (wave 2).** With returns on, P(inactive) peaks at about 12 months and then falls as
+people return. An engine that differences these stocks to get inflows must allow negative increments
+(gross flows), not clip them. Through this module, "dynamics off" reproduces statesim's 0.436 to three
+decimals (0.43621 vs 0.43592; the gap is statesim's binning of spells onto 0/3/6/9/12 months), so gates
+need a tolerance of about 1e-3.
 
 - **`never_return`** (off by default, 0-0.05) is a sensitivity for the years 6-10 projection band only. A
   share of the cohort whose every unemployment exit goes to permanent inactivity brackets Upward and
@@ -135,7 +143,7 @@ State probabilities for the "all" band, with returns on:
 
 | Source | What was verified | Where |
 |---|---|---|
-| Upward, R. and Wright, P. (2019), "Don't look down: the consequences of job loss in a flexible labour market", *Economica* 86(341), 166-200, doi:10.1111/ecca.12254. UK BHPS 1991-2007 | Matched estimates, Table 7. Pay including zeros: −0.367 (<1 year), −0.230, −0.179, −0.172, −0.120 (7-10 years). Pay of the re-employed: −0.106, −0.145, −0.119, −0.112, −0.101. Total income: −0.310 in the first year, −0.105 at 7-10 years. Over 60% re-employed after one year and over 70% after two. Unemployment over 40% at three months and below 15% at 12. Ten-year employment gap about 8pp: unemployment 2, self-employment 3.3, ill-health and mortality 0.5, other 2.2. | Accepted manuscript (White Rose eprint 120329), Tables 4, 7, 8; GEP WP 2015/10, p.14. The typeset journal version was not seen. |
+| Upward, R. and Wright, P. (2019), "Don't look down: the consequences of job loss in a flexible labour market", *Economica* 86(341), 166-200, doi:10.1111/ecca.12254. UK BHPS 1991-2007 | Fixed effects, Table 4: first-year pay including zeros −0.382 (col. 1), total income −0.330 (col. 6). Matched estimates, Table 7. Pay including zeros: −0.367 (<1 year), −0.230, −0.179, −0.172, −0.120 (7-10 years). Pay of the re-employed: −0.106, −0.145, −0.119, −0.112, −0.101. Total income: −0.310 in the first year, −0.105 at 7-10 years. Over 60% re-employed after one year and over 70% after two. Unemployment over 40% at three months and below 15% at 12. Ten-year employment gap about 8pp: unemployment 2, self-employment 3.3, ill-health and mortality 0.5, other 2.2. | Accepted manuscript (White Rose eprint 120329), Tables 4, 7, 8; GEP WP 2015/10, p.14. The typeset journal version was not seen. |
 | Arulampalam, W. (2001), "Is unemployment really scarring? Effects of unemployment experiences on wages", *Economic Journal* 111(475), F585-F606 | Wage penalty on re-entry about 6%, rising to 14% after three years (journal abstract). In IZA DP 189, the penalty is about 12% after four years, with slow recovery. Men only, BHPS 1991-97. | EconPapers abstract; IZA DP 189, p.11 and p.18. The DOI is unverified. |
 | Hijzen, A., Upward, R. and Wright, P. W. (2010), "The income losses of displaced workers", *Journal of Human Resources* 45(1), 243-269, doi:10.3368/jhr.45.1.243 | Income losses over the first five years of 18-35% a year for closures and 14-25% for mass layoffs, mostly from non-employment. | **Abstract only**; the article body is unverified. |
 | Davis, S. J. and von Wachter, T. (2011), "Recessions and the costs of job loss", *Brookings Papers on Economic Activity*, Fall, 1-72 | Present-value losses of 1.4 vs 2.8 years of pre-displacement earnings, split by national unemployment rate (below 6% vs above 8%), not by expansion vs recession. Recession vs expansion: 2.50 vs 1.59 years (Table 1). Losses 10-20 years out of 15-20% for recession displacements and about 10% for expansion displacements. US. | Full paper (Brookings PDF), p.1, p.17, Table 1 p.21 |
@@ -160,7 +168,7 @@ frozen for this track, so this is flagged here and not edited there.
   - UNEM01 2025 shares 59.1 / 17.8 / 12.9 / 10.2.
   - Fitted hazards 0.206 / 0.192 / 0.068.
   - Mean months out in year 1: 4.48.
-  - At s = 0, `lost_pay_share` = 0.436 = `statesim.engine.lost_pay_share()`.
+  - At s = 0, `lost_pay_share` equals `statesim.engine.lost_pay_share()` (0.436) to three decimals.
   - At s = 0, `state_probabilities` reproduces the round-4 survival curve.
 - **Steady-state duration stock.** A constant inflow pushed through the cohort path reproduces the UNEM01
   shares, for every band.
@@ -223,5 +231,11 @@ panels are available (UK Data Service; not on the author's laptop).
    function.
 5. **Inactivity returns.** These use X02 whole-stock rates and are not made stickier by default. An
    off-by-default `never_return` of 0-5pp is used only for years 6-10.
-6. **Paper A flag.** Raised as a known round-4 limitation in this doc and the PR. Raising it with the
-   author is an outward action for Vahid.
+6. **Paper A flag.** Raised as a known round-4 limitation in this doc and the PR. Whether to change Paper A
+   is the author's decision; this track changes no Paper A text.
+
+A second Fable 5.2 review of the diff found no correctness defect in `spells.py`. It asked for three fixes,
+now made: the extractor reproduces the committed CSV header, unsourced claims are cited or marked
+unverified, and the Paper A flag wording is narrowed. Its non-blocking test and extraction suggestions
+were also taken up: per-band steady-state tests, absorbing closed form, re-entry, the implied 16-17 check,
+a hand-built job-loser panel, and labels checked in full.

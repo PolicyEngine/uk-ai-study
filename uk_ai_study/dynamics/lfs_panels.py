@@ -9,8 +9,9 @@ quarterly destinations of unemployed people, in two populations:
 * ``recent_job_losers``: employed at wave q-1 and unemployed at wave q, the
   population closest to displaced workers.
 
-The share of exits going to inactivity in the second population is the
-direct, age-specific counterpart of ``spells.derived_inactive_share``.
+The share of exits going to inactivity is, like the raw X02 share, subject to
+LFS misclassification; it is the age-specific counterpart of the raw X02
+share (``spells.x02_split()['inactive_share']``), not of the derived default.
 
 Patterns follow PolicyEngine/young-worker-nics ``neet.py`` (LGWT* weight
 auto-detection, tab-separated panels) and PolicyEngine/nics-exemption-inactive-
@@ -41,7 +42,7 @@ def _band(age):
     import numpy as np
 
     age = np.asarray(age, float)
-    return np.select([age < 16, age < 25, age < 50], ["<16", "16-24", "25-49"], "50+")
+    return np.select([np.isnan(age) | (age < 16), age < 25, age < 50], ["<16", "16-24", "25-49"], "50+")
 
 
 def transitions(panel, population: str = "all_unemployed"):
@@ -74,7 +75,7 @@ def transitions(panel, population: str = "all_unemployed"):
         rows.append(pd.DataFrame({"band": band[sel], "w": w[sel], "e": emp[sel, q + 1],
                                   "u": unemp[sel, q + 1], "i": inact[sel, q + 1]}))
     df = pd.concat(rows, ignore_index=True)
-    df = df[df["band"] != "<16"]
+    df = df[(df["band"] != "<16") & (df["w"] > 0)]  # "<16" also holds missing ages
 
     def summarise_group(g):
         tot = g["w"].sum()

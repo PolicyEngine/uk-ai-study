@@ -233,7 +233,7 @@ def derived_inactive_share(window: str = CALIBRATION_YEAR) -> float:
     1 - (X02 U->E) / (UNEM01-implied quarterly exit). X02's excess total exit
     over the UNEM01 figure (49.1% vs 38.4% a quarter in 2025) is read as
     spurious U->I transitions from misclassification (Gomes 2009, Bank of
-    England WP 367; ONS on response error in LFS flows).
+    England WP 367, p.8). The I->U return rate is still used at face value.
     """
     x = x02_split(window)
     return float(1 - (x["h_u_to_e"] / 100) / stock_quarterly_exit("all", window))
@@ -274,7 +274,11 @@ def _path(band: str, window: str, hazard_scale: float, inactive_share: float,
     p_exit = 1 - np.exp(-rate * _DT)
     if inactive_returns and inactive_share > 0:
         x = x02_split(window)
-        r_ie, r_iu = _monthly_rate(x["h_i_to_e"]), _monthly_rate(x["h_i_to_u"])
+        # joint monthly leaving rate from the combined quarterly probability,
+        # split in proportion to the two flows
+        r_leave = _monthly_rate(x["h_i_to_e"] + x["h_i_to_u"])
+        r_ie = r_leave * x["h_i_to_e"] / (x["h_i_to_e"] + x["h_i_to_u"])
+        r_iu = r_leave - r_ie
     else:
         r_ie = r_iu = 0.0
     p_i_leave = 1 - exp(-(r_ie + r_iu) * _DT)
@@ -302,7 +306,8 @@ def state_probabilities(age_band="all", lag_months=0.0, *, hazard_scale: float =
                         never_return: float = 0.0, window: str = CALIBRATION_YEAR) -> dict:
     """P(out), P(re-employed), P(inactive) ``lag_months`` after displacement.
 
-    ``age_band``: one of AGE_BANDS, '16-17'/'18-24' (pooled into 16-24), or an age.
+    ``age_band``: a scalar: one of AGE_BANDS, '16-17'/'18-24' (pooled into 16-24),
+    or an age (call once per band for arrays of people).
     ``lag_months``: scalar or array in [0, 240]; linear interpolation on a 0.1-month grid.
     ``hazard_scale``: multiplies every exit hazard (sensitivity range 0.5-1).
     ``inactive_share``: share of unemployment exits to inactivity. None means
