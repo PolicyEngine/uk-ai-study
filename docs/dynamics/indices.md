@@ -245,3 +245,12 @@ to be run remotely by a dynamics-owned script (item B / wave 2) that calls `indi
 /Users/vahid/uk-ai-study-rescue/env/.venv/bin/python analysis/dynamics/index_comparison.py   # writes dynamics_results/indices/
 /Users/vahid/uk-ai-study-rescue/env/.venv/bin/python -m pytest tests/dynamics
 ```
+
+## Multi-draw runs by index
+
+`analysis/dynamics/index_runs.py` reruns the central preset for all six indices (C-AIOE, Felten, Eloundou, DfE AIOE, DfE LLM, ILO 2025) over seeds 0-19 and writes to `dynamics_results/index_runs/`. It closes the open Gini / decile-10 gate for ILO and replaces the single-draw cost comparison, whose gaps (about £2-4bn) are within one draw's standard deviation (about £1.9bn).
+
+- Same seeds for every index, but little variance reduction: different inclusion probabilities select mostly different people under the same seed (Fable 5.2 review; offline overlap 14-15% against about 10% for independent draws). Per-seed differences are independent across seeds, so their SE is valid, expected near £0.6bn for cost. `summary.json` reports the realised cost correlation with C-AIOE and t-statistics without multiplicity adjustment.
+- After the C-AIOE seed-0 cell the run stops if the cost differs from the frozen `results/robustness/index_sensitivity_full.json` value.
+- Cells are stamped with the certified data build and written atomically; a run without `--resume` refuses to overwrite existing cells.
+- Remote only: 120 simulations plus one baseline. `python analysis/dynamics/index_runs.py`; smoke `--seeds 2 --measures c_aioe ilo_genai_2025`.
