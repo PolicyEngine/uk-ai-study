@@ -314,3 +314,17 @@ def test_hazard_year_states_by_lag():
     assert de.run_type(de.YearState(12, 6, "out")) == "tax12"
     keys = [(1, m, st) for m in ("flag", "claim") for lag in range(3) for st in dyn.year_states("x", lag)]
     assert {r for _, _, r in de.runs_needed(keys)} <= {"out_jsa", "out", "re", "tax3", "tax6", "tax9", "tax12"}
+
+
+def test_dynamics_off_weights_sum_to_spell_total():
+    """Dynamics off keeps statesim's raw SPELL_WEIGHTS (sum 0.999999): U1's tolerance must allow it."""
+    pp = toy_people()
+    p = toy_p(pp)
+    eng = de.CohortEngine(pp, p[None, :], de.rank_by_probability(pp.hh_index, pp.eligible, p), 3,
+                          de.SpellWeightsDynamics(), masks=de.pair_masks(3))
+    tot = np.zeros(pp.n_hh)
+    for _, w in eng.weights(0):
+        tot += w
+    gap = abs(1 - sum(se.SPELL_WEIGHTS.values()))
+    assert gap > 1e-12
+    assert np.abs(tot - 1).max() <= 1e-12 + gap

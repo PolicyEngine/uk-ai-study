@@ -12,9 +12,10 @@ Modes (docs/dynamics/engine.md, docs/dynamics/GATES.md):
                 simulations): coverage gaps, closed-account path, run counts.
   (default)     simulations for the requested years, resumable.
   --smoke       one year, single 7% cohort, dynamics off, statesim's person-order
-                ranks, single-displacement masks at K=4 (57 runs plus baselines);
-                then ``--compare-smoke`` checks them like-for-like against
-                statesim's saved arrays for the same states (gate G1b).
+                ranks, single-displacement masks at K=4, dividend factor 1.00
+                (57 runs plus the baseline); then ``--compare-smoke`` checks them
+                like-for-like against statesim's saved central_f100 arrays for
+                the same states (gate G1b).
   --summarise   expected cost, poverty and Gini per year from saved runs.
   --gate-statesim  gate G1a: engine weights on statesim's saved central arrays
                 must reproduce statesim.results.evaluate (no simulations).
@@ -120,6 +121,12 @@ def year_plan(eng: de.CohortEngine, d: dict, path, t: int) -> dict:
             "unemployed": eng.unemployed(t), "runs": sorted(de.runs_needed(keys), key=str)}
 
 
+def run_args(args, t: int) -> dict:
+    """The settings a year's saved arrays depend on (checked on resume)."""
+    return {"K": args.K, "masks": args.masks, "dynamics": args.dynamics, "t": t, "rank": args.rank,
+            "rule": args.rule, "path": args.path, "dividend_factor": args.dividend_factor}
+
+
 def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args) -> None:  # pragma: no cover
     import displaced_takeup_runs as tk
     from statesim.run import outcomes
@@ -132,7 +139,14 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args)
     if len(plan["pay_factors"]) > 1:
         raise NotImplementedError("lag-varying pay factors need one 're' run per factor (wave 2)")
     pf = plan["pay_factors"][0] if plan["pay_factors"] else 1 - se.REEMPLOYMENT_PENALTY
-    (out / "plan.json").write_text(json.dumps({**plan, "runs": [list(r) for r in plan["runs"]]}, indent=2, default=float))
+    if args.dividend_factor is not None:  # override (smoke at 1.00 against central_f100)
+        plan["account"]["dividend_factor_ex_ante"] = plan["account"]["dividend_factor"]
+        plan["account"]["dividend_factor"] = args.dividend_factor
+    prev = out / "plan.json"
+    if prev.exists() and json.loads(prev.read_text()).get("args") != run_args(args, t):
+        raise RuntimeError(f"{out} holds arrays from other settings; use another --out")
+    plan["args"] = run_args(args, t)
+    prev.write_text(json.dumps({**plan, "runs": [list(r) for r in plan["runs"]]}, indent=2, default=float))
     hh_index, n_hh, K = d["hh_index"], d["n_hh"], eng.K
     np.savez_compressed(out / "engine.npz", cohorts=eng.cohorts, rank=rank, hh_index=hh_index,
                         weight=d["weight"], eligible=d["eligible"], age=d["age"])
@@ -200,7 +214,7 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q) -> dict:
     args = plan.get("args", {})
     K = int(args.get("K", 4))
     eng = de.CohortEngine(people, z["cohorts"], z["rank"], K, dynamics(args.get("dynamics", "off")),
-                          masks=MASKS[args.get("masks", "single")](K), q=q)
+                          masks=MASKS[args["masks"]](K), q=q)
     t = int(args["t"])
     cache: dict = {}
 
@@ -219,7 +233,9 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q) -> dict:
             yield key, w
 
     res = sr.summarise(st, de.outcome_stream(checked(), lookup))
-    if np.abs(total - 1).max() > 1e-12:  # gate U1
+    # gate U1: statesim's SPELL_WEIGHTS sum to 0.999999 and are used unnormalised
+    tol = 1e-12 + (abs(1 - sum(se.SPELL_WEIGHTS.values())) if args.get("dynamics") == "off" else 0.0)
+    if np.abs(total - 1).max() > tol:
         raise RuntimeError(f"household weights do not sum to one (max error {np.abs(total - 1).max():.2e})")
     res["cost_bn"] -= plan["account"]["corporation_tax"] / 1e9
     res.update(year=plan["year"], projection=plan["projection"], coverage=plan["coverage"])
@@ -242,43 +258,45 @@ def gate_statesim(rule: str = "exposure") -> dict:  # pragma: no cover - needs s
     if not fa <= acc["dividend_factor"] <= fb:  # gate G6
         raise RuntimeError(f"dividend factor {acc['dividend_factor']:.4f} outside [{fa}, {fb}]: no extrapolation")
 
-    def stream(masks):
+    def stream(masks, alpha=alpha):
         eng = de.CohortEngine(people, p[None, :], pp["rank"], f100.K, de.SpellWeightsDynamics(), masks=masks)
         for (b, m, st), w in eng.weights(0):
             oa = de.household_outcome(lambda r: f100.run(f"s{b:02d}_{m}_{r}"), st)
+            if not alpha:
+                yield w, oa
+                continue
             ob = de.household_outcome(lambda r: f115.run(f"s{b:02d}_{m}_{r}"), st)
             yield w, {k: oa[k] + alpha * (ob[k] - oa[k]) for k in oa}
 
     got = sr.summarise(f100, stream(de.full_masks(f100.K)))
     single = sr.summarise(f100, stream(de.single_masks(f100.K)))
-    for r in (got, single):
+    single_f100 = sr.summarise(f100, stream(de.single_masks(f100.K), alpha=0.0))  # G1b reference
+    for r in (got, single, single_f100):
         r["cost_bn"] -= acc["corporation_tax"] / 1e9
     names = ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp")
     diff = {k: got[k] - ref[k] for k in names}
     ok = all(abs(v) <= 1e-9 * max(1.0, abs(ref[k])) for k, v in diff.items())
     return {"pass": ok, "engine": got, "statesim": {k: ref[k] for k in names}, "diff": diff,
-            "single_mask_truncation": {k: single[k] - got[k] for k in names}}
+            "single_mask_truncation": {k: single[k] - got[k] for k in names},
+            "single_mask_f100": {k: single_f100[k] for k in names}}
 
 
 def compare_smoke(out: Path, tol=None) -> dict:  # pragma: no cover - needs both sets of saved arrays
-    """G1b: smoke runs vs statesim's saved arrays for the same states, interpolated
-    to the smoke's dividend factor (same model version required)."""
+    """G1b: smoke runs (dividend factor 1.00) vs statesim's saved central_f100
+    arrays for the same states, run for run (same model version required)."""
     from statesim import results as sr
 
     tol = tol or {"gov_balance": 1.0, "hbai_household_net_income": 1.0}
-    f100, f115 = sr.Setting("central_f100"), sr.Setting("central_f115")
+    f100 = sr.Setting("central_f100")
     plan = json.loads((out / "plan.json").read_text())
-    fa, fb = f100.cfg["dividend_factor"], f115.cfg["dividend_factor"]
     f = plan["account"]["dividend_factor"]
+    if abs(f - f100.cfg["dividend_factor"]) > 1e-12:
+        raise RuntimeError(f"smoke ran at dividend factor {f}, not central_f100's {f100.cfg['dividend_factor']}")
     worst = {}
     for b, m, rt in plan["runs"]:
         k = f"s{b:02d}_{m}_{rt}"
-        mine = dict(np.load(out / f"{k}.npz"))
-        ref = se.interpolate(f100.run(k)["gov_balance"], f115.run(k)["gov_balance"], fa, fb, f)
-        ref_h = se.interpolate(f100.run(k)["hbai_household_net_income"],
-                               f115.run(k)["hbai_household_net_income"], fa, fb, f)
-        worst[k] = {"gov_balance": float(np.abs(mine["gov_balance"] - ref).max()),
-                    "hbai_household_net_income": float(np.abs(mine["hbai_household_net_income"] - ref_h).max())}
+        mine, ref = dict(np.load(out / f"{k}.npz")), f100.run(k)
+        worst[k] = {x: float(np.abs(mine[x] - ref[x]).max()) for x in tol}
     ok = all(v[x] <= tol[x] for v in worst.values() for x in tol)
     return {"pass": ok, "max_abs_diff_by_run": worst, "dividend_factor": f}
 
@@ -288,23 +306,27 @@ def parse(argv):
     a.add_argument("--path", default="linear", choices=sorted(dp.PATHS))
     a.add_argument("--years", type=int, nargs="*", help="calendar years to run (default: all in the path)")
     a.add_argument("--K", type=int, default=4)
-    a.add_argument("--masks", default="single", choices=sorted(MASKS))
+    a.add_argument("--masks", default="pair", choices=sorted(MASKS))
     a.add_argument("--rank", default="risk", choices=["risk", "person"])
     a.add_argument("--rule", default="exposure")
     a.add_argument("--dynamics", default="off", choices=["off", "hazard"])
     a.add_argument("--out", type=Path, default=ARRAY_ROOT)
+    a.add_argument("--dividend-factor", type=float, default=None,
+                   help="override the ex ante dividend factor (the smoke uses 1.00)")
     for flag in ("--plan", "--smoke", "--summarise", "--gate-statesim", "--compare-smoke"):
         a.add_argument(flag, action="store_true")
     args = a.parse_args(argv)
     if args.smoke or args.compare_smoke:
         args.path, args.years, args.dynamics, args.rank, args.K = "single_cohort", [2027], "off", "person", 4
+        args.masks, args.dividend_factor = "single", 1.0
     return args
 
 
 def main(argv=None) -> None:  # pragma: no cover - remote
     args = parse(sys.argv[1:] if argv is None else argv)
     path = dp.PATHS[args.path]()
-    name = "smoke" if args.smoke or args.compare_smoke else f"{args.path}_{args.rule}_{args.dynamics}_{args.masks}K{args.K}"
+    smoke = args.smoke or args.compare_smoke
+    name = "smoke" if smoke else f"{args.path}_{args.rule}_{args.dynamics}_{args.masks}K{args.K}_{args.rank}"
     root = args.out / name
     SUMMARY_ROOT.mkdir(parents=True, exist_ok=True)
     if args.gate_statesim:
@@ -341,13 +363,11 @@ def main(argv=None) -> None:  # pragma: no cover - remote
             continue
         out = root / str(path.years[t])
         if (out / "DONE").exists():
+            if json.loads((out / "plan.json").read_text()).get("args") != run_args(args, t):
+                raise RuntimeError(f"{out} is done under other settings; use another --out")
             print(f"[{path.years[t]}] already done", flush=True)
             continue
         run_year(d, eng, rank, path, t, out, args)
-        pj = json.loads((out / "plan.json").read_text())
-        pj["args"] = {"K": args.K, "masks": args.masks, "dynamics": args.dynamics, "t": t, "rank": args.rank,
-                      "rule": args.rule, "path": args.path}
-        (out / "plan.json").write_text(json.dumps(pj, indent=2, default=float))
     if args.plan:
         (SUMMARY_ROOT / f"{name}_plan.json").write_text(json.dumps(plans, indent=2, default=float))
 

@@ -32,7 +32,7 @@ Until wave 2, `run_path.py` uses stubs:
 
 - C: `SpellWeightsDynamics`, which is "dynamics off": statesim spells in year 0 and re-employment at 0.9 afterwards. A `--dynamics hazard` option uses the round-4 UNEM01 hazards instead (`hazard_state_probabilities`).
 - E: `statesim_account`, which is statesim's `closed_account`.
-- F: constant q' = 0.75.
+- F: constant q' = 0.75 for every household with a displaced member. This is a stub only: it keeps 75% of every ever-displaced household in claim mode for ten years. Wave 2 must map F's benefit-unit probabilities to the household array `weights(claim=...)` takes, through `persistent_claim`, and let the claim depend on the state, so that the link between long spells and claiming is kept (Fable 5.2).
 
 ## How a year is computed
 
@@ -63,8 +63,10 @@ Until wave 2, `run_path.py` uses stubs:
 
 Each (mask, mode) pair needs 7 run types: `out_jsa`, `out`, `re`, `tax3`, `tax6`, `tax9` and `tax12`. `tax12` carries 6 months of JSA and differs from both `out` and `out_jsa`, so it cannot be dropped (Fable).
 
-- **Single displacement at K = 4:** 1 + 4 × 7 × 2 = **57 runs a year**, plus 2 baselines. This is about 590 runs over ten years, against PLAN's estimate of about 24 a year and about 250 in total. K = 2 or 3 cannot pass the coverage gate: Phase 1 found 98.7% coverage at K = 3 (26,000 workers missed, about £0.4bn; `docs/referee/phase1-results.md`).
-- **The pair mask (ranks 0 and 1)** adds 14 runs a year in the years where the second-order gap fails.
+- **Path runs: single displacement plus the pair mask (ranks 0 and 1) at K = 4, in every year.** That is 1 + 5 × 7 × 2 = **71 runs a year**, plus 1 baseline, or about 720 runs over ten years. PLAN estimated about 24 a year and about 250 in total.
+  - The pair mask is used in every year, not only where the second-order gap fails, so the series has no method break (Fable 5.2). G2 decides whether more is needed.
+  - K = 2 or 3 cannot pass the coverage gate: Phase 1 found 98.7% coverage at K = 3 (26,000 workers missed, about £0.4bn; `docs/referee/phase1-results.md`).
+- **Smoke (G1b):** single displacement at K = 4, 1 + 4 × 7 × 2 = 57 runs plus 1 baseline.
 - **Time:** about 30 s per state run (Phase 1), so about 30 minutes a year and about 5–6 hours for a path.
 - **Pay factor:** the count assumes a flat pay factor. A lag-varying `pay_factor` from C needs one extra `re` and `tax` set per factor; `run_path` raises an error rather than approximating.
 
@@ -76,14 +78,14 @@ Each (mask, mode) pair needs 7 run types: `out_jsa`, `out`, `re`, `tax3`, `tax6`
 | Displaced a year (linear) | 203,000 | 0.007 × 29.0m = 203,000 (test) |
 | Cumulative by 2036-37 | 7.0%, 2.03m | 10 × 0.7% |
 | Survivor uplift | 0.26pt a year, 2.6% by year 10 | 0.026 × C_t / 0.07 (test) |
-| Logistic sensitivity | 0.68, 1.08, 1.39, 1.39, 1.08% in years 1–5 (80% done by year 5), then 0.68, 0.37, 0.19, 0.09, 0.05% | midpoint 3, slope 0.75 [choice; Fable suggested a slope of 0.7–0.8] |
+| Logistic sensitivity | 0.68, 1.08, 1.39, 1.39, 1.08% in years 1–5 (80% done by year 5), then 0.68, 0.37, 0.19, 0.09, 0.04% | midpoint 3, slope 0.75 [choice; Fable suggested a slope of 0.7–0.8] |
 | Mean months out in year 1 | 4.48 | ∫₀¹² S(t) dt with hazards 0.206 / 0.192 / 0.068 equals 4.479 (test, ±0.01) |
 | Lost pay share, year 1 | 0.436 | dynamics off: exactly statesim's `lost_pay_share`. Hazard stub: 0.436 ± 0.001. Tent-binned weights equal SPELL_WEIGHTS to 2e-3 (tests) |
 | Mean completed spell | 5.83 months | 4.479 + S(12)/0.068, with S(12) = e^(−0.206·6 − 0.192·6) = 0.0918 |
 | Steady-state unemployed stock | about 98,600 | 203,000 × 5.83 / 12. The engine gives this within 2% at year 10 (test) |
 | Unemployment rate effect | about +0.29pt | The OBR benchmark maps 1.67% of employees (484,000) to +1.4pt (`values_generated.tex`: `genObrRatePct`, `genObrUnempRisePp`), so 98,600 / 484,000 × 1.4 = 0.29pt [repo] |
 | Gap to the OBR scenario | about 4.9× | +1.4pt against +0.29pt. Matching the OBR stock with UNEM01 spells would need about 1.0m displaced a year (484,000 × 12 / 5.83), or spells about five times longer. The OBR scenario is a stock of unemployment, while this engine displaces a flow that mostly finds work again within months. |
-| Closed account in a dynamic steady state | negative from about year 2 on the linear path | **Estimate, flagged:** shares of private labour cost, ignoring the exposure tilt and the NI ratio, with dynamics off. Saved = 0.007 × (0.436 + 0.1t) and uplift cost = 0.026 × (C_t/0.07) × (1 − C_t) × 1.15. Year 1: +0.00305 against 0.00297, so profit is about zero. Year 5: 0.0059 against 0.0144. Year 10: 0.0094 against 0.0278. The uplift scales with cumulative displacement, but most displaced workers are re-employed within months at a 10% penalty. Run `--plan` to print the real path before any simulation run. E defines the treatment of negative profit (PR #40: lines stay signed and `net_saving_negative` is set). |
+| Closed account on the linear path | profit +£2.2bn in year 1, +£0.4bn in year 2, −£1.4bn in year 3, −£12.6bn in year 10; dividend factor about 0.975 in year 10 | **Estimate, flagged.** Scaled from the round-4 7% account (labour cost saved £53.4bn, survivor uplift £29.0bn; `docs/referee/phase2-results.md`), dynamics off. Saved_t = 53.4 × 0.007(0.436 + 0.1t) / (0.07 × 0.436): £5.3bn, £6.6bn, £7.8bn, £16.4bn in years 1, 2, 3 and 10. Uplift_t = 29.0 × (C_t/0.07) × (1 − C_t)/0.93: £3.1bn, £6.2bn, £9.2bn, £29.0bn. Fable 5.2 checked these. |
 
 ## Limitations to state
 
@@ -91,8 +93,10 @@ Each (mask, mode) pair needs 7 run types: `out_jsa`, `out`, `re`, `tax3`, `tax6`
 - **Wages after re-employment.** The re-employed never receive the survivor uplift, and the 10% penalty is permanent unless C supplies a recovering `pay_factor`.
 - **Timing.** Cohorts are displaced at the start of the tax year, as in statesim.
 - **Inactivity.** It is absorbing only if C's probabilities make it so; the engine just reads net flows. Fable advises making permanent inactivity a lead sensitivity in C, because ten years of inactivity with no ageing is easy to attack.
-- **JSA in taxable income.** `tax{s}` runs tax min(s, 6) months of JSA, which biases states with fewer JSA months. These are exits after year 1 and exits to inactivity before month 6. The bias is under about £500 of tax per affected person a year: 26 weeks at the JSA rate, taxed at no more than the higher rate.
+- **JSA in taxable income.** `tax{s}` runs tax min(s, 6) months of JSA, which biases states with fewer JSA months. These are exits after year 1 and exits to inactivity before month 6. The bias is at most about £500 of tax per affected person a year at the basic rate, and about £1,000 at the higher rate (26 weeks × £95.55 × 40%).
+- **Negative profit is a specification artefact, not a finding (Fable 5.2).** The survivor uplift scales with cumulative displacement, but the saving counts only the current year's lost pay, and it treats re-employed workers' wages as a cost that produces no output. Read literally, the closed account says adoption lowers profits by £12.6bn in year 10, which a referee would see as an inconsistency. Two alternative closures are to be pre-registered with item E and shown beside the round-4 closure: (a) saved cost counts the cumulative displaced pay, and (b) the uplift is tied to the net saving (GATES G7).
 - **Common state in multi-member masks.** All displaced members of a mask share one year state. This is exact for single-member masks; for the rest the error is bounded by the second-order mass.
+- **Collapse across cohorts.** When a mask is collapsed onto its highest-risk members, it can keep a member re-employed years ago and drop one who is unemployed now. G2 bounds this mass.
 - **Projection years.** Years after 2032 run on 2032 data (GATES step 0) and are labelled projection.
 - **Price base.** Report all years in constant 2027-28 prices; the summary step deflates by the model's CPI (wave 2).
 
