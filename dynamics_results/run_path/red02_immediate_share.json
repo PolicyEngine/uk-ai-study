@@ -13,7 +13,7 @@
   },
   "reemployment_rate_present": false,
   "j": null,
-  "finding": "RED02 (November 2026 edition) contains no re-employment rate. Its sheets are redundancy levels (people made redundant in the 3 months before interview, thousands) and redundancy rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019. No new j can be estimated from it; the 1998-2003 estimates (PR #50) stand.",
+  "finding": "This RED02 edition contains no re-employment rate. Its sheets are redundancy levels (people made redundant in the 3 months before interview; headed 'thousands' but the cells are persons, e.g. 300,056 in Jan-Mar 2009) and redundancy rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019; small-sample cells are shaded and ONS warns of volatility in mid-2023 and 2024. No new j can be estimated from it; the 1998-2003 estimates (PR #50) stand.",
   "workbook": {
     "Note": {
       "title": "IMPORTANT NOTE:",

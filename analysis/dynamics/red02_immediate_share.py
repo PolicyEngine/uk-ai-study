@@ -138,11 +138,14 @@ def main(argv: list[str]) -> None:
                    "page_title_2026_12_09": "RED02: Redundancies by age, industry and region"},
         "reemployment_rate_present": desc["reemployment_rate_present"],
         "j": None if not desc["reemployment_rate_present"] else "re-employment series found: extend this script",
-        "finding": ("RED02 (November 2026 edition) contains no re-employment rate. Its sheets are redundancy "
-                    "levels (people made redundant in the 3 months before interview, thousands) and redundancy "
-                    "rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, "
-                    "not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019. No new j can be "
-                    "estimated from it; the 1998-2003 estimates (PR #50) stand."),
+        "finding": None if desc["reemployment_rate_present"] else (
+                   "This RED02 edition contains no re-employment rate. Its sheets are redundancy "
+                   "levels (people made redundant in the 3 months before interview; headed 'thousands' but the "
+                   "cells are persons, e.g. 300,056 in Jan-Mar 2009) and redundancy "
+                   "rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, "
+                   "not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019; small-sample "
+                   "cells are shaded and ONS warns of volatility in mid-2023 and 2024. No new j can be "
+                   "estimated from it; the 1998-2003 estimates (PR #50) stand."),
         "workbook": desc["sheets"],
         "model": model_side(),
     }
