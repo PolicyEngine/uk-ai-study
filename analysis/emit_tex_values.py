@@ -303,7 +303,7 @@ TABLE_ROW_MACROS = {
     "genPresetRows", "genIndexRows", "genIncidenceRows", "genWageMarginRows",
     "genMixedRows", "genSurvivorRows", "genJobLossRows", "genPolicyRows", "genRippleRows",
     "genFactorRows", "genIndexAdjRows", "genPresetMcRows", "genPolicyMcRows", "genCapVariantRows",
-    "genObrLineRows", "genObrDecileRows", "genWcMarginRows",
+    "genObrLineRows", "genObrDecileRows", "genWcMarginRows", "genIndexDrawsRows",
 }
 
 
@@ -1428,6 +1428,58 @@ def emit_revision() -> None:
             f"{d[k]['transition_share_decile1_pct']:.2f}", f"{d[k]['transition_share_decile10_pct']:.2f}"])
             for k, lab in labels)
     emit("genIndexAdjRows", index_adj_rows, "{}", ix)
+
+    # --- 20-draw exposure-index comparison (dynamics track, PR #46) --------
+    # Imported unchanged from branch dynamics-a-index-results; provenance in
+    # the file's _metadata. Same data build and tax year as the paper.
+    i20 = "robustness/index_runs_20draw_summary.json"
+    i20_labels = [("c_aioe", "C-AIOE (central)"), ("felten_aioe", "Felten AIOE"),
+                  ("eloundou_beta", "Eloundou beta"), ("dsit_aioe", "DfE AIOE"),
+                  ("dsit_llm", "DfE LLM"), ("ilo_genai_2025", "ILO 2025")]
+
+    def i20d(key):
+        return jload(i20)["indices"][f"{key}|min_shift"]
+
+    def i20_rows():
+        out = []
+        for k, lab in i20_labels:
+            v = i20d(k)
+            dv = v.get("diff_vs_reference", {}).get("exchequer_cost_bn")
+            diff = "--" if dv is None else f"${dv['mean_diff']:+.1f}$ (${dv['t']:+.1f}$)"
+            out.append(row_tex([
+                lab, f"{v['displaced_weighted_m']['mean']:.2f}",
+                f"${v['exchequer_cost_bn']['mean']:.1f}$ ({v['exchequer_cost_bn']['se']:.1f})",
+                f"${v['poverty_change_bhc_pp']['mean']:+.2f}$ ({v['poverty_change_bhc_pp']['se']:.2f})",
+                f"${v['gini_change_pp']['mean']:+.2f}$ ({v['gini_change_pp']['se']:.2f})",
+                f"{v['transition_share_decile1_pct']['mean']:.2f}",
+                f"{v['transition_share_decile10_pct']['mean']:.2f}", diff]))
+        return "\n".join(out)
+    emit("genIndexDrawsRows", i20_rows, "{}", i20)
+    emit("genIndexDrawsN", lambda: i20d("c_aioe")["draws"], "{:d}", i20)
+    emit("genIndexDrawsLastSeed", lambda: i20d("c_aioe")["draws"] - 1, "{:d}", i20)
+    emit("genIndexDrawsCaioeCostSdBn", lambda: i20d("c_aioe")["exchequer_cost_bn"]["sd"], "{:.1f}", i20)
+    for key, N in [("c_aioe", "Caioe"), ("felten_aioe", "Felten"), ("eloundou_beta", "Eloundou"),
+                   ("dsit_aioe", "DsitAioe"), ("dsit_llm", "DsitLlm"), ("ilo_genai_2025", "Ilo")]:
+        emit(f"genIndexDraws{N}CostBn", lambda key=key: i20d(key)["exchequer_cost_bn"]["mean"], "{:.1f}", i20)
+    for key, N in [("dsit_aioe", "DsitAioe"), ("ilo_genai_2025", "Ilo")]:
+        emit(f"genIndexDraws{N}DiffAbsBn",
+             lambda key=key: abs(i20d(key)["diff_vs_reference"]["exchequer_cost_bn"]["mean_diff"]), "{:.1f}", i20)
+        emit(f"genIndexDraws{N}DiffT",
+             lambda key=key: i20d(key)["diff_vs_reference"]["exchequer_cost_bn"]["t"], SIGNED1, i20)
+
+    def i20_range(metric, agg):
+        return agg(i20d(k)[metric]["mean"] for k, _ in i20_labels)
+    emit("genIndexDrawsCostMinBn", lambda: i20_range("exchequer_cost_bn", min), "{:.1f}", i20)
+    emit("genIndexDrawsCostMaxBn", lambda: i20_range("exchequer_cost_bn", max), "{:.1f}", i20)
+    emit("genIndexDrawsPovMinPp", lambda: i20_range("poverty_change_bhc_pp", min), "{:.2f}", i20)
+    emit("genIndexDrawsPovMaxPp", lambda: i20_range("poverty_change_bhc_pp", max), "{:.2f}", i20)
+    emit("genIndexDrawsGiniMinPp", lambda: i20_range("gini_change_pp", min), "{:.2f}", i20)
+    emit("genIndexDrawsGiniMaxPp", lambda: i20_range("gini_change_pp", max), "{:.2f}", i20)
+
+    def i20_all(flag):
+        return "yes" if all(i20d(k)["conclusions"][flag] for k, _ in i20_labels) else "no"
+    emit("genIndexDrawsAllGiniRise", lambda: i20_all("gini_rises_every_draw"), "{}", i20)
+    emit("genIndexDrawsAllTopAboveBottom", lambda: i20_all("decile10_above_decile1_every_draw"), "{}", i20)
 
     # --- B13 50-draw tables --------------------------------------------------
     def preset_rows_mc():

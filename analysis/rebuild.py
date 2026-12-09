@@ -96,7 +96,11 @@ IGNORED_RESULT_FILES = {".DS_Store"}
 
 # Tracked files under results/ that no analysis script produces (documentation
 # etc.). Preserved verbatim across an atomic publish.
-NON_GENERATED = ["RESTAMP_LOG.json"]
+# robustness/index_runs_20draw_summary.json is imported unchanged from the
+# dynamics track (branch dynamics-a-index-results, PR #46); its producing
+# script, analysis/dynamics/index_runs.py, is not on this branch. Provenance
+# is in the file's _metadata.
+NON_GENERATED = ["RESTAMP_LOG.json", "robustness/index_runs_20draw_summary.json"]
 
 PY = sys.executable or "python3"
 
