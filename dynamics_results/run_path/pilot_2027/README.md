@@ -116,3 +116,135 @@ Sanity checks:
   Fable.
 - **Not scoreable from the saved arrays:** F's JSA age cap of 67 (`jsa_upper_age`). It changes JSA eligibility
   inside the runs, so it needs new runs, which were not made.
+
+## Sensitivities from the saved arrays (closed account, take-up, spell length)
+
+No new simulations. `python analysis/dynamics/pilot_sensitivities.py` rescores the saved round4/(a) and (b)
+arrays in-process (seconds, no Microcosm) and writes `sensitivities/`:
+
+- one summary per case (`summary_2027_2028_<closure>_<case>.json`, the `--summarise` format, with the
+  parameters and account lines off the defaults);
+- `sensitivities.json` (every row with its deltas);
+- `table.md` (below).
+
+Each case changes one choice against the recorded central of the same closure. The script first checks that
+the recomputed centrals equal the recorded files. The same cases run from the command line, for example
+`run_path.py --path linear --years 2027 2028 --summarise --closure a --uk-share 0.25`. Not Fable-reviewed.
+
+| Case | Closure | Year | Net cost £bn | Δ cost | BHC pt | Δ BHC | AHC pt | Δ AHC | Gini pt | Δ Gini | Profit £bn | CT £bn | Dividend factor |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| central (recorded) | round4 | 2027 | 0.270 |  | +0.1019 |  | +0.0919 |  | +0.0367 |  | 3.70 | 0.92 | 1.0072 |
+| central (recorded) | round4 | 2028 | 0.092 |  | +0.1329 |  | +0.0571 |  | +0.0588 |  | 4.29 | 1.07 | 1.0081 |
+| take-up at DWP caseload (item F) | round4 | 2027 | 0.225 | -0.045 | +0.1071 | +0.0052 | +0.0966 | +0.0047 | +0.0395 | +0.0028 | 3.70 | 0.92 | 1.0072 |
+| take-up at DWP caseload (item F) | round4 | 2028 | 0.011 | -0.082 | +0.1418 | +0.0090 | +0.0660 | +0.0089 | +0.0637 | +0.0049 | 4.29 | 1.07 | 1.0081 |
+| UK-household share s = 0.25 | round4 | 2027 | 0.396 | +0.126 | +0.1019 | +0.0000 | +0.0919 | +0.0000 | +0.0313 | -0.0054 | 3.70 | 0.92 | 1.0036 |
+| UK-household share s = 0.25 | round4 | 2028 | 0.239 | +0.147 | +0.1329 | +0.0001 | +0.0574 | +0.0003 | +0.0527 | -0.0061 | 4.29 | 1.07 | 1.0040 |
+| UK-household share s = 0.1 | round4 | 2027 | 0.471 | +0.201 | +0.1019 | +0.0000 | +0.0919 | +0.0000 | +0.0281 | -0.0086 | 3.70 | 0.92 | 1.0014 |
+| UK-household share s = 0.1 | round4 | 2028 | 0.328 | +0.235 | +0.1330 | +0.0001 | +0.0575 | +0.0004 | +0.0490 | -0.0097 | 4.29 | 1.07 | 1.0016 |
+| payout 0.36 | round4 | 2027 | 0.340 | +0.070 | +0.1019 | +0.0000 | +0.0919 | +0.0000 | +0.0337 | -0.0030 | 3.70 | 0.92 | 1.0052 |
+| payout 0.36 | round4 | 2028 | 0.175 | +0.082 | +0.1329 | +0.0001 | +0.0571 | +0.0000 | +0.0554 | -0.0034 | 4.29 | 1.07 | 1.0058 |
+| payout 0.63 | round4 | 2027 | 0.205 | -0.065 | +0.1019 | -0.0000 | +0.0919 | -0.0000 | +0.0395 | +0.0028 | 3.70 | 0.92 | 1.0091 |
+| payout 0.63 | round4 | 2028 | 0.016 | -0.076 | +0.1329 | -0.0000 | +0.0570 | -0.0001 | +0.0619 | +0.0032 | 4.29 | 1.07 | 1.0102 |
+| kappa = 0.3 (AI/capital input cost 70% of gross) | round4 | 2027 | 1.801 | +1.531 | +0.1020 | +0.0001 | +0.0920 | +0.0001 | +0.0227 | -0.0140 | -1.12 | -0.28 | 0.9978 |
+| kappa = 0.3 (AI/capital input cost 70% of gross) | round4 | 2028 | 2.486 | +2.394 | +0.1331 | +0.0002 | +0.0588 | +0.0017 | +0.0375 | -0.0213 | -3.23 | -0.81 | 0.9939 |
+| price pass-through 0.3 phased over 4 years, deflator | round4 | 2027 | 0.270 | +0.000 | +0.1019 | +0.0000 | +0.0919 | +0.0000 | +0.0367 | +0.0000 | 3.70 | 0.92 | 1.0072 |
+| price pass-through 0.3 phased over 4 years, deflator | round4 | 2028 | 0.195 | +0.102 | +0.1311 | -0.0018 | +0.0475 | -0.0096 | +0.0579 | -0.0009 | 3.97 | 0.99 | 1.0075 |
+| hazard_scale 0.5 (recession, duration half only) | round4 | 2027 | 0.377 | +0.107 | +0.1436 | +0.0417 | +0.1425 | +0.0506 | +0.0550 | +0.0183 | 5.48 | 1.37 | 1.0107 |
+| hazard_scale 0.5 (recession, duration half only) | round4 | 2028 | 0.298 | +0.206 | +0.2182 | +0.0853 | +0.1593 | +0.1022 | +0.0957 | +0.0369 | 8.00 | 2.00 | 1.0151 |
+| central (recorded) | a | 2027 | -1.438 |  | +0.1018 |  | +0.0918 |  | +0.0523 |  | 9.07 | 2.27 | 1.0177 |
+| central (recorded) | a | 2028 | -4.482 |  | +0.1326 |  | +0.0527 |  | +0.0998 |  | 18.64 | 4.66 | 1.0352 |
+| take-up at DWP caseload (item F) | a | 2027 | -1.483 | -0.045 | +0.1071 | +0.0052 | +0.0965 | +0.0047 | +0.0551 | +0.0028 | 9.07 | 2.27 | 1.0177 |
+| take-up at DWP caseload (item F) | a | 2028 | -4.563 | -0.082 | +0.1416 | +0.0090 | +0.0616 | +0.0089 | +0.1047 | +0.0049 | 18.64 | 4.66 | 1.0352 |
+| UK-household share s = 0.25 | a | 2027 | -1.130 | +0.308 | +0.1019 | +0.0000 | +0.0919 | +0.0001 | +0.0391 | -0.0132 | 9.07 | 2.27 | 1.0089 |
+| UK-household share s = 0.25 | a | 2028 | -3.842 | +0.639 | +0.1328 | +0.0002 | +0.0552 | +0.0024 | +0.0731 | -0.0267 | 18.64 | 4.66 | 1.0176 |
+| UK-household share s = 0.1 | a | 2027 | -0.945 | +0.493 | +0.1019 | +0.0000 | +0.0919 | +0.0001 | +0.0312 | -0.0211 | 9.07 | 2.27 | 1.0035 |
+| UK-household share s = 0.1 | a | 2028 | -3.459 | +1.023 | +0.1329 | +0.0002 | +0.0571 | +0.0044 | +0.0572 | -0.0426 | 18.64 | 4.66 | 1.0070 |
+| payout 0.36 | a | 2027 | -1.266 | +0.172 | +0.1019 | +0.0000 | +0.0918 | +0.0000 | +0.0449 | -0.0074 | 9.07 | 2.27 | 1.0128 |
+| payout 0.36 | a | 2028 | -4.124 | +0.358 | +0.1328 | +0.0001 | +0.0538 | +0.0011 | +0.0848 | -0.0150 | 18.64 | 4.66 | 1.0253 |
+| payout 0.63 | a | 2027 | -1.599 | -0.160 | +0.1018 | -0.0000 | +0.0918 | -0.0000 | +0.0592 | +0.0069 | 9.07 | 2.27 | 1.0224 |
+| payout 0.63 | a | 2028 | -4.814 | -0.332 | +0.1326 | -0.0000 | +0.0527 | -0.0000 | +0.1138 | +0.0140 | 18.64 | 4.66 | 1.0443 |
+| kappa = 0.3 (AI/capital input cost 70% of gross) | a | 2027 | 1.289 | +2.727 | +0.1019 | +0.0000 | +0.0919 | +0.0001 | +0.0274 | -0.0250 | 0.49 | 0.12 | 1.0010 |
+| kappa = 0.3 (AI/capital input cost 70% of gross) | a | 2028 | 1.114 | +5.596 | +0.1330 | +0.0003 | +0.0575 | +0.0048 | +0.0497 | -0.0502 | 1.08 | 0.27 | 1.0020 |
+| price pass-through 0.3 phased over 4 years, deflator | a | 2027 | -1.438 | +0.000 | +0.1018 | +0.0000 | +0.0918 | +0.0000 | +0.0523 | +0.0000 | 9.07 | 2.27 | 1.0177 |
+| price pass-through 0.3 phased over 4 years, deflator | a | 2028 | -4.036 | +0.445 | +0.0954 | -0.0373 | +0.0294 | -0.0233 | +0.0958 | -0.0040 | 17.25 | 4.31 | 1.0325 |
+| hazard_scale 0.5 (recession, duration half only) | a | 2027 | -0.767 | +0.671 | +0.1435 | +0.0417 | +0.1423 | +0.0505 | +0.0655 | +0.0131 | 9.07 | 2.27 | 1.0177 |
+| hazard_scale 0.5 (recession, duration half only) | a | 2028 | -3.093 | +1.389 | +0.2180 | +0.0853 | +0.1567 | +0.1040 | +0.1262 | +0.0264 | 18.64 | 4.66 | 1.0352 |
+| central (recorded) | b | 2027 | 0.315 |  | +0.1027 |  | +0.0940 |  | +0.0362 |  | 3.99 | 1.00 | 1.0078 |
+| central (recorded) | b | 2028 | 0.405 |  | +0.1382 |  | +0.0829 |  | +0.0560 |  | 6.22 | 1.55 | 1.0117 |
+| take-up at DWP caseload (item F) | b | 2027 | 0.270 | -0.045 | +0.1079 | +0.0052 | +0.0988 | +0.0047 | +0.0390 | +0.0028 | 3.99 | 1.00 | 1.0078 |
+| take-up at DWP caseload (item F) | b | 2028 | 0.324 | -0.082 | +0.1472 | +0.0090 | +0.0918 | +0.0090 | +0.0609 | +0.0049 | 6.22 | 1.55 | 1.0117 |
+| UK-household share s = 0.25 | b | 2027 | 0.450 | +0.135 | +0.1027 | +0.0000 | +0.0940 | +0.0000 | +0.0304 | -0.0058 | 3.99 | 1.00 | 1.0039 |
+| UK-household share s = 0.25 | b | 2028 | 0.619 | +0.213 | +0.1383 | +0.0001 | +0.0830 | +0.0001 | +0.0472 | -0.0089 | 6.22 | 1.55 | 1.0059 |
+| UK-household share s = 0.1 | b | 2027 | 0.532 | +0.217 | +0.1027 | +0.0000 | +0.0940 | +0.0000 | +0.0269 | -0.0093 | 3.99 | 1.00 | 1.0016 |
+| UK-household share s = 0.1 | b | 2028 | 0.747 | +0.341 | +0.1383 | +0.0001 | +0.0834 | +0.0005 | +0.0418 | -0.0142 | 6.22 | 1.55 | 1.0023 |
+| payout 0.36 | b | 2027 | 0.391 | +0.076 | +0.1027 | +0.0000 | +0.0940 | +0.0000 | +0.0329 | -0.0032 | 3.99 | 1.00 | 1.0056 |
+| payout 0.36 | b | 2028 | 0.525 | +0.119 | +0.1383 | +0.0001 | +0.0830 | +0.0001 | +0.0510 | -0.0050 | 6.22 | 1.55 | 1.0084 |
+| payout 0.63 | b | 2027 | 0.245 | -0.070 | +0.1027 | -0.0000 | +0.0940 | -0.0000 | +0.0392 | +0.0030 | 3.99 | 1.00 | 1.0098 |
+| payout 0.63 | b | 2028 | 0.295 | -0.111 | +0.1382 | -0.0000 | +0.0828 | -0.0000 | +0.0606 | +0.0046 | 6.22 | 1.55 | 1.0148 |
+
+Sanity checks:
+
+- **Take-up at DWP caseload** reproduces the item F rows above exactly: the three summaries are identical to
+  `summary_2027_2028_<closure>_takeupf-dwp_caseload_fye2025.json`. Cost falls by £0.045bn (2027) and
+  £0.082bn (2028), and poverty rises by about 0.005pt and 0.009pt, in every closure. Profit and the dividend
+  factor do not move.
+- **s and payout** move only UK-household dividends.
+  - Profit and corporation tax are unchanged.
+  - The cost change is the lost or gained dividend tax: −Δcost / ΔUK dividends = 0.362 in 2027 and 0.366
+    in 2028, in every closure and case (baseline dividends £95.9bn and £99.3bn). The ratio is constant because outcomes are interpolated linearly
+    between the two run factors. Its size fits recipients who pay dividend tax mostly at the higher and
+    additional rates.
+  - The response is linear: s = 0.1 moves cost 1.6 times as much as s = 0.25, as (0.5 − 0.1)/(0.5 − 0.25)
+    predicts.
+  - The Gini falls with smaller dividends, and poverty moves by at most 0.004pt.
+  - Every dividend factor stays inside 0.95–1.20.
+- **kappa = 0.3** (round4 and (a); survivor pay unchanged).
+  - Round-4 profit turns negative: −£1.12bn (2027) and −£3.23bn (2028), because 0.3 × the lost-pay saving
+    is below the survivor uplift. Corporation tax is negative and the dividend factor drops to 0.998 and
+    0.994, still inside G6. This is the account's negative-net case: an accounting artefact of keeping the
+    round-4 uplift while netting the AI input cost, not a finding.
+  - (a)'s profit falls to £0.49bn and £1.08bn.
+  - Net cost rises by £1.5–2.4bn (round4) and £2.7–5.6bn ((a)). That is the lost corporation tax plus 0.362
+    (2027) or 0.366 (2028) of the lost UK dividends, to within £0.006bn.
+  - Poverty barely moves, and the Gini falls with dividends.
+  - Closure (c) replaces this pairing (round-4 uplift with kappa below 1) with an uplift proportional to the
+    net rent.
+- **Price pass-through at (c)'s setting** (round4 and (a); an extra row).
+  - 2027 is unchanged, because the phase-in starts at 0.
+  - In 2028, pi = 0.075 cuts profit by 7.5% and adds the price-level deflator (d = 0.0002 under round4,
+    0.0009 under (a)).
+  - The cost rises by exactly the lost corporation tax plus 0.366 of the lost UK dividends: the deflator
+    does not touch the nominal cost.
+  - Poverty falls against the fixed lines: BHC by 0.002pt (round4) and 0.037pt ((a)), AHC by 0.010pt and
+    0.023pt.
+  - The Gini moves only through dividends. The deflator leaves it unchanged by construction (tested).
+  - These poverty changes are lumpy. Each household carries a weight in the thousands, and a 0.0009 deflator
+    (about £20 on the BHC line) moves only a few households across a line.
+- **hazard_scale 0.5** (round4 and (a)): every exit hazard halved. In the first year expected unemployed
+  months rise from 4.6 to 7.0 and the lost-pay share from 0.56 to 0.71; the share still unemployed at lag 1
+  rises from 0.08 to 0.27 (C's all-ages band, default inactive share).
+  - Poverty rises by 0.042pt BHC and 0.051pt AHC in 2027, and by 0.085pt and 0.10pt in 2028. The Gini also
+    rises, as expected.
+  - Under (a) the cost rises by £0.67bn and £1.39bn: more months on benefits and out of tax.
+  - Under round 4 the cost rises by only £0.11bn and £0.21bn. Round 4's saving is the displaced workers' lost
+    pay, so longer spells raise profit (£3.70bn to £5.48bn in 2027, £4.29bn to £8.00bn in 2028) and
+    corporation tax, which offsets most of the extra benefit cost. This is the round-4 worker-side base again
+    (GATES G7).
+
+**What needs new simulations (not run):**
+
+- **The recession case.** Only its duration half (`--hazard-scale 0.5`) can be scored, and only for
+  round4/(a), whose arrays do not depend on the dynamics.
+  - The 15–20% re-employment penalty is built into the runs: re-employed pay is (1 − penalty) × pay in every
+    `re` and `tax*` run. Each penalty needs its own array set.
+  - (b)'s arrays are tied to the dynamics they were made with (lambda and S_t), so (b) at hazard_scale 0.5
+    also needs its own runs.
+  - Each array set is 142 runs a year plus the baseline.
+- **kappa for (b).** Not scored. (b)'s uplift rule is min(U, lambda S_t) on the gross saving, and netting
+  kappa without redefining lambda is not a defined variant.
+- **Closure (c).** Its survivor pay is rho × kappa × S^a: 0.045% of the survivor wage bill in 2027, against
+  0.26% in the saved arrays. That differs from every saved set, so (c) needs its own arrays: one set per
+  distinct rho × kappa (`linear_exposure_pairK4_risk_uc-rk0.045` at the defaults, 142 runs a year), so the
+  one-at-a-time kappa and rho ranges need four more sets (rho kappa 0.0225, 0.15, 0.015 and 0.09). Price
+  pass-through, payout and s are scored from each set. Its plan (the account only) is in
+  `docs/dynamics/closure.md`.

@@ -6,11 +6,12 @@ the saving:
 
 1. ``survivor_uplift``: the survivor wage uplift those employers pay (with
    employer NI), as in round-4 ``statesim.results.closed_account``.
-2. ``price_pass_through``: a share ``pi`` of the net saving ``N = saved -
-   survivor`` passed to buyers as lower prices.
-3. ``non_profit_leakage``: a share ``1 - phi`` of what is left, spent on the
-   inputs that replace the labour (AI services, capital costs) or otherwise not
-   reported as taxable UK profit.
+2. ``price_pass_through``: a share ``pi`` of the net saving ``N = kappa *
+   saved - survivor`` passed to buyers as lower prices.
+3. ``non_profit_leakage``: the cost of the inputs that replace the labour (AI
+   services, capital costs), ``(1 - kappa) * saved``, taken off the gross saving
+   before the survivor uplift, plus a share ``1 - phi`` of what is left after
+   price pass-through, otherwise not reported as taxable UK profit.
 4. ``corporation_tax``: ``ct_rate`` times profit ``P = phi * (1 - pi) * N``.
 5. ``retained_profit``: post-tax profit not paid out, ``(1 - payout)(1 - t)P``.
 6. ``uk_household_dividends``: the share ``s`` of the payout that reaches UK
@@ -68,6 +69,14 @@ class ClosureParams:
     phi: share of the post-pass-through net saving that becomes taxable profit.
     pi: price pass-through share of the net saving; corners 0 and 1.
     wage_shift: share of corporation tax borne by workers (memo only).
+    kappa: net cost-saving share of the gross saving, after the cost of the AI
+        and capital inputs that replace the labour (literature review
+        2026-12-09, item 1d). Applied to the gross saving before the survivor
+        uplift: ``N = kappa * saved - survivor``. 1 is the round-4 corner (the
+        replacing inputs cost nothing); 0.3 is the robot analogy [choice],
+        range 0.15-1.
+    pi_phase_years: years over which ``pi`` phases in (``price_share``); 0
+        (default) applies the full ``pi`` from the first year of a path.
     """
 
     ct_rate: float = 0.25
@@ -76,10 +85,15 @@ class ClosureParams:
     phi: float = 1.0
     pi: float = 0.0
     wage_shift: float = 0.0
+    kappa: float = 1.0
+    pi_phase_years: int = 0
 
     def __post_init__(self) -> None:
         for name, value in asdict(self).items():
-            if not 0.0 <= value <= 1.0:
+            if name == "pi_phase_years":
+                if value != int(value) or value < 0:
+                    raise ValueError(f"pi_phase_years must be a non-negative integer, got {value}")
+            elif not 0.0 <= value <= 1.0:
                 raise ValueError(f"{name} must lie in [0, 1], got {value}")
 
     def with_(self, **kwargs) -> "ClosureParams":
@@ -122,6 +136,40 @@ CASES = {
     "reference_pi_full": ClosureParams(pi=1.0),
 }
 
+#: Closure (c), NOT pre-registered (literature review 2026-12-09,
+#: firm_fiscal_exposure.md, section 2.4): the base is closure (a)'s cumulative
+#: displaced labour cost S^a; net rent R = kappa S^a; survivor uplift U = rho R;
+#: price pass-through pi_t (R - U), phased 0 -> 0.3 over years 1-5; profit
+#: (1 - pi_t)(R - U) at CT 25%, payout 0.5 and UK-household share 0.25. Every
+#: value is a [choice] anchored in that review (docs/dynamics/closure.md).
+C_PARAMS = ClosureParams(kappa=0.3, pi=0.3, pi_phase_years=4, uk_share=0.25, payout=0.5)
+#: closure (c): survivors' share rho of the net rent (range 0.05-0.30)
+RHO_C = 0.15
+C_RANGES = {"kappa": (0.15, 1.0), "rho": (0.05, 0.30), "pi": (0.0, 0.75), "uk_share": (0.1, 0.5),
+            "payout": (0.36, 0.82)}
+
+
+def price_share(params: ClosureParams, t: int) -> float:
+    """Price pass-through share in year ``t`` (0 = first path year).
+
+    With ``pi_phase_years`` N > 0 the share rises linearly from 0 in the first
+    year to ``pi`` in year N + 1 and stays there: ``pi * min(1, t / N)``. With
+    N = 0 it is ``pi`` from the first year. Closure (c) uses N = 4, the
+    literature review's "0 in year 1 to 0.3 by year 5" (2027 at 0, 2031 at 0.3).
+    """
+    if t < 0:
+        raise ValueError("t must be non-negative")
+    n = params.pi_phase_years
+    return params.pi if n == 0 else params.pi * min(1.0, t / n)
+
+
+def params_for_year(params: ClosureParams, t: int) -> ClosureParams:
+    """The parameters in force in year ``t``: ``pi`` replaced by ``price_share``
+    and the phase-in switched off. Identity when nothing phases in."""
+    if params.pi_phase_years == 0:
+        return params
+    return params.with_(pi=price_share(params, t), pi_phase_years=0)
+
 
 def account(labour_cost_saved: float, survivor_cost: float,
             params: ClosureParams | None = None) -> dict:
@@ -133,20 +181,31 @@ def account(labour_cost_saved: float, survivor_cost: float,
     ``uk_household_dividends``), the memo ``memo_wage_shifting`` and the flag
     ``net_saving_negative``.
 
+    ``params.kappa`` < 1 takes the cost of the replacing inputs off the gross
+    saving first, into ``non_profit_leakage``; ``net_saving`` is then ``kappa *
+    labour_cost_saved - survivor_cost``. ``params.pi_phase_years`` must be 0
+    here (use ``params_for_year``).
+
     Inputs are finite non-negative scalars. If survivors cost more than the
-    saving, the net saving is negative and every line except the survivor
+    (net-of-input-cost) saving, the net saving is negative and every line except the survivor
     uplift turns negative in proportion: price pass-through becomes a price
     rise, leakage and profit turn negative, corporation tax falls (no
     loss-relief timing), and ``dividend_factor`` drops below 1. The lines still
     sum to the saving; the caller decides how to treat that case.
     """
     p = params or ClosureParams()
+    if p.pi_phase_years:
+        raise ValueError("pi phases in over the path: pass params_for_year(params, t)")
     for name, value in (("labour_cost_saved", labour_cost_saved), ("survivor_cost", survivor_cost)):
         if not isinstance(value, numbers.Real) or not math.isfinite(value) or value < 0:
             raise ValueError(f"{name} must be a finite non-negative scalar, got {value!r}")
-    net = labour_cost_saved - survivor_cost
+    # kappa = 1 keeps the round-4 arithmetic exactly (no extra float operation)
+    gross = labour_cost_saved if p.kappa == 1.0 else p.kappa * labour_cost_saved
+    net = gross - survivor_cost
     price = p.pi * net
     leakage = (1.0 - p.phi) * (1.0 - p.pi) * net
+    if p.kappa != 1.0:
+        leakage = leakage + (labour_cost_saved - gross)  # cost of the replacing inputs
     profit = p.phi * (1.0 - p.pi) * net
     tax = p.ct_rate * profit
     post_tax = profit - tax

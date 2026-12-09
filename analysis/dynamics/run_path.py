@@ -42,6 +42,33 @@ entitlement read from the paired claim- and flag-mode runs
 entitlement gradient (``--takeup-elasticity``, sensitivity only). Take-up
 enters neither the closed account nor the simulations, so it is chosen when
 scoring: ``--plan`` only records it, and the saved arrays score any setting.
+
+Closed-account parameters (``--payout``, ``--uk-share``, ``--kappa``,
+``--price-share``, ``--price-phase-years``; docs/dynamics/closure.md): unset,
+each closure keeps its own defaults (``ClosureParams()`` for round4, a and b,
+which every earlier recorded result uses; ``closure.C_PARAMS`` for c). They
+move only the account (profit, corporation tax, dividend factor, price line),
+never survivor pay under round4, a and b, so the saved arrays score them by
+interpolation at the new dividend factor (gate G6 still refuses to
+extrapolate). Output names and metadata change only off the defaults.
+
+Closure (c) (``--closure c``, NOT pre-registered; literature review
+2026-12-09): (a)'s base, survivor uplift ``rho * kappa * S^a`` (``--rho``,
+``--kappa``), price pass-through phased in, profit at s = 0.25. Its survivor pay
+depends on the product rho * kappa only, so it needs its own arrays per distinct
+rho * kappa (family ``uc-rk<rho*kappa>``, 0.045 at the defaults), which like
+round4/(a) arrays do not depend on the dynamics. Price pass-through reaches households as a uniform price-level
+deflator: poverty lines are scaled by ``1 - d``, with ``d`` = price line x
+``--price-household-share`` / baseline aggregate household net income (BHC),
+which is the same as deflating equivalised BHC and AHC income. It leaves the
+Gini and the nominal cost unchanged and moves poverty only against the runs'
+fixed lines (docs/dynamics/closure.md, "Price pass-through and household
+incomes").
+
+``--hazard-scale`` (scoring only): item C's ``hazard_scale`` (multiplies every
+exit hazard), the duration half of the recession sensitivity. Round4/(a) arrays
+score it; the penalty half (15-20%) is baked into the runs' re-employment pay
+and needs new simulations.
 """
 from __future__ import annotations
 
@@ -59,6 +86,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis"))
 
 from statesim import engine as se  # noqa: E402
+from uk_ai_study.dynamics import closure as ec  # noqa: E402
 from uk_ai_study.dynamics import engine as de  # noqa: E402
 from uk_ai_study.dynamics import paths as dp  # noqa: E402
 
@@ -66,7 +94,12 @@ ARRAY_ROOT = Path.home() / "uk-ai-study-rescue" / "dynamics-arrays"
 SUMMARY_ROOT = ROOT / "dynamics_results" / "run_path"
 RUN_TYPES = ("out_jsa", "out", "re", "tax3", "tax6", "tax9", "tax12")
 MASKS = {"single": de.single_masks, "pair": de.pair_masks, "full": de.full_masks}
-CLOSURES = ("round4", "a", "b")
+CLOSURES = ("round4", "a", "b", "c")
+#: the three closures pre-registered with Fable 5.2 (GATES.md); (c) is not
+PRE_REGISTERED = ("round4", "a", "b")
+#: (--flag attribute, ClosureParams field, short name used in output tags)
+PARAM_FLAGS = (("payout", "payout", "payout"), ("uk_share", "uk_share", "s"), ("kappa", "kappa", "k"),
+               ("price_share", "pi", "pi"), ("price_phase_years", "pi_phase_years", "piN"))
 #: bracketing dividend factors for path runs (GATES.md, "Design consequence")
 FACTORS = (0.95, 1.20)
 NAMES = ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp")
@@ -89,14 +122,18 @@ def dyn_settings(args, inactive: str | None = None) -> dict:
     """The dynamics settings saved with a run and used to rebuild it."""
     if args.dynamics != "hazard":
         return {"dynamics": args.dynamics}
-    return {"dynamics": "hazard", "inactive_share": inactive or args.inactive_share[0],
-            "age_bands": args.age_bands, "jsa": args.jsa}
+    out = {"dynamics": "hazard", "inactive_share": inactive or args.inactive_share[0],
+           "age_bands": args.age_bands, "jsa": args.jsa}
+    if getattr(args, "hazard_scale", 1.0) != 1.0:  # recorded only off the default
+        out["hazard_scale"] = float(args.hazard_scale)
+    return out
 
 
 def dyn_tag(s: dict) -> str:
     if s["dynamics"] != "hazard":
         return s["dynamics"]
-    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}"
+    hs = f"-hs{s['hazard_scale']:g}" if "hazard_scale" in s else ""
+    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{hs}"
 
 
 def dynamics(s):
@@ -108,8 +145,10 @@ def dynamics(s):
     if name == "hazard-stub":
         return de.HazardDynamics(de.hazard_state_probabilities(), jsa=s.get("jsa", "unemployed"))
     if name == "hazard":
+        kw = {"hazard_scale": float(s["hazard_scale"])} if "hazard_scale" in s else {}
         sp = de.spells_state_probabilities(by_age=s.get("age_bands", "all") == "by-age",
-                                           inactive_share=inactive_value(str(s.get("inactive_share", "default"))))
+                                           inactive_share=inactive_value(str(s.get("inactive_share", "default"))),
+                                           **kw)
         return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"))
     raise ValueError(name)
 
@@ -135,9 +174,49 @@ def factors_of(args) -> tuple[float, ...]:
     return (args.dividend_factor,) if args.dividend_factor is not None else tuple(args.factors)
 
 
-def uplift_family(closure: str) -> str:
-    """Closures round4 and (a) pay survivors the same; (b) needs its own arrays."""
-    return "ub" if closure == "b" else "u4"
+def closure_params(args, closure: str) -> ec.ClosureParams:
+    """Account parameters of a closure: its defaults with any flags set on top."""
+    base = ec.C_PARAMS if closure == "c" else ec.ClosureParams()
+    over = {f: getattr(args, a) for a, f, _ in PARAM_FLAGS if getattr(args, a, None) is not None}
+    return base.with_(**over) if over else base
+
+
+def rho_of(args) -> float:
+    """Closure (c)'s rho (default closure.RHO_C)."""
+    return ec.RHO_C if getattr(args, "rho", None) is None else float(args.rho)
+
+
+def params_tag(args) -> str:
+    """Suffix of output names for account parameters off the closure's defaults
+    (empty at the defaults, so earlier names do not change)."""
+    base = ec.C_PARAMS if args.closure == "c" else ec.ClosureParams()
+    got = closure_params(args, args.closure)
+    tag = "".join(f"_{short}{getattr(got, f):g}" for _, f, short in PARAM_FLAGS
+                  if getattr(got, f) != getattr(base, f))
+    if getattr(args, "price_household_share", 1.0) != 1.0:
+        tag += f"_pihh{args.price_household_share:g}"
+    return tag
+
+
+def uplift_family(closure: str, kappa: float | None = None, rho: float | None = None) -> str:
+    """Closures round4 and (a) pay survivors the same; (b) needs its own arrays;
+    (c) pays rho * kappa * S^a, so its arrays are keyed on the product rho * kappa."""
+    if closure == "b":
+        return "ub"
+    if closure == "c":
+        return f"uc-rk{rho_kappa(kappa, rho):g}"
+    return "u4"
+
+
+def rho_kappa(kappa: float | None = None, rho: float | None = None) -> float:
+    """Closure (c)'s gross pass-through rho * kappa (survivor uplift / S^a)."""
+    k = ec.C_PARAMS.kappa if kappa is None else kappa
+    r = ec.RHO_C if rho is None else rho
+    return round(r * k, 12)
+
+
+def family_of(args) -> str:
+    return uplift_family(args.closure, closure_params(args, args.closure).kappa, rho_of(args))
 
 
 def run_name(args, inactive: str | None = None) -> str:
@@ -147,14 +226,15 @@ def run_name(args, inactive: str | None = None) -> str:
     if args.smoke or args.compare_smoke:
         return "smoke"
     stem = f"{args.path}_{args.rule}_{args.masks}K{args.K}_{args.rank}"
-    if uplift_family(args.closure) == "u4":
-        return f"{stem}_u4"
+    fam = family_of(args)
+    if fam != "ub":  # round4/(a) and (c) arrays do not depend on the dynamics
+        return f"{stem}_{fam}"
     return f"{stem}_{dyn_tag(dyn_settings(args, inactive))}_ub"
 
 
 def plan_name(args, inactive: str | None = None) -> str:
     return (f"{args.path}_{args.rule}_{dyn_tag(dyn_settings(args, inactive))}_{args.masks}K{args.K}_{args.rank}"
-            f"_{uplift_family(args.closure)}")
+            f"_{family_of(args)}")
 
 
 def all_runs(masks) -> list[tuple[int, str, str]]:
@@ -242,9 +322,15 @@ def closure_lambda(d: dict, args, dyn) -> float:
 
 # ------------------------------------------------------------------ plan
 def year_plan(eng: de.CohortEngine, d: dict, path, t: int, *, closure: str = "round4", lam: float | None = None,
-              factors=FACTORS) -> dict:
+              factors=FACTORS, params: dict | None = None, rho: float | None = None) -> dict:
+    """``params``: closure -> ClosureParams (default: each closure's own). (c)
+    is planned only when it is the closure asked for, so default plans keep
+    the three pre-registered closures."""
     arr = account_arrays(d)
-    accounts = {c: eng.account(t, path, closure=c, lam=lam, **arr) for c in CLOSURES if c != "b" or lam is not None}
+    params = params or {}
+    names = [c for c in PRE_REGISTERED if c != "b" or lam is not None] + (["c"] if closure == "c" else [])
+    accounts = {c: eng.account(t, path, closure=c, lam=lam, params=params.get(c), rho=rho if c == "c" else None,
+                               **arr) for c in names}
     keys = [k for k, _ in eng.weights(t)]
     pfs = sorted({st.pay_factor for _, _, st in keys if st is not None and st.months_out < 12})
     lo, hi = min(factors), max(factors)
@@ -269,12 +355,14 @@ def run_args(args, t: int) -> dict:
     out = {"K": args.K, "masks": args.masks, "dynamics": args.dynamics, "t": t, "rank": args.rank,
            "rule": args.rule, "path": args.path, "dividend_factor": args.dividend_factor}
     if not (args.smoke or args.compare_smoke):  # the smoke keeps its original settings record
-        fam = uplift_family(args.closure)
+        fam = family_of(args)
         out.update(uplift=fam, factors=list(factors_of(args)))
         if fam == "ub":  # (b) arrays depend on the dynamics through lam and S_t
             out.update(dyn=dyn_settings(args), closure="b")
         else:
             del out["dynamics"]
+            if args.closure == "c":  # survivor pay rho * kappa * S^a
+                out.update(closure="c", rho_kappa=rho_kappa(closure_params(args, "c").kappa, rho_of(args)))
     return out
 
 
@@ -291,7 +379,8 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
     period = path.simulation_period(t)
     out.mkdir(parents=True, exist_ok=True)
     factors = factors_of(args)
-    plan = year_plan(eng, d, path, t, closure=args.closure, lam=lam, factors=factors)
+    plan = year_plan(eng, d, path, t, closure=args.closure, lam=lam, factors=factors,
+                     params={c: closure_params(args, c) for c in CLOSURES}, rho=rho_of(args))
     if len(plan["pay_factors"]) > 1:
         raise NotImplementedError("lag-varying pay factors need one 're' run per factor (wave 2)")
     pf = plan["pay_factors"][0] if plan["pay_factors"] else 1 - se.REEMPLOYMENT_PENALTY
@@ -301,7 +390,7 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
     elif plan["g6_outside_factors"]:  # --summarise refuses to extrapolate; flag it now
         print(f"[{path.years[t]}] G6 flag: closures {plan['g6_outside_factors']} outside the run factors {factors}",
               flush=True)
-    if not (args.smoke or args.compare_smoke) and uplift_family(args.closure) == "u4":
+    if not (args.smoke or args.compare_smoke) and family_of(args) != "ub":
         plan["runs"] = all_runs(eng.masks)  # arrays usable under any dynamics
     prev = out / "plan.json"
     if prev.exists() and json.loads(prev.read_text()).get("args") != run_args(args, t):
@@ -383,8 +472,31 @@ def interpolation_weight(f: float, factors) -> float:
     return (f - lo) / (hi - lo)
 
 
+def price_deflator(acc: dict, base: dict, household_share: float = 1.0) -> float:
+    """Price-level fall d for UK households from the account's price line.
+
+    d = household_share x price pass-through / baseline aggregate household
+    net income (BHC, weighted). A uniform deflator: real income is nominal
+    income / (1 - d) for every household (docs/dynamics/closure.md). 0 when
+    there is no price line (the default), negative for a price rise.
+    """
+    price = float(acc.get("price_pass_through", 0.0))
+    if not price:
+        return 0.0
+    if not 0.0 <= household_share <= 1.0:
+        raise ValueError("price household share must lie in [0, 1]")
+    agg = float((base["hh_w"] * base["hbai_household_net_income"]).sum())
+    if not agg > 0:
+        raise ValueError("baseline aggregate household net income must be positive")
+    d = household_share * price / agg
+    if not abs(d) < 1:
+        raise ValueError(f"price deflator {d} out of range")
+    return d
+
+
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
-                   takeup: dict | None = None) -> dict:
+                   takeup: dict | None = None, params=None, rho: float | None = None,
+                   price_household_share: float = 1.0) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -397,6 +509,11 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     F's settings (``takeup_settings``, ``--takeup f``) score F per (mask, year
     state) instead (``f_takeup``). Take-up changes only the split between the
     claim and flag modes, never the account.
+
+    ``params`` (ClosureParams; default the closure's own) and ``rho`` (closure
+    c) set the account. Off the round-4 defaults the result carries the
+    parameters and the account lines; a price line deflates the poverty lines
+    by ``price_deflator`` (``price_household_share``).
     """
     from statesim import results as sr
 
@@ -411,7 +528,10 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     dyn = saved_dyn if dyn is None else dyn
     family = args.get("uplift", "u4")
     closure = closure or args.get("closure", "round4")
-    if uplift_family(closure) != family:
+    if params is None and closure == "c":
+        params = ec.C_PARAMS
+    want = uplift_family(closure, None if params is None else params.kappa, rho)
+    if want != family:
         raise RuntimeError(f"closure {closure} pays survivors differently from these arrays ({family})")
     if family == "ub" and dyn != saved_dyn:
         raise RuntimeError("closure (b) arrays can only be scored under the dynamics they were made with")
@@ -422,11 +542,14 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
         acc = eng.account(t, path, closure=closure, lam=plan.get("lam"), earnings=z["earnings"],
                           employer_ni=z["employer_ni"], employer_pension=z["employer_pension"],
                           complementarity=z["complementarity"],
-                          baseline_dividends=float((z["weight"] * z["dividends"]).sum()))
+                          baseline_dividends=float((z["weight"] * z["dividends"]).sum()),
+                          params=params, rho=rho)
         ran = plan["account"]["survivor_uplift_rate"]
         if abs(acc["survivor_uplift_rate"] - ran) > 1e-12 * max(1.0, abs(ran)):
             raise RuntimeError("survivor uplift differs from the one these arrays were run with")
     else:  # arrays saved before the account arrays were kept (the smoke)
+        if params is not None or rho is not None:
+            raise RuntimeError("these arrays keep no person arrays, so the account cannot be re-parameterised")
         acc = plan["account"] if closure == args.get("closure", "round4") else plan["accounts"][closure]
     factors = args.get("factors", [args.get("dividend_factor")])
     alpha = interpolation_weight(acc["dividend_factor"], factors) if len(factors) == 2 else 0.0
@@ -441,6 +564,7 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
         return get
 
     dirs = [factor_dir(out, f, factors) for f in factors]
+    deflator = price_deflator(acc, base, price_household_share)
     st = type("S", (), {"base": base, "n_hh": n_hh})()
     total = np.zeros(n_hh)
     claim, diag = None, None
@@ -457,7 +581,10 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
             total[:] += w
             oa = de.household_outcome(lambda r: lookup(dirs[0])(b, m, r), s)
             ob = de.household_outcome(lambda r: lookup(dirs[1])(b, m, r), s) if len(dirs) == 2 and alpha else None
-            yield w, blend(oa, ob, alpha)
+            o = blend(oa, ob, alpha)
+            if deflator:  # eq / (1 - d) < thr  <=>  eq < thr (1 - d); the Gini is scale-free
+                o = {**o, "thr": o["thr"] * (1 - deflator), "thra": o["thra"] * (1 - deflator)}
+            yield w, o
 
     res = sr.summarise(st, stream())
     # gate U1: statesim's SPELL_WEIGHTS sum to 0.999999 and are used unnormalised
@@ -470,6 +597,13 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
                dyn=dyn, dividend_factor=acc["dividend_factor"], profit_bn=acc["profit"] / 1e9, alpha=alpha)
     if takeup is not None:
         res.update(takeup=takeup, takeup_diagnostics=diag)
+    if "closure_params" in acc or deflator:  # off the round-4 defaults only
+        res.update(closure_params=acc.get("closure_params"), closure_pre_registered=closure in PRE_REGISTERED,
+                   price_deflator=deflator, price_household_share=price_household_share,
+                   account_bn={k: acc[k] / 1e9 for k in ec.LINES + ("labour_cost_saved", "net_saving", "profit")},
+                   survivor_uplift_rate=acc["survivor_uplift_rate"])
+        if closure == "c":
+            res.update(rho=acc["rho"], net_rent_bn=acc["net_rent"] / 1e9)
     return res
 
 
@@ -697,7 +831,23 @@ def parse(argv):
                         "(several only with --plan)")
     a.add_argument("--age-bands", default="all", choices=["all", "by-age"])
     a.add_argument("--jsa", default="unemployed", choices=["unemployed", "round4"])
-    a.add_argument("--closure", default="round4", choices=CLOSURES)
+    a.add_argument("--closure", default="round4", choices=CLOSURES,
+                   help="round4, a, b: pre-registered; c: NOT pre-registered (literature review 2026-12-09)")
+    # account flags apply to every closure in the call (with --plan --closure c, also to the round4/a/b rows)
+    a.add_argument("--payout", type=float, default=None, help="payout share of post-tax profit (default 0.5)")
+    a.add_argument("--uk-share", type=float, default=None,
+                   help="UK-household share of the payout (default 0.5; 0.25 under closure c)")
+    a.add_argument("--kappa", type=float, default=None,
+                   help="net cost-saving share after AI/capital input cost (default 1; 0.3 under closure c)")
+    a.add_argument("--price-share", type=float, default=None,
+                   help="price pass-through share of the net saving (default 0; 0.3 under closure c)")
+    a.add_argument("--price-phase-years", type=int, default=None,
+                   help="years over which the price share phases in from 0 (default 0; 4 under closure c)")
+    a.add_argument("--rho", type=float, default=None, help="closure c: survivors' share of net rent (default 0.15)")
+    a.add_argument("--price-household-share", type=float, default=1.0,
+                   help="share of the price line reaching UK households as a price-level fall (scoring only)")
+    a.add_argument("--hazard-scale", type=float, default=1.0,
+                   help="item C's hazard_scale (scoring only; round4/a arrays; recession sensitivity 0.5)")
     a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),
                    help="bracketing dividend factors for path runs (interpolated per closure)")
     a.add_argument("--takeup", default="constant", choices=TAKEUP,
@@ -726,6 +876,26 @@ def parse(argv):
         a.error("--takeup-elasticity must be non-negative")
     if args.takeup != "constant" and not (args.plan or args.summarise):
         a.error("--takeup is a scoring choice: use it with --plan or --summarise (runs do not depend on it)")
+    if args.rho is not None and args.closure != "c":
+        a.error("--rho needs --closure c")
+    if args.kappa is not None and args.closure == "b":
+        a.error("--kappa is not defined for closure (b): its rule min(U, lam S_t) is on the gross saving")
+    if args.rho is not None and not 0 <= args.rho <= 1:
+        a.error("--rho must lie in [0, 1]")
+    try:
+        closure_params(args, args.closure)
+    except ValueError as e:
+        a.error(str(e))
+    if not 0 <= args.price_household_share <= 1:
+        a.error("--price-household-share must lie in [0, 1]")
+    if args.price_household_share != 1.0 and not args.summarise:
+        a.error("--price-household-share is a scoring choice: use it with --summarise")
+    if args.hazard_scale <= 0:
+        a.error("--hazard-scale must be positive")
+    if args.hazard_scale != 1.0 and (args.dynamics != "hazard" or not (args.plan or args.summarise)):
+        a.error("--hazard-scale is a scoring choice with --dynamics hazard: use it with --plan or --summarise")
+    if args.hazard_scale != 1.0 and args.closure == "b":
+        a.error("closure (b) arrays depend on the dynamics they were made with; --hazard-scale needs new (b) runs")
     return args
 
 
@@ -752,8 +922,12 @@ def main(argv=None) -> None:  # pragma: no cover - remote
     if args.summarise:
         dyn = None if args.smoke else dyn_settings(args)
         tu = takeup_settings(args)
-        res = [summarise_year(root / str(path.years[t]), closure=args.closure, dyn=dyn, takeup=tu) for t in ts]
-        (SUMMARY_ROOT / f"{plan_name(args)}_{args.closure}{takeup_tag(tu)}_summary.json").write_text(
+        prm = closure_params(args, args.closure)
+        prm = None if prm == ec.ClosureParams() and args.closure != "c" else prm
+        rho = rho_of(args) if args.closure == "c" else None
+        res = [summarise_year(root / str(path.years[t]), closure=args.closure, dyn=dyn, takeup=tu, params=prm,
+                              rho=rho, price_household_share=args.price_household_share) for t in ts]
+        (SUMMARY_ROOT / f"{plan_name(args)}_{args.closure}{takeup_tag(tu)}{params_tag(args)}_summary.json").write_text(
             json.dumps(res, indent=2, default=float))
         print(json.dumps(res, indent=2, default=float))
         return
@@ -781,7 +955,8 @@ def main(argv=None) -> None:  # pragma: no cover - remote
                 continue
             eng = make_engine(d, cohorts, rank, args, dyn)
             if args.plan:
-                p = year_plan(eng, d, path, t, closure=args.closure, lam=lam.get(v), factors=factors_of(args))
+                p = year_plan(eng, d, path, t, closure=args.closure, lam=lam.get(v), factors=factors_of(args),
+                              params={c: closure_params(args, c) for c in CLOSURES}, rho=rho_of(args))
                 p["n_runs"] = len(p.pop("runs")) * len(factors_of(args)) + 1  # plus the baseline
                 p["dyn"] = dyn_settings(args, v)
                 if takeup_settings(args) is not None:  # recorded only; no plan quantity depends on take-up
@@ -799,7 +974,8 @@ def main(argv=None) -> None:  # pragma: no cover - remote
             run_year(d, eng, rank, path, t, out, args, lam=lam.get(v))
     if args.plan:
         for v in variants:
-            (SUMMARY_ROOT / f"{plan_name(args, v)}{takeup_tag(takeup_settings(args))}_plan.json").write_text(
+            (SUMMARY_ROOT / f"{plan_name(args, v)}{takeup_tag(takeup_settings(args))}{params_tag(args)}_plan.json"
+             ).write_text(
                 json.dumps(plans[v], indent=2, default=float))
 
 

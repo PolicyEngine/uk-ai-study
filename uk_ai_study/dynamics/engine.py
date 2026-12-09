@@ -657,7 +657,7 @@ class CohortEngine:
     # ---- closed account
     def account(self, t: int, path, *, earnings, employer_ni, employer_pension, complementarity,
                 baseline_dividends: float, closure: str = "round4", lam: float | None = None,
-                account: Account | None = None, params=None) -> dict:
+                account: Account | None = None, params=None, rho: float | None = None) -> dict:
         """Closed account for year t, computed ex ante from person arrays.
 
         Notation (docs/dynamics/GATES.md, "Alternative closures"): L_i = pay +
@@ -674,6 +674,15 @@ class CohortEngine:
           u_t^b = min(u_t, lam S_t / B_t), so U_t^b = min(U_t, lam S_t) and
           profit >= (1 - lam) S_t. ``lam`` is U/S of the single-cohort 7% path at
           t = 0 (``closure_lambda``).
+        - ``"c"`` (NOT pre-registered; literature review 2026-12-09): saved
+          S_t^a as (a); net rent R_t = kappa S_t^a; survivor cost U_t = rho R_t
+          (``rho`` default ``closure.RHO_C``), so the uplift rate is U_t / B_t.
+          ``params`` default ``closure.C_PARAMS`` (kappa 0.3, pi phased to 0.3,
+          s 0.25); the account then takes the input cost (1 - kappa) S_t^a off
+          first, so profit is (1 - pi_t)(R_t - U_t).
+
+        ``params`` (a ``closure.ClosureParams``) with ``pi_phase_years`` > 0
+        is evaluated at year t (``closure.params_for_year``).
 
         ``account`` splits (saved, survivor cost) into lines; default item E's
         ``closure.account`` (reference parameters reproduce round 4). The
@@ -681,8 +690,16 @@ class CohortEngine:
         falls below one if profit is negative. ``survivor_uplift_rate`` is the
         rate the simulations must pay survivors (u_t, or u_t^b under "b").
         """
+        from uk_ai_study.dynamics import closure as ec
+
         if account is None:
-            from uk_ai_study.dynamics.closure import account
+            account = ec.account
+        if closure == "c" and params is None:
+            params = ec.C_PARAMS
+        # off the round-4 defaults the account records its parameters (in force in year t)
+        record = closure == "c" or (isinstance(params, ec.ClosureParams) and params != ec.ClosureParams())
+        if isinstance(params, ec.ClosureParams):
+            params = ec.params_for_year(params, t)
         w, el = self.pp.weight, np.asarray(self.pp.eligible, bool)
         e = np.asarray(earnings, float)
         cost = e + np.asarray(employer_ni, float) + np.asarray(employer_pension, float)
@@ -705,15 +722,29 @@ class CohortEngine:
             if paid > lam * s4:
                 paid = lam * s4
                 rate = paid / base
+        elif closure == "c":
+            rho = ec.RHO_C if rho is None else rho
+            if not 0 <= rho <= 1:
+                raise ValueError("closure 'c' needs rho in [0, 1]")
+            if not isinstance(params, ec.ClosureParams):
+                raise ValueError("closure 'c' needs ClosureParams (kappa sets the net rent)")
+            saved = s_a
+            paid = rho * params.kappa * s_a
+            rate = paid / base
         else:
             raise ValueError(f"unknown closure {closure!r}")
         acc = dict(account(float(saved), float(paid), params))
-        acc.pop("params", None)
+        used = acc.pop("params", None)
         acc.update(closure=closure, lam=lam, labour_cost_saved=saved, survivor_uplift_paid=paid,
                    survivor_uplift_rate=rate, survivor_uplift_rate_round4=path.survivor_uplift(t),
                    lost_pay_saved_round4=s4, cumulative_pay_displaced=s_a, uplift_base=base,
                    baseline_dividends=baseline_dividends,
                    dividend_factor=1 + acc["uk_household_payout"] / baseline_dividends)
+        # recorded only off the round-4 defaults, so earlier outputs are unchanged
+        if closure == "c":
+            acc.update(rho=rho, net_rent=params.kappa * s_a, closure_pre_registered=False)
+        if record:
+            acc["closure_params"] = used
         return acc
 
     def stock(self, t: int, key: str = "out", m0: float = 0.0, m1: float = 12.0, lags=None) -> float:

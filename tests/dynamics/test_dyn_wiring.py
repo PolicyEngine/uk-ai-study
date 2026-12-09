@@ -188,7 +188,7 @@ def test_closures_on_a_path():
     with pytest.raises(ValueError):
         eng.account(0, path, closure="b", **arr)
     with pytest.raises(ValueError):
-        eng.account(0, path, closure="c", **arr)
+        eng.account(0, path, closure="z", **arr)
 
 
 # ------------------------------------------------------------------ run_path helpers

@@ -1,0 +1,180 @@
+[
+  {
+    "cost_bn": -1.4833477756110254,
+    "pov_bhc_pp": 0.10707438529498053,
+    "pov_ahc_pp": 0.09652420721827741,
+    "gini_change_pp": 0.055115181535769775,
+    "year": 2027,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 203223.6052393082,
+      "rank_gap": 52.16044530892693,
+      "second_order_gap": 151.39619296364248,
+      "gap_share": 0.0010016387517231035
+    },
+    "closure": "a",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed"
+    },
+    "dividend_factor": 1.017745002779439,
+    "profit_bn": 9.073710700034365,
+    "alpha": 0.27098001111775627,
+    "takeup": {
+      "takeup": "f",
+      "setting": "dwp_caseload_fye2025",
+      "q": 0.4042553191489361,
+      "elasticity": 0.0
+    },
+    "takeup_diagnostics": {
+      "e_ref": null,
+      "realised_mean_q": 0.40425531914893603,
+      "caseload_takeup_proxy": 0.7450733790980559,
+      "expenditure_takeup_proxy": 0.8210977686695806,
+      "displaced_households": 202464.24104679786,
+      "entitled_households": 71039.31007598463,
+      "unflagged_entitled_households": 30398.611772756485,
+      "uc_if_all_unflagged_claimed_bn": 0.1288419165221592,
+      "uc_claimed_by_unflagged_bn": 0.05208503008342602,
+      "by_state": {
+        "0m_jsa0_re": {
+          "households": 38653.05114692099,
+          "unflagged_entitled": 1297.6180714515224,
+          "mean_entitlement": 5084.224493461357
+        },
+        "12m_jsa0_inactive": {
+          "households": 6448.64035956214,
+          "unflagged_entitled": 1256.8043741840663,
+          "mean_entitlement": 7932.58088726016
+        },
+        "12m_jsa3_inactive": {
+          "households": 26986.24968253583,
+          "unflagged_entitled": 5259.470950886975,
+          "mean_entitlement": 6869.035022489937
+        },
+        "12m_jsa6_out": {
+          "households": 28193.42960501017,
+          "unflagged_entitled": 5494.743647517237,
+          "mean_entitlement": 5805.489157719715
+        },
+        "3m_jsa3_re": {
+          "households": 53710.49624339006,
+          "unflagged_entitled": 8661.938649082887,
+          "mean_entitlement": 1905.0951723267422
+        },
+        "6m_jsa6_re": {
+          "households": 30340.745009095757,
+          "unflagged_entitled": 4893.078452400227,
+          "mean_entitlement": 2751.8340823756816
+        },
+        "9m_jsa6_re": {
+          "households": 18131.629000282963,
+          "unflagged_entitled": 3534.9576272335644,
+          "mean_entitlement": 4039.909866102983
+        }
+      },
+      "note": "household-level proxies (pair masks pool two benefit units); not gate F1"
+    }
+  },
+  {
+    "cost_bn": -4.563349868077756,
+    "pov_bhc_pp": 0.14161656174046655,
+    "pov_ahc_pp": 0.06163998581738073,
+    "gini_change_pp": 0.10474549285270918,
+    "year": 2028,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 407138.1705563799,
+      "rank_gap": 104.49823300754645,
+      "second_order_gap": 602.585560638181,
+      "gap_share": 0.0017367170282252167
+    },
+    "closure": "a",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed"
+    },
+    "dividend_factor": 1.035188928286759,
+    "profit_bn": 18.644085314181176,
+    "alpha": 0.34075571314703623,
+    "takeup": {
+      "takeup": "f",
+      "setting": "dwp_caseload_fye2025",
+      "q": 0.4042553191489361,
+      "elasticity": 0.0
+    },
+    "takeup_diagnostics": {
+      "e_ref": null,
+      "realised_mean_q": 0.4042553191489357,
+      "caseload_takeup_proxy": 0.7649691645728491,
+      "expenditure_takeup_proxy": 0.8364678147227189,
+      "displaced_households": 404204.07705531665,
+      "entitled_households": 116424.06346422217,
+      "unflagged_entitled_households": 45931.16108184031,
+      "uc_if_all_unflagged_claimed_bn": 0.2342252517017537,
+      "uc_claimed_by_unflagged_bn": 0.09468680387943229,
+      "by_state": {
+        "0m_jsa0_re": {
+          "households": 189013.02324944542,
+          "unflagged_entitled": 6503.899015742472,
+          "mean_entitlement": 5322.292978413875
+        },
+        "12m_jsa0_inactive": {
+          "households": 29350.507946557853,
+          "unflagged_entitled": 5730.340933234373,
+          "mean_entitlement": 8218.1242010272
+        },
+        "12m_jsa0_out": {
+          "households": 13188.532955747276,
+          "unflagged_entitled": 2574.9057012313942,
+          "mean_entitlement": 8218.124201027198
+        },
+        "12m_jsa3_inactive": {
+          "households": 26937.972082666303,
+          "unflagged_entitled": 5259.321725017398,
+          "mean_entitlement": 7142.835030663194
+        },
+        "12m_jsa6_out": {
+          "households": 28142.992396082205,
+          "unflagged_entitled": 5494.587746304634,
+          "mean_entitlement": 6067.545860299188
+        },
+        "3m_jsa0_re": {
+          "households": 5824.412964549885,
+          "unflagged_entitled": 1137.5312146543722,
+          "mean_entitlement": 2757.123278564203
+        },
+        "3m_jsa3_re": {
+          "households": 53614.40975946079,
+          "unflagged_entitled": 8813.49467786742,
+          "mean_entitlement": 1998.5785775439338
+        },
+        "6m_jsa0_re": {
+          "households": 5172.7389343382565,
+          "unflagged_entitled": 1010.2566625823879,
+          "mean_entitlement": 4576.534121513629
+        },
+        "6m_jsa6_re": {
+          "households": 30286.466316631115,
+          "unflagged_entitled": 4978.691566140704,
+          "mean_entitlement": 2883.082687749892
+        },
+        "9m_jsa0_re": {
+          "households": 4573.828395782913,
+          "unflagged_entitled": 893.2870320739139,
+          "mean_entitlement": 6395.944964463054
+        },
+        "9m_jsa6_re": {
+          "households": 18099.192054054573,
+          "unflagged_entitled": 3534.8448069912133,
+          "mean_entitlement": 4246.091077053195
+        }
+      },
+      "note": "household-level proxies (pair masks pool two benefit units); not gate F1"
+    }
+  }
+]
