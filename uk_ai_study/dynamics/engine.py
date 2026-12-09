@@ -258,10 +258,18 @@ class HazardDynamics:
     pay_factor: PayFactor = lambda lag_years: 1 - se.REEMPLOYMENT_PENALTY  # noqa: E731
     steps_per_month: int = 4
     jsa: str = "unemployed"
+    #: share j re-employed at lag 0 (job-to-job moves, notice periods) at
+    #: ``pay_factor``, mixed into any ``state_probabilities``:
+    #: P = (1 - j) P + j (0, 1, 0). They land in YearState(0, 0, "re") in every
+    #: year and draw no JSA. 0 skips the step (earlier results exact). Do not
+    #: also pass C's own ``immediate_share``: that would apply j twice.
+    immediate_share: float = 0.0
 
     def __post_init__(self):
         if self.jsa not in ("unemployed", "round4"):
             raise ValueError(f"jsa must be 'unemployed' or 'round4', got {self.jsa!r}")
+        if not 0 <= self.immediate_share < 1:
+            raise ValueError("immediate_share must lie in [0, 1)")
 
     def _grid(self, band, lag):
         n = 12 * self.steps_per_month
@@ -274,6 +282,10 @@ class HazardDynamics:
             tab = np.array([[float(self.state_probabilities(band, float(m))[k]) for k in keys] for m in months])
         if np.any(np.abs(tab.sum(axis=1) - 1) > 1e-9) or np.any(tab < -1e-12):
             raise ValueError(f"state_probabilities({band!r}, lag {lag}) must be non-negative and sum to one")
+        j = self.immediate_share
+        if j:  # skipped at j = 0, so earlier results are unchanged bit for bit
+            tab = (1 - j) * tab
+            tab[:, 1] += j
         return months - 12 * lag, tab
 
     def _job_flows(self, band, lag):

@@ -11,6 +11,10 @@ What a displaced worker is doing ``m`` months after losing their job:
   outside this module).
 * ``inactive``: left unemployment for economic inactivity.
 
+A share ``immediate_share`` (j, default 0) of the displaced is re-employed at
+lag 0 (job-to-job moves, notice periods) at the usual re-employment pay; the
+rest follow the hazards. j = 0 reproduces every earlier result exactly.
+
 UNEM01 exits include exits to inactivity. A share ``inactive_share`` of
 unemployment exits goes to inactivity. The default (about 0.25 in 2025,
 ``derived_inactive_share``) makes the model's job-finding flow out of the
@@ -62,6 +66,27 @@ NEVER_RETURN_MAX = 0.05
 #: (PSM) effect of displacement on monthly pay of the re-employed, by years
 #: since displacement. Upper bin edges in years and the loss in each bin.
 UPWARD_WRIGHT_REEMPLOYED_PAY = ((1, 0.106), (3, 0.145), (5, 0.119), (7, 0.112), (10, 0.101))
+
+#: Upward and Wright (2019), accepted manuscript, effect of displacement on
+#: monthly pay including zeros (col. 1) as a share of the treated's pay at
+#: r = 0, by window of years since displacement: (lo, hi, estimate, s.e.).
+#: Table 7: propensity-score matched; Table 4: fixed effects (unmatched);
+#: Table D.2 col. 6: matched, control group restricted to employer stayers.
+UPWARD_WRIGHT_PAY_INCL_ZEROS = {
+    "psm_table7": ((0, 1, -0.367, 0.028), (1, 3, -0.230, 0.027), (3, 5, -0.179, 0.032),
+                   (5, 7, -0.172, 0.036), (7, 10, -0.120, 0.051)),
+    "fe_table4": ((0, 1, -0.382, 0.027), (1, 3, -0.259, 0.025), (3, 5, -0.219, 0.030),
+                  (5, 7, -0.224, 0.031), (7, 10, -0.169, 0.042)),
+    "psm_stayer_control_tableD2": ((0, 1, -0.399, 0.032), (1, 3, -0.322, 0.032), (3, 5, -0.337, 0.040),
+                                   (5, 7, -0.382, 0.047), (7, 10, -0.374, 0.067)),
+}
+
+#: ONS LFS re-employment rate: share of people made redundant in the three
+#: months before their LFS interview who were in employment at interview,
+#: September-August years (HC Deb 30 October 2003 vol 412 cc351-2W). The years
+#: overlap Upward and Wright's BHPS sample (1991-2007).
+LFS_REEMPLOYMENT_RATE = {"1998-99": 0.387, "1999-00": 0.363, "2000-01": 0.418,
+                         "2001-02": 0.406, "2002-03": 0.403}
 
 _DT = 0.1  # months per integration step
 _HORIZON = 240  # months
@@ -303,7 +328,8 @@ def _path(band: str, window: str, hazard_scale: float, inactive_share: float,
 
 def state_probabilities(age_band="all", lag_months=0.0, *, hazard_scale: float = 1.0,
                         inactive_share: float | None = None, inactive_returns: bool = True,
-                        never_return: float = 0.0, window: str = CALIBRATION_YEAR) -> dict:
+                        never_return: float = 0.0, immediate_share: float = 0.0,
+                        window: str = CALIBRATION_YEAR) -> dict:
     """P(out), P(re-employed), P(inactive) ``lag_months`` after displacement.
 
     ``age_band``: a scalar: one of AGE_BANDS, '16-17'/'18-24' (pooled into 16-24),
@@ -316,6 +342,10 @@ def state_probabilities(age_band="all", lag_months=0.0, *, hazard_scale: float =
     ``inactive_returns``: inactivity flows back at X02 rates (False: absorbing, a stress case).
     ``never_return``: off by default; share of the cohort (0-0.05) whose
     unemployment exits all go to permanent inactivity (years 6-10 projection band only).
+    ``immediate_share``: share j of the cohort re-employed at lag 0 (job-to-job
+    moves, notice periods), applied last, after ``never_return``:
+    P = (1 - j) P_hazards + j (0, 1, 0). 0 (the default) skips the step, so
+    earlier results are reproduced exactly.
     ``window``: '2025' (central) or 'latest' (latest 12 UNEM01 periods, four X02 quarters).
     Returns floats for a scalar lag, arrays otherwise; the three sum to one.
     """
@@ -326,6 +356,9 @@ def state_probabilities(age_band="all", lag_months=0.0, *, hazard_scale: float =
         raise ValueError("hazard_scale must be positive")
     if not 0 <= never_return <= NEVER_RETURN_MAX:
         raise ValueError(f"never_return must lie in [0, {NEVER_RETURN_MAX}]")
+    j = float(immediate_share)
+    if not 0 <= j < 1:
+        raise ValueError("immediate_share must lie in [0, 1)")
     lag = np.asarray(lag_months, float)
     if (lag < 0).any() or (lag > _HORIZON).any():
         raise ValueError(f"lag_months must lie in [0, {_HORIZON}]")
@@ -335,7 +368,10 @@ def state_probabilities(age_band="all", lag_months=0.0, *, hazard_scale: float =
     if never_return > 0:
         path = (1 - never_return) * path + never_return * _path(band, window, hs, 1.0, False)
     grid = np.arange(path.shape[0], dtype=float) * _DT
-    res = {k: np.interp(lag, grid, path[:, j]) for j, k in enumerate(("out", "reemployed", "inactive"))}
+    res = {k: np.interp(lag, grid, path[:, c]) for c, k in enumerate(("out", "reemployed", "inactive"))}
+    if j:  # skipped at j = 0, so earlier results are unchanged bit for bit
+        res = {"out": (1 - j) * res["out"], "reemployed": j + (1 - j) * res["reemployed"],
+               "inactive": (1 - j) * res["inactive"]}
     if lag.ndim == 0:
         return {k: float(v) for k, v in res.items()}
     return res
@@ -371,6 +407,46 @@ def lost_pay_share(age_band="all", start_month: float = 0.0, end_month: float = 
     p = state_probabilities(age_band, t, **kw)
     loss = p["out"] + p["inactive"] + p["reemployed"] * (1 - pay_factor(t / 12, penalty, profile))
     return float(np.trapezoid(loss, t) / (end_month - start_month))
+
+
+# --------------------------------------------------------------------------
+# immediate re-employment share
+# --------------------------------------------------------------------------
+
+
+def _check_no_j(kw: dict) -> None:
+    if kw.get("immediate_share"):
+        raise ValueError("pass immediate_share=0 (or omit it): this function solves for it")
+
+
+def immediate_share_from_reemployment_rate(rate: float, age_band="all", window_months: float = 3.0, **kw) -> float:
+    """j that makes the model's re-employment rate equal ``rate``.
+
+    The ONS LFS re-employment rate is the share of people made redundant in the
+    ``window_months`` (3) before interview who are employed at interview. With
+    redundancy dates uniform over that window, the model's counterpart is the
+    mean of P(re-employed) over lags 0-3 months, j + (1 - j) R0, where R0 is
+    that mean at j = 0 (people who find a job within weeks through the
+    hazards are netted off). So j = (rate - R0) / (1 - R0). ``kw`` goes to
+    ``state_probabilities`` (inactive share etc.).
+    """
+    _check_no_j(kw)
+    r0 = expected_months(age_band, 0.0, window_months, **kw)["reemployed"] / window_months
+    return float((rate - r0) / (1 - r0))
+
+
+def immediate_share_for_loss(target: float, age_band="all", start_month: float = 0.0, end_month: float = 12.0, *,
+                             penalty: float = DEFAULT_PENALTY, profile: str = "flat", **kw) -> float:
+    """j that makes ``lost_pay_share`` over the window equal ``target`` (a positive share).
+
+    Calibration, not estimation. Lost pay is linear in j:
+    L(j) = (1 - j) L(0) + j * mean(1 - pay_factor), so j is closed form.
+    """
+    _check_no_j(kw)
+    l0 = lost_pay_share(age_band, start_month, end_month, penalty=penalty, profile=profile, **kw)
+    t = _grid(start_month, end_month)
+    lj = float(np.trapezoid(1 - pay_factor(t / 12, penalty, profile), t) / (end_month - start_month))
+    return float((l0 - target) / (l0 - lj))
 
 
 # --------------------------------------------------------------------------
