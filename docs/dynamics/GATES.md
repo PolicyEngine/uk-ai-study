@@ -42,7 +42,7 @@ Checked by reading code only, on 2026-12-08. No simulation was run.
 | G6 dividend-factor range (from item E) | Every place that interpolates household outcomes between dividend factors 1.00 and 1.15 (G1a, G1b, any statesim-array reuse) | Flag, and do not extrapolate, if a factor falls outside [1.00, 1.15]. E's upper-bound closure case gives 1.079 at 7%. The smoke runs at 1.00 and is compared with f100 directly. Path runs simulate each year at its own factor and are exempt, but every year with a factor below 1 (net saving negative, E's `net_saving_negative` flag) is listed in the results. | every run |
 | G7 closed account | Closed-account profit by year from `--plan` | Recorded before the first path run. Scaled from round 4, the round-4 closure turns negative in year 3 and reaches about −£12.6bn in year 10 on the linear path. This is a specification artefact: the uplift is cumulative while the saving counts current lost pay only. Before any path result is reported, pre-register with item E two alternative closures and show them beside round 4: (a) saved cost counts the cumulative displaced pay; (b) the uplift is tied to the net saving. Do not fix the sign by retuning the uplift. | G0, with E |
 | G8 pay factor | Distinct re-employment pay factors in a year | Exactly one. Otherwise `run_path` stops, and wave 2 adds runs for each factor. | every run |
-| F1 take-up (from item F) | Expenditure take-up minus caseload take-up (F's `expenditure_takeup` and `caseload_takeup`), each year | ≥ −0.005 in every year. On failure, hold the results and do not tune q'. | wave 2, with F |
+| F1 take-up (from item F) | Expenditure take-up minus caseload take-up (F's `expenditure_takeup` and `caseload_takeup`), each year | ≥ −0.005 in every year. On failure, hold the results and do not tune q'. | wave 2, with F; needs benefit-unit flags, which the saved household arrays lack (household proxies only, see "Item F wired") |
 | U1 weights | Each household's weights over (mask, mode, state) | Sum to one within 1e-12 in every year. With dynamics off the tolerance is 1e-12 + \|1 − ΣSPELL_WEIGHTS\| (about 1e-6), because statesim's spell weights sum to 0.999999 and are used unnormalised so that G1a matches exactly. Unit-tested on fakes and re-checked in the summary step. | every run |
 
 ## Commands (remote; never on the author's laptop)
@@ -172,3 +172,30 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 4. Engine plus item C on a single cohort against `dynamics_results/spells_round4/rerun.json` (PR #45); `HazardDynamics.check` must be zero.
 5. Two-year pilot, `--path linear --years 2027 2028` (286 runs with the two bracketing factors, about 2.2 hours at 27 s a run).
 6. Full path with item C's dynamics and the two-factor design. The 720-run path with dynamics off under the round-4 closure is not justified.
+
+### Item F wired (2026-12-09, branch `dynamics-takeup-wiring`)
+
+**Not reviewed by Fable 5.2** (usage limit until 14 December). A bug-check review by another model was done; it gives no rulings. No simulation was run. The branch contains item F (PR #41) by merge.
+
+- **Wiring.** `run_path.py --takeup constant|f`, in `--plan` and `--summarise`. `constant` (the default) is the round-4 q' = 0.75, used by every result above. `f` evaluates F's `takeup.claim_probability` per (mask, year state) through `CohortEngine.weights(t, claim=callable)`. F's entitlement comes from the paired claim- and flag-mode runs (`engine.key_takeup_inputs`): claim-mode UC minus flag-mode UC is never negative in the 280 saved pairs, and it is positive exactly where the displaced unit is unflagged and entitled. `--takeup-setting` selects F's named q' and `--takeup-elasticity` its gradient. Take-up enters neither the account nor the runs, so `--plan` only records it and any saved arrays can be rescored.
+- **Constant mode reproduces exactly.** With `--takeup constant`, `--gate-statesim` (G1a) and `--gate-spells` rewrite `gate_G1a.json` and `gate_spells_single_cohort.json` byte for byte. `--summarise` reproduces the three pilot summaries (`pilot_2027/summary_2027_2028_{round4,a,b}.json`) byte for byte, apart from the trailing newline of the committed copies. The existing test suite passes.
+- **Unit tests** (`tests/dynamics/test_dyn_takeup_wiring.py`, fakes):
+  - F at its round-4 setting equals the constant stub to 1e-12 on paired fake runs.
+  - U1 holds with per-key claim probabilities at every setting and at ε up to 2.
+  - Every claim probability lies in [0, 1].
+  - Outcomes are linear in q'.
+  - A `weights` callable that returns q' everywhere reproduces `weights(t)` bit for bit.
+  - The only F-minus-stub gap is a household that is not entitled to UC but whose claim run differs.
+- **Pilot rescored** (`pilot_2027/README.md`, "Take-up from item F"):
+  - F at default equals constant q' to within £0.000001bn and 0.0000001pt in every closure and year. The two-household gap is explained there.
+  - F's DWP setting (q' = 0.404) lowers cost by £0.045bn and £0.082bn (2027, 2028) and raises BHC poverty by 0.005pt and 0.009pt.
+  - flags_only and full bound the take-up effect at −£0.098bn/−£0.177bn and +£0.033bn/+£0.059bn on cost.
+  - The gradient raises cost by £0.016bn to £0.028bn, but its realised mean q' is 0.52 to 0.61.
+- **F1.** Not run. It needs benefit-unit flags, which the saved household arrays do not hold. The household-level proxies show expenditure take-up at least equal to caseload take-up in every row, but they are not F1 and no pass is recorded.
+- **Not scoreable without new runs:** F's JSA age cap of 67 (`jsa_upper_age`), which changes JSA eligibility inside the simulations.
+- **Open for Fable:**
+  - (g) **The months_out = 0 sensitivity.** takeup.md asks for months_out = 0 units to keep their survey flag; engine.md's obligation says "never-displaced". Under C nobody has a spell clock of 0 (P(re-employed at 0) = 0), so the sensitivity is empty. On the run grid, however, 19% of a lag-0 cohort is binned at 0 months, and `YearState` keys pool lags, so the engine cannot tell a clock of 0 from re-employment before the year began. Which reading counts?
+  - (h) **The gradient.** Should E_ref be the weighted mean entitlement (F's rule, which gives a realised mean q' of 0.52 to 0.61) or be chosen so that the realised mean is 0.75? And is a fresh decision each year acceptable in place of F's carry-forward, which needs joint state histories?
+  - (i) **Household-level entitlement.** A pair mask with two displaced benefit units has one entitlement, their sum.
+  - (j) **The two households** that lose a non-UC benefit in claim mode with no UC: F's reading (not entitled, so flag mode) against the stub's.
+  - (k) **engine.md's earlier note** asks that the claim "depend on the state, so that the link between long spells and claiming is kept". F at defaults does not depend on spell length, but the state dependence enters through entitlement: about 3% of the lag-0 0-month state is unflagged and entitled, against about 19.5% of the whole-year-out states. Is that what was meant?

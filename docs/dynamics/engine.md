@@ -26,13 +26,21 @@ Outcomes are exact first-order expectations over household states, with no rando
 | C | `state_probabilities(age_band, lag_months)` | Mapping with keys `out`, `reemployed`, `inactive`. Values are non-negative and sum to one (checked). The input is months since displacement. Age bands are the UNEM01 labels `16-17`, `18-24`, `25-49`, `50-64`, `65+`, taken from baseline age. |
 | C | `pay_factor(lag_years)` | Pay on re-employment relative to pre-displacement pay. |
 | E | `account(labour_cost_saved, survivor_cost, params)` | Mapping with at least `corporation_tax` and `uk_household_payout` in £. PR #40 matches this, and its lines stay signed when the net saving is negative. The engine passes **private-employer** cost only: the eligible universe is private employees, and the cost covers pay, employer NI and employer pensions. Round-4 `opencap` arrays (`universe: all`) must never be fed in. |
-| F | `claim_probability(entitlement, months_out, base_flag, *, prior=None)` | Probability in [0, 1] for each unit. `months_out` is the spell clock and `prior` is last year's probability. Take-up is one persistent draw per unit (PR #41). `persistent_claim()` chains F over years through `prior`, and the year-t array goes to `CohortEngine.weights(t, claim=...)`. The engine never re-mixes take-up each year. |
+| F | `claim_probability(entitlement, months_out, base_flag, *, prior=None)` | Probability in [0, 1] for each unit. `months_out` is the spell clock and `prior` is last year's probability. Take-up is one persistent draw per unit (PR #41). `persistent_claim()` chains F over years through `prior`, and the year-t array goes to `CohortEngine.weights(t, claim=...)`. The engine never re-mixes take-up each year. `weights` also takes a callable `claim(b, state)`, which is how `run_path.py --takeup f` applies F per (mask, year state). |
 
 Wiring in `run_path.py` (PR `dynamics-wiring`):
 
 - C is wired: `--dynamics hazard` (the default) is `HazardDynamics` over item C's `spells.state_probabilities`, through `spells_state_probabilities`. `--inactive-share` takes `default` (C's derived 0.253), `x02` (0.412) or a number. `--age-bands all` (default) uses C's all-ages band, the round-4 reading and the reference of G3 and G5; `by-age` maps the engine's labels onto C's bands (16-17 and 18-24 to 16-24, 50-64 and 65+ to 50+). `--dynamics off` is `SpellWeightsDynamics` (statesim spells in year 0, re-employment at 0.9 afterwards; the smoke); `hazard-stub` is the round-4 hazards with no inactivity.
 - E is wired: `CohortEngine.account` splits through item E's `closure.account` (reference parameters equal statesim's `closed_account`, test) under closure `round4`, `a` or `b` (below).
-- F: constant q' = 0.75 for every household with a displaced member. This is a stub only: it keeps 75% of every ever-displaced household in claim mode for ten years. Wave 2 must map F's benefit-unit probabilities to the household array `weights(claim=...)` takes, through `persistent_claim`, and let the claim depend on the state, so that the link between long spells and claiming is kept (Fable 5.2).
+- F is wired (PR `dynamics-takeup-wiring`, which contains PR #41 by merge) and is selected with `--takeup`, in `--plan` and `--summarise`.
+  - `--takeup constant` (the default) is the round-4 q' = 0.75 for every household with a displaced member. Every result recorded before 2026-12-09 uses it, and it reproduces them byte for byte. Read naively, it keeps 75% of every ever-displaced household in claim mode for ten years. That matters only where the displaced unit is unflagged and entitled in that year's state, because elsewhere the claim and flag runs are identical.
+  - `--takeup f` calls F's `takeup.claim_probability` once per (mask, year state), through `weights(t, claim=callable)`, so the claim depends on the state through entitlement (Fable 5.2's request).
+    - **Inputs.** `key_takeup_inputs` reads F's inputs from the paired runs. Claim-mode UC minus flag-mode UC, mixed over the year like benefits (`uc_year`), is the unit's entitlement where it is positive, and there `base_flag` is False. Where it is zero the household counts as flagged: either both runs are identical, or the unit is not entitled and F returns 0.
+    - **Settings.** `--takeup-setting` picks F's named q' (round4, dwp_caseload_fye2025, flags_only, full). `--takeup-elasticity` turns on its gradient, with E_ref recomputed each year as the weighted mean entitlement of unflagged entitled displaced households.
+    - **`months_out`.** F gets the state's months without pay. That is a lower bound on the spell clock, because keys pool lags, and F ignores it at every setting.
+    - **`prior`.** Not passed. At elasticity 0 the carry-forward is the identity, so nothing is lost. With the gradient on, each year is a fresh decision, a labelled simplification.
+    - **Output.** `--summarise` writes `..._takeupf-<setting>[-e<ε>]_summary.json` with household-level take-up proxies in `takeup_diagnostics`. These are not gate F1.
+  - `persistent_claim` (household arrays chained through `prior`) stays available for callers that hold benefit-unit histories; the run path does not use it.
 
 ## How a year is computed
 
@@ -50,7 +58,7 @@ Wiring in `run_path.py` (PR `dynamics-wiring`):
    - Masks over the top K ranks get statesim's independent `state_probabilities` at pi_i(C_t).
    - A mask outside the allowed set is collapsed onto an allowed mask by dropping its highest-rank bits. A multiply-displaced household is therefore represented by its highest-risk members and never falls to baseline (Fable). That mass is the second-order coverage gap.
    - All displaced members in a mask share one year state, statesim's "one common spell per household". The state is drawn from the average of the members' conditional distributions. This is exact for one-member masks and for outcomes that add up across members (brute-force test).
-   - Mode weights are q for "claim" and 1 − q for "flag", applied to households with a displaced member, as in statesim.
+   - Mode weights are q for "claim" and 1 − q for "flag", applied to households with a displaced member, as in statesim. Under `--takeup f`, q is F's probability for that household, mask and year state.
 4. **Outcomes.** `household_outcome` mirrors `statesim.results._household`.
    - `tax{s}` runs give the taxes and the benefit mix gives the benefits.
    - A whole year without pay and without JSA reads the `out` run, so it carries no JSA in taxable income.
@@ -106,8 +114,8 @@ Each (mask, mode) pair needs 7 run types: `out_jsa`, `out`, `re`, `tax3`, `tax6`
 
 - **E:** pass private-employer labour cost only (asserted by construction: eligible = private).
 - **F:** pass the model's JSA rates for each year (`run_path` reads `gov.dwp.JSA.contrib` at each period). Apply F's `jsa_upper_age` and its 182-day cap on the spell clock.
-- **F:** keep the claim decision persistent through `persistent_claim`.
-- **F:** report the realised mean q' when the entitlement gradient is on.
-- **F:** report claimants and UC cost by year, split into cohorts in year 2 or later and never-displaced units.
-- **F:** run a sensitivity in which never-displaced units keep their survey flag.
-- **F:** apply gate F1 (GATES.md).
+- **F:** keep the claim decision persistent through `persistent_claim`. *Status (2026-12-09):* exact at elasticity 0, where F's carry-forward is the identity. With the gradient on, the run path makes a fresh decision each year (open for Fable, GATES.md (h)).
+- **F:** report the realised mean q' when the entitlement gradient is on. *Done:* `takeup_diagnostics.realised_mean_q`, 0.52 to 0.61 in the pilot.
+- **F:** report claimants and UC cost by year, split into cohorts in year 2 or later and never-displaced units. *Partly done:* the UC that unflagged entitled households get by claiming is reported by year. The split by lag is not, because keys pool cohorts at different lags.
+- **F:** run a sensitivity in which never-displaced units keep their survey flag (takeup.md: months_out = 0 units). *Not run:* the set is empty under C, and the grid reading is open for Fable (GATES.md (g)).
+- **F:** apply gate F1 (GATES.md). *Not run:* it needs benefit-unit flags; household proxies only.

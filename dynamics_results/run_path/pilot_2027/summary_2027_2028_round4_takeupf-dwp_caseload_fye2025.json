@@ -1,0 +1,86 @@
+[
+  {
+    "cost_bn": 0.22496254767768797,
+    "pov_bhc_pp": 0.10709341312747697,
+    "pov_ahc_pp": 0.0966300781342089,
+    "gini_change_pp": 0.0394524455690326,
+    "year": 2027,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 203223.6052393082,
+      "rank_gap": 52.16044530892693,
+      "second_order_gap": 151.39619296364248,
+      "gap_share": 0.0010016387517231035
+    },
+    "closure": "round4",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed"
+    },
+    "dividend_factor": 1.0072357219754382,
+    "profit_bn": 3.6999063188133503,
+    "alpha": 0.228942887901753,
+    "takeup": {
+      "takeup": "f",
+      "setting": "dwp_caseload_fye2025",
+      "q": 0.4042553191489361,
+      "elasticity": 0.0
+    },
+    "takeup_diagnostics": {
+      "e_ref": null,
+      "realised_mean_q": 0.40425531914893603,
+      "caseload_takeup_proxy": 0.7450733790980559,
+      "expenditure_takeup_proxy": 0.8210968076522115,
+      "displaced_households": 202464.24104679786,
+      "entitled_households": 71039.31007598463,
+      "unflagged_entitled_households": 30398.611772756485,
+      "uc_if_all_unflagged_claimed_bn": 0.12884191645646734,
+      "uc_claimed_by_unflagged_bn": 0.05208503005686975,
+      "note": "household-level proxies (pair masks pool two benefit units); not gate F1"
+    }
+  },
+  {
+    "cost_bn": 0.010734439375547744,
+    "pov_bhc_pp": 0.14184847298505704,
+    "pov_ahc_pp": 0.06600865210674113,
+    "gini_change_pp": 0.06369115393611846,
+    "year": 2028,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 407138.1705563799,
+      "rank_gap": 104.49823300754645,
+      "second_order_gap": 602.585560638181,
+      "gap_share": 0.0017367170282252167
+    },
+    "closure": "round4",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed"
+    },
+    "dividend_factor": 1.0080909837111778,
+    "profit_bn": 4.28683105542635,
+    "alpha": 0.2323639348447113,
+    "takeup": {
+      "takeup": "f",
+      "setting": "dwp_caseload_fye2025",
+      "q": 0.4042553191489361,
+      "elasticity": 0.0
+    },
+    "takeup_diagnostics": {
+      "e_ref": null,
+      "realised_mean_q": 0.4042553191489357,
+      "caseload_takeup_proxy": 0.7649691645728491,
+      "expenditure_takeup_proxy": 0.8364658042172709,
+      "displaced_households": 404204.07705531665,
+      "entitled_households": 116424.06346422217,
+      "unflagged_entitled_households": 45931.16108184031,
+      "uc_if_all_unflagged_claimed_bn": 0.23422525132894306,
+      "uc_claimed_by_unflagged_bn": 0.09468680372872165,
+      "note": "household-level proxies (pair masks pool two benefit units); not gate F1"
+    }
+  }
+]
