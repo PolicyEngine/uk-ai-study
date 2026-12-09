@@ -863,6 +863,14 @@ def build(manifest, keep_build=False, only_stages=None):
                     "caseloads", "paper_scenarios", "tax_composition",
                     "next_runs", "takeup", "wage_cut"]:
             (build_results / sub).mkdir(parents=True, exist_ok=True)
+        # non-generated inputs (e.g. the imported 20-draw index summary) must
+        # be present before the emitter stage reads them
+        for rel in NON_GENERATED:
+            src = RESULTS / rel
+            if src.exists():
+                dst = build_results / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
 
         log_path = build_results / BUILD_LOG
         started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
