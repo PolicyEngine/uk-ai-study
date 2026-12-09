@@ -25,3 +25,20 @@ alternative and needs its own arrays.
 
 Open for Fable: whether the uplift should keep growing with cumulative displaced pay
 (it reaches about 2.6% of the wage bill by 2036 at this rate).
+
+## Closure (b): uplift tied to net saving
+
+Own arrays (142 runs per year plus the baseline, same settings), made under the dynamics above,
+so lambda is 0.42 (C's default inactive share), not the pre-registered 0.54 at share 0; which
+one counts is open for Fable.
+
+| Closure | Year | Net cost £bn | Corporation tax £bn | Cost before CT £bn | Survivor uplift £bn | Profit £bn | Dividend factor | BHC pt | AHC pt | Gini pt |
+|---|---|---|---|---|---|---|---|---|---|---|
+| b | 2027 | 0.32 | 1.00 | 1.31 | 2.90 | 3.99 | 1.008 | +0.10 | +0.09 | +0.04 |
+| b | 2028 | 0.41 | 1.55 | 1.96 | 4.52 | 6.22 | 1.012 | +0.14 | +0.08 | +0.06 |
+
+Under (b) the uplift grows more slowly (0.24% to 0.36% of the survivor wage bill, against
+0.26% to 0.52% in round 4), so the second cohort now shows up as cost: the cost before
+corporation tax rises from 1.31 to 1.96 and the net cost from 0.32 to 0.41, and profit stays
+positive and rising. AHC poverty still dips slightly (+0.09 to +0.08) because the uplift
+still grows; BHC poverty rises as in the other closures.
