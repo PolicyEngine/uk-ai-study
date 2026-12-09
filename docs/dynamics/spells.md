@@ -171,9 +171,24 @@ unemployed, so there are no job-to-job moves and no notice periods.
   one; the LFS rate does. The calibrated 0.421 implies 53% of redundant workers employed within three months,
   against the 36-42% measured. The year-1 overshoot at the default share with the LFS j (0.445 against
   0.367 ± 0.055) is within the definitional range of the target. See gate UW in GATES.md.
-- **Newer data.** ONS RED02 (`red02nov2026.xlsx`) publishes current re-employment rates. It was not
-  downloaded here, because a file download needs the author's approval, so the estimate rests on the
-  1998-2003 rates. That suits the comparison with Upward and Wright, but it should be updated for 2025.
+- **Newer data: RED02 has no re-employment rate (checked 2026-12-09).** RED02's URL slug still says
+  "re-employment rates", but the current edition does not carry one. The file is `red02nov2026.xlsx`,
+  released 17 November 2026, SHA-256 `c1516c74…fdb78f`, and the page is now titled "Redundancies by age,
+  industry and region". Its seven sheets are a note plus redundancy levels and redundancy rates by age,
+  industry and region of residence. The levels count people made redundant in the three months before
+  interview. The rates divide that level by employees in the previous quarter, ×1,000. All are LFS, UK,
+  not seasonally adjusted, Jan-Mar 2009 to Jul-Sep 2026, reweighted from Jan-Mar 2019. Searching every
+  cell finds no re-employment series. Redundancy levels cannot stand in for one, because they say nothing
+  about the job status of redundant people at interview. So no new j comes from RED02, and the 1998-2003
+  estimates above stand.
+
+  `analysis/dynamics/red02_immediate_share.py <xlsx>` records this, with the file's URL and hash, in
+  `dynamics_results/run_path/red02_immediate_share.json`. The xlsx itself is not committed. The JSON also
+  gives R0, the model's own mean P(re-employed) over months 0-3 at j = 0: 0.254, 0.191 and 0.152 at
+  inactive shares 0, default and raw X02. A current rate then converts directly: j = (rate − R0) / (1 − R0).
+  The script reproduces 0.190, 0.253 and 0.287 from the 1998-2003 mean. A current UK rate would need an
+  ONS ad hoc or user-requested LFS table (redundant in the last three months by ILO status at interview),
+  or the LFS microdata.
 - **Caveats.**
   - The LFS measure includes voluntary redundancy.
   - "Employed" includes self-employment.
