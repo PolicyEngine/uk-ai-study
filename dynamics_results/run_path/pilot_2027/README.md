@@ -92,9 +92,11 @@ Sanity checks:
   full to 1e-6 (cost 0.1723 + 0.75 × 0.1302 = 0.2700 in 2027).
 - **Size.** The cost gap between full and flags_only (£0.130bn in 2027, £0.237bn in 2028) equals the UC that
   unflagged entitled displaced households would get by claiming (£0.129bn and £0.234bn in
-  `takeup_diagnostics`). The small remainder is legacy benefits and tax. The 2028 gap is 1.8 times the 2027
-  gap: the unflagged entitled mass rises from 30k to 46k state-weighted households, and the new whole-year-out
-  states at lag 1 (no JSA) carry the largest entitlements (mean £8.2k against £1.9k to £5.8k at lag 0).
+  `takeup_diagnostics`). The small remainder has not been decomposed; it is presumably legacy benefits and tax.
+  The 2028 gap is 1.8 times the 2027 gap. The unflagged entitled mass rises from 30k to 46k state-weighted
+  households (`takeup_diagnostics.by_state`). The whole-year-without-pay states with no JSA, which carry the
+  largest entitlements (mean £7.9k to £8.2k), grow from about 1.3k to about 8.3k unflagged entitled
+  households as the 2027 cohort reaches lag 1.
 - **Rates.** The household-level take-up proxies sit close to F's rates but slightly above them. At default
   the caseload proxy is 0.893 against F's r = 0.881; at flags_only 0.572 against r0 = 0.53; at the DWP setting
   0.745 against 0.72. The gap is expected, because a household counts as entitled and claiming if another
@@ -102,10 +104,15 @@ Sanity checks:
   this does not pass or fail gate F1 (F1 needs benefit-unit flags; see GATES.md).
 - **Gradient.** Cost rises, as F expects (larger awards are claimed more often): expenditure take-up rises to
   about 0.96. But the realised mean q' falls to 0.52 to 0.61, not "slightly below 0.75" as
-  docs/dynamics/takeup.md predicts. Many unflagged entitled units have small awards (for example, in-work UC
-  after a job found within three months: mean £1.9k against E_ref £4.2k), and q' is capped at 1 for large
-  ones. So the gradient lowers caseload take-up (0.89 to 0.80–0.82) while raising expenditure take-up. With
-  the gradient on, each year is a fresh decision: F's carry-forward is not applied, because the engine does
-  not keep the joint state history it needs. Open for Fable.
+  docs/dynamics/takeup.md predicts. The cause is the skew of entitlements among unflagged entitled
+  households. In 2027 the weighted quantiles of E/E_ref are 0.02, 0.17, 0.60, 1.42 and 2.67 at the 10th, 25th,
+  50th, 75th and 90th percentiles (`takeup_diagnostics.entitlement_over_e_ref_quantiles`). The small awards
+  include in-work UC after a job found within three months: mean £1.9k against E_ref £4.2k. At the median,
+  q' = 0.75 × 0.60^0.46 = 0.59, and the 19% (ε = 0.46) or 25% (ε = 0.78) capped at 1 cannot lift the mean
+  back. So the gradient lowers caseload take-up (0.89 to 0.80–0.82) while raising expenditure take-up. Cost at
+  ε = 0.78 is slightly below cost at ε = 0.46 (by £0.001bn to £0.002bn), because the larger elasticity
+  removes more small claims than it adds pounds. With the gradient on, each year is a fresh decision: F's
+  carry-forward is not applied, because the engine does not keep the joint state history it needs. Open for
+  Fable.
 - **Not scoreable from the saved arrays:** F's JSA age cap of 67 (`jsa_upper_age`). It changes JSA eligibility
   inside the runs, so it needs new runs, which were not made.

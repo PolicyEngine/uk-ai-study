@@ -79,7 +79,7 @@ def statesim_account(labour_cost_saved: float, survivor_cost: float, params: Map
 
 
 def constant_claim_probability(q: float = se.TAKEUP_Q) -> ClaimProbability:
-    """Round-4 take-up mixing (stub for item F): q' for every displaced household."""
+    """Round-4 take-up mixing (``--takeup constant``): q' for every displaced household."""
     def claim_probability(entitlement, months_out, base_flag, *, prior=None):
         p = np.full(np.shape(base_flag), float(q))
         return p if prior is None else np.maximum(p, prior)
@@ -524,7 +524,7 @@ class CohortEngine:
         self.masks = tuple(full_masks(K) if masks is None else masks)
         if 0 not in self.masks:
             raise ValueError("mask 0 must be allowed")
-        self.q = q  # round-4 q' used when weights() gets no claim array (F stub)
+        self.q = q  # round-4 q' used when weights() gets no claim (--takeup constant)
         self.band = age_band(people.age)
         self._ys: dict = {}
 

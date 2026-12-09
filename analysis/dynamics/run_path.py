@@ -505,6 +505,8 @@ def f_takeup(eng: de.CohortEngine, t: int, uc, hh_w: np.ndarray, s: dict):
     ref = None
     if s["elasticity"] > 0:
         den = sum(float(ww[sel(k)].sum()) for ww, k in rows)
+        if not den > 0:
+            raise RuntimeError("entitlement gradient: no unflagged entitled displaced household, so no E_ref")
         ref = sum(float((ww * inputs[k][0])[sel(k)].sum()) for ww, k in rows) / den
     F = de.takeup_claim_probability(q=s["q"], elasticity=s["elasticity"], ref_entitlement=ref)
     probs: dict = {}
@@ -518,10 +520,19 @@ def f_takeup(eng: de.CohortEngine, t: int, uc, hh_w: np.ndarray, s: dict):
 
     acc = dict.fromkeys(("ent_w", "ent_wp", "ent_we", "ent_wpe", "unfl_w", "unfl_wp", "uc_gain", "uc_claimed",
                          "disp_w"), 0.0)
+    by_state: dict = {}
+    unfl_e, unfl_ww = [], []
     for ww, k in rows:
         ent, flag = inputs[k]
         p = claim(*k)
         e, u = ent > 0, sel(k)
+        st = k[1]
+        row = by_state.setdefault(f"{st.months_out}m_jsa{st.jsa_months}_{st.end}", [0.0, 0.0, 0.0])
+        row[0] += float(ww.sum())
+        row[1] += float(ww[u].sum())
+        row[2] += float((ww * ent)[u].sum())
+        unfl_e.append(ent[u])
+        unfl_ww.append(ww[u])
         acc["disp_w"] += float(ww.sum())
         acc["ent_w"] += float(ww[e].sum())
         acc["ent_wp"] += float((ww * p)[e].sum())
@@ -539,7 +550,18 @@ def f_takeup(eng: de.CohortEngine, t: int, uc, hh_w: np.ndarray, s: dict):
             "unflagged_entitled_households": acc["unfl_w"],
             "uc_if_all_unflagged_claimed_bn": acc["uc_gain"] / 1e9,
             "uc_claimed_by_unflagged_bn": acc["uc_claimed"] / 1e9,
+            # by year state (cohorts at all lags pooled): state mass, unflagged entitled mass, their mean entitlement
+            "by_state": {name: {"households": a, "unflagged_entitled": b_, "mean_entitlement": c_ / b_ if b_ else None}
+                         for name, (a, b_, c_) in sorted(by_state.items())},
             "note": "household-level proxies (pair masks pool two benefit units); not gate F1"}
+    e_u, w_u = (np.concatenate(unfl_e), np.concatenate(unfl_ww)) if unfl_e else (np.zeros(0), np.zeros(0))
+    if ref is not None and w_u.sum() > 0:
+        order = np.argsort(e_u)
+        cum = np.cumsum(w_u[order]) / w_u.sum()
+        quant = {f"p{int(100 * x)}": float(e_u[order][min(np.searchsorted(cum, x), len(cum) - 1)] / ref)
+                 for x in (0.1, 0.25, 0.5, 0.75, 0.9)}
+        capped = float(w_u[s["q"] * (e_u / ref) ** s["elasticity"] >= 1].sum() / w_u.sum())
+        diag.update(entitlement_over_e_ref_quantiles=quant, share_capped_at_1=capped)
     return claim, diag
 
 
