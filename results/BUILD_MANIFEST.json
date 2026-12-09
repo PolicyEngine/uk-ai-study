@@ -1,9 +1,9 @@
 {
-  "git_commit": "7df768c19203685081346708c601c493622a4092",
+  "git_commit": "aa61798a74fd4057344c5ae2b39297bf8fc67f38",
   "git_dirty_at_build": false,
   "invoking_checkout_dirty_at_start": false,
   "started_utc": null,
-  "finished_utc": "2026-11-16T22:19:58Z",
+  "finished_utc": "2026-12-09T16:16:12Z",
   "recovery_note": "Attested existing results tree without a full clean-room rerun; see git history for which stages were added or repaired since the last full attested build.",
   "outside_clean_room": {},
   "python": {
@@ -256,7 +256,7 @@
     "analysis/caseloads.py": "d088c32671bce59202f3a2778c1bb7e7eb29d48bfb5024c223d4b86d151fd101",
     "analysis/displaced_takeup_runs.py": "1aedb52b6ee3176471d85548b55568c37aea7ee8b9f349e54e14b7960cffdc7a",
     "analysis/download_data.py": "efc08ad770a0beadeb97ca9ee9f4fec95474d02f7565255ec5cf93ca539ee050",
-    "analysis/emit_tex_values.py": "05beb90e43f6cbe1512fed5f84efa20997174c9747f7d0e3271c60159ce0ff67",
+    "analysis/emit_tex_values.py": "c9bc09727b3a2605c00e50d655a9230ffbc365411ceed5d3c165ab0ab6a520c2",
     "analysis/export_site_data.py": "d623a09b84b9878c99a14b9ae280565629d9fa4a181b89e0e0669cf5b819af27",
     "analysis/figstyle.py": "2993ad5510b9573c9d8661d6dddf1359b1ae996c5d76b5cad17712674294dccc",
     "analysis/figures.py": "051c7ad97dcb33536c1b45322cfeb1cb8302d568a92bc4f000914849c820d3cd",
@@ -272,7 +272,7 @@
     "analysis/post_takeup_runs.py": "0d10f408e30b41123d238cfa2a00dfebb26fd0fb567d724ba7d9cdadd71a25d0",
     "analysis/post_wage_cut.py": "1a3a57e6468d203fec934ae7c6dc7c9fca0a702564b9c0b7bd9cac0ac1d848e2",
     "analysis/poverty_decomposition.py": "774e1d3ab27ebf4149be89d5d94d09b0098b42462215187749b74650260f4e98",
-    "analysis/rebuild.py": "301cb0c89e8c0949b1118f5b9f4d8c5071c83adece15eee25935339d0e2e4b23",
+    "analysis/rebuild.py": "5a2ed2e85abf459397966636e51d7fe59423cdf5ecc94b19ce3b11502109de6c",
     "analysis/recession_backcast.py": "93d6f7baedaa6454cbd0d63d75560e5d825344dc9650bc3822269c78ede88b9b",
     "analysis/replicate_gov_spending_5yr.py": "ee3385327ff12d42665067dcdc56b4fcc5252db4104251c0a02511becc4396d4",
     "analysis/replicate_jr16.py": "7835eb6de2afd98376a64ca3a7d6a3cdb270dcb4edc6b466bd60b94da9acb70c",
@@ -296,12 +296,13 @@
   },
   "inputs": {},
   "presentation_files": {
-    "paper/values_generated.tex": "a4bac15665ffccc4bd6ec668716da6bb182cff6edd39cd787ee3f96f13731b49",
-    "paper/main.pdf": "1babbd2d104a02177434e908dd29f395d11241bb9596bec16e93596282ad0bb8"
+    "paper/values_generated.tex": "4d785bd0f2136c9b5ef4e1db7761cdd7fdbc4aa0590394c3733b35f706b3fda1",
+    "paper/main.pdf": "e2962aca60df704b60b26d41151b81cb10fdfb4736c75e5d4ee3eab8cedc2dbd"
   },
   "seed_policy": "headline single-draw results use seed 0; incidence and policy Monte Carlo use paired seeds 0..49; other sensitivities declare their own fixed draw budgets",
   "non_generated": [
-    "RESTAMP_LOG.json"
+    "RESTAMP_LOG.json",
+    "robustness/index_runs_20draw_summary.json"
   ],
   "files": {
     "RESTAMP_LOG.json": "8a85f6fd6c28f5f9d2e1ac98a403d992433b385e1190984b9f85b3756ca0e2c5",
@@ -396,6 +397,7 @@
     "robustness/exposure_sensitivity.json": "49df0239c13293aacbdc706738e79a0cd21cb622b9906da2ce2fb58c81b6c9f3",
     "robustness/incidence_draws_five.csv": "8469a362f2b8411ca1f4f2c6e67b2f06afbdbf764ec7beea82220ff83da22c33",
     "robustness/incidence_monte_carlo.json": "295b6ba0a6e9d58c6d4cf9d94aa51961a6a4820f1eeffc80e9f0da7b16fd4fef",
+    "robustness/index_runs_20draw_summary.json": "4e9510d44621f9f796251a4b3e52f7ab0f07cc25f104cc588fb9365989bb64ce",
     "robustness/index_sensitivity.png": "6d96894c5426beedcaf254363da5b611e711140a05a6662a6cd1bd5bc220e490",
     "robustness/index_sensitivity_full.json": "e5911f6382b64cdbdd7c83d68f21f8e999dafc3f624550a634b2cba647a591a3",
     "robustness/measured_wage_tier_draws.csv": "4dac894dbac661c76db3a33d5a66b6aa49e2cf9f50aae3ffad389c841c5a8bbb",
