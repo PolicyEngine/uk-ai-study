@@ -65,16 +65,19 @@ def run() -> dict:
 
 def table(res: dict) -> str:
     lines = ["| inactive share | j | " + " | ".join(f"{lo}-{hi}y" for lo, hi in uw_gate.WINDOWS)
-             + " | PSM pass | U 3m | U 12m | E yr1 |", "|" + "---|" * 11]
+             + " | PSM pass | pass, pay-restated | U 3m | U mean 0-3m | U 12m | U mean 9-12m | E yr1 |",
+             "|" + "---|" * 15]
     for tag, row in res["cases"].items():
         for name, r in row["by_j"].items():
             cells = []
-            for w in r["scores"]["psm_table7"]["windows"]:
-                cells.append(f"{w['model']:.3f}{'' if w['in_ci95'] else '*'}")
+            alt = r["scores_total_income_denominator"]["psm_table7"]["windows"]
+            for w, a in zip(r["scores"]["psm_table7"]["windows"], alt):
+                cells.append(f"{w['model']:.3f}{'' if w['in_ci95'] else '*'}{'' if a['in_ci95'] else '+'}")
             st = r["states"]
             lines.append(f"| {tag} ({row['inactive_share']:.3f}) | {name} {r['j']:.3f} | " + " | ".join(cells)
-                         + f" | {r['pass']} | {st['unemployed_3m']:.3f} | {st['unemployed_12m']:.3f}"
-                         f" | {st['reemployed_year1_mean']:.3f} |")
+                         + f" | {r['pass']} | {r['pass_total_income_denominator']} | {st['unemployed_3m']:.3f}"
+                         f" | {st['unemployed_mean_0_3m']:.3f} | {st['unemployed_12m']:.3f}"
+                         f" | {st['unemployed_mean_9_12m']:.3f} | {st['reemployed_year1_mean']:.3f} |")
     return "\n".join(lines)
 
 
@@ -83,7 +86,7 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(res, indent=2, default=lambda x: bool(x) if isinstance(x, np.bool_) else float(x)))
     print(table(res))
-    print("* outside the PSM 95% interval")
+    print("* outside the PSM 95% interval; + outside it with UW restated relative to pay")
 
 
 if __name__ == "__main__":

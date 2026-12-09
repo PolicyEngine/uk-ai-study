@@ -165,9 +165,12 @@ unemployed, so there are no job-to-job moves and no notice periods.
   at the three shares (0.161, 0.389 and 0.479 for FE's −0.382). At share 0 the estimate and the calibration
   agree (0.190 against 0.206). At the default share they do not (0.253 against 0.421).
 - **Unemployment-share check.** Upward and Wright report that more than 40% of the displaced are unemployed
-  at three months. The calibrated j = 0.421 at the default share gives 31%, which is ruled out; the LFS
-  estimate gives 40.6%. So the year-1 overshoot at the default share points at the inactive share (too many
-  exits to inactivity early in the spell), not at j. See gate UW in GATES.md.
+  at three months. Their footnote 24 says this comes from interviews within three months, so the model's
+  counterpart is mean P(unemployed) over months 0-3. Every j above meets it (0.43-0.61), except the calibrated
+  j at the raw X02 share (0.37). The check therefore does not separate the estimated j from the calibrated
+  one; the LFS rate does. The calibrated 0.421 implies 53% of redundant workers employed within three months,
+  against the 36-42% measured. The year-1 overshoot at the default share with the LFS j (0.445 against
+  0.367 ± 0.055) is within the definitional range of the target. See gate UW in GATES.md.
 - **Newer data.** ONS RED02 (`red02nov2026.xlsx`) publishes current re-employment rates. It was not
   downloaded here, because a file download needs the author's approval, so the estimate rests on the
   1998-2003 rates. That suits the comparison with Upward and Wright, but it should be updated for 2025.

@@ -193,3 +193,16 @@ def test_run_path_j_flag():
         rp.parse(["--immediate-share", "1.0"])
     with pytest.raises(SystemExit):
         rp.parse(["--dynamics", "off", "--immediate-share", "0.2"])
+
+
+def test_uw_pay_restated_scores():
+    model = uw_gate.profile(immediate_share=0.0)
+    a = uw_gate.score(model, pay_denominator=True)["psm_table7"]["windows"][0]
+    r = uw_gate.PAY_OVER_TOTAL_INCOME_R0["psm_table7"]
+    assert a["uw"] == pytest.approx(0.367 / r) and a["se"] == pytest.approx(0.028 / r)
+
+
+def test_uw_states_window_means():
+    st = uw_gate.states(inactive_share=0.0)
+    assert st["unemployed_mean_0_3m"] > st["unemployed_3m"]
+    assert st["unemployed_mean_9_12m"] > st["unemployed_12m"]
