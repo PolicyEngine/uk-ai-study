@@ -202,7 +202,7 @@ Reviewed by Fable 5.2 on 11 December 2026 (sound as a draft; rulings below). The
   - F at default equals constant q' to within £0.000001bn and 0.0000001pt in every closure and year. The two-household gap is explained there.
   - F's DWP setting (q' = 0.404) lowers cost by £0.045bn and £0.082bn (2027, 2028) and raises BHC poverty by 0.005pt and 0.009pt.
   - flags_only and full bound the take-up effect at −£0.098bn/−£0.177bn and +£0.033bn/+£0.059bn on cost.
-  - The gradient, with mean q' held at 0.75, raises cost by £0.030bn to £0.031bn (2027) and £0.050bn to £0.052bn (2028). Corrected on 11 December 2026; the first version let mean q' fall to 0.52–0.61.
+  - The gradient, with mean q' held at 0.75, is a bound on who claims, not a test of the elasticity. It raises cost by £0.030bn to £0.031bn (2027) and £0.050bn to £0.052bn (2028). Corrected on 11 December 2026; the first version let mean q' fall to 0.52–0.61.
 - **F1.** Not run. It needs benefit-unit flags, which the saved household arrays do not hold. The household-level proxies show expenditure take-up at least equal to caseload take-up in every row, but they are not F1 and no pass is recorded.
 - **Not scoreable without new runs:** F's JSA age cap of 67 (`jsa_upper_age`), which changes JSA eligibility inside the simulations.
 - **Rulings (Fable 5.2, 11 December 2026):**

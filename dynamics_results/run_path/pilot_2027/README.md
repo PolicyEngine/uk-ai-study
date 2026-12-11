@@ -142,9 +142,11 @@ Sanity checks:
   this does not pass or fail gate F1 (F1 needs benefit-unit flags; see GATES.md).
 - **Gradient.** Corrected on 11 December 2026 (Fable 5.2 ruling (h)). E_ref is now solved each year so that the
   realised mean q' stays at 0.75 (£1.2k to £2.3k, against a mean entitlement of about £4.2k in 2027). The rows
-  therefore test the slope alone.
+  show what happens if the larger awards are the ones claimed, at the same number of claims. They do not test the
+  size of the elasticity: 96% to 99% of unflagged entitlement pounds are claimed at any ε from 0.46 up.
   - Caseload take-up is unchanged and expenditure take-up rises to about 0.99, because larger awards are claimed
-    more often. Cost rises by £0.030bn to £0.031bn in 2027 and £0.050bn to £0.052bn in 2028.
+    more often. Cost rises by £0.030bn to £0.031bn in 2027 and £0.050bn to £0.052bn in 2028. That is
+    85% to 94% of the effect of full take-up.
   - Between 43% and 61% of unflagged entitled households reach the cap of 1, so the sensitivity is close to "every
     large award is claimed".
   - The earlier rows set E_ref at the mean entitlement. The skewed awards then pulled mean q' down to 0.52–0.61,
