@@ -5,13 +5,14 @@ with the standard library only), records its provenance and sheet
 definitions, and searches every cell for a re-employment series. The November
 2026 edition (red02nov2026.xlsx, released 17 November 2026) has none: its seven
 sheets are redundancy levels and rates per 1,000 employees by age, industry and
-region. Only the dataset's URL slug still says "re-employment rates". So no
-new j is produced (``j: null``).
+region. Only the dataset's URL slug still says "re-employment rates". So this
+edition gives no new j (``j: null``). The series is in older editions, up to
+May 2018: see ``uk_ai_study/dynamics/data/red02_reemployment_rates.csv``.
 
 For when a current rate is found, the JSON gives R0, the model's own mean
 P(re-employed) over lags 0-3 months at j = 0, for each inactive share, so that
 j = (rate - R0) / (1 - R0) (``spells.immediate_share_from_reemployment_rate``)
-is a one-line conversion. It also reproduces PR #50's 1998-2003 j as a check.
+is a one-line conversion. It also reports j for both windows of the older all-ages series.
 Imports ``uk_ai_study.dynamics.spells`` read-only; no simulations, seconds.
 
     python analysis/dynamics/red02_immediate_share.py /path/to/red02nov2026.xlsx
@@ -109,16 +110,14 @@ def describe(wb: dict) -> dict:
 
 def model_side() -> dict:
     shares = {"0": 0.0, "default": spells.derived_inactive_share(), "x02": spells.x02_split()["inactive_share"]}
-    rates = spells.LFS_REEMPLOYMENT_RATE
-    mean_rate = float(np.mean(list(rates.values())))
+    rates = {w: spells.lfs_reemployment_rate(w) for w in spells.LFS_RATE_WINDOWS}
     out = {}
     for tag, s in shares.items():
         r0 = spells.expected_months("all", 0.0, 3.0, inactive_share=s)["reemployed"] / 3.0
         est = lambda r: spells.immediate_share_from_reemployment_rate(r, inactive_share=s)  # noqa: E731
         out[tag] = {"inactive_share": s, "R0_mean_reemployed_0_3m_at_j0": r0,
-                    "j_1998_2003_mean": est(mean_rate), "j_1998_2003_low": est(min(rates.values())),
-                    "j_1998_2003_high": est(max(rates.values()))}
-    return {"lfs_reemployment_rate_1998_2003": rates, "lfs_reemployment_rate_1998_2003_mean": mean_rate,
+                    "j_uw_window_1997_2007": est(rates["uw"]), "j_latest_2014q2_2018q1": est(rates["latest"])}
+    return {"lfs_reemployment_rate_all_ages": rates, "windows": spells.LFS_RATE_WINDOWS,
             "formula": "j = (rate - R0) / (1 - R0); rate = LFS share of people made redundant in the 3 months "
                        "before interview who are employed at interview", "by_inactive_share": out}
 
@@ -145,7 +144,8 @@ def main(argv: list[str]) -> None:
                    "rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, "
                    "not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019; small-sample "
                    "cells are shaded and ONS warns of volatility in mid-2023 and 2024. No new j can be "
-                   "estimated from it; the 1998-2003 estimates (PR #50) stand."),
+                   "estimated from it. The last edition found with the series is May 2018 "
+                   "(uk_ai_study/dynamics/data/red02_reemployment_rates.csv)."),
         "workbook": desc["sheets"],
         "model": model_side(),
     }
@@ -154,7 +154,7 @@ def main(argv: list[str]) -> None:
     print(f"re-employment rate present: {res['reemployment_rate_present']}; sha256 {res['source']['sha256']}")
     for tag, row in res["model"]["by_inactive_share"].items():
         print(f"{tag:8s} s={row['inactive_share']:.3f} R0={row['R0_mean_reemployed_0_3m_at_j0']:.3f} "
-              f"j(1998-2003)={row['j_1998_2003_mean']:.3f} [{row['j_1998_2003_low']:.3f}, {row['j_1998_2003_high']:.3f}]")
+              f"j(1997-2007)={row['j_uw_window_1997_2007']:.3f} j(2014Q2-2018Q1)={row['j_latest_2014q2_2018q1']:.3f}")
 
 
 if __name__ == "__main__":

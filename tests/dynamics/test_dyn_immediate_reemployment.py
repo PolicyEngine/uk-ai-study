@@ -70,6 +70,25 @@ def test_lfs_j_hits_reemployment_rate(share):
     assert got == pytest.approx(0.40, abs=1e-12)
 
 
+def test_all_ages_rate_windows():
+    """RED02 all-ages means; the old 1998-2003 rate covers over-41s only and sits below them."""
+    assert sp.lfs_reemployment_rate("uw") == pytest.approx(0.439, abs=5e-4)
+    assert sp.lfs_reemployment_rate("latest") == pytest.approx(0.388, abs=5e-4)
+    assert sp.lfs_reemployment_rate("uw", "50+") < np.mean(list(sp.LFS_REEMPLOYMENT_RATE_OVER41.values()))
+    assert np.mean(list(sp.LFS_REEMPLOYMENT_RATE_OVER41.values())) < sp.lfs_reemployment_rate("uw")
+    with pytest.raises(KeyError):
+        sp.lfs_reemployment_rate("1998-2003")
+
+
+def test_gate_uw_passes_at_default_share_with_period_matched_j():
+    s = sp.derived_inactive_share()
+    j = sp.immediate_share_from_reemployment_rate(sp.lfs_reemployment_rate("uw"), inactive_share=s)
+    assert j == pytest.approx(0.306, abs=5e-4)
+    assert uw_gate.evaluate(inactive_share=s, immediate_share=j)["pass"]
+    assert sp.immediate_share_from_reemployment_rate(
+        sp.lfs_reemployment_rate("latest"), inactive_share=s) == pytest.approx(0.244, abs=5e-4)
+
+
 def test_solvers_refuse_a_given_j():
     with pytest.raises(ValueError):
         sp.immediate_share_for_loss(0.367, immediate_share=0.1)

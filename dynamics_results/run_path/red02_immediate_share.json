@@ -13,7 +13,7 @@
   },
   "reemployment_rate_present": false,
   "j": null,
-  "finding": "This RED02 edition contains no re-employment rate. Its sheets are redundancy levels (people made redundant in the 3 months before interview; headed 'thousands' but the cells are persons, e.g. 300,056 in Jan-Mar 2009) and redundancy rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019; small-sample cells are shaded and ONS warns of volatility in mid-2023 and 2024. No new j can be estimated from it; the 1998-2003 estimates (PR #50) stand.",
+  "finding": "This RED02 edition contains no re-employment rate. Its sheets are redundancy levels (people made redundant in the 3 months before interview; headed 'thousands' but the cells are persons, e.g. 300,056 in Jan-Mar 2009) and redundancy rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019; small-sample cells are shaded and ONS warns of volatility in mid-2023 and 2024. No new j can be estimated from it. The last edition found with the series is May 2018 (uk_ai_study/dynamics/data/red02_reemployment_rates.csv).",
   "workbook": {
     "Note": {
       "title": "IMPORTANT NOTE:",
@@ -136,36 +136,51 @@
     }
   },
   "model": {
-    "lfs_reemployment_rate_1998_2003": {
-      "1998-99": 0.387,
-      "1999-00": 0.363,
-      "2000-01": 0.418,
-      "2001-02": 0.406,
-      "2002-03": 0.403
+    "lfs_reemployment_rate_all_ages": {
+      "uw": 0.43895668181818176,
+      "latest": 0.38804393749999994
     },
-    "lfs_reemployment_rate_1998_2003_mean": 0.3954,
+    "windows": {
+      "uw": [
+        [
+          1997,
+          1
+        ],
+        [
+          2007,
+          4
+        ]
+      ],
+      "latest": [
+        [
+          2014,
+          2
+        ],
+        [
+          2018,
+          1
+        ]
+      ]
+    },
     "formula": "j = (rate - R0) / (1 - R0); rate = LFS share of people made redundant in the 3 months before interview who are employed at interview",
     "by_inactive_share": {
       "0": {
         "inactive_share": 0.0,
         "R0_mean_reemployed_0_3m_at_j0": 0.25371428786905575,
-        "j_1998_2003_mean": 0.18985451527187197,
-        "j_1998_2003_low": 0.1464395074895509,
-        "j_1998_2003_high": 0.22013782316941696
+        "j_uw_window_1997_2007": 0.24821913502830553,
+        "j_latest_2014q2_2018q1": 0.17999761679394785
       },
       "default": {
         "inactive_share": 0.25337657028439553,
         "R0_mean_reemployed_0_3m_at_j0": 0.19102570719398537,
-        "j_1998_2003_mean": 0.25263385329232196,
-        "j_1998_2003_low": 0.2125831368627342,
-        "j_1998_2003_high": 0.28057046413518255
+        "j_uw_window_1997_2007": 0.30647571477731517,
+        "j_latest_2014q2_2018q1": 0.24354078004461127
       },
       "x02": {
         "inactive_share": 0.41195676152658284,
         "R0_mean_reemployed_0_3m_at_j0": 0.15174812218269043,
-        "j_1998_2003_mean": 0.2872400099416998,
-        "j_1998_2003_low": 0.24904380802656764,
-        "j_1998_2003_high": 0.3138830396726253
+        "j_uw_window_1997_2007": 0.33858876961702195,
+        "j_latest_2014q2_2018q1": 0.2785679837518747
       }
     }
   }

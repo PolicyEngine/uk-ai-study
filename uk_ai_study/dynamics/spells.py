@@ -38,6 +38,7 @@ import numpy as np
 DATA = Path(__file__).resolve().parent / "data"
 UNEM01_CSV = DATA / "unem01_duration_stocks.csv"
 X02_CSV = DATA / "x02_unemployment_flows.csv"
+RED02_CSV = DATA / "red02_reemployment_rates.csv"
 
 #: round-4 monthly exit hazards for 0-6, 6-12 and 12+ months (all aged 16+,
 #: UNEM01 2025 average), statesim at e0f6522 / phase2-calibration.md
@@ -81,11 +82,16 @@ UPWARD_WRIGHT_PAY_INCL_ZEROS = {
                                    (5, 7, -0.382, 0.047), (7, 10, -0.374, 0.067)),
 }
 
-#: ONS LFS re-employment rate: share of people made redundant in the three
-#: months before their LFS interview who were in employment at interview,
-#: September-August years (HC Deb 30 October 2003 vol 412 cc351-2W). The years
-#: overlap Upward and Wright's BHPS sample (1991-2007).
-LFS_REEMPLOYMENT_RATE = {"1998-99": 0.387, "1999-00": 0.363, "2000-01": 0.418,
+#: Windows for the all-ages LFS re-employment rate (``lfs_reemployment_rate``):
+#: "uw" is every quarter of the ONS series inside Upward and Wright's BHPS
+#: sample (1991-2007), used in gate UW; "latest" is the last 16 published
+#: quarters, used for projections. ONS dropped the series after Q1 2018.
+LFS_RATE_WINDOWS = {"uw": ((1997, 1), (2007, 4)), "latest": ((2014, 2), (2018, 1))}
+
+#: The same rate for people aged OVER 41 only, September-August years (HC Deb
+#: 30 October 2003 vol 412 cc351-2W). Until 11 December 2026 this was applied
+#: to all ages by mistake. Kept for the record; nothing uses it as an input.
+LFS_REEMPLOYMENT_RATE_OVER41 = {"1998-99": 0.387, "1999-00": 0.363, "2000-01": 0.418,
                          "2001-02": 0.406, "2002-03": 0.403}
 
 _DT = 0.1  # months per integration step
@@ -417,6 +423,20 @@ def lost_pay_share(age_band="all", start_month: float = 0.0, end_month: float = 
 def _check_no_j(kw: dict) -> None:
     if kw.get("immediate_share"):
         raise ValueError("pass immediate_share=0 (or omit it): this function solves for it")
+
+
+def lfs_reemployment_rate(window: str = "latest", age_band: str = "all") -> float:
+    """Mean ONS LFS re-employment rate of redundant workers over a window (a share).
+
+    The share of people made redundant in the three months before interview
+    who are in employment at interview (RED02, May 2018 edition). ``window``
+    is a key of ``LFS_RATE_WINDOWS``; ``age_band`` is a column of the CSV
+    ("all", "16-24", "25-34", "35-49", "50+"). Simple mean of the published
+    quarters; suppressed quarters are skipped.
+    """
+    lo, hi = LFS_RATE_WINDOWS[window]
+    vals = [_f(r[age_band]) for r in _read(RED02_CSV) if lo <= (int(r["year"]), int(r["quarter"])) <= hi]
+    return float(np.nanmean(vals)) / 100
 
 
 def immediate_share_from_reemployment_rate(rate: float, age_band="all", window_months: float = 3.0, **kw) -> float:

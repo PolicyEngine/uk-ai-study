@@ -153,47 +153,43 @@ unemployed, so there are no job-to-job moves and no notice periods.
   the same mix as `HazardDynamics.immediate_share` (`run_path.py --immediate-share`). Use one route only;
   passing both applies j twice.
 - **Estimate from UK evidence (preferred).** The ONS LFS re-employment rate is the share of people made
-  redundant in the three months before interview who are employed at interview. For 1998-99 to 2002-03 it was
-  38.7, 36.3, 41.8, 40.6 and 40.3%, mean 39.5% (HC Deb 30 October 2003 vol 412 cc351-2W). Those years overlap
-  Upward and Wright's BHPS sample. With redundancy dates uniform over the three months, the model's
-  counterpart is the mean P(re-employed) over lags 0-3 months, j + (1 − j) R0. Netting off R0, the
-  re-employment the hazards already give, yields:
-  - **j = 0.190** at inactive share 0 (range 0.146-0.220 over the five years);
-  - **j = 0.253** at the default share 0.253 (0.213-0.281);
-  - **j = 0.287** at the raw X02 share (0.249-0.314).
+  redundant in the three months before interview who are employed at interview. ONS published it for all ages
+  and by age, each quarter from Q1 1997 to Q1 2018, in RED02 (`data/red02_reemployment_rates.csv`). With
+  redundancy dates uniform over the three months, the model's counterpart is the mean P(re-employed) over
+  lags 0-3 months, j + (1 − j) R0. Netting off R0, the re-employment the hazards already give, yields:
+
+  | Window | All-ages rate | j at inactive share 0 | j at the default 0.253 | j at raw X02 | Use |
+  |---|---|---|---|---|---|
+  | 1997-2007 (inside Upward and Wright's sample) | 43.9% | 0.248 | **0.306** | 0.339 | gate UW |
+  | Q2 2014-Q1 2018 (last 16 quarters published) | 38.8% | 0.180 | **0.244** | 0.279 | projections |
+
+  Both windows were fixed before j or the gate was computed from this series, but after Fable 5.2 had reported
+  that a rate of at least 43.4% would pass. The rate fell to 30.9% over 2008-2013, so j is lower in a slump.
+- **Correction (2026-12-11).** Until then j was 0.190, 0.253 and 0.287, from a mean rate of 39.5% for 1998-2003
+  (HC Deb 30 October 2003 vol 412 cc351-2W). That table covers only people aged over 41, and it was applied to
+  all ages. Over the same years the all-ages rate was 44.2%, and 35.3% at 50 and over. Found in the Fable 5.2
+  review and checked against Hansard.
 - **Calibration (not estimation).** The j that makes year-1 lost pay equal −0.367 is 0.206, 0.421 and 0.507
-  at the three shares (0.161, 0.389 and 0.479 for FE's −0.382). At share 0 the estimate and the calibration
-  agree (0.190 against 0.206). At the default share they do not (0.253 against 0.421).
+  at the three shares (0.161, 0.389 and 0.479 for FE's −0.382). The calibrated values are not used: they are
+  circular in year 1.
 - **Unemployment-share check.** Upward and Wright report that more than 40% of the displaced are unemployed
   at three months. Their footnote 24 says this comes from interviews within three months, so the model's
   counterpart is mean P(unemployed) over months 0-3. Every j above meets it (0.43-0.61), except the calibrated
   j at the raw X02 share (0.37). The check therefore does not separate the estimated j from the calibrated
   one; the LFS rate does. The calibrated 0.421 implies 53% of redundant workers employed within three months,
-  against the 36-42% measured. The year-1 overshoot at the default share with the LFS j (0.445 against
-  0.367 ± 0.055) is within the definitional range of the target. See gate UW in GATES.md.
-- **Newer data: RED02 has no re-employment rate (checked 2026-12-09).** RED02's URL slug still says
-  "re-employment rates", but the current edition does not carry one. The file is `red02nov2026.xlsx`,
-  released 17 November 2026, SHA-256 `c1516c74…fdb78f`, and the page is now titled "Redundancies by age,
-  industry and region". Its seven sheets are a note plus redundancy levels and redundancy rates by age,
-  industry and region of residence. The levels count people made redundant in the three months before
-  interview. The rates divide that level by employees in the previous quarter, ×1,000. All are LFS, UK,
-  not seasonally adjusted, Jan-Mar 2009 to Jul-Sep 2026, reweighted from Jan-Mar 2019. Searching every
-  cell finds no re-employment series. Redundancy levels cannot stand in for one, because they say nothing
-  about the job status of redundant people at interview. So no new j comes from RED02, and the 1998-2003
-  estimates above stand.
-
-  `analysis/dynamics/red02_immediate_share.py <xlsx>` records this, with the file's URL and hash, in
-  `dynamics_results/run_path/red02_immediate_share.json`. The xlsx itself is not committed. The JSON also
-  gives R0, the model's own mean P(re-employed) over months 0-3 at j = 0: 0.254, 0.191 and 0.152 at
-  inactive shares 0, default and raw X02. A current rate then converts directly: j = (rate − R0) / (1 − R0).
-  The script reproduces 0.190, 0.253 and 0.287 from the 1998-2003 mean. A current UK rate would need an
-  ONS ad hoc or user-requested LFS table (redundant in the last three months by ILO status at interview),
-  or the LFS microdata.
+  against 43.9% measured over 1997-2007. See gate UW in GATES.md.
+- **Nothing after Q1 2018.** The May 2018 edition of RED02 is the last one found with the series. The editions
+  checked from November 2020 to November 2026 have only redundancy levels and rates by age, industry and region.
+  `analysis/dynamics/red02_immediate_share.py <xlsx>` records this for the November 2026 file, with its URL and
+  hash, and gives R0 (0.254, 0.191 and 0.152 at inactive shares 0, default and raw X02). A newer rate then
+  converts directly: j = (rate − R0) / (1 − R0). It would need an ONS ad hoc table or LFS microdata.
 - **Caveats.**
   - The LFS measure includes voluntary redundancy.
   - "Employed" includes self-employment.
   - The interview month is assumed uniform over the three months.
-  - R0 uses the 2025 UNEM01 hazards, not 1998-2003 ones.
+  - R0 uses the 2025 UNEM01 hazards, not those of 1997-2007 or 2014-2018.
+  - The quarterly rates are noisy: the all-ages rate moves by up to 15 points from one quarter to the next. The May 2018
+    and August 2016 editions differ by about 0.03 points at most where they overlap.
 
 ## Literature (verified on the source named; never from memory)
 

@@ -202,9 +202,51 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
   - (j) **The two households** that lose a non-UC benefit in claim mode with no UC: F's reading (not entitled, so flag mode) against the stub's.
   - (k) **engine.md's earlier note** asks that the claim "depend on the state, so that the link between long spells and claiming is kept". F at defaults does not depend on spell length, but the state dependence enters through entitlement: in 2027, about 3% of the 0-month state is unflagged and entitled, against about 19.5% of the whole-year-without-pay states (`takeup_diagnostics.by_state`). Is that what was meant?
 
+### Correction: re-employment rate for all ages (2026-12-11, branch `dynamics-immediate-reemployment`)
+
+**This replaces every "LFS" j in the next section.** Fable 5.2 reviewed this branch on 11 December 2026 and found that the 1998-2003 rates (mean 39.5%) cover only people aged over 41, although they were applied to all ages. The all-ages series is in ONS RED02 up to May 2018 (spells.md, "Immediate re-employment"). The windows were set by the sources: 1997-2007 for the gate, the last 16 published quarters for projections. They were fixed before this series was run through the gate, but after Fable had reported the rate needed to pass (43.4%), so the pass is not blind.
+
+| Inactive share | j | 0–1 y | 1–3 y | 3–5 y | 5–7 y | 7–10 y | PSM pass | Pass, pay-restated |
+|---|---|---|---|---|---|---|---|---|
+| UW PSM (Table 7), ± 1.96 s.e. | | 0.367 ± 0.055 | 0.230 ± 0.053 | 0.179 ± 0.063 | 0.172 ± 0.071 | 0.120 ± 0.100 | | |
+| 0 | 0.248 (1997-2007) | 0.353 | 0.131*+ | 0.106*+ | 0.101*+ | 0.100 | Fail | Fail |
+| 0.253 (default) | **0.306 (1997-2007)** | 0.420 | 0.209 | 0.143 | 0.117 | 0.106 | **Pass** | **Pass** |
+| 0.253 (default) | 0.244 (2014-2018) | 0.449* | 0.219 | 0.147 | 0.119 | 0.106 | Fail (year 1) | Pass |
+| 0.412 (X02) | 0.339 (1997-2007) | 0.458*+ | 0.258 | 0.171 | 0.132 | 0.112 | Fail (year 1) | Fail (year 1) |
+
+- **The default inactive share passes as registered, narrowly:** year 1 is 0.420 against an upper limit of 0.422. It is the only setting with an estimated j that passes. The year-1 tension reported below came mostly from the wrong rate.
+- **The 2014-2018 row is not the gate.** It compares a later labour market with a 1991-2007 target. It is shown because 0.244 is the value for projections.
+
+Rescored at the default inactive share (no new simulations):
+
+| Case | j | Cost £bn | BHC pt | AHC pt | Gini pt |
+|---|---|---|---|---|---|
+| Single 7% cohort | 0.244 | 1.887 | +0.701 | +0.641 | +0.289 |
+| Single 7% cohort | 0.306 | 1.524 | +0.639 | +0.563 | +0.266 |
+| Pilot round4, 2027 | 0.244 | 0.128 | +0.078 | +0.061 | +0.028 |
+| Pilot round4, 2028 | 0.244 | −0.089 | +0.096 | +0.010 | +0.045 |
+| Pilot (a), 2027 | 0.244 | −2.019 | +0.078 | +0.061 | +0.048 |
+| Pilot (a), 2028 | 0.244 | −5.302 | +0.096 | +0.006 | +0.091 |
+
+The 2028 AHC figures rest on one sample household near the poverty line (PR #47, pilot README).
+
+**Rulings (Fable 5.2, 11 December 2026), with what changed after the new series was found:**
+
+- (l) Which j: the estimate, not the calibrated value. Fable's interim 0.253 is replaced by **0.244** for projections; 0.306 is the upper row and 0.421 a circular reference only. Not yet confirmed by Fable.
+- (m) Add no new structure for the year-1 tension.
+- (n) Keep the registered PSM target (0.367). The pay-restated reading stays a sensitivity.
+- (o) Answered up to Q1 2018. Later years need an ONS ad hoc table or LFS microdata.
+- (p) People re-employed at lag 0 keep their survey take-up flag. Not yet coded.
+- (q) Do not make new closure (b) arrays at j.
+- (r) Do not use the stayer control.
+
+Fable could not open Upward and Wright (2019), so the target values have not been independently checked.
+
 ### Immediate re-employment and gate UW (2026-12-09, branch `dynamics-immediate-reemployment`)
 
-**Not reviewed by Fable 5.2** (usage limit until 14 December). A bug-check review by another model was done; it gives no rulings. No shocked simulation was run.
+**The "LFS" values of j in this section (0.190, 0.253, 0.287) are superseded by the correction above.**
+
+Reviewed by Fable 5.2 on 11 December 2026; the rulings are in the correction above. No shocked simulation was run.
 
 - **Change.** Item C and `HazardDynamics` take an immediate re-employment share j (`immediate_share`, `run_path.py --immediate-share`). A share j of the displaced is re-employed at lag 0 at the usual pay factor; the rest follow the hazards. See spells.md, "Immediate re-employment".
 - **j = 0 reproduces exactly.** `--gate-statesim` and `--gate-spells` rewrite `gate_G1a.json` and `gate_spells_single_cohort.json` byte for byte. `--summarise` reproduces the three pilot summaries byte for byte (apart from the committed copies' trailing newline). The test suite passes, including 56 new tests in `tests/dynamics/test_dyn_immediate_reemployment.py`. Output names and saved settings change only when j ≠ 0 (a `-j<j>` tag).
@@ -288,7 +330,7 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 - **G6.** All factors lie in [1.0016, 1.0352], inside the run factors [0.95, 1.20].
 - **Closure (b) needs new arrays.** Its λ and its tied uplift u_t^b depend on lost pay saved, so its survivor pay changes with j. Its arrays were made at j = 0. `--summarise --closure b --immediate-share j` finds no `_ub` arrays for the j tag and stops. The arrays have not been made.
 
-**Open for Fable** (continuing the list above):
+**Questions put to Fable** (continuing the list above; answered in the correction above):
 - (l) **Which j.** The candidates:
   - the LFS-estimated j, specific to each inactive share (0.190 at share 0, 0.253 at the default);
   - a j calibrated to Upward and Wright's year 1 (0.206 or 0.421). This is circular in year 1 and implies 53% of redundant workers re-employed within three months, against the 36–42% the LFS measures.
