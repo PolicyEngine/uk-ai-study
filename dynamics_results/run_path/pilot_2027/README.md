@@ -361,3 +361,12 @@ Where the net cost comes from (£bn; a minus sign is a gain to the government):
 
 Files: `summary_2027_2028_c.json`, `summary_2027_2028_c_k1.json`, `summary_2027_2028_c_s0.5.json`,
 `summary_2027_2028_c_pihh1.json`, `summary_2027_2028_c_k1_rho0.15.json`, `run_log_c.txt`, `run_log_c_k1.txt`. Gate G6 holds: every dividend factor is inside 0.95–1.20.
+
+## Immediate re-employment share j (`--immediate-share`)
+
+Rescored from the same arrays with no new simulations: `run_path.py --path linear --years 2027 2028 --summarise
+--closure <round4|a> --immediate-share <j>`. Outputs go to `../linear_exposure_hazard-idefault-all-jsaunemployed-j<j>_pairK4_risk_u4_<closure>_summary.json`
+for j = 0.253 (estimated from the LFS re-employment rate at the default inactive share) and j = 0.421 (calibrated
+to Upward and Wright's year-1 loss). Results and caveats are in GATES.md, "Immediate re-employment and gate UW".
+At j = 0.253, round-4 cost falls from 0.270 to 0.123 (2027) and from 0.092 to −0.096 (2028), and BHC poverty from
++0.102 to +0.077 and from +0.133 to +0.094. Closure (b) needs new arrays at j > 0. Not Fable-reviewed.

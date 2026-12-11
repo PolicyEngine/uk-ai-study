@@ -1,0 +1,244 @@
+[
+  {
+    "cost_bn": 1.1917677640055404,
+    "pov_bhc_pp": 0.08437840287391883,
+    "pov_ahc_pp": 0.08713654676186224,
+    "gini_change_pp": 0.016117883503952157,
+    "year": 2027,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 203223.6052393082,
+      "rank_gap": 52.16044530892693,
+      "second_order_gap": 151.39619296364248,
+      "gap_share": 0.0010016387517231035
+    },
+    "closure": "c",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed",
+      "immediate_share": 0.244
+    },
+    "dividend_factor": 1.00305590216853,
+    "profit_bn": 3.1252034783535576,
+    "alpha": 0.21222360867411982,
+    "takeup": {
+      "takeup": "f",
+      "setting": "dwp_caseload_fye2025",
+      "q": 0.4042553191489361,
+      "elasticity": 0.0
+    },
+    "takeup_diagnostics": {
+      "e_ref": null,
+      "e_ref_rule": null,
+      "realised_mean_q": 0.40425531914893637,
+      "caseload_takeup_proxy": 0.7598373898140914,
+      "expenditure_takeup_proxy": 0.8399950866339383,
+      "displaced_households": 202464.2410467979,
+      "entitled_households": 61193.603710470954,
+      "unflagged_entitled_households": 24668.983318145467,
+      "uc_if_all_unflagged_claimed_bn": 0.10592920906773119,
+      "uc_claimed_by_unflagged_bn": 0.04282244621887007,
+      "by_state": {
+        "0m_jsa0_re": {
+          "households": 78622.98148249096,
+          "unflagged_entitled": 2641.179183042956,
+          "mean_entitlement": 5086.264843671817
+        },
+        "12m_jsa0_inactive": {
+          "households": 4875.172111828961,
+          "unflagged_entitled": 950.1441068831508,
+          "mean_entitlement": 7938.511320981533
+        },
+        "12m_jsa3_inactive": {
+          "households": 20401.604759997103,
+          "unflagged_entitled": 3976.160038870556,
+          "mean_entitlement": 6874.376403151273
+        },
+        "12m_jsa6_out": {
+          "households": 21314.23278138769,
+          "unflagged_entitled": 4154.026197523031,
+          "mean_entitlement": 5810.241485321017
+        },
+        "3m_jsa3_re": {
+          "households": 40605.13516000287,
+          "unflagged_entitled": 6565.96859242963,
+          "mean_entitlement": 1901.9201464399935
+        },
+        "6m_jsa6_re": {
+          "households": 22937.603226876392,
+          "unflagged_entitled": 3709.0772332075717,
+          "mean_entitlement": 2747.1943579300087
+        },
+        "9m_jsa6_re": {
+          "households": 13707.511524213918,
+          "unflagged_entitled": 2672.427966188575,
+          "mean_entitlement": 4043.4101668922744
+        }
+      },
+      "note": "household-level proxies (pair masks pool two benefit units); not gate F1"
+    },
+    "closure_params": {
+      "ct_rate": 0.25,
+      "payout": 0.5,
+      "uk_share": 0.25,
+      "phi": 1.0,
+      "pi": 0.0,
+      "wage_shift": 0.0,
+      "kappa": 0.3,
+      "pi_phase_years": 0
+    },
+    "closure_pre_registered": false,
+    "price_deflator": 0.0,
+    "price_household_share": 0.0,
+    "account_bn": {
+      "survivor_uplift": 0.5515064961800396,
+      "price_pass_through": 0.0,
+      "non_profit_leakage": 8.578989940578394,
+      "corporation_tax": 0.7813008695883894,
+      "retained_profit": 1.171951304382584,
+      "uk_household_dividends": 0.292987826095646,
+      "overseas_and_institutional": 0.8789634782869381,
+      "labour_cost_saved": 12.25569991511199,
+      "net_saving": 3.1252034783535576,
+      "profit": 3.1252034783535576
+    },
+    "survivor_uplift_rate": 0.0004506353708785659,
+    "rho": 0.15,
+    "net_rent_bn": 3.676709974533597,
+    "real_terms_factor": 1.0,
+    "cost_bn_2027_prices": 1.1917677640055404
+  },
+  {
+    "cost_bn": 1.4508332900610514,
+    "pov_bhc_pp": 0.12920112453481664,
+    "pov_ahc_pp": 0.14306476979643168,
+    "gini_change_pp": 0.027906209887085254,
+    "year": 2028,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 407138.1705563799,
+      "rank_gap": 104.49823300754645,
+      "second_order_gap": 602.585560638181,
+      "gap_share": 0.0017367170282252167
+    },
+    "closure": "c",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed",
+      "immediate_share": 0.244
+    },
+    "dividend_factor": 1.005585090656741,
+    "profit_bn": 5.918276671750549,
+    "alpha": 0.222340362626964,
+    "takeup": {
+      "takeup": "f",
+      "setting": "dwp_caseload_fye2025",
+      "q": 0.4042553191489361,
+      "elasticity": 0.0
+    },
+    "takeup_diagnostics": {
+      "e_ref": null,
+      "e_ref_rule": null,
+      "realised_mean_q": 0.40425531914893614,
+      "caseload_takeup_proxy": 0.7793588196242396,
+      "expenditure_takeup_proxy": 0.8529072983013244,
+      "displaced_households": 404204.0770553166,
+      "entitled_households": 103017.78245747846,
+      "unflagged_entitled_households": 38153.87002472264,
+      "uc_if_all_unflagged_claimed_bn": 0.1954702041719858,
+      "uc_claimed_by_unflagged_bn": 0.07901986977165387,
+      "by_state": {
+        "0m_jsa0_re": {
+          "households": 241519.640378078,
+          "unflagged_entitled": 8327.139804016982,
+          "mean_entitlement": 5322.6457029357525
+        },
+        "12m_jsa0_inactive": {
+          "households": 22188.98400759771,
+          "unflagged_entitled": 4336.523142908812,
+          "mean_entitlement": 8222.018643642225
+        },
+        "12m_jsa0_out": {
+          "households": 9970.530914544936,
+          "unflagged_entitled": 1948.5992708457034,
+          "mean_entitlement": 8222.018643642225
+        },
+        "12m_jsa3_inactive": {
+          "households": 20365.106894495744,
+          "unflagged_entitled": 3980.072153170832,
+          "mean_entitlement": 7146.60446498273
+        },
+        "12m_jsa6_out": {
+          "households": 21276.10225143815,
+          "unflagged_entitled": 4158.113313014405,
+          "mean_entitlement": 6071.190286323236
+        },
+        "3m_jsa0_re": {
+          "households": 4403.256201199712,
+          "unflagged_entitled": 860.8438512032004,
+          "mean_entitlement": 2758.8277497164904
+        },
+        "3m_jsa3_re": {
+          "households": 40532.493778152355,
+          "unflagged_entitled": 6663.06806146197,
+          "mean_entitlement": 2002.4592212758514
+        },
+        "6m_jsa0_re": {
+          "households": 3910.5906343597203,
+          "unflagged_entitled": 764.5269201560827,
+          "mean_entitlement": 4578.969079179968
+        },
+        "6m_jsa6_re": {
+          "households": 22896.568535373128,
+          "unflagged_entitled": 3763.9281550288606,
+          "mean_entitlement": 2888.569316676356
+        },
+        "9m_jsa0_re": {
+          "households": 3457.8142672118847,
+          "unflagged_entitled": 676.0083934523354,
+          "mean_entitlement": 6399.110408643443
+        },
+        "9m_jsa6_re": {
+          "households": 13682.989192865258,
+          "unflagged_entitled": 2675.046959463457,
+          "mean_entitlement": 4249.005856407523
+        }
+      },
+      "note": "household-level proxies (pair masks pool two benefit units); not gate F1"
+    },
+    "closure_params": {
+      "ct_rate": 0.25,
+      "payout": 0.5,
+      "uk_share": 0.25,
+      "phi": 1.0,
+      "pi": 0.075,
+      "wage_shift": 0.0,
+      "kappa": 0.3,
+      "pi_phase_years": 0
+    },
+    "closure_pre_registered": false,
+    "price_deflator": 0.0,
+    "price_household_share": 0.0,
+    "account_bn": {
+      "survivor_uplift": 1.1290829898411223,
+      "price_pass_through": 0.47986027068247694,
+      "non_profit_leakage": 17.56351317530635,
+      "corporation_tax": 1.4795691679376373,
+      "retained_profit": 2.219353751906456,
+      "uk_household_dividends": 0.554838437976614,
+      "overseas_and_institutional": 1.664515313929842,
+      "labour_cost_saved": 25.090733107580498,
+      "net_saving": 6.398136942433026,
+      "profit": 5.918276671750549
+    },
+    "survivor_uplift_rate": 0.0009107417894281969,
+    "rho": 0.15,
+    "net_rent_bn": 7.527219932274149,
+    "real_terms_factor": 0.9794299013707695,
+    "cost_bn_2027_prices": 1.4209895061899245
+  }
+]

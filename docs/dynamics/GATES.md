@@ -43,6 +43,7 @@ Checked by reading code only, on 2026-12-08. No simulation was run.
 | G7 closed account | Closed-account profit by year from `--plan` | Recorded before the first path run. Scaled from round 4, the round-4 closure turns negative in year 3 and reaches about −£12.6bn in year 10 on the linear path. This is a specification artefact: the uplift is cumulative while the saving counts current lost pay only. Before any path result is reported, pre-register with item E two alternative closures and show them beside round 4: (a) saved cost counts the cumulative displaced pay; (b) the uplift is tied to the net saving. Do not fix the sign by retuning the uplift. | G0, with E |
 | G8 pay factor | Distinct re-employment pay factors in a year | Exactly one. Otherwise `run_path` stops, and wave 2 adds runs for each factor. | every run |
 | F1 take-up (from item F) | Expenditure take-up minus caseload take-up (F's `expenditure_takeup` and `caseload_takeup`), each year | ≥ −0.005 in every year. On failure, hold the results and do not tune q'. | wave 2, with F; needs benefit-unit flags, which the saved household arrays lack (household proxies only, see "Item F wired") |
+| UW displaced-worker pay profile (added 2026-12-09) | Item C's lost-pay share, averaged over each of Upward and Wright's windows (0–1, 1–3, 3–5, 5–7, 7–10 years since displacement), against their monthly pay including zeros (accepted manuscript, col. 1). `analysis/dynamics/gate_uw.py`, item C only, no Microcosm. The engine's year states give the same windows within 1e-4 (`uw_gate.engine_profile`) | **Pass:** the model lies inside the 95% interval (estimate ± 1.96 s.e.) of the matched PSM estimate (Table 7) in every window. The tolerance is the target's own sampling error, because the model has none; s.e. is 0.027–0.051. A tighter band would be finer than the evidence. Fixed effects (Table 4) and the stayer control (Table D.2 col. 6) are reported beside it, not gated. Also reported, not gated: Upward and Wright's states (more than 40% unemployed at 3 months, under 15% at 12, more than 60% re-employed in year 1). Not circular, because C is fitted to UNEM01 stocks of all unemployed people. The exception is year 1 when j is calibrated to it: that window is then circular, and only years 1–10 count (`pass_years_1_10`). The 7–10 year window (s.e. 0.051) barely discriminates. The criterion was written into `uw_gate.py` before the gate first ran; year-1 losses by j had already been seen (see the record). | every change to C's inputs or j |
 | U1 weights | Each household's weights over (mask, mode, state) | Sum to one within 1e-12 in every year. With dynamics off the tolerance is 1e-12 + \|1 − ΣSPELL_WEIGHTS\| (about 1e-6), because statesim's spell weights sum to 0.999999 and are used unnormalised so that G1a matches exactly. Unit-tested on fakes and re-checked in the summary step. | every run |
 
 ## Commands (remote; never on the author's laptop)
@@ -50,6 +51,7 @@ Checked by reading code only, on 2026-12-08. No simulation was run.
 Run from the repository root at `dynamics/integration`, with the project environment and `HUGGING_FACE_TOKEN` set.
 
 ```
+python analysis/dynamics/gate_uw.py                              # UW (item C only; seconds)
 python analysis/dynamics/run_path.py --gate-statesim             # G1a (needs statesim's saved arrays; no Microcosm)
 python analysis/dynamics/run_path.py --smoke                     # G1b runs: 57 state runs + baselines (~30 min)
 python analysis/dynamics/run_path.py --compare-smoke             # G1b (i), run by run
@@ -227,3 +229,193 @@ Reviewed by Fable 5.2 on 11 December 2026 (sound as a draft; rulings below). The
   - (i) **Household-level entitlement.** A pair mask with two displaced benefit units has one entitlement, their sum.
   - (j) **The two households** that lose a non-UC benefit in claim mode with no UC: F's reading (not entitled, so flag mode) against the stub's.
   - (k) **engine.md's earlier note** asks that the claim "depend on the state, so that the link between long spells and claiming is kept". F at defaults does not depend on spell length, but the state dependence enters through entitlement: in 2027, about 3% of the 0-month state is unflagged and entitled, against about 19.5% of the whole-year-without-pay states (`takeup_diagnostics.by_state`). Is that what was meant?
+
+### Correction: re-employment rate for all ages (2026-12-11, branch `dynamics-immediate-reemployment`)
+
+**This replaces every "LFS" j in the next section.** Fable 5.2 reviewed this branch on 11 December 2026 and found that the 1998-2003 rates (mean 39.5%) cover only people aged over 41, although they were applied to all ages. The all-ages series is in ONS RED02 up to May 2018 (spells.md, "Immediate re-employment"). The windows were set by the sources: 1997-2007 for the gate, the last 16 published quarters for projections. They were fixed before this series was run through the gate, but after Fable had estimated the rate needed to pass, so the result is not blind.
+
+| Inactive share | j | 0–1 y | 1–3 y | 3–5 y | 5–7 y | 7–10 y | PSM pass | Pass, pay-restated |
+|---|---|---|---|---|---|---|---|---|
+| UW PSM (Table 7), ± 1.96 s.e. | | 0.367 ± 0.055 | 0.230 ± 0.053 | 0.179 ± 0.063 | 0.172 ± 0.071 | 0.120 ± 0.100 | | |
+| 0 | 0.248 (1997-2007) | 0.353 | 0.131*+ | 0.106*+ | 0.101*+ | 0.100 | Fail | Fail |
+| 0.253 (default) | **0.306 (1997-2007)** | 0.420 | 0.209 | 0.143 | 0.117 | 0.106 | **Pass** | **Pass** |
+| 0.253 (default) | 0.244 (2014-2018) | 0.449* | 0.219 | 0.147 | 0.119 | 0.106 | Fail (year 1) | Pass |
+| 0.412 (X02) | 0.339 (1997-2007) | 0.458*+ | 0.258 | 0.171 | 0.132 | 0.112 | Fail (year 1) | Fail (year 1) |
+
+- **Not rejected, rather than validated.** The default inactive share meets the registered criterion with the 1997-2007 rate, by 0.002 in year 1 (0.420 against 0.422). It is the only setting with an estimated j that does.
+  - The pass is not robust to sampling error: it needs a rate of at least 43.57%, and the estimate is 43.9% with a standard error of about 0.7 points.
+  - The periods do not match: the target covers 1991-2007, the rate starts in 1997, and the model's own hazards are from 2025.
+  - Years 1-10 pass at every j from 0.145 to 0.315 at the default share. That is the firmer result.
+- **At the projection value the year-1 tension remains:** 0.449 at j = 0.244, against 0.445 with the old j.
+- **The 2014-2018 row is not the gate.** It compares a later labour market with a 1991-2007 target. It is shown because 0.244 is the value for projections.
+
+Rescored at the default inactive share (no new simulations):
+
+| Case | j | Cost £bn | BHC pt | AHC pt | Gini pt |
+|---|---|---|---|---|---|
+| Single 7% cohort | 0.244 | 1.887 | +0.701 | +0.641 | +0.289 |
+| Single 7% cohort | 0.306 | 1.524 | +0.639 | +0.563 | +0.266 |
+| Pilot round4, 2027 | 0.244 | 0.128 | +0.078 | +0.061 | +0.028 |
+| Pilot round4, 2028 | 0.244 | −0.089 | +0.096 | +0.010 | +0.045 |
+| Pilot (a), 2027 | 0.244 | −2.019 | +0.078 | +0.061 | +0.048 |
+| Pilot (a), 2028 | 0.244 | −5.302 | +0.096 | +0.006 | +0.091 |
+
+The 2028 AHC figures rest on one sample household near the poverty line (PR #47, pilot README).
+
+**Rulings (Fable 5.2, 11 December 2026), with what changed after the new series was found:**
+
+- (l) Which j: the estimate, not the calibrated value. Fable confirmed **0.244** (2014-2018) as central for projections in a second review the same day. Quote it as 0.24, since nearby windows give 0.233 to 0.256. Show 0.306 (1997-2007) as the high row and 0.145 (2008-2013, a rate of 30.9%) as the low row; the low row has not been scored yet. 0.421 is a circular reference only. `--immediate-share` keeps its default of 0 here and should change when the full path is scored, after (p).
+- (m) Add no new structure for the year-1 tension.
+- (n) Keep the registered PSM target (0.367). The pay-restated reading stays a sensitivity.
+- (o) Answered up to Q1 2018. Later years need an ONS ad hoc table or LFS microdata.
+- (p) People re-employed at lag 0 keep their survey take-up flag. Not yet coded.
+- (q) Do not make new closure (b) arrays at j.
+- (r) Do not use the stayer control.
+
+Fable could not open Upward and Wright (2019), so the target values have not been independently checked.
+
+### Immediate re-employment and gate UW (2026-12-09, branch `dynamics-immediate-reemployment`)
+
+**The "LFS" values of j in this section (0.190, 0.253, 0.287) are superseded by the correction above.**
+
+Reviewed by Fable 5.2 on 11 December 2026; the rulings are in the correction above. No shocked simulation was run.
+
+- **Change.** Item C and `HazardDynamics` take an immediate re-employment share j (`immediate_share`, `run_path.py --immediate-share`). A share j of the displaced is re-employed at lag 0 at the usual pay factor; the rest follow the hazards. See spells.md, "Immediate re-employment".
+- **j = 0 reproduces exactly.** `--gate-statesim` and `--gate-spells` rewrite `gate_G1a.json` and `gate_spells_single_cohort.json` byte for byte. `--summarise` reproduces the three pilot summaries byte for byte (apart from the committed copies' trailing newline). The test suite passes, including 56 new tests in `tests/dynamics/test_dyn_immediate_reemployment.py`. Output names and saved settings change only when j ≠ 0 (a `-j<j>` tag).
+- **j.** The estimate comes from the ONS LFS re-employment rate of redundant workers (mean 39.5% over 1998-2003), net of the model's own re-employment in months 0–3: **0.190** at inactive share 0 and **0.253** at the default share. Calibrated to the PSM year-1 loss instead, j is 0.206 and 0.421.
+
+**Gate UW** (`dynamics_results/run_path/gate_UW.json`). Lost-pay share by window, flat 10% penalty, all-ages band.
+
+- * marks a value outside the PSM 95% interval (the gate).
+- + marks a value outside it once UW is restated relative to pay (a sensitivity, see below).
+- The last five columns are reported, not gated.
+- "U 0–3 m" is mean P(unemployed) over months 0–3. UW footnote 24 says their 3-month figure comes from interviews within three months, so this is probably the right reading of "more than 40% … after three months". "U 3.0 m" is the point value.
+
+| Inactive share | j | 0–1 y | 1–3 y | 3–5 y | 5–7 y | 7–10 y | PSM pass | Pass, pay-restated | U 3.0 m | U 0–3 m (> 0.40) | U 9–12 m (< 0.15) | E, year-1 mean (> 0.60) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| UW PSM (Table 7), ± 1.96 s.e. | | 0.367 ± 0.055 | 0.230 ± 0.053 | 0.179 ± 0.063 | 0.172 ± 0.071 | 0.120 ± 0.100 | | | | | | |
+| UW PSM restated relative to pay | | 0.391 ± 0.059 | 0.245 ± 0.056 | 0.191 ± 0.067 | 0.183 ± 0.075 | 0.128 ± 0.107 | | | | | | |
+| UW FE (Table 4), ± 1.96 s.e. | | 0.382 ± 0.053 | 0.259 ± 0.049 | 0.219 ± 0.059 | 0.224 ± 0.061 | 0.169 ± 0.082 | | | | | | |
+| 0 | 0 | 0.436* | 0.141*+ | 0.108*+ | 0.102+ | 0.100 | Fail | Fail | 0.540 | 0.746 | 0.124 | 0.626 |
+| 0 | 0.190 (LFS) | 0.372 | 0.133*+ | 0.106*+ | 0.101*+ | 0.100 | Fail | Fail | 0.437 | 0.605 | 0.101 | 0.697 |
+| 0 | 0.206 (calibrated) | 0.367 (circular) | 0.132*+ | 0.106*+ | 0.101*+ | 0.100 | Fail | Fail | 0.428 | 0.593 | 0.099 | 0.703 |
+| 0.253 (default) | 0 | 0.561*+ | 0.257 | 0.162 | 0.125 | 0.108 | Fail | Fail | 0.543 | 0.747 | 0.137 | 0.487 ✗ |
+| 0.253 (default) | 0.253 (LFS) | 0.445* | 0.218 | 0.146 | 0.119 | 0.106 | **Fail (year 1, by 0.023)** | **Pass** | 0.406 | 0.559 | 0.103 | 0.617 |
+| 0.253 (default) | 0.421 (calibrated) | 0.367 (circular) | 0.191 | 0.136 | 0.114 | 0.105 | Pass (year 1 circular; years 1–10 pass) | Pass | 0.314 | 0.432 | 0.080 | 0.703 |
+| 0.412 (X02) | 0 | 0.641*+ | 0.339*+ | 0.207 | 0.148 | 0.118 | Fail | Fail | 0.545 | 0.748 | 0.146 | 0.399 ✗ |
+| 0.412 (X02) | 0.287 (LFS) | 0.486*+ | 0.270 | 0.176 | 0.134 | 0.113 | Fail (year 1) | Fail (year 1) | 0.388 | 0.533 | 0.104 | 0.571 ✗ |
+| 0.412 (X02) | 0.507 (calibrated) | 0.367 (circular) | 0.218 | 0.153 | 0.124 | 0.109 | Pass (year 1 circular; years 1–10 pass) | Pass | 0.269 | 0.369 ✗ | 0.072 | 0.703 |
+
+**What the gate shows** (recorded without tuning anything):
+
+- **Pre-registration caveat.** The criterion was written into `uw_gate.py` before the gate script first ran. The year-1 losses at each j had already been printed while j was being estimated, so the year-1 window is not blind.
+- **Share 0 fails in years 1–7 under every reading.** With the LFS j, year 1 passes (0.372). Years 1–7 sit at 0.10–0.13 against 0.17–0.23, because the long run is only the 10% penalty. More j makes this worse.
+- **Default share with the LFS j is the borderline case.** Years 1–10 pass, but year 1 (0.445) misses the PSM upper bound (0.422) by 0.023. It passes under two other readings of the target:
+  - **Pay-restated.** The Table 4 note scales every column by the treated's total income at r = 0; the text (p.21) says mean pay. The text's "1% increase in total income" for benefit coefficient 0.011 fits the note. Read that way and restated relative to pay (matched r = 0 pay £1,526 against total income £1,627, Table 6), the year-1 target is 0.391 ± 0.059, and every window passes.
+  - **Stayer control.** UW's general control group includes people who leave work, whereas the model assumes the job is kept, so the model's loss is larger than UW's like for like. Against Table D.2 col. 6 (stayer control, year 1 0.399 ± 0.063), year 1 passes. Later windows (0.32–0.38) do not, because the model has no tenure-related pay growth for stayers.
+- **The raw X02 share with the LFS j fails year 1 under every reading** (0.486), and its year-1 re-employment is below 60%.
+- **Calibrated j passes PSM in year 1 by construction, and then years 1–10 pass** at the default and X02 shares.
+  - The 3-month check does not rule out j = 0.421 at the default share: its 0–3-month mean unemployment (0.432) meets UW's "more than 40%", and footnote 24 favours that window reading over the point value at 3.0 months (0.314).
+  - What separates it from the LFS estimate (0.253) is the LFS re-employment rate alone: j = 0.421 implies 53% of redundant workers employed within three months, against the 36–42% measured.
+- **Inference, conditional on the general-control PSM target as registered.** No setting with an estimated j passes. The pattern is a tension between year 1 (few early exits from work) and years 1–7 (lasting non-employment, which UW attribute to self-employment, sickness and family care). Share 0 fits year 1; the default share fits years 1–10.
+  - Under the pay-restated reading, the default share with the LFS j fits every window, so the tension may come from definitions rather than structure.
+  - If Fable reads the target as registered, candidate structures are a spell-duration-dependent inactive share or `never_return` from year 1.
+- **FE (Table 4)** is harder to meet in years 1–7 at every setting.
+- **j = 0.253 at inactive share 0.253 is a coincidence** (0.2526 against 0.2534), not a bug. j comes from the LFS rate net of the model's own three-month re-employment.
+- **G5.** With j > 0 the unemployed stock and the G5 reference both scale by 1 − j, because the j share never enters unemployment. G5's plumbing test is unchanged, and the unemployment effect falls by the factor 1 − j.
+
+**Single cohort rescored** (`run_path.py --gate-spells --immediate-share j`, files `gate_spells_single_cohort_j<j>.json`; statesim's arrays, K = 4 full masks, JSA in unemployed months only, corporation tax netted). `HazardDynamics.check` is 0 in every case.
+
+| Inactive share | j | Cost £bn | BHC pt | AHC pt | Gini pt | Dividend factor | Year-1 lost pay | JSA months |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 2.950 | +0.525 | +0.461 | +0.184 | 1.0479 | 0.436 | 3.45 |
+| 0 | 0.190 (LFS) | **1.907** | **+0.415** | +0.318 | +0.150 | 1.0326 | 0.372 | 2.79 |
+| 0 | 0.206 (calibrated, by interpolation) | about 1.82 | about +0.41 | | | | 0.367 | |
+| 0.253 | 0 | 3.317 | +0.929 | +0.940 | +0.378 | 1.0780 | 0.561 | 3.47 |
+| 0.253 | 0.253 (LFS) | **1.834** | **+0.692** | +0.630 | +0.285 | 1.0500 | 0.445 | 2.59 |
+| 0.253 | 0.421 (calibrated) | 0.851 | +0.524 | +0.421 | +0.223 | 1.0314 | 0.367 | 2.01 |
+
+- **Direction and size.** Poverty falls roughly in proportion to 1 − j (BHC −21% at j = 0.19). JSA months fall by exactly 1 − j. Cost falls by more (−35%) because it is a small difference of large terms. Cost before corporation tax is exactly linear in j: −£15.8bn per unit of j at share 0 and −£20.0bn at the default share. Both lines meet at about −£6.7bn at j = 1, where the share no longer matters: with everyone re-employed at once the government would gain, because survivor-uplift and dividend revenue exceed the tax lost on a 10% pay cut. The closed account falls with j, since less pay is saved: corporation tax drops from £6.13bn to £4.17bn at share 0. That offsets about £2bn of the £3bn fall in cost before corporation tax.
+- **G6.** Every factor lies in [1.0140, 1.0780], inside statesim's [1.00, 1.15]; nothing is extrapolated.
+- **The `*_minus_rerun_*` fields in the j > 0 files are not a reproduction check.** `rerun.json` was made at j = 0.
+- **Comparison.** The share-0 LFS row (£1.91bn, +0.42pt) is below the round-4 central (£2.94bn, +0.52pt). The default-share LFS row (£1.83bn, +0.69pt) has lower cost than round 4 but higher poverty.
+
+**Pilot rescored** (2027–2028 linear, `--summarise --immediate-share j`, default inactive share, files `linear_exposure_hazard-idefault-all-jsaunemployed-j<j>_pairK4_risk_u4_<closure>_summary.json`):
+
+| Closure | Year | j | Cost £bn | BHC pt | AHC pt | Gini pt | Profit £bn | Dividend factor |
+|---|---|---|---|---|---|---|---|---|
+| round4 | 2027 | 0 | 0.270 | +0.102 | +0.092 | +0.037 | 3.70 | 1.0072 |
+| round4 | 2027 | 0.253 (LFS) | **0.123** | **+0.077** | +0.060 | +0.028 | 2.27 | 1.0044 |
+| round4 | 2027 | 0.421 (calibrated) | 0.025 | +0.060 | +0.039 | +0.022 | 1.32 | 1.0026 |
+| round4 | 2028 | 0 | 0.092 | +0.133 | +0.057 | +0.059 | 4.29 | 1.0081 |
+| round4 | 2028 | 0.253 (LFS) | **−0.096** | **+0.094** | +0.008 | +0.044 | 2.21 | 1.0042 |
+| round4 | 2028 | 0.421 (calibrated) | −0.220 | +0.069 | −0.024 | +0.034 | 0.82 | 1.0016 |
+| a | 2027 | 0 | −1.438 | +0.102 | +0.092 | +0.052 | 9.07 | 1.0177 |
+| a | 2027 | 0.253 (LFS) | **−2.041** | **+0.077** | +0.060 | +0.048 | 9.07 | 1.0177 |
+| a | 2027 | 0.421 (calibrated) | −2.440 | +0.060 | +0.038 | +0.044 | 9.07 | 1.0177 |
+| a | 2028 | 0 | −4.482 | +0.133 | +0.053 | +0.100 | 18.64 | 1.0352 |
+| a | 2028 | 0.253 (LFS) | **−5.333** | **+0.094** | +0.004 | +0.091 | 18.64 | 1.0352 |
+| a | 2028 | 0.421 (calibrated) | −5.898 | +0.069 | −0.029 | +0.085 | 18.64 | 1.0352 |
+
+- **Closure (a)'s account does not move with j** (profit and factor identical), as it should: (a) counts all cumulative displaced pay. Its cost therefore falls more than round 4's, since there is no offsetting fall in corporation tax.
+- **Round 4's profit roughly halves at j = 0.253**, because current lost pay falls.
+- **G6.** All factors lie in [1.0016, 1.0352], inside the run factors [0.95, 1.20].
+- **Closure (b) needs new arrays.** Its λ and its tied uplift u_t^b depend on lost pay saved, so its survivor pay changes with j. Its arrays were made at j = 0. `--summarise --closure b --immediate-share j` finds no `_ub` arrays for the j tag and stops. The arrays have not been made.
+
+**Questions put to Fable** (continuing the list above; answered in the correction above):
+- (l) **Which j.** The candidates:
+  - the LFS-estimated j, specific to each inactive share (0.190 at share 0, 0.253 at the default);
+  - a j calibrated to Upward and Wright's year 1 (0.206 or 0.421). This is circular in year 1 and implies 53% of redundant workers re-employed within three months, against the 36–42% the LFS measures.
+- (m) **The tension gate UW exposes,** if the target is read as registered, between year 1 (few early exits to inactivity) and years 1–7 (lasting non-employment). Options:
+  - a spell-duration-dependent inactive share;
+  - `never_return` allowed from year 1;
+  - accepting failure in one range of windows.
+- (n) **Upward and Wright's denominator.** Is it total income (the Table 4 note, which the benefit "1% of total income" sentence supports) or pay (the text, p.21)? The year-1 target is 0.391 or 0.367, and under 0.391 the default share with the LFS j passes every window.
+- (r) **Counterfactual.** UW's general control group includes people who leave work; the model's counterfactual keeps the job. Should gate UW also accept the stayer control (D.2 col. 6) in year 1, where the default share with the LFS j passes?
+- (o) **Re-score with 2025 data. Still open: RED02 cannot answer it (checked 2026-12-09).** The current RED02 (`red02nov2026.xlsx`, released 17 November 2026, downloaded with approval and not committed) has no re-employment rate. It has redundancy levels and rates by age, industry and region only (`analysis/dynamics/red02_immediate_share.py`, `dynamics_results/run_path/red02_immediate_share.json`; spells.md, "Newer data"). So j stays 0.190, 0.253 and 0.287 from the 1998-2003 LFS rates, and gate UW is unchanged. Should a current rate be requested from ONS (an ad hoc LFS table of people redundant in the last three months by status at interview) or computed from LFS microdata? The JSON's R0 values (0.254, 0.191, 0.152) turn any such rate into j in one line.
+- (p) **Open question (g) changes.** With j > 0, some displaced people do have a 0-month spell clock (P(re-employed at lag 0) = j). They get the constant q' like everyone else, and under item F they read the "re" runs. Should they keep their survey flag (takeup.md's months_out = 0 sensitivity)?
+- (q) **New closure (b) arrays at the chosen j.** Should they be made (286 runs for the pilot)? They depend on the λ ruling (c).
+
+## G4: 2008-10 backcast, how it will be read (written 11 December 2026, before the first run)
+
+Script: `analysis/dynamics/gate_g4.py`, on statesim's saved `uplift_u0` arrays (no survivor uplift, dividend factor 1.00, K = 3). No new simulation, no closed account.
+
+- **Registered rule, unchanged.** Same 2.6% inflow, spells on. It passes if the BHC error against a flat outturn shrinks. It is expected to pass almost by construction: with the same inflow, people who find work again lose less pay, so the shock is smaller. A pass here is not validation.
+- **Matched-stock rows, NOT pre-registered.** The inflow is scaled so that average unemployment rises by 2.6% of employees, the size of the historical rise. `matched_flow3` (three equal yearly cohorts, third year read) is the row to judge the model by. The same rule is applied and reported next to the registered verdict.
+- **Comparators, not targets.** Absolute BHC poverty fell 1.2 points from 2007-08 to 2010-11 (IFS C124, Table 4.6) and AHC rose 0.4 (not significant, Table 4.5). Bargain et al. (2013, IZA DP 7737, Table A.6) put the fixed-line fall of 1.9 points from 2008 to 2010 at −1.7 from tax-benefit policy and −0.2 from everything else. "Everything else" is closer to what this model simulates, but it also holds pay, pensions and population change.
+- No parameter is changed because of the result.
+
+### G4 results (11 December 2026, revised after a Fable 5.2 review the same day)
+
+Points of absolute BHC / AHC poverty. Household-bootstrap s.e. are 0.01-0.06 (BHC) and 0.02-0.08 (AHC). Full output: `dynamics_results/gate_g4/gate_g4.json`. Rows marked † were added after the first run, following the review.
+
+| Row | Displaced, total | Unemployed | Inactive | BHC | AHC |
+|---|---|---|---|---|---|
+| Old backcast (five draws, all sectors) | 2.6 | 2.6 | 0 | +0.99 | +1.20 |
+| Bridge: spells off, survey take-up | 2.6 | 2.6 | 0 | +1.00 | +1.13 |
+| Bridge: spells off, central take-up | 2.6 | 2.6 | 0 | +0.92 | +1.08 |
+| **Registered: same inflow, spells on** | 2.6 | 0.99 | 0.34 | **+0.40** | +0.49 |
+| **Matched stock, three equal years** | 15.6 | 2.6 | 1.89 | **+1.59** | +1.88 |
+| One cohort | 6.8 | 2.6 | 0.90 | +1.06 | +1.30 |
+| Nobody becomes inactive | 16.8 | 2.6 | 0 | +0.82 | +1.02 |
+| Inactive share set to the ONS ratio (0.094) † | 16.4 | 2.6 | 0.71 | +1.11 | +1.34 |
+| No return from inactivity † | 16.8 | 2.6 | 3.60 | +2.32 | +2.69 |
+| Job-finding rates halved | 7.5 | 2.6 | 0.73 | +1.18 | +1.40 |
+| 14.5% re-employed at once | 18.3 | 2.6 | 1.89 | +1.63 | +1.92 |
+| Inflow front-loaded 3:2:1 † | 23.7 | 2.6 | 2.72 | +2.06 | +2.40 |
+| Front-loaded, job-finding rates halved † | 9.3 | 2.6 | 0.90 | +1.30 | +1.53 |
+
+Displaced, unemployed and inactive are % of employees; "displaced, total" is over the one or three years.
+
+- **Recorded as: pass as registered, with a failed substantive reading.** The registered error falls from +0.92 to +0.40 only because the shock is smaller: unemployment rises by 0.99% of employees instead of 2.6%. (The change is measured from the bridge row, so that only spells differ; against the paper's +0.99 the verdict is the same.)
+- **Matched-stock reading (not pre-registered): fail.** With the historical unemployment rise, every design with exits to inactivity gives a larger error than spells off, +1.06 to +2.32 against +0.92.
+- **Exits to inactivity are the largest part of this, not all of it.** With none the error is +0.82. With the share set so that inactivity rises by as much per unemployed person as in the ONS data, the reading still fails (+1.11).
+- **The default adds too much inactivity for 2008-10.** From 2008 Q1 to 2010 Q1 the unemployment rate rose 2.8 points and the 16-64 inactivity rate 0.6 points. At the 2008 Q1 population that is 3.4% and 0.9% of employees, a ratio of 0.27; the three-year flow gives 0.73. The ONS figure is net of changes in study, retirement and State Pension age, and one net figure cannot separate the inactive share from job-finding rates and returns, so it does not estimate the share.
+- **The paper's 2.6 understates the stock.** It applies percentage points of the labour force to employees. At 3.4% of employees the spells-off row is +1.21 and the three-year flow +2.13, so the conclusion is stronger, not weaker.
+- **The all-person outturn is a hard yardstick.** Bargain et al. attribute −1.7 of a −1.9 point fixed-line change (2008-2010) to policy. The breakdown by age group in the JSON was added after the first run and is descriptive; no cell of it is evidence of fit.
+
+**Rulings (Fable 5.2, 11 December 2026):** keep the inactive share at 0.253 and show the existing bounds, 0 and the raw X02 share of 0.41, with the inactive stock printed for each year. Do not add a row fitted to 2008-10, which would look like an estimate. The ten-year runs may go ahead, with poverty worded as follows:
+
+> Poverty levels are not validated. Against 2008-10 the model overstates the all-person rise under every reading: +0.4 to +2.3 points, against an outturn of −1.2, and the result is sensitive to exits to inactivity. Read differences between scenarios, not levels.
+
+**Limits.** 2027-28 policy and population; private employees only; K = 3 (1.3% of displaced people not covered); and every extra unemployed person is modelled as a layoff, while in 2008-10 part of the rise was slower hiring. No parameter has been changed.

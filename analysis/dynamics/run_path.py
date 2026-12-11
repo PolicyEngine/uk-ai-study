@@ -75,6 +75,7 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -126,6 +127,8 @@ def dyn_settings(args, inactive: str | None = None) -> dict:
            "age_bands": args.age_bands, "jsa": args.jsa}
     if getattr(args, "hazard_scale", 1.0) != 1.0:  # recorded only off the default
         out["hazard_scale"] = float(args.hazard_scale)
+    if getattr(args, "immediate_share", 0.0):  # only when set, so earlier names and records do not change
+        out["immediate_share"] = float(args.immediate_share)
     return out
 
 
@@ -133,7 +136,8 @@ def dyn_tag(s: dict) -> str:
     if s["dynamics"] != "hazard":
         return s["dynamics"]
     hs = f"-hs{s['hazard_scale']:g}" if "hazard_scale" in s else ""
-    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{hs}"
+    j = f"-j{s['immediate_share']:g}" if s.get("immediate_share") else ""
+    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{hs}{j}"
 
 
 def dynamics(s):
@@ -149,7 +153,7 @@ def dynamics(s):
         sp = de.spells_state_probabilities(by_age=s.get("age_bands", "all") == "by-age",
                                            inactive_share=inactive_value(str(s.get("inactive_share", "default"))),
                                            **kw)
-        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"))
+        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"), immediate_share=s.get("immediate_share", 0.0))
     raise ValueError(name)
 
 
@@ -370,6 +374,33 @@ def factor_dir(out: Path, fac: float, factors) -> Path:
     return out if len(factors) == 1 else out / f"f{fac:.2f}"
 
 
+def save_npz(path: Path, **arrays) -> None:
+    """Write an .npz in one step: a kill or power cut leaves no half-written file."""
+    part = path.with_name(path.name + ".part")
+    with open(part, "wb") as fh:
+        np.savez_compressed(fh, **arrays)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(part, path)
+
+
+def saved_ok(path: Path) -> bool:
+    """True if a saved run exists and every array in it can be read and is
+    finite. A damaged file is removed, so that the run is made again."""
+    if not path.exists():
+        return False
+    try:
+        with np.load(path) as z:
+            if all(np.isfinite(z[k]).all() for k in z.files):
+                return True
+    except Exception as exc:  # zipfile, zlib and numpy each raise their own types
+        print(f"{path.name}: cannot be read ({type(exc).__name__}); running it again", flush=True)
+    else:
+        print(f"{path.name}: holds non-finite values; running it again", flush=True)
+    path.unlink()
+    return False
+
+
 def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args, lam=None) -> None:  # pragma: no cover
     import displaced_takeup_runs as tk
     from statesim.run import outcomes
@@ -398,15 +429,15 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
     plan["args"] = run_args(args, t)
     prev.write_text(json.dumps({**plan, "runs": [list(r) for r in plan["runs"]]}, indent=2, default=float))
     hh_index, n_hh, K = d["hh_index"], d["n_hh"], eng.K
-    np.savez_compressed(out / "engine.npz", cohorts=eng.cohorts, rank=rank, hh_index=hh_index,
-                        weight=d["weight"], eligible=d["eligible"], age=d["age"], earnings=d["earnings"],
-                        employer_ni=d["employer_ni"], employer_pension=d["employer_pension"],
-                        complementarity=d["complementarity"], dividends=d["dividends"])
+    save_npz(out / "engine.npz", cohorts=eng.cohorts, rank=rank, hh_index=hh_index,
+             weight=d["weight"], eligible=d["eligible"], age=d["age"], earnings=d["earnings"],
+             employer_ni=d["employer_ni"], employer_pension=d["employer_pension"],
+             complementarity=d["complementarity"], dividends=d["dividends"])
     base = d["sim"]
     c = lambda v, m: base.calculate(v, period=period, map_to=m).values  # noqa: E731
-    if not (out / "baseline_flag.npz").exists():
-        np.savez_compressed(out / "baseline_flag.npz", hh_w=c("household_weight", "household"),
-                            hh_n=c("household_count_people", "household"), **outcomes(base, hh_index, n_hh, period))
+    if not saved_ok(out / "baseline_flag.npz"):
+        save_npz(out / "baseline_flag.npz", hh_w=c("household_weight", "household"),
+                 hh_n=c("household_count_people", "household"), **outcomes(base, hh_index, n_hh, period))
     params = policyengine_uk.CountryTaxBenefitSystem().parameters(f"{period}-01-01")
     jp = params.gov.dwp.JSA.contrib
     lel = float(params.gov.hmrc.national_insurance.class_1.thresholds.lower_earnings_limit)
@@ -421,7 +452,7 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
         fdir.mkdir(parents=True, exist_ok=True)
         for b, m, rt in plan["runs"]:
             key = f"s{b:02d}_{m}_{rt}"
-            if (fdir / f"{key}.npz").exists():
+            if saved_ok(fdir / f"{key}.npz"):
                 continue
             t0 = time.time()
             mask = se.state_mask(rank, b, K)
@@ -449,7 +480,7 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
             jsa_months = 12 if rt == "out_jsa" else (min(int(rt[3:]), 6) if rt.startswith("tax") else 0)
             if jsa_months:
                 sim.set_input("jsa_contrib_reported", period, np.where(mask, award52 * jsa_months / 12, d["base_jsa"]))
-            np.savez_compressed(fdir / f"{key}.npz", **outcomes(sim, hh_index, n_hh, period))
+            save_npz(fdir / f"{key}.npz", **outcomes(sim, hh_index, n_hh, period))
             del sim, tab
             gc.collect()
             print(f"[{path.years[t]}] f{fac:.2f} {key} {time.time() - t0:.1f}s", flush=True)
@@ -523,7 +554,7 @@ def price_deflator(acc: dict, base: dict, household_share: float = 0.0) -> float
 
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
                    takeup: dict | None = None, params=None, rho: float | None = None,
-                   price_household_share: float = 0.0) -> dict:
+                   price_household_share: float = 0.0, real_terms: int = 0) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -541,6 +572,9 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     c) set the account. Off the round-4 defaults the result carries the
     parameters and the account lines; a price line deflates the poverty lines
     by ``price_deflator`` (``price_household_share``).
+
+    ``real_terms``: a base year adds the net cost and the account lines in that
+    year's prices, and the unemployed and inactive stocks (year averages).
     """
     from statesim import results as sr
 
@@ -631,6 +665,14 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
                    survivor_uplift_rate=acc["survivor_uplift_rate"])
         if closure == "c":
             res.update(rho=acc["rho"], net_rent_bn=acc["net_rent"] / 1e9)
+    if real_terms:
+        f = dp.real_terms_factor(plan["year"], real_terms)
+        res["real_terms_factor"] = f
+        res[f"cost_bn_{real_terms}_prices"] = res["cost_bn"] * f
+        res[f"account_bn_{real_terms}_prices"] = {
+            k: acc[k] / 1e9 * f for k in ec.LINES + ("labour_cost_saved", "net_saving", "profit") if k in acc}
+        res["stocks"] = {"unemployed": eng.unemployed(t),
+                         "inactive": eng.stock(t, "inactive") if hasattr(eng.dynamics, "months_in") else 0.0}
     return res
 
 
@@ -775,11 +817,13 @@ def gate_statesim(rule: str = "exposure") -> dict:  # pragma: no cover - needs s
             "single_mask_f100": {k: single_f100[k] for k in NAMES}}
 
 
-def gate_spells(rule: str = "exposure", rerun_path: Path = ROOT / "dynamics_results" / "spells_round4" / "rerun.json"
-                ) -> dict:  # pragma: no cover - needs statesim's saved arrays
+def gate_spells(rule: str = "exposure", rerun_path: Path = ROOT / "dynamics_results" / "spells_round4" / "rerun.json",
+                immediate_share: float = 0.0) -> dict:  # pragma: no cover - needs statesim's saved arrays
     """Engine + item C on a single 7% cohort (statesim's ranks, K = 4 full masks,
     f100/f115 blend at the engine's own closed-account factor) against the
-    round-4 rescoring in rerun.json, under both JSA treatments."""
+    round-4 rescoring in rerun.json, under both JSA treatments. With
+    ``immediate_share`` > 0 the rerun rows (made at j = 0) are a comparison,
+    not a reference."""
     from uk_ai_study.dynamics import spells
 
     sr, f100, f115 = _statesim_settings()
@@ -799,7 +843,8 @@ def gate_spells(rule: str = "exposure", rerun_path: Path = ROOT / "dynamics_resu
     for name, share in cases.items():
         row = {"inactive_share": spells.derived_inactive_share() if share is None else share}
         for jsa in ("round4", "unemployed"):
-            dyn = de.HazardDynamics(de.spells_state_probabilities(inactive_share=share), jsa=jsa)
+            dyn = de.HazardDynamics(de.spells_state_probabilities(inactive_share=share), jsa=jsa,
+                                    immediate_share=immediate_share)
             eng = de.CohortEngine(people, p[None, :], pp["rank"], f100.K, dyn)
             acc = eng.account(0, path, closure="round4", **arrays)
             f = acc["dividend_factor"]
@@ -858,6 +903,9 @@ def parse(argv):
     a.add_argument("--inactive-share", nargs="+", default=["default"],
                    help="item C's share of unemployment exits to inactivity: 'default', 'x02' or a number "
                         "(several only with --plan)")
+    a.add_argument("--immediate-share", type=float, default=0.0,
+                   help="share j of the displaced re-employed at lag 0 (HazardDynamics.immediate_share); "
+                        "0 (default) reproduces earlier results and names")
     a.add_argument("--age-bands", default="all", choices=["all", "by-age"])
     a.add_argument("--jsa", default="unemployed", choices=["unemployed", "round4"])
     a.add_argument("--closure", default="round4", choices=CLOSURES,
@@ -876,6 +924,8 @@ def parse(argv):
     a.add_argument("--price-household-share", type=float, default=0.0,
                    help="share of the price line reaching UK households as a price-level fall (scoring only; "
                         "default 0: above 0 is a memo item, and 1 is an upper bound)")
+    a.add_argument("--real-terms", type=int, default=0, metavar="YEAR",
+                   help="with --summarise, also report the net cost and account in YEAR prices (model CPI) and the stocks")
     a.add_argument("--hazard-scale", type=float, default=1.0,
                    help="item C's hazard_scale (scoring only; round4/a arrays; recession sensitivity 0.5)")
     a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),
@@ -898,6 +948,10 @@ def parse(argv):
         args.masks, args.dividend_factor, args.closure = "single", 1.0, "round4"
     if len(args.inactive_share) > 1 and not args.plan:
         a.error("several --inactive-share values only with --plan")
+    if not 0 <= args.immediate_share < 1:
+        a.error("--immediate-share must lie in [0, 1)")
+    if args.immediate_share and args.dynamics != "hazard":
+        a.error("--immediate-share needs --dynamics hazard")
     if args.factors[0] >= args.factors[1]:
         a.error("--factors must be increasing")
     if args.takeup == "constant" and (args.takeup_setting != "round4" or args.takeup_elasticity):
@@ -939,8 +993,10 @@ def main(argv=None) -> None:  # pragma: no cover - remote
         print(json.dumps(res, indent=2))
         return
     if args.gate_spells:
-        res = gate_spells(args.rule)
-        (SUMMARY_ROOT / "gate_spells_single_cohort.json").write_text(json.dumps(res, indent=2))
+        j = args.immediate_share
+        res = gate_spells(args.rule, immediate_share=j)
+        name = f"gate_spells_single_cohort_j{j:g}.json" if j else "gate_spells_single_cohort.json"
+        (SUMMARY_ROOT / name).write_text(json.dumps(res, indent=2))
         return
     root = args.out / run_name(args)
     if args.compare_smoke:
@@ -956,7 +1012,8 @@ def main(argv=None) -> None:  # pragma: no cover - remote
         prm = None if prm == ec.ClosureParams() and args.closure != "c" else prm
         rho = rho_of(args) if args.closure == "c" else None
         res = [summarise_year(root / str(path.years[t]), closure=args.closure, dyn=dyn, takeup=tu, params=prm,
-                              rho=rho, price_household_share=args.price_household_share) for t in ts]
+                              rho=rho, price_household_share=args.price_household_share,
+                              real_terms=args.real_terms) for t in ts]
         (SUMMARY_ROOT / f"{plan_name(args)}_{args.closure}{takeup_tag(tu)}{params_tag(args)}_summary.json").write_text(
             json.dumps(res, indent=2, default=float))
         print(json.dumps(res, indent=2, default=float))
