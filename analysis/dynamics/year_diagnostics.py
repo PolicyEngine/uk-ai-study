@@ -5,7 +5,8 @@ only (no simulation). For each year it reports:
 
 * ``bootstrap_se``: household bootstrap standard errors of cost and poverty.
   Households are resampled with replacement, as in ``statesim.results.main``;
-  corporation tax is held at its full-sample value. Displacement draws are not
+  the firm account (profit, dividend factor, uplift rate, corporation tax) is
+  held at its full-sample value. Displacement draws are not
   involved (the engine uses expectations), so this is sampling error only.
 * ``largest_households``: the households that move each poverty rate most, with
   the rate if that household is left out. Record numbers and weights are
