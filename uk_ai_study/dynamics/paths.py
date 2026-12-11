@@ -35,6 +35,10 @@ FULL_UPLIFT = 0.026
 FULL_CAPITAL_RETURN_INCREASE = 0.004
 #: last year policyengine-uk 2.174.1 projects its dataset to [repo, read in code]
 DATA_PROJECTION_END_YEAR = 2032
+#: CPI index by simulation period: policyengine-uk 2.174.1,
+#: gov.economic_assumptions.indices.obr.consumer_price_index, read 2026-12-11.
+#: Stops at the last data year, because later years run at period 2032.
+CPI = {2027: 1.71697, 2028: 1.75303, 2029: 1.78984, 2030: 1.82582, 2031: 1.86234, 2032: 1.89959}
 #: headline window: years 1-5 sit inside the OBR forecast; 6-10 are projection
 HEADLINE_YEARS = 5
 #: front-loaded logistic sensitivity [choice; Fable 5.2 review: slope 0.7-0.8]
@@ -93,6 +97,15 @@ class ScenarioPath:
                  "capital_return_increase": self.capital_return_increase(t),
                  "simulation_period": self.simulation_period(t), "projection": self.is_projection(t)}
                 for t, y in enumerate(self.years)]
+
+
+def real_terms_factor(year: int, base: int = 2027) -> float:
+    """Multiplier from the prices a path year was simulated in to ``base`` prices.
+
+    Path years after 2032 are simulated at 2032 policy and prices, so they use
+    the 2032 index and not their own year's.
+    """
+    return CPI[base] / CPI[min(year, DATA_PROJECTION_END_YEAR)]
 
 
 def linear_path(annual: float = FULL_RATE / len(HORIZON), years: tuple[int, ...] = HORIZON) -> ScenarioPath:

@@ -885,6 +885,8 @@ def parse(argv):
     a.add_argument("--price-household-share", type=float, default=0.0,
                    help="share of the price line reaching UK households as a price-level fall (scoring only; "
                         "default 0: above 0 is a memo item, and 1 is an upper bound)")
+    a.add_argument("--real-terms", type=int, default=0, metavar="YEAR",
+                   help="with --summarise, also report the net cost in YEAR prices (model CPI)")
     a.add_argument("--hazard-scale", type=float, default=1.0,
                    help="item C's hazard_scale (scoring only; round4/a arrays; recession sensitivity 0.5)")
     a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),
@@ -972,6 +974,10 @@ def main(argv=None) -> None:  # pragma: no cover - remote
         rho = rho_of(args) if args.closure == "c" else None
         res = [summarise_year(root / str(path.years[t]), closure=args.closure, dyn=dyn, takeup=tu, params=prm,
                               rho=rho, price_household_share=args.price_household_share) for t in ts]
+        if args.real_terms:
+            for r in res:
+                r["real_terms_factor"] = dp.real_terms_factor(r["year"], args.real_terms)
+                r[f"cost_bn_{args.real_terms}_prices"] = r["cost_bn"] * r["real_terms_factor"]
         (SUMMARY_ROOT / f"{plan_name(args)}_{args.closure}{takeup_tag(tu)}{params_tag(args)}_summary.json").write_text(
             json.dumps(res, indent=2, default=float))
         print(json.dumps(res, indent=2, default=float))
