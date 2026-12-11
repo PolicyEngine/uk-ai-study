@@ -173,6 +173,10 @@ def test_parse_params_and_names():
     assert rp.params_tag(s) == "_payout0.36_s0.25_k0.3"
     assert rp.closure_params(s, "a") == ec.ClosureParams(uk_share=0.25, payout=0.36, kappa=0.3)
     assert rp.params_tag(rp.parse(["--closure", "c", "--price-share", "0.75"])) == "_pi0.75"
+    # the household price gain is a memo item: off by default and visible in the name when on
+    assert rp.parse([]).price_household_share == 0.0
+    memo = rp.parse(["--closure", "c", "--summarise", "--price-household-share", "1"])
+    assert rp.params_tag(memo) == "_pihh1"
     for bad in (["--rho", "0.1"], ["--uk-share", "1.5"], ["--price-phase-years", "-1"],
                 ["--hazard-scale", "0.5"], ["--closure", "b", "--summarise", "--hazard-scale", "0.5"],
                 ["--price-household-share", "0.5"], ["--closure", "b", "--kappa", "0.3"]):
@@ -210,11 +214,11 @@ def test_summarise_account_parameters(tmp_path):
     assert lo["closure_params"]["uk_share"] == 0.1 and lo["closure_pre_registered"] is True
     assert lo["account_bn"]["corporation_tax"] == pytest.approx(0.25 * ref["profit_bn"])
     # price pass-through: Gini scale-free, poverty can only fall, nominal cost moves only through CT
-    pi = rp.summarise_year(tmp_path, closure="a", dyn=dyn, params=ec.ClosureParams(pi=0.5))
+    pi = rp.summarise_year(tmp_path, closure="a", dyn=dyn, params=ec.ClosureParams(pi=0.5),
+                           price_household_share=1.0)
     assert pi["price_deflator"] > 0
     assert pi["profit_bn"] == pytest.approx(0.5 * ref["profit_bn"])
-    nopi = rp.summarise_year(tmp_path, closure="a", dyn=dyn, params=ec.ClosureParams(pi=0.5),
-                             price_household_share=0.0)
+    nopi = rp.summarise_year(tmp_path, closure="a", dyn=dyn, params=ec.ClosureParams(pi=0.5))  # default: share 0
     assert nopi["price_deflator"] == 0.0
     assert pi["gini_change_pp"] == nopi["gini_change_pp"] and pi["cost_bn"] == nopi["cost_bn"]
     assert pi["pov_bhc_pp"] <= nopi["pov_bhc_pp"] and pi["pov_ahc_pp"] <= nopi["pov_ahc_pp"]
@@ -240,7 +244,10 @@ def test_summarise_closure_c_arrays(tmp_path):
     dyn = {"dynamics": "hazard", "inactive_share": "default", "age_bands": "all", "jsa": "unemployed"}
     c = rp.summarise_year(tmp_path, closure="c", dyn=dyn, rho=0.15)
     assert c["closure"] == "c" and c["closure_pre_registered"] is False and c["rho"] == 0.15
-    assert c["price_deflator"] > 0  # t = 1: pi = 0.075
+    assert c["price_deflator"] == 0.0  # the household price gain is a memo item, off by default
+    memo = rp.summarise_year(tmp_path, closure="c", dyn=dyn, rho=0.15, price_household_share=1.0)
+    assert memo["price_deflator"] > 0  # t = 1: pi = 0.075
+    assert memo["cost_bn"] == c["cost_bn"]
     assert c["closure_params"]["pi"] == pytest.approx(0.075)
     assert rp.summarise_year(tmp_path, closure="c", dyn=dyn) == c  # rho defaults to RHO_C
     with pytest.raises(RuntimeError, match="survivors differently"):

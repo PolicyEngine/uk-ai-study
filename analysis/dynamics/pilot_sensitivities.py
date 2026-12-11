@@ -12,7 +12,8 @@ unemployed months, constant q'; dynamics_results/run_path/pilot_2027/README.md):
 - kappa = 0.3 (net cost saving after AI/capital input cost), round4 and (a)
   only: survivor pay is unchanged, profit and corporation tax fall;
 - price pass-through at closure (c)'s setting (0.3, phased in from 0 in 2027
-  over four years) with the price-level deflator, round4 and (a) (extra);
+  over four years) with the price-level deflator at household share 1 (a memo
+  item and an upper bound; the default share is 0), round4 and (a) (extra);
 - hazard_scale 0.5 (item C, longer spells), round4 and (a) only: the duration
   half of the recession case. Its penalty half (15-20%) is baked into the runs'
   re-employment pay and needs new simulations, as do (b) arrays under any other
@@ -59,8 +60,8 @@ CASES = (
     ("payout0.36", "payout 0.36", ALL, {"params": ec.ClosureParams(payout=0.36)}),
     ("payout0.63", "payout 0.63", ALL, {"params": ec.ClosureParams(payout=0.63)}),
     ("k0.3", "kappa = 0.3 (AI/capital input cost 70% of gross)", R4A, {"params": ec.ClosureParams(kappa=0.3)}),
-    ("pi0.3_piN4", "price pass-through 0.3 phased over 4 years, deflator", R4A,
-     {"params": ec.ClosureParams(pi=0.3, pi_phase_years=4)}),
+    ("pi0.3_piN4", "price pass-through 0.3 phased over 4 years, deflator (memo, upper bound)", R4A,
+     {"params": ec.ClosureParams(pi=0.3, pi_phase_years=4), "price_household_share": 1.0}),
     ("hs0.5", "hazard_scale 0.5 (recession, duration half only)", R4A,
      {"dyn": {**DYN, "hazard_scale": 0.5}}),
 )

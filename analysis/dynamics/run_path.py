@@ -59,7 +59,7 @@ depends on the product rho * kappa only, so it needs its own arrays per distinct
 rho * kappa (family ``uc-rk<rho*kappa>``, 0.045 at the defaults), which like
 round4/(a) arrays do not depend on the dynamics. Price pass-through reaches households as a uniform price-level
 deflator: poverty lines are scaled by ``1 - d``, with ``d`` = price line x
-``--price-household-share`` / baseline aggregate household net income (BHC),
+``--price-household-share`` (default 0) / baseline aggregate household net income (BHC),
 which is the same as deflating equivalised BHC and AHC income. It leaves the
 Gini and the nominal cost unchanged and moves poverty only against the runs'
 fixed lines (docs/dynamics/closure.md, "Price pass-through and household
@@ -193,7 +193,7 @@ def params_tag(args) -> str:
     got = closure_params(args, args.closure)
     tag = "".join(f"_{short}{getattr(got, f):g}" for _, f, short in PARAM_FLAGS
                   if getattr(got, f) != getattr(base, f))
-    if getattr(args, "price_household_share", 1.0) != 1.0:
+    if getattr(args, "price_household_share", 0.0) != 0.0:
         tag += f"_pihh{args.price_household_share:g}"
     return tag
 
@@ -472,13 +472,14 @@ def interpolation_weight(f: float, factors) -> float:
     return (f - lo) / (hi - lo)
 
 
-def price_deflator(acc: dict, base: dict, household_share: float = 1.0) -> float:
+def price_deflator(acc: dict, base: dict, household_share: float = 0.0) -> float:
     """Price-level fall d for UK households from the account's price line.
 
     d = household_share x price pass-through / baseline aggregate household
     net income (BHC, weighted). A uniform deflator: real income is nominal
     income / (1 - d) for every household (docs/dynamics/closure.md). 0 when
-    there is no price line (the default), negative for a price rise.
+    there is no price line or the household share is 0 (both defaults),
+    negative for a price rise. A share above 0 is a memo item (Fable 5.2).
     """
     price = float(acc.get("price_pass_through", 0.0))
     if not price:
@@ -496,7 +497,7 @@ def price_deflator(acc: dict, base: dict, household_share: float = 1.0) -> float
 
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
                    takeup: dict | None = None, params=None, rho: float | None = None,
-                   price_household_share: float = 1.0) -> dict:
+                   price_household_share: float = 0.0) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -844,8 +845,9 @@ def parse(argv):
     a.add_argument("--price-phase-years", type=int, default=None,
                    help="years over which the price share phases in from 0 (default 0; 4 under closure c)")
     a.add_argument("--rho", type=float, default=None, help="closure c: survivors' share of net rent (default 0.15)")
-    a.add_argument("--price-household-share", type=float, default=1.0,
-                   help="share of the price line reaching UK households as a price-level fall (scoring only)")
+    a.add_argument("--price-household-share", type=float, default=0.0,
+                   help="share of the price line reaching UK households as a price-level fall (scoring only; "
+                        "default 0: above 0 is a memo item, and 1 is an upper bound)")
     a.add_argument("--hazard-scale", type=float, default=1.0,
                    help="item C's hazard_scale (scoring only; round4/a arrays; recession sensitivity 0.5)")
     a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),
@@ -888,7 +890,7 @@ def parse(argv):
         a.error(str(e))
     if not 0 <= args.price_household_share <= 1:
         a.error("--price-household-share must lie in [0, 1]")
-    if args.price_household_share != 1.0 and not args.summarise:
+    if args.price_household_share != 0.0 and not args.summarise:
         a.error("--price-household-share is a scoring choice: use it with --summarise")
     if args.hazard_scale <= 0:
         a.error("--hazard-scale must be positive")

@@ -34,7 +34,7 @@
     },
     "closure_pre_registered": true,
     "price_deflator": 0.0,
-    "price_household_share": 1.0,
+    "price_household_share": 0.0,
     "account_bn": {
       "survivor_uplift": 3.1819892150776257,
       "price_pass_through": -0.0,
@@ -84,7 +84,7 @@
     },
     "closure_pre_registered": true,
     "price_deflator": 0.0,
-    "price_household_share": 1.0,
+    "price_household_share": 0.0,
     "account_bn": {
       "survivor_uplift": 6.446647793399323,
       "price_pass_through": -0.0,

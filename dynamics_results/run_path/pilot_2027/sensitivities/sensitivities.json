@@ -788,7 +788,7 @@
     "price_deflator": 0.0
   },
   {
-    "case": "price pass-through 0.3 phased over 4 years, deflator",
+    "case": "price pass-through 0.3 phased over 4 years, deflator (memo, upper bound)",
     "tag": "pi0.3_piN4",
     "closure": "round4",
     "year": 2027,
@@ -808,7 +808,7 @@
     "price_deflator": 0.0
   },
   {
-    "case": "price pass-through 0.3 phased over 4 years, deflator",
+    "case": "price pass-through 0.3 phased over 4 years, deflator (memo, upper bound)",
     "tag": "pi0.3_piN4",
     "closure": "round4",
     "year": 2028,
@@ -828,7 +828,7 @@
     "price_deflator": 0.00020107028334880698
   },
   {
-    "case": "price pass-through 0.3 phased over 4 years, deflator",
+    "case": "price pass-through 0.3 phased over 4 years, deflator (memo, upper bound)",
     "tag": "pi0.3_piN4",
     "closure": "a",
     "year": 2027,
@@ -848,7 +848,7 @@
     "price_deflator": 0.0
   },
   {
-    "case": "price pass-through 0.3 phased over 4 years, deflator",
+    "case": "price pass-through 0.3 phased over 4 years, deflator (memo, upper bound)",
     "tag": "pi0.3_piN4",
     "closure": "a",
     "year": 2028,

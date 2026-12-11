@@ -235,6 +235,11 @@ show the lower bound beside the reference.
 
 ## Closure (c): NOT pre-registered
 
+**Status (11 December 2026): lead case for the path results.** Vahid chose it, after a Fable 5.2 recommendation and
+after the round4/(a)/(b) pilots had been seen. Report it as a range: κ 0.3 (AI costs 70% of the wages saved) beside
+κ 1 (AI costs nothing), with (a) beside them and round 4 as a labelled comparison. `s` = 0.25 assumes that
+adopters are mostly large, quoted or foreign-owned firms; 0.5 is the upper row.
+
 Proposed in the literature review of 2026-12-09 (`firm_fiscal_exposure.md`, section 2.4): (a)'s base, (b)'s
 form, AI input costs netted. It was not pre-registered with Fable 5.2, and every parameter is a [choice]
 anchored in that review. `CohortEngine.account(..., closure="c")`, `run_path.py --closure c`.
@@ -310,16 +315,17 @@ Equivalently, the poverty lines are scaled by `1 - d_t` (`summarise_year`). Cons
 - **Poverty falls only against a fixed line.** The runs' poverty lines equal the baseline's (checked in the
   saved arrays: £25,264 BHC and £21,881 AHC in 2028), so a price fall lowers measured poverty. Against a
   relative line recomputed on deflated incomes it would not move.
-- **Household share** (`--price-household-share`, default 1): all of the price line reaches UK households.
-  That is an upper bound: part goes to exports, government and investment buyers.
+- **Household share** (`--price-household-share`, default 0): the share of the price line that reaches UK
+  households. The default was 1 until 11 December 2026. 1 is an upper bound, because part goes to exports,
+  government and investment buyers. Anything above 0 is a memo item (Fable 5.2).
 - **Size.** In the pilot years d is at most 0.1% (2028, closure (a) at (c)'s price setting); under (c) on the
   linear path the 2036 price line is £10.7bn, 0.7% of 2027 baseline household net income (£1,564bn); the 2036
   baseline was not loaded here and is larger in nominal terms, so d is somewhat below 0.7%.
 - The account's corporation-tax and dividend loss from `pi` is scored in any case; the deflator only adds the
   buyers' side. It is off by default (no price line).
 
-Open question: whether to keep the deflator, use a consumption-weighted transfer (item J), or report the price
-line as a memo only.
+Decided (Fable 5.2, 11 December 2026): report the price line as a memo only. A consumption-weighted transfer
+(item J) could replace the deflator later.
 
 ## Unverified or choices
 
@@ -330,4 +336,4 @@ line as a memo only.
 - `pi = 0.5` midpoint.
 - The "49 cents" wording in the published EER text (read in the working-paper revision only).
 - Every closure (c) value: kappa 0.3 (robot analogy), rho 0.15, pi 0.3 with its phase-in, `s` 0.25.
-- The price-level deflator and its household share of 1.
+- The price-level deflator and its household share (0 by default; 1 as an upper bound).
