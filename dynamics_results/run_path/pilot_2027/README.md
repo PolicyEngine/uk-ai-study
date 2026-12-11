@@ -255,7 +255,7 @@ Sanity checks:
 
 ## Closure (c): rent-sharing, AI input costs and price cuts
 
-**Lead case for the path results, always shown as a range.** Vahid chose this on 11 December 2026, after
+**Lead case for the path results, always shown as a range.** The author chose this on 11 December 2026, after
 Fable 5.2 recommended it. **Closure (c) was not pre-registered**: it was added after the round4/(a)/(b) pilot had
 been seen. The range runs from AI costing 70% of the wages saved (κ 0.3) to AI costing nothing (κ 1). Never quote
 one end without the other, because κ decides the sign of the cost.
@@ -274,8 +274,8 @@ Own arrays (142 runs a year plus the baseline), made on 9 and 11 December 2026: 
 | c, κ = 0.3, UK share 0.5 | 2027 | 1.70 | 0.78 | 2.48 | 0.55 | 3.13 | 1.006 | +0.10 | +0.11 | +0.02 |
 | c, κ = 0.3, UK share 0.5 | 2028 | 2.14 | 1.48 | 3.62 | 1.13 | 5.92 | 1.011 | +0.16 | +0.18 | +0.04 |
 
-The standard errors are from a household bootstrap (500 draws, `year_diagnostics.py` in PR #47). They cover
-household sampling only. The gap between the κ rows is far larger.
+The standard errors and the cost split below are from PR #47's `year_diagnostics.py` (500 household draws), run
+against this branch's code; the script itself is not on this branch. They cover household sampling only. The gap between the κ rows is far larger.
 
 Where the net cost comes from (£bn; a minus sign is a gain to the government):
 
@@ -288,6 +288,8 @@ Where the net cost comes from (£bn; a minus sign is a gain to the government):
 
 - **κ decides the sign.** κ = 0.3 says AI inputs cost 70% of the labour cost saved, and that this spending
   leaves the UK tax base. With free AI inputs (κ = 1, same survivor pay) the net cost turns into a gain.
+- **The κ = 1 row also lowers ρ to 0.045**, so that survivor pay is the same and the same arrays can be used. It
+  is not (c) with free AI at ρ 0.15, where survivors would get 3.3 times as much. That case needs its own arrays.
 - **Why the cost is higher than under round 4.** The survivor uplift is about a sixth of round 4's (£0.55bn
   against £3.18bn in 2027), so much less income tax and National Insurance comes back. How far round 4
   overstates the uplift depends on κ: at ρ 0.15 it is 5.2 to 5.8 times (c)'s at κ 0.3, and 1.6 to 1.7 times at

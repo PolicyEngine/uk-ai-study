@@ -235,9 +235,9 @@ show the lower bound beside the reference.
 
 ## Closure (c): NOT pre-registered
 
-**Status (11 December 2026): lead case for the path results.** Vahid chose it, after a Fable 5.2 recommendation and
+**Status (11 December 2026): lead case for the path results.** The author chose it, after a Fable 5.2 recommendation and
 after the round4/(a)/(b) pilots had been seen. Report it as a range: κ 0.3 (AI costs 70% of the wages saved) beside
-κ 1 (AI costs nothing), with (a) beside them and round 4 as a labelled comparison. `s` = 0.25 assumes that
+κ 1 (AI costs nothing; ρ 0.045, which keeps survivor pay the same), with (a) beside them and round 4 as a labelled comparison. `s` = 0.25 assumes that
 adopters are mostly large, quoted or foreign-owned firms; 0.5 is the upper row.
 
 Proposed in the literature review of 2026-12-09 (`firm_fiscal_exposure.md`, section 2.4): (a)'s base, (b)'s
