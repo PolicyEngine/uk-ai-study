@@ -357,34 +357,37 @@ Script: `analysis/dynamics/gate_g4.py`, on statesim's saved `uplift_u0` arrays (
 - **Comparators, not targets.** Absolute BHC poverty fell 1.2 points from 2007-08 to 2010-11 (IFS C124, Table 4.6) and AHC rose 0.4 (not significant, Table 4.5). Bargain et al. (2013, IZA DP 7737, Table A.6) put the fixed-line fall of 1.9 points from 2008 to 2010 at −1.7 from tax-benefit policy and −0.2 from everything else. "Everything else" is closer to what this model simulates, but it also holds pay, pensions and population change.
 - No parameter is changed because of the result.
 
-### G4 results (11 December 2026)
+### G4 results (11 December 2026, revised after a Fable 5.2 review the same day)
 
-Points of absolute BHC / AHC poverty. Sampling error (household bootstrap) is 0.01-0.05 (BHC) and 0.02-0.07 (AHC). Full output: `dynamics_results/gate_g4/gate_g4.json`.
+Points of absolute BHC / AHC poverty. Household-bootstrap s.e. are 0.01-0.06 (BHC) and 0.02-0.08 (AHC). Full output: `dynamics_results/gate_g4/gate_g4.json`. Rows marked † were added after the first run, following the review.
 
-| Row | Unemployed, % of employees | Inactive, % of employees | BHC | AHC |
-|---|---|---|---|---|
-| Old backcast (five draws, all sectors) | 2.6 | 0 | +0.99 | +1.20 |
-| Bridge: spells off, survey take-up | 2.6 | 0 | +1.00 | +1.13 |
-| Bridge: spells off, central take-up | 2.6 | 0 | +0.92 | +1.08 |
-| **Registered: same inflow, spells on** | 0.99 | 0.34 | **+0.40** | +0.49 |
-| **Matched stock, three-year flow** | 2.6 | 1.89 | **+1.59** | +1.88 |
-| Matched stock, one cohort | 2.6 | 0.90 | +1.06 | +1.30 |
-| Matched flow, nobody becomes inactive | 2.6 | 0 | +0.82 | +1.02 |
-| Matched flow, job-finding rates halved | 2.6 | 0.73 | +1.18 | +1.40 |
-| Matched flow, 14.5% re-employed at once | 2.6 | 1.89 | +1.63 | +1.92 |
+| Row | Displaced, total | Unemployed | Inactive | BHC | AHC |
+|---|---|---|---|---|---|
+| Old backcast (five draws, all sectors) | 2.6 | 2.6 | 0 | +0.99 | +1.20 |
+| Bridge: spells off, survey take-up | 2.6 | 2.6 | 0 | +1.00 | +1.13 |
+| Bridge: spells off, central take-up | 2.6 | 2.6 | 0 | +0.92 | +1.08 |
+| **Registered: same inflow, spells on** | 2.6 | 0.99 | 0.34 | **+0.40** | +0.49 |
+| **Matched stock, three equal years** | 15.6 | 2.6 | 1.89 | **+1.59** | +1.88 |
+| One cohort | 6.8 | 2.6 | 0.90 | +1.06 | +1.30 |
+| Nobody becomes inactive | 16.8 | 2.6 | 0 | +0.82 | +1.02 |
+| Inactive share set to the ONS ratio (0.094) † | 16.4 | 2.6 | 0.71 | +1.11 | +1.34 |
+| No return from inactivity † | 16.8 | 2.6 | 3.60 | +2.32 | +2.69 |
+| Job-finding rates halved | 7.5 | 2.6 | 0.73 | +1.18 | +1.40 |
+| 14.5% re-employed at once | 18.3 | 2.6 | 1.89 | +1.63 | +1.92 |
+| Inflow front-loaded 3:2:1 † | 23.7 | 2.6 | 2.72 | +2.06 | +2.40 |
+| Front-loaded, job-finding rates halved † | 9.3 | 2.6 | 0.90 | +1.30 | +1.53 |
 
-- **Registered verdict: pass, and not validation.** The error falls from +0.92 to +0.40, but only because unemployment rises by 0.99% of employees instead of 2.6%.
-- **Same rule on the matched stock (not pre-registered): fail.** Once the unemployment rise is the historical one, spells make the error larger, +0.92 to +1.59.
-- **Exits to inactivity are the reason.** With none, the error is +0.82, slightly below the spells-off row. At the default inactive share (0.253) the model adds 1.89% of employees to inactivity by year three. In the ONS series the 16-64 inactivity rate rose 0.6 points from 2008 Q1 to 2010 Q1 (LF2S), about 0.9% of employees at the model's population. Matching that needs an inactive share near 0.12 at 2025 job-finding rates, or the default 0.253 if job-finding rates are halved, so 2008-10 does not settle the share. That net figure also holds changes in study, retirement and State Pension age, so it is a rough check on the share and not an estimate of it.
-- **The all-person outturn is a poor yardstick for job loss.** It fell mainly because of policy and pensioner incomes: Bargain et al. attribute −1.7 of −1.9 points to policy. Working-age adults without children were the group policy protected least. The groups below are close to the IFS ones but not identical; this breakdown was added after the first run.
+Displaced, unemployed and inactive are % of employees; "displaced, total" is over the one or three years.
 
-| Group | Outturn BHC | Matched flow BHC | No inactivity BHC | Outturn AHC | Matched flow AHC | No inactivity AHC |
-|---|---|---|---|---|---|---|
-| Working age, no children | +0.4 (n.s.) | +1.61 | +0.81 | **+2.1** | +2.01 | +1.05 |
-| Working age, parents | −1.0 (n.s.) | +2.14 | +1.09 | +0.2 (n.s.) | +2.51 | +1.38 |
-| Children | −2.4 | +2.10 | +1.11 | −1.4 | +2.39 | +1.33 |
-| Pensioners | −3.3 | +0.32 | +0.17 | −0.6 (n.s.) | +0.33 | +0.18 |
+- **Recorded as: pass as registered, with a failed substantive reading.** The registered error falls from +0.92 to +0.40 only because the shock is smaller: unemployment rises by 0.99% of employees instead of 2.6%. (The change is measured from the bridge row, so that only spells differ; against the paper's +0.99 the verdict is the same.)
+- **Matched-stock reading (not pre-registered): fail.** With the historical unemployment rise, every design with exits to inactivity gives a larger error than spells off, +1.06 to +2.32 against +0.92.
+- **Exits to inactivity are the largest part of this, not all of it.** With none the error is +0.82. With the share set so that inactivity rises by as much per unemployed person as in the ONS data, the reading still fails (+1.11).
+- **The default adds too much inactivity for 2008-10.** From 2008 Q1 to 2010 Q1 the unemployment rate rose 2.8 points and the 16-64 inactivity rate 0.6 points. At the 2008 Q1 population that is 3.4% and 0.9% of employees, a ratio of 0.27; the three-year flow gives 0.73. The ONS figure is net of changes in study, retirement and State Pension age, and one net figure cannot separate the inactive share from job-finding rates and returns, so it does not estimate the share.
+- **The paper's 2.6 understates the stock.** It applies percentage points of the labour force to employees. At 3.4% of employees the spells-off row is +1.21 and the three-year flow +2.13, so the conclusion is stronger, not weaker.
+- **The all-person outturn is a hard yardstick.** Bargain et al. attribute −1.7 of a −1.9 point fixed-line change (2008-2010) to policy. The breakdown by age group in the JSON was added after the first run and is descriptive; no cell of it is evidence of fit.
 
-- **What may be claimed.** The model is not validated by 2008-10. It overstates the all-person poverty rise, as Paper A already says, and spells do not fix that. For working-age adults without children the AHC rise is of the right size; the BHC rise is too large.
-- **Limits.** 2027-28 policy and population, private employees only, K = 3 (1.3% of displaced people not covered), and every extra unemployed person is modelled as a layoff, while in 2008-10 part of the rise was slower hiring. The yearly inflow needed (5.2% of employees on top of normal turnover) shows how strong that last assumption is.
-- No parameter has been changed.
+**Rulings (Fable 5.2, 11 December 2026):** keep the inactive share at 0.253 and show the existing bounds, 0 and the raw X02 share of 0.41, with the inactive stock printed for each year. Do not add a row fitted to 2008-10, which would look like an estimate. The ten-year runs may go ahead, with poverty worded as follows:
+
+> Poverty levels are not validated. Against 2008-10 the model overstates the all-person rise under every reading: +0.4 to +2.3 points, against an outturn of −1.2, and the result is sensitive to exits to inactivity. Read differences between scenarios, not levels.
+
+**Limits.** 2027-28 policy and population; private employees only; K = 3 (1.3% of displaced people not covered); and every extra unemployed person is modelled as a layoff, while in 2008-10 part of the rise was slower hiring. No parameter has been changed.

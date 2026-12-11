@@ -81,10 +81,17 @@
       "source": "ONS LMS series MGSX (5.2 to 8.0), LF2S (23.0 to 23.6), LF24 (73.0 to 70.2), read 2026-12-11. Today's vintage has +2.8 for unemployment; the paper's 2.6 is kept"
     }
   },
+  "ons_rises_pct_employees": {
+    "unemployed": 3.414059164195979,
+    "inactive": 0.9310214722987993
+  },
+  "inactive_share_matching_ons_ratio": 0.09369728924750026,
   "rows": {
     "bridge_whole_year_survey_takeup": {
-      "displaced_per_year_pct_employees": 2.6,
-      "years": 1,
+      "displaced_by_year_pct_employees": [
+        2.6
+      ],
+      "displaced_total_pct_employees": 2.6,
       "takeup_q": 0.0,
       "unemployed_pct_employees": 2.6,
       "inactive_pct_employees": 0.0,
@@ -111,8 +118,10 @@
       }
     },
     "bridge_whole_year_no_jsa_survey_takeup": {
-      "displaced_per_year_pct_employees": 2.6,
-      "years": 1,
+      "displaced_by_year_pct_employees": [
+        2.6
+      ],
+      "displaced_total_pct_employees": 2.6,
       "takeup_q": 0.0,
       "unemployed_pct_employees": 2.6,
       "inactive_pct_employees": 0.0,
@@ -139,8 +148,10 @@
       }
     },
     "bridge_whole_year": {
-      "displaced_per_year_pct_employees": 2.6,
-      "years": 1,
+      "displaced_by_year_pct_employees": [
+        2.6
+      ],
+      "displaced_total_pct_employees": 2.6,
       "takeup_q": 0.75,
       "unemployed_pct_employees": 2.6,
       "inactive_pct_employees": 0.0,
@@ -167,8 +178,10 @@
       }
     },
     "registered": {
-      "displaced_per_year_pct_employees": 2.6,
-      "years": 1,
+      "displaced_by_year_pct_employees": [
+        2.6
+      ],
+      "displaced_total_pct_employees": 2.6,
       "takeup_q": 0.75,
       "unemployed_pct_employees": 0.9910609352033126,
       "inactive_pct_employees": 0.342236724212334,
@@ -195,8 +208,10 @@
       }
     },
     "registered_survey_takeup": {
-      "displaced_per_year_pct_employees": 2.6,
-      "years": 1,
+      "displaced_by_year_pct_employees": [
+        2.6
+      ],
+      "displaced_total_pct_employees": 2.6,
       "takeup_q": 0.0,
       "unemployed_pct_employees": 0.9910609352033126,
       "inactive_pct_employees": 0.342236724212334,
@@ -223,8 +238,10 @@
       }
     },
     "matched_year1": {
-      "displaced_per_year_pct_employees": 6.820973120702421,
-      "years": 1,
+      "displaced_by_year_pct_employees": [
+        6.820973120702421
+      ],
+      "displaced_total_pct_employees": 6.820973120702421,
       "takeup_q": 0.75,
       "unemployed_pct_employees": 2.600000000000001,
       "inactive_pct_employees": 0.8978413449113761,
@@ -251,8 +268,12 @@
       }
     },
     "matched_flow3": {
-      "displaced_per_year_pct_employees": 5.2063665754010575,
-      "years": 3,
+      "displaced_by_year_pct_employees": [
+        5.2063665754010575,
+        5.2063665754010575,
+        5.2063665754010575
+      ],
+      "displaced_total_pct_employees": 15.619099726203173,
       "takeup_q": 0.75,
       "unemployed_pct_employees": 2.599999999999999,
       "inactive_pct_employees": 1.8906919498867696,
@@ -279,8 +300,12 @@
       }
     },
     "matched_flow3_survey_takeup": {
-      "displaced_per_year_pct_employees": 5.2063665754010575,
-      "years": 3,
+      "displaced_by_year_pct_employees": [
+        5.2063665754010575,
+        5.2063665754010575,
+        5.2063665754010575
+      ],
+      "displaced_total_pct_employees": 15.619099726203173,
       "takeup_q": 0.0,
       "unemployed_pct_employees": 2.599999999999999,
       "inactive_pct_employees": 1.8906919498867696,
@@ -307,8 +332,12 @@
       }
     },
     "matched_flow3_no_inactivity": {
-      "displaced_per_year_pct_employees": 5.601733292476432,
-      "years": 3,
+      "displaced_by_year_pct_employees": [
+        5.601733292476432,
+        5.601733292476432,
+        5.601733292476432
+      ],
+      "displaced_total_pct_employees": 16.805199877429295,
       "takeup_q": 0.75,
       "unemployed_pct_employees": 2.599999999999999,
       "inactive_pct_employees": 0.0,
@@ -334,9 +363,77 @@
         "pensioners": 0.18275479503841
       }
     },
+    "matched_flow3_ons_inactivity": {
+      "displaced_by_year_pct_employees": [
+        5.45265074888162,
+        5.45265074888162,
+        5.45265074888162
+      ],
+      "displaced_total_pct_employees": 16.35795224664486,
+      "takeup_q": 0.75,
+      "unemployed_pct_employees": 2.5999999999999996,
+      "inactive_pct_employees": 0.7090257407881049,
+      "lost_pay_pct_employees": 4.613918391373784,
+      "coverage_gap_share": 0.013354339818412551,
+      "absolute_bhc_pp": 1.1056576744119888,
+      "absolute_bhc_se": 0.04052597432143558,
+      "absolute_ahc_pp": 1.3433125733266562,
+      "absolute_ahc_se": 0.055009695130782445,
+      "largest_household_bhc_pp": 0.016165375272222414,
+      "relative_bhc_pp": -0.36196405527212094,
+      "gini_pp": 0.12578299313641406,
+      "absolute_bhc_by_group_pp": {
+        "working_age_no_children": 1.1098174432551882,
+        "working_age_parents": 1.484204946571727,
+        "children": 1.4790007181005098,
+        "pensioners": 0.22801234982601196
+      },
+      "absolute_ahc_by_group_pp": {
+        "working_age_no_children": 1.406693135484991,
+        "working_age_parents": 1.8062747308245408,
+        "children": 1.7282121602347853,
+        "pensioners": 0.23772051882124196
+      }
+    },
+    "matched_flow3_no_returns": {
+      "displaced_by_year_pct_employees": [
+        5.601733292476432,
+        5.601733292476432,
+        5.601733292476432
+      ],
+      "displaced_total_pct_employees": 16.805199877429295,
+      "takeup_q": 0.75,
+      "unemployed_pct_employees": 2.599999999999999,
+      "inactive_pct_employees": 3.599264825141732,
+      "lost_pay_pct_employees": 7.2598583303704824,
+      "coverage_gap_share": 0.01335433981841255,
+      "absolute_bhc_pp": 2.321023193934637,
+      "absolute_bhc_se": 0.05637003092405503,
+      "absolute_ahc_pp": 2.689908131414779,
+      "absolute_ahc_se": 0.07571721678713925,
+      "largest_household_bhc_pp": 0.016607357598752637,
+      "relative_bhc_pp": 0.215341976761943,
+      "gini_pp": 0.5491497937333278,
+      "absolute_bhc_by_group_pp": {
+        "working_age_no_children": 2.3759615900919453,
+        "working_age_parents": 3.121620541952551,
+        "children": 3.0270380994604897,
+        "pensioners": 0.46731455891410545
+      },
+      "absolute_ahc_by_group_pp": {
+        "working_age_no_children": 2.906336617041305,
+        "working_age_parents": 3.5692791155901378,
+        "children": 3.37054410817665,
+        "pensioners": 0.46627054770654863
+      }
+    },
     "matched_flow3_half_hazards": {
-      "displaced_per_year_pct_employees": 2.4982180294762752,
-      "years": 3,
+      "displaced_by_year_pct_employees": [
+        2.4982180294762752,
+        2.4982180294762752,
+        2.4982180294762752
+      ],
+      "displaced_total_pct_employees": 7.494654088428826,
       "takeup_q": 0.75,
       "unemployed_pct_employees": 2.5999999999999996,
       "inactive_pct_employees": 0.7322206707325158,
@@ -363,8 +460,12 @@
       }
     },
     "matched_flow3_j0.145": {
-      "displaced_per_year_pct_employees": 6.08931763204802,
-      "years": 3,
+      "displaced_by_year_pct_employees": [
+        6.08931763204802,
+        6.08931763204802,
+        6.08931763204802
+      ],
+      "displaced_total_pct_employees": 18.26795289614406,
       "takeup_q": 0.75,
       "unemployed_pct_employees": 2.599999999999999,
       "inactive_pct_employees": 1.8906919498867698,
@@ -388,6 +489,132 @@
         "working_age_parents": 2.559561810587379,
         "children": 2.4273742227740107,
         "pensioners": 0.3365160113543172
+      }
+    },
+    "matched_front_loaded": {
+      "displaced_by_year_pct_employees": [
+        11.851469893390892,
+        7.900979928927261,
+        3.9504899644636304
+      ],
+      "displaced_total_pct_employees": 23.702939786781783,
+      "takeup_q": 0.75,
+      "unemployed_pct_employees": 2.6,
+      "inactive_pct_employees": 2.7189171028174086,
+      "lost_pay_pct_employees": 7.157319371213848,
+      "coverage_gap_share": 0.013354339818412553,
+      "absolute_bhc_pp": 2.0637224456472576,
+      "absolute_bhc_se": 0.06024984715709535,
+      "absolute_ahc_pp": 2.3962234007751966,
+      "absolute_ahc_se": 0.08012121156567423,
+      "largest_household_bhc_pp": 0.023423892607756517,
+      "relative_bhc_pp": 0.011662739796580723,
+      "gini_pp": 0.4027351383867006,
+      "absolute_bhc_by_group_pp": {
+        "working_age_no_children": 2.1415543129060524,
+        "working_age_parents": 2.74969619761056,
+        "children": 2.6670149493873465,
+        "pensioners": 0.42068730124950005
+      },
+      "absolute_ahc_by_group_pp": {
+        "working_age_no_children": 2.5983307678725174,
+        "working_age_parents": 3.174754860832351,
+        "children": 2.9889889096987354,
+        "pensioners": 0.4185497795780506
+      }
+    },
+    "matched_front_loaded_half_hazards": {
+      "displaced_by_year_pct_employees": [
+        4.6275264351395515,
+        3.0850176234263675,
+        1.5425088117131838
+      ],
+      "displaced_total_pct_employees": 9.255052870279103,
+      "takeup_q": 0.75,
+      "unemployed_pct_employees": 2.599999999999999,
+      "inactive_pct_employees": 0.9023166098728836,
+      "lost_pay_pct_employees": 4.0775902359135054,
+      "coverage_gap_share": 0.013354339818412553,
+      "absolute_bhc_pp": 1.3029610387819583,
+      "absolute_bhc_se": 0.03272302414616895,
+      "absolute_ahc_pp": 1.5281293633456192,
+      "absolute_ahc_se": 0.04456795621850024,
+      "largest_household_bhc_pp": 0.009146096073425519,
+      "relative_bhc_pp": -0.143410913066766,
+      "gini_pp": 0.31219623245920536,
+      "absolute_bhc_by_group_pp": {
+        "working_age_no_children": 1.3257921057582638,
+        "working_age_parents": 1.7525779558633832,
+        "children": 1.7080022131695862,
+        "pensioners": 0.2677322656059608
+      },
+      "absolute_ahc_by_group_pp": {
+        "working_age_no_children": 1.6474339786869008,
+        "working_age_parents": 2.0275611582818054,
+        "children": 1.9199462220645014,
+        "pensioners": 0.2663867068617958
+      }
+    },
+    "bridge_whole_year_ons_stock": {
+      "displaced_by_year_pct_employees": [
+        3.414059164195979
+      ],
+      "displaced_total_pct_employees": 3.414059164195979,
+      "takeup_q": 0.75,
+      "unemployed_pct_employees": 3.4140591641959785,
+      "inactive_pct_employees": 0.0,
+      "lost_pay_pct_employees": 3.4140591641959785,
+      "coverage_gap_share": 0.013354339818412551,
+      "absolute_bhc_pp": 1.213412339394486,
+      "absolute_bhc_se": 0.030646662479891174,
+      "absolute_ahc_pp": 1.4181828381632098,
+      "absolute_ahc_se": 0.03880446094723476,
+      "largest_household_bhc_pp": 0.006371494136921348,
+      "relative_bhc_pp": -0.05339589141205581,
+      "gini_pp": 0.34283037448714637,
+      "absolute_bhc_by_group_pp": {
+        "working_age_no_children": 1.194020567822148,
+        "working_age_parents": 1.6596777235765385,
+        "children": 1.627840836140816,
+        "pensioners": 0.25012818162159095
+      },
+      "absolute_ahc_by_group_pp": {
+        "working_age_no_children": 1.5198183473277127,
+        "working_age_parents": 1.8837497042525064,
+        "children": 1.7932691472789093,
+        "pensioners": 0.24931911356087336
+      }
+    },
+    "matched_flow3_ons_stock": {
+      "displaced_by_year_pct_employees": [
+        6.836478276504468,
+        6.836478276504468,
+        6.836478276504468
+      ],
+      "displaced_total_pct_employees": 20.509434829513403,
+      "takeup_q": 0.75,
+      "unemployed_pct_employees": 3.4140591641959785,
+      "inactive_pct_employees": 2.4826669916086503,
+      "lost_pay_pct_employees": 7.357997023175508,
+      "coverage_gap_share": 0.013354339818412556,
+      "absolute_bhc_pp": 2.1288861866784536,
+      "absolute_bhc_se": 0.05802784986600225,
+      "absolute_ahc_pp": 2.5017384376423104,
+      "absolute_ahc_se": 0.07842106266159397,
+      "largest_household_bhc_pp": 0.02026798376968454,
+      "relative_bhc_pp": 0.019856835341222623,
+      "gini_pp": 0.4173589566651925,
+      "absolute_bhc_by_group_pp": {
+        "working_age_no_children": 2.1698403358589022,
+        "working_age_parents": 2.862303645231927,
+        "children": 2.795094699676579,
+        "pensioners": 0.42766963868956387
+      },
+      "absolute_ahc_by_group_pp": {
+        "working_age_no_children": 2.678452339413505,
+        "working_age_parents": 3.3341189989657063,
+        "children": 3.1587314767740993,
+        "pensioners": 0.43530769147662435
       }
     }
   },

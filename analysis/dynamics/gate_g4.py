@@ -39,8 +39,22 @@ from uk_ai_study.dynamics import engine as de  # noqa: E402
 OUT = ROOT / "dynamics_results" / "gate_g4"
 #: rise in the LFS unemployment rate, 2008 Q1 to 2010 Q1, as in recession_backcast.py
 TARGET = 0.026
-#: re-employment rate window 2008-13 gives j = 0.145 (docs/dynamics/spells.md)
+#: low row of the immediate re-employment share, RED02 2008-13 (docs/dynamics/GATES.md, ruling (l))
 J_RECESSION = 0.145
+#: ONS LMS, read 2026-12-11. 2008 Q1 levels in thousands (MGSC unemployed, LF2M
+#: inactive 16-64, MGRN employees) and rates in % for 2008 Q1 and 2010 Q1 (MGSX, LF2S).
+ONS = {"unemployed_k": 1622, "inactive_k": 9130, "employees_k": 25582,
+       "unemployment_rate": (5.2, 8.0), "inactivity_rate": (23.0, 23.6)}
+
+
+def ons_rises() -> dict:
+    """Rises in the two rates at the 2008 Q1 population, both as a share of
+    employees, so that they share one base (levels would add population growth)."""
+    u0, u1 = ONS["unemployment_rate"]
+    i0, i1 = ONS["inactivity_rate"]
+    return {"unemployed": ONS["unemployed_k"] / u0 * (u1 - u0) / ONS["employees_k"],
+            "inactive": ONS["inactive_k"] / i0 * (i1 - i0) / ONS["employees_k"]}
+
 
 #: Published outturns. Comparators only: nothing is fitted to them.
 BENCHMARKS = {
@@ -82,10 +96,29 @@ class WholeYearOut:
         return 0.0
 
 
-def cohort_rate(dyn, target: float, years: int, band: str = "all") -> float:
-    """Yearly displacement rate whose average unemployed stock in the last of
-    ``years`` equal cohorts is ``target`` (share of employees)."""
-    return target / sum(dyn.unemployed_share(band, lag) for lag in range(years))
+def cohort_rates(dyn, target: float, profile, band: str = "all") -> list[float]:
+    """Yearly displacement rates in the proportions of ``profile`` (first year
+    first) whose average unemployed stock in the last year is ``target`` (share
+    of employees)."""
+    n = len(profile)
+    k = target / sum(a * dyn.unemployed_share(band, n - 1 - c) for c, a in enumerate(profile))
+    return [k * a for a in profile]
+
+
+def inactive_to_unemployed(dyn, profile, band: str = "all") -> float:
+    """Inactive per unemployed displaced person in the last year of ``profile``."""
+    n = len(profile)
+    stock = lambda f: sum(a * f(band, n - 1 - c) for c, a in enumerate(profile))  # noqa: E731
+    return stock(dyn.inactive_share) / stock(dyn.unemployed_share)
+
+
+def share_for_ratio(ratio: float, make, profile) -> float:
+    """Inactive share at which ``make(share)`` has the given inactive/unemployed ratio (bisection)."""
+    lo, hi = 0.0, 0.9
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if inactive_to_unemployed(make(mid), profile) < ratio else (lo, mid)
+    return (lo + hi) / 2
 
 
 def score(weights, outcome, hh_w, hh_n, base) -> dict:
@@ -160,30 +193,39 @@ def main() -> None:  # pragma: no cover - needs statesim's saved arrays
     hazard = lambda j=0.0, **kw: de.HazardDynamics(  # noqa: E731
         de.spells_state_probabilities(**kw), immediate_share=j)
     default, q = hazard(), se.TAKEUP_Q
-    # name: (dynamics, years, match the stock?, q)
+    one, flow = (1,), (1, 1, 1)
+    rises = ons_rises()
+    share = share_for_ratio(rises["inactive"] / rises["unemployed"], lambda x: hazard(inactive_share=x), flow)
+    # name: (dynamics, inflow profile, unemployed stock to match or None, q)
     cases = {
-        "bridge_whole_year_survey_takeup": (WholeYearOut(), 1, False, 0.0),
-        "bridge_whole_year_no_jsa_survey_takeup": (WholeYearOut(0), 1, False, 0.0),
-        "bridge_whole_year": (WholeYearOut(), 1, False, q),
-        "registered": (default, 1, False, q),
-        "registered_survey_takeup": (default, 1, False, 0.0),
-        "matched_year1": (default, 1, True, q),
-        "matched_flow3": (default, 3, True, q),
-        "matched_flow3_survey_takeup": (default, 3, True, 0.0),
-        "matched_flow3_no_inactivity": (hazard(inactive_share=0.0), 3, True, q),
-        "matched_flow3_half_hazards": (hazard(hazard_scale=0.5), 3, True, q),
-        "matched_flow3_j0.145": (hazard(J_RECESSION), 3, True, q),
+        "bridge_whole_year_survey_takeup": (WholeYearOut(), one, None, 0.0),
+        "bridge_whole_year_no_jsa_survey_takeup": (WholeYearOut(0), one, None, 0.0),
+        "bridge_whole_year": (WholeYearOut(), one, None, q),
+        "registered": (default, one, None, q),
+        "registered_survey_takeup": (default, one, None, 0.0),
+        "matched_year1": (default, one, TARGET, q),
+        "matched_flow3": (default, flow, TARGET, q),
+        "matched_flow3_survey_takeup": (default, flow, TARGET, 0.0),
+        "matched_flow3_no_inactivity": (hazard(inactive_share=0.0), flow, TARGET, q),
+        "matched_flow3_ons_inactivity": (hazard(inactive_share=share), flow, TARGET, q),
+        "matched_flow3_no_returns": (hazard(inactive_returns=False), flow, TARGET, q),
+        "matched_flow3_half_hazards": (hazard(hazard_scale=0.5), flow, TARGET, q),
+        "matched_flow3_j0.145": (hazard(J_RECESSION), flow, TARGET, q),
+        "matched_front_loaded": (default, (3, 2, 1), TARGET, q),
+        "matched_front_loaded_half_hazards": (hazard(hazard_scale=0.5), (3, 2, 1), TARGET, q),
+        "bridge_whole_year_ons_stock": (WholeYearOut(), one, rises["unemployed"], q),
+        "matched_flow3_ons_stock": (default, flow, rises["unemployed"], q),
     }
     w = base["hh_w"] * base["hh_n"]
     groups = person_groups(pp["age"], pp["hh_index"], st.n_hh)
     by_group = lambda d: {k: 100 * float(np.average(d[pp["hh_index"][m]], weights=pp["weight"][m]))  # noqa: E731
                           for k, m in groups.items()}
     rows = {}
-    for name, (dyn, years, match, qk) in cases.items():
-        rate = cohort_rate(dyn, TARGET, years) if match else TARGET
-        cohorts = de.cohort_probabilities(inclusion, [rate * (k + 1) for k in range(years)])
+    for name, (dyn, profile, stock, qk) in cases.items():
+        rates = [TARGET] if stock is None else cohort_rates(dyn, stock, profile)
+        cohorts = de.cohort_probabilities(inclusion, np.cumsum(rates))
         eng = de.CohortEngine(people, cohorts, pp["rank"], st.K, dyn, q=qk)
-        t = years - 1
+        t = len(profile) - 1
 
         def outcome(key):
             b, m, ys = key
@@ -191,9 +233,10 @@ def main() -> None:  # pragma: no cover - needs statesim's saved arrays
 
         s = score(eng.weights(t), outcome, base["hh_w"], base["hh_n"], base)
         rows[name] = {
-            "displaced_per_year_pct_employees": 100 * rate, "years": years, "takeup_q": qk,
+            "displaced_by_year_pct_employees": [100 * r for r in rates],
+            "displaced_total_pct_employees": 100 * sum(rates), "takeup_q": qk,
             "unemployed_pct_employees": 100 * eng.unemployed(t) / employees,
-            "inactive_pct_employees": 100 * sum(rate * dyn.inactive_share("all", t - c) for c in range(years)),
+            "inactive_pct_employees": 100 * sum(r * dyn.inactive_share("all", t - c) for c, r in enumerate(rates)),
             "lost_pay_pct_employees": 100 * float((eng.lost_pay_share(t) * pp["weight"]).sum()) / employees,
             "coverage_gap_share": eng.coverage(t)["gap_share"],
             "absolute_bhc_pp": 100 * float((w * s["d_bhc"]).sum() / w.sum()),
@@ -204,18 +247,21 @@ def main() -> None:  # pragma: no cover - needs statesim's saved arrays
             "relative_bhc_pp": s["relative_bhc_pp"], "gini_pp": s["gini_pp"],
             "absolute_bhc_by_group_pp": by_group(s["d_bhc"]), "absolute_ahc_by_group_pp": by_group(s["d_ahc"])}
         print(name, json.dumps({k: rows[name][k] for k in (
-            "displaced_per_year_pct_employees", "unemployed_pct_employees", "inactive_pct_employees",
+            "displaced_total_pct_employees", "unemployed_pct_employees", "inactive_pct_employees",
             "absolute_bhc_pp", "absolute_ahc_pp", "absolute_bhc_by_group_pp", "absolute_ahc_by_group_pp")},
             default=float), flush=True)
 
     old = json.loads((ROOT / "results" / "robustness" / "recession_backcast.json").read_text())
     off, reg, mat = (rows[k]["absolute_bhc_pp"] for k in ("bridge_whole_year", "registered", "matched_flow3"))
-    # registered rule: the error against a flat outturn moves toward zero; fail if
-    # it grows or changes sign by more than its own size
-    ok = lambda new, ref: bool(abs(new) < abs(ref) and not (new * ref < 0 and abs(new) > abs(ref)))  # noqa: E731
+    # registered rule: the error against a flat outturn must shrink (which also
+    # rules out a change of sign by more than its own size); measured from the
+    # bridge row, not the paper's +0.99, so that only the spells differ
+    ok = lambda new, ref: bool(abs(new) < abs(ref))  # noqa: E731
     res = {"target_unemployment_rise_pct": 100 * TARGET, "arrays": "uplift_u0", "config": st.cfg,
            "recession_backcast_json": {"mean": old["mean"], "sd_across_seeds": old["sd_across_seeds"]},
-           "benchmarks": BENCHMARKS, "rows": rows,
+           "benchmarks": BENCHMARKS,
+           "ons_rises_pct_employees": {k: 100 * v for k, v in rises.items()},
+           "inactive_share_matching_ons_ratio": share, "rows": rows,
            "verdict": {"registered_rule_same_inflow": ok(reg, off),
                        "same_rule_matched_stock_not_preregistered": ok(mat, off)}}
     OUT.mkdir(parents=True, exist_ok=True)

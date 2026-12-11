@@ -13,22 +13,33 @@ import gate_g4 as g  # noqa: E402
 from uk_ai_study.dynamics import engine as de  # noqa: E402
 
 
-@pytest.mark.parametrize("years", [1, 3])
+@pytest.mark.parametrize("profile", [(1,), (1, 1, 1), (3, 2, 1)])
 @pytest.mark.parametrize("kw", [{}, {"hazard_scale": 0.5}, {"inactive_share": 0.0}])
-def test_cohort_rate_hits_the_unemployed_stock_in_the_engine(years, kw):
+def test_cohort_rates_hit_the_unemployed_stock_in_the_engine(profile, kw):
     n = 400
     dyn = de.HazardDynamics(de.spells_state_probabilities(**kw))
     people = de.People(np.arange(n), np.full(n, 10.0), np.ones(n, bool), np.full(n, 40.0), n)
-    rate = g.cohort_rate(dyn, g.TARGET, years)
-    eng = de.CohortEngine(people, np.full((years, n), rate), np.zeros(n, int), 1, dyn)
-    assert eng.unemployed(years - 1) / (10.0 * n) == pytest.approx(g.TARGET, rel=1e-12)
-    assert rate * years > g.TARGET  # people find work, so more than the stock must be displaced
+    rates = g.cohort_rates(dyn, g.TARGET, profile)
+    assert np.allclose(np.array(rates) / rates[0], np.array(profile) / profile[0])
+    eng = de.CohortEngine(people, np.repeat(np.array(rates)[:, None], n, axis=1), np.zeros(n, int), 1, dyn)
+    assert eng.unemployed(len(profile) - 1) / (10.0 * n) == pytest.approx(g.TARGET, rel=1e-12)
+    assert sum(rates) > g.TARGET  # people find work, so more than the stock must be displaced
 
 
 def test_whole_year_out_needs_no_scaling():
-    assert g.cohort_rate(g.WholeYearOut(), 0.026, 1) == 0.026
+    assert g.cohort_rates(g.WholeYearOut(), 0.026, (1,)) == [0.026]
     (state, p), = g.WholeYearOut(0).year_states("all", 0).items()
     assert (state.months_out, state.jsa_months, p) == (12, 0, 1.0)
+
+
+def test_ons_rises_share_one_base_and_the_share_solver_hits_the_ratio():
+    r = g.ons_rises()
+    assert r["unemployed"] == pytest.approx(0.034, abs=5e-4)
+    assert r["inactive"] == pytest.approx(0.0093, abs=1e-4)
+    make = lambda s: de.HazardDynamics(de.spells_state_probabilities(inactive_share=s))  # noqa: E731
+    ratio = r["inactive"] / r["unemployed"]
+    s = g.share_for_ratio(ratio, make, (1, 1, 1))
+    assert g.inactive_to_unemployed(make(s), (1, 1, 1)) == pytest.approx(ratio, rel=1e-6)
 
 
 def test_score_by_hand():
