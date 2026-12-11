@@ -8,14 +8,13 @@ closure (c) was chosen after seeing the first of them, so this is a fixed plan a
 | | |
 |---|---|
 | Path | Linear, 0.7% of baseline employees a year, risk ranks, K = 4, pair masks |
-| Years | 2027-28 to 2031-32 (headline) and 2036-37 (projection at constant 2032 policy and prices) |
+| Years | **2027-28 to 2029-30.** The author cut the list on 11 December 2026, before the start; 2030-31, 2031-32 and 2036-37 (projection at constant 2032 policy and prices) are planned but not approved |
 | Array sets | `uc-rk0.045` (κ 0.3, ρ 0.15; also scores κ 1, ρ 0.045) and `uc-rk0.15` (κ 1, ρ 0.15) |
 | Dividend factors | 0.95 and 1.20, interpolated; a year outside this range is an error (G6) |
-| New simulations | 572 per set: 2029, 2030, 2031 and 2036, 142 state runs and one baseline each. 2027 and 2028 exist and do not depend on the scoring settings below |
+| New simulations | 143 per set for 2029: 142 state runs and one baseline. Each later year would add the same. 2027 and 2028 exist and do not depend on the scoring settings below |
 
 ```
-run_path.py --path linear --years 2029 2030 2031 2036 --closure c                        # set 1
-run_path.py --path linear --years 2029 2030 2031 2036 --closure c --kappa 1 --rho 0.15   # set 2
+bash analysis/dynamics/long_run.sh HEAVY_WRAPPER PYTHON BRANCH 2029
 ```
 
 ## Main case
@@ -40,7 +39,7 @@ are not extended.
 1. **Cost** leads: net cost in 2027-28 prices (model CPI, `--real-terms 2027`), both ends of κ together, with the
    household-bootstrap standard error and the split into job loss, survivor pay, dividends and corporation tax
    (`year_diagnostics.py`). The first line of the split compares with everyone keeping their job, so no separate run is needed.
-2. **2036-37** is a projection: a separate row, never joined to the first five years in a trend or a total.
+2. **2036-37**, if it is run, is a projection: a separate row, never joined to the first five years in a trend or a total.
 3. **Poverty** always carries its standard error and the result without the single most influential household, with this
    wording: levels are not validated; against 2008-10 the model overstates the rise; read differences between scenarios.
 4. **The unemployed and inactive stocks** are printed for every year.
