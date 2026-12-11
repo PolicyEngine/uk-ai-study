@@ -1438,7 +1438,7 @@ def emit_revision() -> None:
     i20 = "robustness/index_runs_20draw_summary.json"
     i20_labels = [("c_aioe", "C-AIOE (central)"), ("felten_aioe", "Felten AIOE"),
                   ("eloundou_beta", "Eloundou beta"), ("dsit_aioe", "DfE AIOE"),
-                  ("dsit_llm", "DfE LLM"), ("ilo_genai_2025", "ILO 2025")]
+                  ("dsit_llm", "DfE LLM"), ("ilo_genai_2025", "ILO (Gmyrek et al.)")]
 
     def i20d(key):
         return jload(i20)["indices"][f"{key}|min_shift"]
