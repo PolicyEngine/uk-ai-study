@@ -33,7 +33,15 @@ Modes (docs/dynamics/engine.md, docs/dynamics/GATES.md):
 Dynamics: "hazard" (default) is item C's ``spells.state_probabilities``
 through ``HazardDynamics``; "off" is statesim's spells; "hazard-stub" the
 round-4 hazards without inactivity. The closed account is item E's
-``closure.account``; take-up is the constant q' (item F is not wired).
+``closure.account``. Take-up (``--takeup``, in ``--plan`` and ``--summarise``):
+"constant" (default) is round 4's q' = 0.75 for every household with a
+displaced member, which every earlier recorded result uses; "f" is item F's
+``takeup.claim_probability`` evaluated per (mask, year state), with F's
+entitlement read from the paired claim- and flag-mode runs
+(``engine.key_takeup_inputs``), its named q' (``--takeup-setting``) and its
+entitlement gradient (``--takeup-elasticity``, sensitivity only). Take-up
+enters neither the closed account nor the simulations, so it is chosen when
+scoring: ``--plan`` only records it, and the saved arrays score any setting.
 """
 from __future__ import annotations
 
@@ -62,6 +70,7 @@ CLOSURES = ("round4", "a", "b")
 #: bracketing dividend factors for path runs (GATES.md, "Design consequence")
 FACTORS = (0.95, 1.20)
 NAMES = ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp")
+TAKEUP = ("constant", "f")
 
 
 # ------------------------------------------------------------------ settings
@@ -103,6 +112,23 @@ def dynamics(s):
                                            inactive_share=inactive_value(str(s.get("inactive_share", "default"))))
         return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"))
     raise ValueError(name)
+
+
+def takeup_settings(args) -> dict | None:
+    """Take-up settings for scoring: None for the constant q', else item F's."""
+    if getattr(args, "takeup", "constant") == "constant":
+        return None
+    from uk_ai_study.dynamics import takeup as tk
+
+    return {"takeup": "f", "setting": args.takeup_setting, "q": tk.SETTINGS[args.takeup_setting],
+            "elasticity": float(args.takeup_elasticity)}
+
+
+def takeup_tag(s: dict | None) -> str:
+    """Suffix of output names; empty for the constant q', so earlier names do not change."""
+    if s is None:
+        return ""
+    return f"_takeupf-{s['setting']}" + (f"-e{s['elasticity']:g}" if s["elasticity"] else "")
 
 
 def factors_of(args) -> tuple[float, ...]:
@@ -342,6 +368,32 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
 
 
 # ------------------------------------------------------------------ summaries
+def gradient_reference(ent, weight, q: float, elasticity: float, mean_ent: float) -> float:
+    """E_ref at which the entitlement gradient leaves the weighted mean q' at ``q``.
+
+    Fable 5.2 ruling (h), 11 December 2026. With E_ref at the mean entitlement
+    the skewed entitlements pulled the realised mean q' down to 0.52-0.61, so
+    the sensitivity mixed a lower level with the slope. The mean of
+    min(q (E / E_ref)^eps, 1) falls as E_ref rises, so bisection on log E_ref
+    is enough. q of 0 or 1 has no interior solution: the mean is returned.
+    """
+    if not 0 < q < 1:
+        return mean_ent
+    ent, weight = np.asarray(ent, float), np.asarray(weight, float)
+    f = lambda ref: float(np.average(  # noqa: E731
+        np.clip(de.takeup_claim_probability(q=q, elasticity=elasticity, ref_entitlement=ref)(
+            ent, np.zeros(ent.shape), np.zeros(ent.shape, bool)), 0.0, 1.0), weights=weight))
+    lo, hi = np.log(mean_ent) - 25.0, np.log(mean_ent) + 25.0
+    if not f(np.exp(lo)) >= q >= f(np.exp(hi)):
+        raise RuntimeError("entitlement gradient: no E_ref gives the target mean q'")
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if f(np.exp(mid)) > q else (lo, mid)
+        if hi - lo < 1e-12:
+            break
+    return float(np.exp((lo + hi) / 2))
+
+
 def blend(oa: dict, ob: dict | None, alpha: float) -> dict:
     """Linear interpolation of household outcomes between two dividend factors."""
     if ob is None or not alpha:
@@ -357,7 +409,8 @@ def interpolation_weight(f: float, factors) -> float:
     return (f - lo) / (hi - lo)
 
 
-def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None) -> dict:
+def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
+                   takeup: dict | None = None) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -365,6 +418,11 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     account is recomputed from the saved person arrays with those dynamics
     and the outcomes interpolated at that closure's own dividend factor.
     Closure (b) arrays only under the dynamics they were made with.
+
+    ``takeup``: None for the constant q' (``q``, ``--takeup constant``); item
+    F's settings (``takeup_settings``, ``--takeup f``) score F per (mask, year
+    state) instead (``f_takeup``). Take-up changes only the split between the
+    claim and flag modes, never the account.
     """
     from statesim import results as sr
 
@@ -411,9 +469,17 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     dirs = [factor_dir(out, f, factors) for f in factors]
     st = type("S", (), {"base": base, "n_hh": n_hh})()
     total = np.zeros(n_hh)
+    claim, diag = None, None
+    if takeup is not None:
+        def uc(b, m, s):
+            ua = de.uc_year(lambda r: lookup(dirs[0])(b, m, r), s)
+            if len(dirs) == 2 and alpha:
+                ua = ua + alpha * (de.uc_year(lambda r: lookup(dirs[1])(b, m, r), s) - ua)
+            return ua
+        claim, diag = f_takeup(eng, t, uc, base["hh_w"], takeup)
 
     def stream():
-        for (b, m, s), w in eng.weights(t):
+        for (b, m, s), w in eng.weights(t, claim=claim):
             total[:] += w
             oa = de.household_outcome(lambda r: lookup(dirs[0])(b, m, r), s)
             ob = de.household_outcome(lambda r: lookup(dirs[1])(b, m, r), s) if len(dirs) == 2 and alpha else None
@@ -428,7 +494,103 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     res["cost_bn"] -= acc["corporation_tax"] / 1e9
     res.update(year=plan["year"], projection=plan["projection"], coverage=plan["coverage"], closure=closure,
                dyn=dyn, dividend_factor=acc["dividend_factor"], profit_bn=acc["profit"] / 1e9, alpha=alpha)
+    if takeup is not None:
+        res.update(takeup=takeup, takeup_diagnostics=diag)
     return res
+
+
+def f_takeup(eng: de.CohortEngine, t: int, uc, hh_w: np.ndarray, s: dict):
+    """Item F's claim probability per (mask, year state) for year t, and diagnostics.
+
+    ``uc(b, mode, state)`` is household UC over the year in that state from
+    the saved runs (interpolated at the closure's dividend factor). F gets
+    ``key_takeup_inputs`` (entitlement, base flag) and the state's months
+    without pay as ``months_out``. That is a lower bound on F's spell clock
+    (keys pool cohorts at different lags); F ignores ``months_out`` at every
+    setting used here. ``prior`` is not passed. At elasticity 0 F's
+    carry-forward is the identity (q' is the same every year,
+    docs/dynamics/takeup.md), so this is exact. With the gradient on, each
+    year is a fresh decision at that year's entitlement: a labelled
+    simplification, because the engine keeps per-lag marginals, not the
+    joint state history the carry-forward needs.
+
+    E_ref of the gradient is solved each year so that the weighted mean q' of
+    unflagged entitled displaced households stays at q (``gradient_reference``),
+    weighted by household weight times state weight. The diagnostics are household-level proxies of
+    F's benefit-unit statistics, so they do not decide gate F1.
+    """
+    inputs: dict = {}
+    rows = []  # (household weight x state weight, key)
+    # claim weight 0, so the flag mode carries each state's full weight
+    for (b, m, st), w in eng.weights(t, claim=np.zeros(eng.pp.n_hh)):
+        if st is None:
+            continue
+        inputs[(b, st)] = de.key_takeup_inputs(uc(b, "claim", st), uc(b, "flag", st))
+        rows.append((hh_w * w, (b, st)))
+    sel = lambda k: (~inputs[k][1]) & (inputs[k][0] > 0)  # noqa: E731  unflagged and entitled
+    ref = None
+    if s["elasticity"] > 0:
+        den = sum(float(ww[sel(k)].sum()) for ww, k in rows)
+        if not den > 0:
+            raise RuntimeError("entitlement gradient: no unflagged entitled displaced household, so no E_ref")
+        mean_ent = sum(float((ww * inputs[k][0])[sel(k)].sum()) for ww, k in rows) / den
+        ref = gradient_reference(np.concatenate([inputs[k][0][sel(k)] for _, k in rows]),
+                                 np.concatenate([ww[sel(k)] for ww, k in rows]), s["q"], s["elasticity"], mean_ent)
+    F = de.takeup_claim_probability(q=s["q"], elasticity=s["elasticity"], ref_entitlement=ref)
+    probs: dict = {}
+
+    def claim(b, st):
+        if (b, st) not in probs:
+            ent, flag = inputs[(b, st)]
+            probs[(b, st)] = np.clip(np.asarray(F(ent, np.full(ent.shape, float(st.months_out)), flag), float),
+                                     0.0, 1.0)
+        return probs[(b, st)]
+
+    acc = dict.fromkeys(("ent_w", "ent_wp", "ent_we", "ent_wpe", "unfl_w", "unfl_wp", "uc_gain", "uc_claimed",
+                         "disp_w"), 0.0)
+    by_state: dict = {}
+    unfl_e, unfl_ww = [], []
+    for ww, k in rows:
+        ent, flag = inputs[k]
+        p = claim(*k)
+        e, u = ent > 0, sel(k)
+        st = k[1]
+        row = by_state.setdefault(f"{st.months_out}m_jsa{st.jsa_months}_{st.end}", [0.0, 0.0, 0.0])
+        row[0] += float(ww.sum())
+        row[1] += float(ww[u].sum())
+        row[2] += float((ww * ent)[u].sum())
+        unfl_e.append(ent[u])
+        unfl_ww.append(ww[u])
+        acc["disp_w"] += float(ww.sum())
+        acc["ent_w"] += float(ww[e].sum())
+        acc["ent_wp"] += float((ww * p)[e].sum())
+        acc["ent_we"] += float((ww * ent)[e].sum())
+        acc["ent_wpe"] += float((ww * p * ent)[e].sum())
+        acc["unfl_w"] += float(ww[u].sum())
+        acc["unfl_wp"] += float((ww * p)[u].sum())
+        acc["uc_gain"] += float((ww * ent)[u].sum())
+        acc["uc_claimed"] += float((ww * p * ent)[u].sum())
+    diag = {"e_ref": ref, "e_ref_rule": "realised mean q' = q" if ref is not None else None,
+            "realised_mean_q": acc["unfl_wp"] / acc["unfl_w"] if acc["unfl_w"] else None,
+            "caseload_takeup_proxy": acc["ent_wp"] / acc["ent_w"] if acc["ent_w"] else None,
+            "expenditure_takeup_proxy": acc["ent_wpe"] / acc["ent_we"] if acc["ent_we"] else None,
+            "displaced_households": acc["disp_w"], "entitled_households": acc["ent_w"],
+            "unflagged_entitled_households": acc["unfl_w"],
+            "uc_if_all_unflagged_claimed_bn": acc["uc_gain"] / 1e9,
+            "uc_claimed_by_unflagged_bn": acc["uc_claimed"] / 1e9,
+            # by year state (cohorts at all lags pooled): state mass, unflagged entitled mass, their mean entitlement
+            "by_state": {name: {"households": a, "unflagged_entitled": b_, "mean_entitlement": c_ / b_ if b_ else None}
+                         for name, (a, b_, c_) in sorted(by_state.items())},
+            "note": "household-level proxies (pair masks pool two benefit units); not gate F1"}
+    e_u, w_u = (np.concatenate(unfl_e), np.concatenate(unfl_ww)) if unfl_e else (np.zeros(0), np.zeros(0))
+    if ref is not None and w_u.sum() > 0:
+        order = np.argsort(e_u)
+        cum = np.cumsum(w_u[order]) / w_u.sum()
+        quant = {f"p{int(100 * x)}": float(e_u[order][min(np.searchsorted(cum, x), len(cum) - 1)] / ref)
+                 for x in (0.1, 0.25, 0.5, 0.75, 0.9)}
+        capped = float(w_u[s["q"] * (e_u / ref) ** s["elasticity"] >= 1].sum() / w_u.sum())
+        diag.update(entitlement_over_e_ref_quantiles=quant, share_capped_at_1=capped)
+    return claim, diag
 
 
 # ------------------------------------------------------------------ gates on statesim's saved arrays
@@ -566,6 +728,13 @@ def parse(argv):
     a.add_argument("--closure", default="round4", choices=CLOSURES)
     a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),
                    help="bracketing dividend factors for path runs (interpolated per closure)")
+    a.add_argument("--takeup", default="constant", choices=TAKEUP,
+                   help="'constant': round-4 q' (every recorded result); 'f': item F's claim probability")
+    a.add_argument("--takeup-setting", default="round4",
+                   choices=["round4", "dwp_caseload_fye2025", "flags_only", "full"],
+                   help="item F's named q' (takeup.SETTINGS); only with --takeup f")
+    a.add_argument("--takeup-elasticity", type=float, default=0.0,
+                   help="item F's entitlement gradient (sensitivity; F cites 0.46 and 0.78); only with --takeup f")
     a.add_argument("--out", type=Path, default=ARRAY_ROOT)
     a.add_argument("--dividend-factor", type=float, default=None,
                    help="override: run at this one factor only (the smoke uses 1.00)")
@@ -579,6 +748,12 @@ def parse(argv):
         a.error("several --inactive-share values only with --plan")
     if args.factors[0] >= args.factors[1]:
         a.error("--factors must be increasing")
+    if args.takeup == "constant" and (args.takeup_setting != "round4" or args.takeup_elasticity):
+        a.error("--takeup-setting and --takeup-elasticity need --takeup f")
+    if args.takeup_elasticity < 0:
+        a.error("--takeup-elasticity must be non-negative")
+    if args.takeup != "constant" and not (args.plan or args.summarise):
+        a.error("--takeup is a scoring choice: use it with --plan or --summarise (runs do not depend on it)")
     return args
 
 
@@ -604,8 +779,9 @@ def main(argv=None) -> None:  # pragma: no cover - remote
     ts = [t for t, y in enumerate(path.years) if not args.years or y in args.years]
     if args.summarise:
         dyn = None if args.smoke else dyn_settings(args)
-        res = [summarise_year(root / str(path.years[t]), closure=args.closure, dyn=dyn) for t in ts]
-        (SUMMARY_ROOT / f"{plan_name(args)}_{args.closure}_summary.json").write_text(
+        tu = takeup_settings(args)
+        res = [summarise_year(root / str(path.years[t]), closure=args.closure, dyn=dyn, takeup=tu) for t in ts]
+        (SUMMARY_ROOT / f"{plan_name(args)}_{args.closure}{takeup_tag(tu)}_summary.json").write_text(
             json.dumps(res, indent=2, default=float))
         print(json.dumps(res, indent=2, default=float))
         return
@@ -636,6 +812,8 @@ def main(argv=None) -> None:  # pragma: no cover - remote
                 p = year_plan(eng, d, path, t, closure=args.closure, lam=lam.get(v), factors=factors_of(args))
                 p["n_runs"] = len(p.pop("runs")) * len(factors_of(args)) + 1  # plus the baseline
                 p["dyn"] = dyn_settings(args, v)
+                if takeup_settings(args) is not None:  # recorded only; no plan quantity depends on take-up
+                    p["takeup"] = takeup_settings(args)
                 plans[v].append(p)
                 print(json.dumps({k: p[k] for k in ("year", "unemployed", "n_runs")}, default=float),
                       {c: round(a["profit"] / 1e9, 3) for c, a in p["accounts"].items()}, flush=True)
@@ -649,7 +827,7 @@ def main(argv=None) -> None:  # pragma: no cover - remote
             run_year(d, eng, rank, path, t, out, args, lam=lam.get(v))
     if args.plan:
         for v in variants:
-            (SUMMARY_ROOT / f"{plan_name(args, v)}_plan.json").write_text(
+            (SUMMARY_ROOT / f"{plan_name(args, v)}{takeup_tag(takeup_settings(args))}_plan.json").write_text(
                 json.dumps(plans[v], indent=2, default=float))
 
 

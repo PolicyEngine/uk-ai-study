@@ -8,8 +8,9 @@ K highest-risk eligible employees) and its expectation, benefit-mix and
 take-up conventions, generalised to several cohorts (docs/dynamics/engine.md).
 
 What the engine consumes (frozen interfaces; C is wired through
-``spells_state_probabilities`` and E through ``CohortEngine.account``; F is
-still the constant q'):
+``spells_state_probabilities``, E through ``CohortEngine.account`` and F
+through ``takeup_claim_probability`` and ``key_takeup_inputs``, selected by
+``run_path.py --takeup f``; ``--takeup constant`` keeps the round-4 q'):
 
 - C ``state_probabilities(age_band: str, lag_months: float) -> Mapping`` with
   keys "out", "reemployed", "inactive" (probabilities summing to one) for a
@@ -24,6 +25,9 @@ still the constant q'):
   across years (PR #41), so the engine never re-mixes take-up each year:
   ``persistent_claim`` chains F over the years with ``prior`` and the
   resulting household array for year t is passed to ``weights(t, claim=...)``.
+  In the run-path scoring F is evaluated per (mask, year state) instead
+  (``weights(t, claim=callable)``), because entitlement depends on the state:
+  ``key_takeup_inputs`` reads it from the paired claim- and flag-mode runs.
 
 What the engine provides: for each year, household weights over keys
 (mask b, take-up mode m, YearState j), each household's weights summing to
@@ -75,11 +79,57 @@ def statesim_account(labour_cost_saved: float, survivor_cost: float, params: Map
 
 
 def constant_claim_probability(q: float = se.TAKEUP_Q) -> ClaimProbability:
-    """Round-4 take-up mixing (stub for item F): q' for every displaced household."""
+    """Round-4 take-up mixing (``--takeup constant``): q' for every displaced household."""
     def claim_probability(entitlement, months_out, base_flag, *, prior=None):
         p = np.full(np.shape(base_flag), float(q))
         return p if prior is None else np.maximum(p, prior)
     return claim_probability
+
+
+def takeup_claim_probability(q: float = se.TAKEUP_Q, elasticity: float = 0.0,
+                             ref_entitlement: float | None = None) -> ClaimProbability:
+    """Item F's ``takeup.claim_probability`` behind the engine's interface.
+
+    ``q`` is F's q' (``takeup.SETTINGS``), ``elasticity`` and
+    ``ref_entitlement`` its entitlement gradient (sensitivity only).
+    """
+    from functools import partial
+
+    from uk_ai_study.dynamics import takeup
+
+    return partial(takeup.claim_probability, q=q, elasticity=elasticity, ref_entitlement=ref_entitlement)
+
+
+def uc_year(get: Callable[[str], Mapping], state: "YearState | None") -> np.ndarray:
+    """Household UC over the year in ``state`` from one mode's saved runs,
+    mixed over months as ``household_outcome`` mixes benefits."""
+    if state is None or state.months_out == 0:
+        return np.asarray(get("re")["universal_credit"], float)
+    return np.asarray(benefit_mix(state.months_out, state.jsa_months, get("out_jsa")["universal_credit"],
+                                  get("out")["universal_credit"], get("re")["universal_credit"]), float)
+
+
+def key_takeup_inputs(uc_claim: np.ndarray, uc_flag: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """F's (entitlement, base_flag) for one (mask, state) from household UC
+    in the claim-mode and flag-mode runs.
+
+    The claim-mode run sets ``would_claim_uc`` for the displaced benefit
+    units only, so claim minus flag UC is the UC the displaced unit gets by
+    claiming: positive exactly where it is unflagged and entitled; there it
+    is F's entitlement and ``base_flag`` is False. Where the two runs give the
+    same UC the household is treated as flagged (``base_flag`` True,
+    entitlement = claim-mode UC): either the displaced unit already claims
+    under its survey flag (both runs identical, so the claim probability does
+    not matter) or it is not entitled to UC (F gives 0, flag mode). Household
+    level, not benefit unit: a pair mask with two displaced units has one
+    entitlement, their sum.
+    """
+    c, f = np.asarray(uc_claim, float), np.asarray(uc_flag, float)
+    gain = c - f
+    if np.any(gain < -1e-6 * np.maximum(1.0, np.abs(c))):
+        raise ValueError("claim-mode UC below flag-mode UC: the runs are not paired")
+    unflagged = gain > 0
+    return np.where(unflagged, gain, c), ~unflagged
 
 
 def persistent_claim(claim_probability: ClaimProbability, entitlement_by_year: Sequence[np.ndarray],
@@ -474,7 +524,7 @@ class CohortEngine:
         self.masks = tuple(full_masks(K) if masks is None else masks)
         if 0 not in self.masks:
             raise ValueError("mask 0 must be allowed")
-        self.q = q  # round-4 q' used when weights() gets no claim array (F stub)
+        self.q = q  # round-4 q' used when weights() gets no claim (--takeup constant)
         self.band = age_band(people.age)
         self._ys: dict = {}
 
@@ -555,8 +605,12 @@ class CohortEngine:
 
         Households with no displaced member in mask b carry mode "flag" and
         state NONE. Weights of each household sum to one over all keys.
-        ``claim`` is the household probability of the claim mode in year t
-        (from ``persistent_claim``); it defaults to the constant q'.
+        ``claim`` is the household probability of the claim mode in year t:
+        None (the constant q', ``--takeup constant``), a household array (from
+        ``persistent_claim``), or a callable ``claim(b, state) -> household
+        array`` for a claim probability that depends on the mask and year state
+        (item F through ``key_takeup``, ``--takeup f``). Only the split between
+        the two modes changes, so the weights still sum to one.
         """
         n_hh, hh = self.pp.n_hh, self.pp.hh_index
         p_t = self.displaced_by(t)
@@ -572,7 +626,8 @@ class CohortEngine:
             sel = self.rank == r
             Qr[r, hh[sel]] = Q[sel]
             present[r, hh[sel]] = True
-        q = np.clip(np.full(n_hh, self.q) if claim is None else np.asarray(claim, float), 0.0, 1.0)
+        per_key = callable(claim)
+        q = None if per_key else np.clip(np.full(n_hh, self.q) if claim is None else np.asarray(claim, float), 0.0, 1.0)
         for b in sorted(merged):
             pb = merged[b]
             bits = [r for r in range(self.K) if (b >> r) & 1]
@@ -594,7 +649,8 @@ class CohortEngine:
                 wj = np.where(has, pb * mix[:, j], 0.0)
                 if not wj.any():
                     continue
-                for m, wm in (("flag", wj * (1 - q)), ("claim", wj * q)):
+                qk = np.clip(np.asarray(claim(b, st), float), 0.0, 1.0) if per_key else q
+                for m, wm in (("flag", wj * (1 - qk)), ("claim", wj * qk)):
                     if wm.any():
                         yield (b, m, st), wm
 
