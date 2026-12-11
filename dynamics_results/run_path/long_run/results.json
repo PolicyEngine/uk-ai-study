@@ -251,6 +251,132 @@
         },
         "interpolation_error_no_eligible_bn": 0.019509624466426904
       }
+    },
+    "2029": {
+      "cost_bn": 1.767777107693123,
+      "pov_bhc_pp": 0.15198256875727434,
+      "pov_ahc_pp": 0.17865090173960116,
+      "gini_change_pp": 0.029230339705244024,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "default",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.244
+      },
+      "dividend_factor": 1.0076082733389784,
+      "profit_bn": 8.369932718883746,
+      "alpha": 0.23043309335591378,
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.25,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 0.3,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 1.4770469503912493,
+        "non_profit_leakage": 27.030924582323518,
+        "corporation_tax": 2.0924831797209364,
+        "retained_profit": 3.1387247695814047,
+        "uk_household_dividends": 0.7846811923953512,
+        "overseas_and_institutional": 2.354043577186053,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 9.846979669274996,
+        "profit": 8.369932718883746
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.15,
+      "net_rent_bn": 11.584681963852935,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": 1.6958053572363236,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 1.4169117364754744,
+        "non_profit_leakage": 25.930410863603456,
+        "corporation_tax": 2.007291626673589,
+        "retained_profit": 3.010937440010383,
+        "uk_household_dividends": 0.7527343600025957,
+        "overseas_and_institutional": 2.258203080007787,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 9.446078243169831,
+        "profit": 8.029166506694356
+      },
+      "stocks": {
+        "unemployed": 77016.41300793733,
+        "inactive": 56005.50464740839
+      },
+      "diagnostics": {
+        "year": 2029,
+        "closure": "c",
+        "summary": {
+          "cost_bn": 1.767777107693123,
+          "pov_bhc_pp": 0.15198256875727434,
+          "pov_ahc_pp": 0.17865090173960116,
+          "gini_change_pp": 0.029230339705244024
+        },
+        "bootstrap_se": {
+          "draws": 500,
+          "seed": 20261211,
+          "cost_bn": 0.09904904356598562,
+          "pov_bhc_pp": 0.005986714146607899,
+          "pov_ahc_pp": 0.014689998680350466
+        },
+        "largest_households": {
+          "bhc": [
+            {
+              "contribution_pp": 0.0020112204417640734,
+              "rate_without_pp": 0.15002014305595718
+            },
+            {
+              "contribution_pp": -0.0018811748227602254,
+              "rate_without_pp": 0.15386674589787483
+            },
+            {
+              "contribution_pp": 0.0015729467413337598,
+              "rate_without_pp": 0.1504827510472142
+            }
+          ],
+          "ahc": [
+            {
+              "contribution_pp": -0.012715336421843262,
+              "rate_without_pp": 0.1913906193287226
+            },
+            {
+              "contribution_pp": 0.002548978959115247,
+              "rate_without_pp": 0.17622562139653206
+            },
+            {
+              "contribution_pp": 0.0016962660243524826,
+              "rate_without_pp": 0.17714841382258595
+            }
+          ]
+        },
+        "cost_components_bn": {
+          "displacement": 4.995050588460219,
+          "survivor_uplift": -0.8462137688984532,
+          "dividends": -0.2885765321477063,
+          "corporation_tax": -2.092483179720937,
+          "net_cost": 1.767777107693123
+        },
+        "interpolation_error_no_eligible_bn": 0.022258004815458983
+      }
     }
   },
   "k0.3_j_high": {
@@ -394,6 +520,77 @@
       "stocks": {
         "unemployed": 64823.83002976414,
         "inactive": 38084.36191176569
+      }
+    },
+    "2029": {
+      "cost_bn": 1.5151665230317022,
+      "pov_bhc_pp": 0.14041177698158636,
+      "pov_ahc_pp": 0.16389377968977847,
+      "gini_change_pp": 0.02644845130079787,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "default",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.306
+      },
+      "dividend_factor": 1.0076082733389784,
+      "profit_bn": 8.369932718883746,
+      "alpha": 0.23043309335591378,
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.25,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 0.3,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 1.4770469503912493,
+        "non_profit_leakage": 27.030924582323518,
+        "corporation_tax": 2.0924831797209364,
+        "retained_profit": 3.1387247695814047,
+        "uk_household_dividends": 0.7846811923953512,
+        "overseas_and_institutional": 2.354043577186053,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 9.846979669274996,
+        "profit": 8.369932718883746
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.15,
+      "net_rent_bn": 11.584681963852935,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": 1.4534793417566607,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 1.4169117364754744,
+        "non_profit_leakage": 25.930410863603456,
+        "corporation_tax": 2.007291626673589,
+        "retained_profit": 3.010937440010383,
+        "uk_household_dividends": 0.7527343600025957,
+        "overseas_and_institutional": 2.258203080007787,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 9.446078243169831,
+        "profit": 8.029166506694356
+      },
+      "stocks": {
+        "unemployed": 70700.25215278903,
+        "inactive": 51412.46061547806
       }
     }
   },
@@ -539,6 +736,77 @@
         "unemployed": 79862.21134790828,
         "inactive": 46919.49486247792
       }
+    },
+    "2029": {
+      "cost_bn": 2.1711391702976606,
+      "pov_bhc_pp": 0.17045851046361024,
+      "pov_ahc_pp": 0.20221469339980047,
+      "gini_change_pp": 0.03366568940728065,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "default",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.145
+      },
+      "dividend_factor": 1.0076082733389784,
+      "profit_bn": 8.369932718883746,
+      "alpha": 0.23043309335591378,
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.25,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 0.3,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 1.4770469503912493,
+        "non_profit_leakage": 27.030924582323518,
+        "corporation_tax": 2.0924831797209364,
+        "retained_profit": 3.1387247695814047,
+        "uk_household_dividends": 0.7846811923953512,
+        "overseas_and_institutional": 2.354043577186053,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 9.846979669274996,
+        "profit": 8.369932718883746
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.15,
+      "net_rent_bn": 11.584681963852935,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": 2.0827452851796666,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 1.4169117364754744,
+        "non_profit_leakage": 25.930410863603456,
+        "corporation_tax": 2.007291626673589,
+        "retained_profit": 3.010937440010383,
+        "uk_household_dividends": 0.7527343600025957,
+        "overseas_and_institutional": 2.258203080007787,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 9.446078243169831,
+        "profit": 8.029166506694356
+      },
+      "stocks": {
+        "unemployed": 87101.89566373866,
+        "inactive": 63339.55882742615
+      }
     }
   },
   "k0.3_inactive_0": {
@@ -681,6 +949,77 @@
       },
       "stocks": {
         "unemployed": 72842.50898366523,
+        "inactive": 0.0
+      }
+    },
+    "2029": {
+      "cost_bn": 0.6383839645863492,
+      "pov_bhc_pp": 0.07629472448325918,
+      "pov_ahc_pp": 0.08691305077963829,
+      "gini_change_pp": 0.004597245024229313,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "0",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.18
+      },
+      "dividend_factor": 1.0076082733389784,
+      "profit_bn": 8.369932718883746,
+      "alpha": 0.23043309335591378,
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.25,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 0.3,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 1.4770469503912493,
+        "non_profit_leakage": 27.030924582323518,
+        "corporation_tax": 2.0924831797209364,
+        "retained_profit": 3.1387247695814047,
+        "uk_household_dividends": 0.7846811923953512,
+        "overseas_and_institutional": 2.354043577186053,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 9.846979669274996,
+        "profit": 8.369932718883746
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.15,
+      "net_rent_bn": 11.584681963852935,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": 0.6123933511798954,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 1.4169117364754744,
+        "non_profit_leakage": 25.930410863603456,
+        "corporation_tax": 2.007291626673589,
+        "retained_profit": 3.010937440010383,
+        "uk_household_dividends": 0.7527343600025957,
+        "overseas_and_institutional": 2.258203080007787,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 9.446078243169831,
+        "profit": 8.029166506694356
+      },
+      "stocks": {
+        "unemployed": 77640.38141643436,
         "inactive": 0.0
       }
     }
@@ -826,6 +1165,77 @@
       "stocks": {
         "unemployed": 69489.90196493427,
         "inactive": 65572.36243809613
+      }
+    },
+    "2029": {
+      "cost_bn": 2.4520159116323104,
+      "pov_bhc_pp": 0.19807399674877418,
+      "pov_ahc_pp": 0.23441966265302358,
+      "gini_change_pp": 0.04425112561635691,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "x02",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.279
+      },
+      "dividend_factor": 1.0076082733389784,
+      "profit_bn": 8.369932718883746,
+      "alpha": 0.23043309335591378,
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.25,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 0.3,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 1.4770469503912493,
+        "non_profit_leakage": 27.030924582323518,
+        "corporation_tax": 2.0924831797209364,
+        "retained_profit": 3.1387247695814047,
+        "uk_household_dividends": 0.7846811923953512,
+        "overseas_and_institutional": 2.354043577186053,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 9.846979669274996,
+        "profit": 8.369932718883746
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.15,
+      "net_rent_bn": 11.584681963852935,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": 2.3521866534412728,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 1.4169117364754744,
+        "non_profit_leakage": 25.930410863603456,
+        "corporation_tax": 2.007291626673589,
+        "retained_profit": 3.010937440010383,
+        "uk_household_dividends": 0.7527343600025957,
+        "overseas_and_institutional": 2.258203080007787,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 9.446078243169831,
+        "profit": 8.029166506694356
+      },
+      "stocks": {
+        "unemployed": 76923.31567317313,
+        "inactive": 89682.09080640847
       }
     }
   },
@@ -1103,6 +1513,153 @@
         "unemployed": 70615.0079286768,
         "inactive": 41486.711246822575
       }
+    },
+    "2029": {
+      "cost_bn": 1.6753884480645578,
+      "pov_bhc_pp": 0.16284001334363707,
+      "pov_ahc_pp": 0.1900288161680318,
+      "gini_change_pp": 0.03473438175384258,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "default",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.244
+      },
+      "dividend_factor": 1.0076082733389784,
+      "profit_bn": 8.369932718883746,
+      "alpha": 0.23043309335591378,
+      "takeup": {
+        "takeup": "f",
+        "setting": "dwp_caseload_fye2025",
+        "q": 0.4042553191489361,
+        "elasticity": 0.0
+      },
+      "takeup_diagnostics": {
+        "e_ref": null,
+        "e_ref_rule": null,
+        "realised_mean_q": 0.4042553191489362,
+        "caseload_takeup_proxy": 0.792367587709648,
+        "expenditure_takeup_proxy": 0.8637464533582365,
+        "displaced_households": 605461.7715122681,
+        "entitled_households": 139546.73326359293,
+        "unflagged_entitled_households": 48635.64172048691,
+        "uc_if_all_unflagged_claimed_bn": 0.26590201777671807,
+        "uc_claimed_by_unflagged_bn": 0.1074923050586732,
+        "by_state": {
+          "0m_jsa0_re": {
+            "households": 418798.73508113757,
+            "unflagged_entitled": 14480.1392072616,
+            "mean_entitlement": 5438.067039676175
+          },
+          "12m_jsa0_inactive": {
+            "households": 33747.14626449516,
+            "unflagged_entitled": 6518.71908589689,
+            "mean_entitlement": 8408.982236211961
+          },
+          "12m_jsa0_out": {
+            "households": 15382.901214540378,
+            "unflagged_entitled": 2971.4160408635935,
+            "mean_entitlement": 8408.98223621196
+          },
+          "12m_jsa3_inactive": {
+            "households": 20336.746373607475,
+            "unflagged_entitled": 3928.3184329619526,
+            "mean_entitlement": 7324.103343535904
+          },
+          "12m_jsa6_out": {
+            "households": 21246.473075149075,
+            "unflagged_entitled": 4104.044485938716,
+            "mean_entitlement": 6239.224450859848
+          },
+          "3m_jsa0_re": {
+            "households": 7092.240828263635,
+            "unflagged_entitled": 1370.4250182148276,
+            "mean_entitlement": 2831.331941981653
+          },
+          "3m_jsa3_re": {
+            "households": 40476.048081971916,
+            "unflagged_entitled": 6602.363376046728,
+            "mean_entitlement": 2069.276069692551
+          },
+          "6m_jsa0_re": {
+            "households": 6289.115702897411,
+            "unflagged_entitled": 1215.2381328269755,
+            "mean_entitlement": 4689.602744244912
+          },
+          "6m_jsa6_re": {
+            "households": 22864.682691926235,
+            "unflagged_entitled": 3729.6364334872287,
+            "mean_entitlement": 2985.8672153354405
+          },
+          "9m_jsa0_re": {
+            "households": 5563.747985229585,
+            "unflagged_entitled": 1075.0762161960715,
+            "mean_entitlement": 6547.8735465081745
+          },
+          "9m_jsa6_re": {
+            "households": 13663.934213049604,
+            "unflagged_entitled": 2640.2652907923275,
+            "mean_entitlement": 4378.848017235939
+          }
+        },
+        "note": "household-level proxies (pair masks pool two benefit units); not gate F1"
+      },
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.25,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 0.3,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 1.4770469503912493,
+        "non_profit_leakage": 27.030924582323518,
+        "corporation_tax": 2.0924831797209364,
+        "retained_profit": 3.1387247695814047,
+        "uk_household_dividends": 0.7846811923953512,
+        "overseas_and_institutional": 2.354043577186053,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 9.846979669274996,
+        "profit": 8.369932718883746
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.15,
+      "net_rent_bn": 11.584681963852935,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": 1.6071781297062329,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 1.4169117364754744,
+        "non_profit_leakage": 25.930410863603456,
+        "corporation_tax": 2.007291626673589,
+        "retained_profit": 3.010937440010383,
+        "uk_household_dividends": 0.7527343600025957,
+        "overseas_and_institutional": 2.258203080007787,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 9.446078243169831,
+        "profit": 8.029166506694356
+      },
+      "stocks": {
+        "unemployed": 77016.41300793733,
+        "inactive": 56005.50464740839
+      }
     }
   },
   "k0.3_uk_share_0.5": {
@@ -1246,6 +1803,77 @@
       "stocks": {
         "unemployed": 70615.0079286768,
         "inactive": 41486.711246822575
+      }
+    },
+    "2029": {
+      "cost_bn": 1.4794074203614231,
+      "pov_bhc_pp": 0.15195514625864912,
+      "pov_ahc_pp": 0.1781952671037423,
+      "gini_change_pp": 0.040996117299252344,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "default",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.244
+      },
+      "dividend_factor": 1.015216546677957,
+      "profit_bn": 8.369932718883746,
+      "alpha": 0.26086618671182826,
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.5,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 0.3,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 1.4770469503912493,
+        "non_profit_leakage": 27.030924582323518,
+        "corporation_tax": 2.0924831797209364,
+        "retained_profit": 3.1387247695814047,
+        "uk_household_dividends": 1.5693623847907023,
+        "overseas_and_institutional": 1.5693623847907023,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 9.846979669274996,
+        "profit": 8.369932718883746
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.15,
+      "net_rent_bn": 11.584681963852935,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": 1.419176104309856,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 1.4169117364754744,
+        "non_profit_leakage": 25.930410863603456,
+        "corporation_tax": 2.007291626673589,
+        "retained_profit": 3.010937440010383,
+        "uk_household_dividends": 1.5054687200051915,
+        "overseas_and_institutional": 1.5054687200051915,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 9.446078243169831,
+        "profit": 8.029166506694356
+      },
+      "stocks": {
+        "unemployed": 77016.41300793733,
+        "inactive": 56005.50464740839
       }
     }
   },
@@ -2640,6 +3268,77 @@
       "stocks": {
         "unemployed": 70615.0079286768,
         "inactive": 41486.711246822575
+      }
+    },
+    "2029": {
+      "cost_bn": -4.76789742931411,
+      "pov_bhc_pp": 0.15179246806494662,
+      "pov_ahc_pp": 0.17667126132501146,
+      "gini_change_pp": 0.06161926998711209,
+      "year": 2029,
+      "projection": false,
+      "coverage": {
+        "expected_displaced": 611989.7412115509,
+        "rank_gap": 157.07652457396935,
+        "second_order_gap": 1349.598709206842,
+        "gap_share": 0.002461928905536977
+      },
+      "closure": "c",
+      "dyn": {
+        "dynamics": "hazard",
+        "inactive_share": "default",
+        "age_bands": "all",
+        "jsa": "unemployed",
+        "immediate_share": 0.244
+      },
+      "dividend_factor": 1.0284937295636254,
+      "profit_bn": 31.346218613858735,
+      "alpha": 0.31397491825450174,
+      "closure_params": {
+        "ct_rate": 0.25,
+        "payout": 0.5,
+        "uk_share": 0.25,
+        "phi": 1.0,
+        "pi": 0.15,
+        "wage_shift": 0.0,
+        "kappa": 1.0,
+        "pi_phase_years": 0
+      },
+      "closure_pre_registered": false,
+      "price_deflator": 0.0,
+      "price_household_share": 0.0,
+      "account_bn": {
+        "survivor_uplift": 1.7377022945779401,
+        "price_pass_through": 5.531685637739777,
+        "non_profit_leakage": 0.0,
+        "corporation_tax": 7.836554653464684,
+        "retained_profit": 11.754831980197025,
+        "uk_household_dividends": 2.9387079950492563,
+        "overseas_and_institutional": 8.81612398514777,
+        "labour_cost_saved": 38.61560654617645,
+        "net_saving": 36.87790425159851,
+        "profit": 31.346218613858735
+      },
+      "survivor_uplift_rate": 0.0013838726254109266,
+      "rho": 0.045,
+      "net_rent_bn": 38.61560654617645,
+      "real_terms_factor": 0.9592868636302686,
+      "cost_bn_2027_prices": -4.573781371077553,
+      "account_bn_2027_prices": {
+        "survivor_uplift": 1.6669549840887934,
+        "price_pass_through": 5.306473366015993,
+        "non_profit_leakage": 0.0,
+        "corporation_tax": 7.517503935189323,
+        "retained_profit": 11.276255902783983,
+        "uk_household_dividends": 2.819063975695996,
+        "overseas_and_institutional": 8.45719192708799,
+        "labour_cost_saved": 37.043444090862074,
+        "net_saving": 35.37648910677328,
+        "profit": 30.07001574075729
+      },
+      "stocks": {
+        "unemployed": 77016.41300793733,
+        "inactive": 56005.50464740839
       }
     }
   }
