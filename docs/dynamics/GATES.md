@@ -26,7 +26,7 @@ Checked by reading code only, on 2026-12-08. No simulation was run.
   1. Inclusion probabilities, cohorts and within-household ranks do not depend on the year: `prescribed_inclusion_probabilities` is invariant to a uniform scaling of weights. `run_path` therefore computes them once per period without loss.
   2. Years up to 2032-33 run at their own period.
   3. Years 2033-34 to 2036-37 run at period 2032 with their own cohort composition. They are labelled "projection at constant 2032 policy and prices", following Fable 5.2's review: do not hold every year at 2027, which would discard legislated policy in the headline window.
-  4. All years are reported in constant 2027-28 prices.
+  4. The plan is to report all years in constant 2027-28 prices. **Not done yet:** results so far, including the 2027-2028 pilot, are in each year's own prices.
 
 ## Gates
 
@@ -163,6 +163,18 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 
 - G6: path runs are no longer exempt. They run each year at the two bracketing factors 0.95 and 1.20 and interpolate at each closure's own factor; `--plan` lists any closure-year factor outside the run factors, and `--summarise` refuses to extrapolate.
 - Commands: path runs are 71 state runs a year at each factor, 143 a year with the baseline. `--dynamics hazard` (item C) is now the default; `--closure round4|a|b`; `--gate-spells` is test 4.
+
+### Fable 5.2 review of the path runs (2026-12-11)
+
+Corrections and rulings. The pilot README has the figures.
+
+- **AHC in 2028.** One sample household drives the dip; the earlier explanation through the uplift was wrong. Path results must come with `analysis/dynamics/year_diagnostics.py`: household bootstrap, largest households and cost split.
+- **Poverty line.** Every run uses the baseline line of its year, so poverty is measured against an anchored line. Say so wherever it is reported.
+- **Prices.** Nothing is deflated yet.
+- **Interpolation.** Costs are understated by at least £0.017bn (2027) and £0.020bn (2028). Add one `s00_flag_re` run a year at dividend factor 1.00 before the full path.
+- **Closure (b)** does not equal round 4 in year 1 at the default inactive share (ratio 0.910). λ is the one computed at the dynamics in use. The current (b) arrays are for the pilot only.
+- **Round 4** stays as a labelled comparison.
+- **JSA tax at lags of a year or more** is suspected to be overstated (£0.006bn in 2028, £0.016bn in 2036). Open.
 
 ### Next tests, in order
 
