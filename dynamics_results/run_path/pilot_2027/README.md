@@ -18,8 +18,9 @@ baseline poverty line, which the shock does not move (an anchored line).
 
 The survivor pay uplift in these arrays (the round-4 "u4" family, shared by closures round4 and a) is set
 from cumulative displaced pay. Its rate doubles from 0.26% to 0.52% of the survivor wage bill as cumulative
-displaced pay goes from £12.3bn to £25.1bn. The tax on it doubles too, and offsets most of the cost of the
-second cohort. `year_diagnostics.py` splits the net cost (£bn; a minus sign is a gain to the government):
+displaced pay goes from £12.3bn to £25.1bn. The tax on it doubles too. In round 4 the extra tax (£1.65bn) offsets
+all of the second cohort's extra displacement cost (£1.66bn), and the £0.18bn fall in net cost is extra corporation
+and dividend tax. Under (a) the fall is mostly corporation tax (£2.39bn of £3.04bn). `year_diagnostics.py` splits the net cost (£bn; a minus sign is a gain to the government):
 
 | Closure | Year | Displacement | Survivor uplift | Dividends | Corporation tax | Net cost | Bootstrap s.e. |
 |---|---|---|---|---|---|---|---|
@@ -31,14 +32,16 @@ second cohort. `year_diagnostics.py` splits the net cost (£bn; a minus sign is 
 | b | 2028 | 4.63 | −2.25 | −0.43 | −1.55 | 0.41 | 0.07 |
 
 The net cost is a small difference between large terms. The bootstrap covers household sampling only, not
-the assumptions. The uplift also absorbs most of the labour cost saved in round 4, which is what turns its
+the assumptions, and it holds the firm account (profit, dividend factor, uplift rate) fixed. An approximate check
+by Fable 5.2 that resamples the account too gives standard errors of the same order for (a): 0.05 and 0.11. The uplift also absorbs most of the labour cost saved in round 4, which is what turns its
 profit negative later in the path (gate G7).
 
 ## Why the 2028 AHC poverty change falls: one sample household
 
-**Correction (11 December 2026).** This file said that the uplift lifts low-paid workers out of poverty. That
-was wrong. The fall comes from one sample household with a large weight, which sits just below the AHC
-poverty line in the 2028 baseline and crosses it in the runs. It alone moves the 2028 AHC change by −0.07pt.
+**Correction (11 December 2026).** This file said that the uplift lifts low-paid workers out of poverty in
+general. That was wrong. The uplift lifts one heavily weighted sample household, which sits just below the AHC
+poverty line in the 2028 baseline, over the line. It is not a general effect. Dividends play no part, and the
+smaller uplift under closure (c) does not lift the household over. It alone moves the 2028 AHC change by −0.07pt.
 
 | Closure | 2027 AHC pt (s.e.) | 2028 AHC pt (s.e.) | 2027 without it | 2028 without it |
 |---|---|---|---|---|

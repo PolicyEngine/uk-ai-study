@@ -92,7 +92,7 @@ Notation: P_i(t) = `displaced_by(t)`; L_i = pay + employer NI + employer pension
 
 ### Tests 1-4 (2026-12-08, branch `dynamics-wiring`)
 
-Reviewed by Fable 5.2 on 11 December 2026 (see "Fable 5.2 review of the path runs" below). Of the questions listed here, (c) is answered: λ is the one computed at the dynamics in use (0.4207 at the default share). (f) is overtaken: the pilot has been run. The review gave no separate ruling on (a), (b), (d) and (e), which stay open: (a) differencing only P(re-employed) in `HazardDynamics`; (b) the unemployed-months JSA rule versus a per-person alternative with the same aggregate; (c) which λ for closure (b) is "as pre-registered" (0.5415 at share 0, 0.4207 at C's default); (d) path-run defaults (C all-ages band, default share, `--jsa unemployed`, round-4 arrays, factors 0.95/1.20); (e) G3 judged only at share 0 for now; (f) launching the two-year pilot.
+Reviewed by Fable 5.2 on 11 December 2026 (see "Fable 5.2 review of the path runs" below). Of the questions listed here, (c) is answered: λ is the one computed at the dynamics in use (0.4207 at the default share). (f) is overtaken: the pilot has been run. (a), (b), (d) and (e) were ruled on in a second review the same day (same section): (a) differencing only P(re-employed) in `HazardDynamics`; (b) the unemployed-months JSA rule versus a per-person alternative with the same aggregate; (c) which λ for closure (b) is "as pre-registered" (0.5415 at share 0, 0.4207 at C's default); (d) path-run defaults (C all-ages band, default share, `--jsa unemployed`, round-4 arrays, factors 0.95/1.20); (e) G3 judged only at share 0 for now; (f) launching the two-year pilot.
 
 No shocked simulation was run. Tests 1 and 4 read statesim's saved `central_f100`/`central_f115` arrays. Test 2-3 plans loaded one baseline per period under the shared heavy-job lock (about 6 minutes for both paths).
 
@@ -168,13 +168,20 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 
 Corrections and rulings. The pilot README has the figures.
 
-- **AHC in 2028.** One sample household drives the dip; the earlier explanation through the uplift was wrong. Path results must come with `analysis/dynamics/year_diagnostics.py`: household bootstrap, largest households and cost split.
+- **AHC in 2028.** The uplift lifts one heavily weighted sample household over the line; it is not a general effect, as the earlier text said. Path results must come with `analysis/dynamics/year_diagnostics.py`: household bootstrap, largest households and cost split.
 - **Poverty line.** Every run uses the baseline line of its year, so poverty is measured against an anchored line. Say so wherever it is reported.
 - **Prices.** Nothing is deflated yet.
 - **Interpolation.** Costs are understated by at least £0.017bn (2027) and £0.020bn (2028). Add one `s00_flag_re` run a year at dividend factor 1.00 before the full path.
 - **Closure (b)** does not equal round 4 in year 1 at the default inactive share (ratio 0.910). λ is the one computed at the dynamics in use. The current (b) arrays are for the pilot only.
 - **Round 4** stays as a labelled comparison.
 - **JSA tax at lags of a year or more** is suspected to be overstated (£0.006bn in 2028, £0.016bn in 2036). Open.
+
+**Second review, same day** (wording corrections above, and the questions left open under "Tests 1-4"):
+
+- (a) Differencing only P(re-employed): accepted. Revisit if item C ever allows a second job loss.
+- (b) The unemployed-months JSA rule: accepted as the default. Report single-cohort BHC with its bracket (0.91 to 1.01).
+- (d) Path defaults: the all-ages band, `--jsa unemployed` and factors 0.95/1.20 are accepted, with one everyone-employed run a year at factor 1.00. The inactive share (0.253) stays the author's call.
+- (e) G3 only at share 0: accepted as a plumbing check. It is circular, so do not cite it as validation.
 
 ### Next tests, in order
 
