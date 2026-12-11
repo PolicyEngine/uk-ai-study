@@ -145,6 +145,8 @@ def test_weights_sum_to_one_and_probabilities_bounded(tmp_path, setting, eps):
     np.testing.assert_allclose(tot, 1.0, atol=1e-12)
     assert 0 <= diag["caseload_takeup_proxy"] <= 1 and 0 <= diag["expenditure_takeup_proxy"] <= 1
     if eps > 0:
+        if 0 < F(setting, eps)["q"] < 1:
+            assert diag["realised_mean_q"] == pytest.approx(F(setting, eps)["q"], abs=1e-9)
         assert diag["e_ref"] > 0 and diag["expenditure_takeup_proxy"] >= diag["caseload_takeup_proxy"]
     # the whole summary also re-checks U1 (it raises otherwise)
     rp.summarise_year(tmp_path, dyn=DYN, takeup=F(setting, eps))

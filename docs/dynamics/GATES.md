@@ -26,7 +26,7 @@ Checked by reading code only, on 2026-12-08. No simulation was run.
   1. Inclusion probabilities, cohorts and within-household ranks do not depend on the year: `prescribed_inclusion_probabilities` is invariant to a uniform scaling of weights. `run_path` therefore computes them once per period without loss.
   2. Years up to 2032-33 run at their own period.
   3. Years 2033-34 to 2036-37 run at period 2032 with their own cohort composition. They are labelled "projection at constant 2032 policy and prices", following Fable 5.2's review: do not hold every year at 2027, which would discard legislated policy in the headline window.
-  4. All years are reported in constant 2027-28 prices.
+  4. The plan is to report all years in constant 2027-28 prices. **Not done yet:** results so far, including the 2027-2028 pilot, are in each year's own prices.
 
 ## Gates
 
@@ -93,7 +93,7 @@ Notation: P_i(t) = `displaced_by(t)`; L_i = pay + employer NI + employer pension
 
 ### Tests 1-4 (2026-12-08, branch `dynamics-wiring`)
 
-**Not reviewed by Fable 5.2.** The Fable 5.2 usage limit was reached on 2026-12-08 (resets 14 December); the "Reviewed by Fable 5.2" line above covers the earlier records only. A bug-check review by another model was done and its fixes are included, but it gives no rulings. Open rulings for Fable: (a) differencing only P(re-employed) in `HazardDynamics`; (b) the unemployed-months JSA rule versus a per-person alternative with the same aggregate; (c) which λ for closure (b) is "as pre-registered" (0.5415 at share 0, 0.4207 at C's default); (d) path-run defaults (C all-ages band, default share, `--jsa unemployed`, round-4 arrays, factors 0.95/1.20); (e) G3 judged only at share 0 for now; (f) launching the two-year pilot.
+Reviewed by Fable 5.2 on 11 December 2026 (see "Fable 5.2 review of the path runs" below). Of the questions listed here, (c) is answered: λ is the one computed at the dynamics in use (0.4207 at the default share). (f) is overtaken: the pilot has been run. The review gave no separate ruling on (a), (b), (d) and (e), which stay open: (a) differencing only P(re-employed) in `HazardDynamics`; (b) the unemployed-months JSA rule versus a per-person alternative with the same aggregate; (c) which λ for closure (b) is "as pre-registered" (0.5415 at share 0, 0.4207 at C's default); (d) path-run defaults (C all-ages band, default share, `--jsa unemployed`, round-4 arrays, factors 0.95/1.20); (e) G3 judged only at share 0 for now; (f) launching the two-year pilot.
 
 No shocked simulation was run. Tests 1 and 4 read statesim's saved `central_f100`/`central_f115` arrays. Test 2-3 plans loaded one baseline per period under the shared heavy-job lock (about 6 minutes for both paths).
 
@@ -165,6 +165,18 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 - G6: path runs are no longer exempt. They run each year at the two bracketing factors 0.95 and 1.20 and interpolate at each closure's own factor; `--plan` lists any closure-year factor outside the run factors, and `--summarise` refuses to extrapolate.
 - Commands: path runs are 71 state runs a year at each factor, 143 a year with the baseline. `--dynamics hazard` (item C) is now the default; `--closure round4|a|b`; `--gate-spells` is test 4.
 
+### Fable 5.2 review of the path runs (2026-12-11)
+
+Corrections and rulings. The pilot README has the figures.
+
+- **AHC in 2028.** One sample household drives the dip; the earlier explanation through the uplift was wrong. Path results must come with `analysis/dynamics/year_diagnostics.py`: household bootstrap, largest households and cost split.
+- **Poverty line.** Every run uses the baseline line of its year, so poverty is measured against an anchored line. Say so wherever it is reported.
+- **Prices.** Nothing is deflated yet.
+- **Interpolation.** Costs are understated by at least £0.017bn (2027) and £0.020bn (2028). Add one `s00_flag_re` run a year at dividend factor 1.00 before the full path.
+- **Closure (b)** does not equal round 4 in year 1 at the default inactive share (ratio 0.910). λ is the one computed at the dynamics in use. The current (b) arrays are for the pilot only.
+- **Round 4** stays as a labelled comparison.
+- **JSA tax at lags of a year or more** is suspected to be overstated (£0.006bn in 2028, £0.016bn in 2036). Open.
+
 ### Next tests, in order
 
 1. Pair-mask truncation on the statesim arrays (no simulation).
@@ -176,7 +188,7 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 
 ### Item F wired (2026-12-09, branch `dynamics-takeup-wiring`)
 
-**Not reviewed by Fable 5.2** (usage limit until 14 December). A bug-check review by another model was done; it gives no rulings. No simulation was run. The branch contains item F (PR #41) by merge.
+Reviewed by Fable 5.2 on 11 December 2026 (sound as a draft; rulings below). The gradient fix was made after that review. No simulation was run. The branch contains item F (PR #41) by merge.
 
 - **Wiring.** `run_path.py --takeup constant|f`, in `--plan` and `--summarise`. `constant` (the default) is the round-4 q' = 0.75, used by every result above. `f` evaluates F's `takeup.claim_probability` per (mask, year state) through `CohortEngine.weights(t, claim=callable)`. F's entitlement comes from the paired claim- and flag-mode runs (`engine.key_takeup_inputs`): claim-mode UC minus flag-mode UC is never negative in the 280 saved pairs, and it is positive exactly where the displaced unit is unflagged and entitled. `--takeup-setting` selects F's named q' and `--takeup-elasticity` its gradient. Take-up enters neither the account nor the runs, so `--plan` only records it and any saved arrays can be rescored.
 - **Constant mode reproduces exactly.** With `--takeup constant`, `--gate-statesim` (G1a) and `--gate-spells` rewrite `gate_G1a.json` and `gate_spells_single_cohort.json` byte for byte. `--summarise` reproduces the three pilot summaries (`pilot_2027/summary_2027_2028_{round4,a,b}.json`) byte for byte, apart from the trailing newline of the committed copies. The existing test suite passes.
@@ -191,10 +203,18 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
   - F at default equals constant q' to within £0.000001bn and 0.0000001pt in every closure and year. The two-household gap is explained there.
   - F's DWP setting (q' = 0.404) lowers cost by £0.045bn and £0.082bn (2027, 2028) and raises BHC poverty by 0.005pt and 0.009pt.
   - flags_only and full bound the take-up effect at −£0.098bn/−£0.177bn and +£0.033bn/+£0.059bn on cost.
-  - The gradient raises cost by £0.016bn to £0.028bn, but its realised mean q' is 0.52 to 0.61.
+  - The gradient, with mean q' held at 0.75, raises cost by £0.030bn to £0.031bn (2027) and £0.050bn to £0.052bn (2028). Corrected on 11 December 2026; the first version let mean q' fall to 0.52–0.61.
 - **F1.** Not run. It needs benefit-unit flags, which the saved household arrays do not hold. The household-level proxies show expenditure take-up at least equal to caseload take-up in every row, but they are not F1 and no pass is recorded.
 - **Not scoreable without new runs:** F's JSA age cap of 67 (`jsa_upper_age`), which changes JSA eligibility inside the simulations.
-- **Open for Fable:**
+- **Rulings (Fable 5.2, 11 December 2026):**
+  - (g) The "never displaced" reading counts, so the sensitivity does not apply under C without immediate re-employment.
+  - (h) Set E_ref so that the realised mean q' is 0.75 (done). A fresh decision each year is acceptable if labelled.
+  - (i) One pooled entitlement per household is acceptable: pair masks hold about 0.15% of the displaced.
+  - (j) Use F's reading. The effect is about £0.000001bn.
+  - (k) Yes: the state dependence through entitlement is what was meant.
+  - F1 stays not run. Do not cite F's results as validated until it has been.
+  - **For the author:** whether central take-up stays at about 88% or moves towards DWP's 72%. It moves the 2028 cost by £0.08bn.
+- **The questions as put to Fable:**
   - (g) **The months_out = 0 sensitivity.** takeup.md asks for months_out = 0 units to keep their survey flag; engine.md's obligation says "never-displaced". Under C nobody has a spell clock of 0 (P(re-employed at 0) = 0), so the sensitivity is empty. On the run grid, however, 19% of a lag-0 cohort is binned at 0 months, and `YearState` keys pool lags, so the engine cannot tell a clock of 0 from re-employment before the year began. Which reading counts?
   - (h) **The gradient.** Should E_ref be the weighted mean entitlement (F's rule, which gives a realised mean q' of 0.52 to 0.61) or be chosen so that the realised mean is 0.75? And is a fresh decision each year acceptable in place of F's carry-forward, which needs joint state histories?
   - (i) **Household-level entitlement.** A pair mask with two displaced benefit units has one entitlement, their sum.

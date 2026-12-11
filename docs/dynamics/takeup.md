@@ -108,11 +108,11 @@ Units and conventions for the engine (item B):
   - **Why this form.** Fable 5.2 ruled for the direct form. Applying ε to r and converting through r0 floors
     many unflagged units at q' = 0 and saturates others at 1. It also pulls mean q' to about 0.55–0.63. A
     constant elasticity estimated near 50% take-up does not extrapolate to a base of 0.88.
-  - **E_ref.** E_ref is the weighted mean entitlement of unflagged entitled displaced units, recomputed each
-    year. A fixed nominal E_ref would drift q' upward as awards uprate, and `carry_forward` would ratchet the
-    drift in.
-  - **Realised mean.** With ε > 0 the gradient is concave, so mean q' falls slightly below q' at E_ref (Jensen).
-    Item B must report the realised mean.
+  - **E_ref.** Solved each year so that the weighted mean q' of unflagged entitled displaced units equals q'
+    (0.75). The sensitivity then tests the slope and not the level (Fable 5.2 ruling, 11 December 2026). A
+    fixed nominal E_ref would drift q' upward as awards uprate.
+  - **What changed.** E_ref was the weighted mean entitlement. This file said mean q' would then fall slightly
+    below 0.75. In the pilot it fell to 0.52–0.61, because entitlements are skewed.
 - **Requirements on item B for take-up that does not depend on `months_out`.** This assumption drives
   later-year UC cost. The s = 0 group (25.4% of spell weight) and every re-employed cohort claim in work at
   88% for as long as they stay entitled. Item B must:

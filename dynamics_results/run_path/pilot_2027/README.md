@@ -2,7 +2,10 @@
 
 Runs: 142 per year plus the baseline, dividend factors 0.95 and 1.20, pair masks at K=4.
 Scored with hazard dynamics, default inactive share (0.253), all-ages band, JSA only in
-unemployed months, constant take-up q'. Not Fable-reviewed.
+unemployed months, constant take-up q'. Reviewed by Fable 5.2 on 11 December 2026; the corrections are below.
+
+Amounts are in each year's own prices (nothing is deflated). Poverty is measured against each year's
+baseline poverty line, which the shock does not move (an anchored line).
 
 | Closure | Year | Net cost £bn | Corporation tax £bn | Cost before CT £bn | Survivor uplift £bn | Profit £bn | BHC pt | AHC pt | Gini pt |
 |---|---|---|---|---|---|---|---|---|---|
@@ -11,29 +14,61 @@ unemployed months, constant take-up q'. Not Fable-reviewed.
 | a | 2027 | -1.44 | 2.27 | 0.83 | 3.18 | 9.07 | +0.10 | +0.09 | +0.05 |
 | a | 2028 | -4.48 | 4.66 | 0.18 | 6.45 | 18.64 | +0.13 | +0.05 | +0.10 |
 
-## Why the 2028 cost and AHC poverty fall
+## Why the 2028 cost falls
 
-**The AHC explanation below is wrong.** One sample household near the poverty line drives the 2028 dip, not the
-uplift. PR #47 has the corrected text and the check.
+The survivor pay uplift in these arrays (the round-4 "u4" family, shared by closures round4 and a) is set
+from cumulative displaced pay. Its rate doubles from 0.26% to 0.52% of the survivor wage bill as cumulative
+displaced pay goes from £12.3bn to £25.1bn. The tax on it doubles too, and offsets most of the cost of the
+second cohort. `year_diagnostics.py` splits the net cost (£bn; a minus sign is a gain to the government):
 
-Not a bug. The survivor pay uplift in the saved arrays (the round-4 "u4" family, shared by
-closures round4 and a) is set from cumulative displaced pay: its rate doubles from 0.26% to
-0.52% of the survivor wage bill as cumulative displaced pay goes from £12.3bn to £25.1bn.
-The extra £3.3bn of survivor pay is taxed and lifts low-paid workers, so the cost before
-corporation tax stays flat (1.20 to 1.16) although a second cohort is displaced, and AHC
-poverty falls while BHC poverty rises. In round 4 the uplift also absorbs most of the
-labour cost saved, which is the same mechanism that turns round-4 profit negative from
-2029 (gate G7). Closure (b), which ties the uplift to net saving, is the pre-registered
-alternative and needs its own arrays.
+| Closure | Year | Displacement | Survivor uplift | Dividends | Corporation tax | Net cost | Bootstrap s.e. |
+|---|---|---|---|---|---|---|---|
+| round4 | 2027 | 2.99 | −1.54 | −0.25 | −0.92 | 0.27 | 0.04 |
+| round4 | 2028 | 4.65 | −3.20 | −0.29 | −1.07 | 0.09 | 0.05 |
+| a | 2027 | 2.99 | −1.54 | −0.62 | −2.27 | −1.44 | 0.05 |
+| a | 2028 | 4.65 | −3.20 | −1.28 | −4.66 | −4.48 | 0.09 |
+| b | 2027 | 2.99 | −1.41 | −0.27 | −1.00 | 0.32 | 0.04 |
+| b | 2028 | 4.63 | −2.25 | −0.43 | −1.55 | 0.41 | 0.07 |
 
-Open for Fable: whether the uplift should keep growing with cumulative displaced pay
-(it reaches about 2.6% of the wage bill by 2036 at this rate).
+The net cost is a small difference between large terms. The bootstrap covers household sampling only, not
+the assumptions. The uplift also absorbs most of the labour cost saved in round 4, which is what turns its
+profit negative later in the path (gate G7).
+
+## Why the 2028 AHC poverty change falls: one sample household
+
+**Correction (11 December 2026).** This file said that the uplift lifts low-paid workers out of poverty. That
+was wrong. The fall comes from one sample household with a large weight, which sits just below the AHC
+poverty line in the 2028 baseline and crosses it in the runs. It alone moves the 2028 AHC change by −0.07pt.
+
+| Closure | 2027 AHC pt (s.e.) | 2028 AHC pt (s.e.) | 2027 without it | 2028 without it |
+|---|---|---|---|---|
+| round4 | +0.09 (0.02) | +0.06 (0.08) | +0.091 | +0.132 |
+| a | +0.09 (0.02) | +0.05 (0.08) | +0.091 | +0.128 |
+| b | +0.09 (0.02) | +0.08 (0.08) | +0.093 | +0.158 |
+
+- Without that household the AHC change rises from 2027 to 2028 in every closure, as the BHC change does.
+- The 2028 AHC standard error (0.08pt) is about as large as the estimate. **Do not read the 2028 AHC figure as a
+  finding.** Read AHC changes with their standard error and the `largest_households` check. The BHC change
+  (s.e. 0.02pt in 2028) does not have this problem to the same degree.
+
+## Known limits of these runs
+
+- **Interpolation.** Outcomes are interpolated between dividend factors 0.95 and 1.20. For households with no
+  eligible worker, factor 1.00 should give back the baseline; it overstates the government balance by £0.017bn
+  (2027) and £0.020bn (2028). Costs are therefore understated by at least that. The next runs should add one
+  everyone-employed run a year at factor 1.00.
+- **JSA tax, suspected.** The `tax{s}` runs tax JSA months that people at lags of a year or more do not receive.
+  The estimated size is £0.006bn in 2028 and £0.016bn in 2036. Not fixed: it needs a new run type.
+
+Round 4 stays as a labelled comparison only (Fable 5.2), because its uplift keeps growing with cumulative
+displaced pay (about 2.6% of the wage bill by 2036 at this rate).
 
 ## Closure (b): uplift tied to net saving
 
 Own arrays (142 runs per year plus the baseline, same settings), made under the dynamics above,
-so lambda is 0.42 (C's default inactive share), not the pre-registered 0.54 at share 0; which
-one counts is open for Fable.
+so lambda is 0.42 (C's default inactive share), not the pre-registered 0.54 at share 0. Fable 5.2 ruled that
+lambda is the one computed at the dynamics in use, and that these arrays are for the pilot only.
+At 0.42, (b) does not equal round 4 in year 1: its uplift is 0.910 of round 4's.
 
 | Closure | Year | Net cost £bn | Corporation tax £bn | Cost before CT £bn | Survivor uplift £bn | Profit £bn | Dividend factor | BHC pt | AHC pt | Gini pt |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -43,8 +78,8 @@ one counts is open for Fable.
 Under (b) the uplift grows more slowly (0.24% to 0.36% of the survivor wage bill, against
 0.26% to 0.52% in round 4), so the second cohort now shows up as cost: the cost before
 corporation tax rises from 1.31 to 1.96 and the net cost from 0.32 to 0.41, and profit stays
-positive and rising. AHC poverty still dips slightly (+0.09 to +0.08) because the uplift
-still grows; BHC poverty rises as in the other closures.
+positive and rising. The AHC dip (+0.09 to +0.08) is the same single household: without it the change rises
+from +0.09 to +0.16. BHC poverty rises as in the other closures.
 
 ## Take-up from item F (`--takeup f`)
 
@@ -77,15 +112,15 @@ within 0.0002 in every column):
 | 2027 | F dwp_caseload_fye2025 | 0.404 | 0.225 | −0.045 | +0.1071 | +0.0052 | +0.0966 | +0.0047 | +0.0395 | +0.0028 | 0.745 / 0.821 |
 | 2027 | F flags_only | 0 | 0.172 | −0.098 | +0.1132 | +0.0114 | +0.1022 | +0.0103 | +0.0427 | +0.0060 | 0.572 / 0.700 |
 | 2027 | F full | 1 | 0.303 | +0.033 | +0.0981 | −0.0038 | +0.0885 | −0.0034 | +0.0347 | −0.0020 | 1 / 1 |
-| 2027 | F gradient ε = 0.46 | 0.574 | 0.287 | +0.017 | +0.0996 | −0.0022 | +0.0904 | −0.0015 | +0.0353 | −0.0013 | 0.818 / 0.964 |
-| 2027 | F gradient ε = 0.78 | 0.523 | 0.286 | +0.016 | +0.0997 | −0.0022 | +0.0905 | −0.0013 | +0.0354 | −0.0013 | 0.796 / 0.961 |
+| 2027 | F gradient ε = 0.46 | 0.75 | 0.300 | +0.030 | +0.0983 | −0.0036 | +0.0888 | −0.0031 | +0.0348 | −0.0019 | 0.893 / 0.994 |
+| 2027 | F gradient ε = 0.78 | 0.75 | 0.301 | +0.031 | +0.0982 | −0.0036 | +0.0887 | −0.0032 | +0.0347 | −0.0019 | 0.893 / 0.996 |
 | 2028 | constant (recorded) | 0.75 | 0.092 | | +0.1329 | | +0.0571 | | +0.0588 | | |
 | 2028 | F round4 (default) | 0.75 | 0.092 | +0.000 | +0.1329 | +0.0000 | +0.0571 | +0.0000 | +0.0588 | −0.0000 | 0.901 / 0.931 |
 | 2028 | F dwp_caseload_fye2025 | 0.404 | 0.011 | −0.082 | +0.1418 | +0.0090 | +0.0660 | +0.0089 | +0.0637 | +0.0049 | 0.765 / 0.837 |
 | 2028 | F flags_only | 0 | −0.085 | −0.177 | +0.1523 | +0.0195 | +0.0765 | +0.0194 | +0.0694 | +0.0107 | 0.606 / 0.726 |
 | 2028 | F full | 1 | 0.151 | +0.059 | +0.1264 | −0.0065 | +0.0506 | −0.0065 | +0.0552 | −0.0036 | 1 / 1 |
-| 2028 | F gradient ε = 0.46 | 0.605 | 0.120 | +0.028 | +0.1292 | −0.0036 | +0.0546 | −0.0025 | +0.0565 | −0.0022 | 0.844 / 0.964 |
-| 2028 | F gradient ε = 0.78 | 0.555 | 0.119 | +0.026 | +0.1293 | −0.0035 | +0.0546 | −0.0024 | +0.0566 | −0.0022 | 0.824 / 0.962 |
+| 2028 | F gradient ε = 0.46 | 0.75 | 0.142 | +0.050 | +0.1272 | −0.0057 | +0.0517 | −0.0053 | +0.0556 | −0.0032 | 0.901 / 0.989 |
+| 2028 | F gradient ε = 0.78 | 0.75 | 0.145 | +0.052 | +0.1270 | −0.0059 | +0.0514 | −0.0057 | +0.0555 | −0.0033 | 0.901 / 0.992 |
 
 Sanity checks:
 
@@ -105,18 +140,17 @@ Sanity checks:
   0.745 against 0.72. The gap is expected, because a household counts as entitled and claiming if another
   benefit unit in it receives UC. Expenditure is at least caseload in every row, but these are proxies, so
   this does not pass or fail gate F1 (F1 needs benefit-unit flags; see GATES.md).
-- **Gradient.** Cost rises, as F expects (larger awards are claimed more often): expenditure take-up rises to
-  about 0.96. But the realised mean q' falls to 0.52 to 0.61, not "slightly below 0.75" as
-  docs/dynamics/takeup.md predicts. The cause is the skew of entitlements among unflagged entitled
-  households. In 2027 the weighted quantiles of E/E_ref are 0.02, 0.17, 0.60, 1.42 and 2.67 at the 10th, 25th,
-  50th, 75th and 90th percentiles (`takeup_diagnostics.entitlement_over_e_ref_quantiles`). The small awards
-  include in-work UC after a job found within three months: mean £1.9k against E_ref £4.2k. At the median,
-  q' = 0.75 × 0.60^0.46 = 0.59, and the 19% (ε = 0.46) or 25% (ε = 0.78) capped at 1 cannot lift the mean
-  back. So the gradient lowers caseload take-up (0.89 to 0.80–0.82) while raising expenditure take-up. Cost at
-  ε = 0.78 is slightly below cost at ε = 0.46 (by £0.001bn to £0.002bn), because the larger elasticity
-  removes more small claims than it adds pounds. With the gradient on, each year is a fresh decision: F's
-  carry-forward is not applied, because the engine does not keep the joint state history it needs. Open for
-  Fable.
+- **Gradient.** Corrected on 11 December 2026 (Fable 5.2 ruling (h)). E_ref is now solved each year so that the
+  realised mean q' stays at 0.75 (£1.2k to £2.3k, against a mean entitlement of about £4.2k in 2027). The rows
+  therefore test the slope alone.
+  - Caseload take-up is unchanged and expenditure take-up rises to about 0.99, because larger awards are claimed
+    more often. Cost rises by £0.030bn to £0.031bn in 2027 and £0.050bn to £0.052bn in 2028.
+  - Between 43% and 61% of unflagged entitled households reach the cap of 1, so the sensitivity is close to "every
+    large award is claimed".
+  - The earlier rows set E_ref at the mean entitlement. The skewed awards then pulled mean q' down to 0.52–0.61,
+    which mixed a lower level with the slope and gave a cost rise of only £0.016bn to £0.028bn.
+  - Each year is a fresh decision: F's carry-forward is not applied, because the engine does not keep the joint
+    state history it needs. Fable 5.2 accepts this as a labelled simplification.
 - **Not scoreable from the saved arrays:** F's JSA age cap of 67 (`jsa_upper_age`). It changes JSA eligibility
   inside the runs, so it needs new runs, which were not made.
 
@@ -274,8 +308,8 @@ Own arrays (142 runs a year plus the baseline), made on 9 and 11 December 2026: 
 | c, κ = 0.3, UK share 0.5 | 2027 | 1.70 | 0.78 | 2.48 | 0.55 | 3.13 | 1.006 | +0.10 | +0.11 | +0.02 |
 | c, κ = 0.3, UK share 0.5 | 2028 | 2.14 | 1.48 | 3.62 | 1.13 | 5.92 | 1.011 | +0.16 | +0.18 | +0.04 |
 
-The standard errors and the cost split below are from PR #47's `year_diagnostics.py` (500 household draws), run
-against this branch's code; the script itself is not on this branch. They cover household sampling only. The gap between the κ rows is far larger.
+The standard errors and the cost split below are from `year_diagnostics.py` (500 household draws). They
+cover household sampling only. The gap between the κ rows is far larger.
 
 Where the net cost comes from (£bn; a minus sign is a gain to the government):
 

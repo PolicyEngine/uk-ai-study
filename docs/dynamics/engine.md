@@ -110,7 +110,8 @@ Each (mask, mode) pair needs 7 run types: `out_jsa`, `out`, `re`, `tax3`, `tax6`
 - **Common state in multi-member masks.** All displaced members of a mask share one year state. This is exact for single-member masks; for the rest the error is bounded by the second-order mass.
 - **Collapse across cohorts.** When a mask is collapsed onto its highest-risk members, it can keep a member re-employed years ago and drop one who is unemployed now. G2 bounds this mass.
 - **Projection years.** Years after 2032 run on 2032 data (GATES step 0) and are labelled projection.
-- **Price base.** Report all years in constant 2027-28 prices; the summary step deflates by the model's CPI (wave 2).
+- **Price base.** Results are in each year's own prices. Deflating to constant 2027-28 prices by the model's CPI is planned for wave 2 and is not done.
+- **Poverty line.** Outcomes use the baseline poverty line of each year in every run, so poverty is measured against an anchored line: it does not move when the shock moves median income.
 
 ## Wave-2 obligations taken on from E and F
 
