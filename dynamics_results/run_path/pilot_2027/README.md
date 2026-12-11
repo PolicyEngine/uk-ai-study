@@ -324,6 +324,9 @@ Where the net cost comes from (£bn; a minus sign is a gain to the government):
   leaves the UK tax base. With free AI inputs (κ = 1, same survivor pay) the net cost turns into a gain.
 - **The κ = 1 row also lowers ρ to 0.045**, so that survivor pay is the same and the same arrays can be used. It
   is not (c) with free AI at ρ 0.15, where survivors would get 3.3 times as much. That case needs its own arrays.
+  - **Estimate, not a run:** scaling the cost split gives about −£0.9bn in 2027 and −£2.9bn in 2028 at κ 1 and ρ 0.15,
+    so the row shown understates the gain end of the range.
+  - Run those arrays (family `uc-rk0.15`) before a full path is published (Fable 5.2).
 - **Why the cost is higher than under round 4.** The survivor uplift is about a sixth of round 4's (£0.55bn
   against £3.18bn in 2027), so much less income tax and National Insurance comes back. How far round 4
   overstates the uplift depends on κ: at ρ 0.15 it is 5.2 to 5.8 times (c)'s at κ 0.3, and 1.6 to 1.7 times at
@@ -331,8 +334,12 @@ Where the net cost comes from (£bn; a minus sign is a gain to the government):
 - **UK-household share.** 0.25 assumes the firms that adopt AI are mostly large, quoted or foreign-owned, so
   that only a quarter of their dividends reach UK households. 0.5, the round-4 value, is the upper row. It
   lowers the cost by £0.11bn and £0.20bn.
-- **Poverty hardly depends on κ** and rises in both years. The 2028 AHC figure does not rest on the single
-  sample household behind the 2028 AHC dip in the round-4 rows (+0.182pt with it, +0.183pt without).
+- **Poverty is almost the same in both κ rows by construction**, because survivor pay is the same. The rows are a range
+  for cost, not for poverty. The change rises from 2027 to 2028.
+  - In these rows the 2028 AHC figure does not rest on the single sample household behind the 2028 dip under round 4
+    (+0.182pt with it, +0.183pt without).
+  - At κ 1 and ρ 0.15 the larger uplift would probably lift that household over the line, and the 2028 AHC change would
+    be nearer +0.11pt (estimate).
 - **Price cuts.** Poverty does not count the price fall as a gain to households (`--price-household-share`, now
   0 by default). At 1, an upper bound, the 2028 change is +0.157pt BHC and +0.173pt AHC
   (`summary_2027_2028_c_pihh1.json`, memo only).
