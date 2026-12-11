@@ -103,14 +103,15 @@ Units and conventions for the engine (item B):
 - **The gradient sensitivity.**
   - **Where ε applies.** ε applies to q' of unflagged units, not to the overall rate r. Anderson and Meyer's
     elasticity is of the overall take-up rate. At E_ref, this form implies an elasticity of r of
-    ε × q'(1 − r0)/r ≈ 0.40 × ε, that is 0.18 to 0.31. That is below the cited 0.46–0.78, so the sensitivity
-    is milder than the literature. This is tested.
+    ε × q'(1 − r0)/r ≈ 0.40 × ε, that is 0.18 to 0.31. That is below the cited 0.46–0.78. This is
+    tested, but it holds only at E_ref: in the pilot about half the units sit at the cap of 1, so the sensitivity
+    as a whole is not milder than the literature.
   - **Why this form.** Fable 5.2 ruled for the direct form. Applying ε to r and converting through r0 floors
     many unflagged units at q' = 0 and saturates others at 1. It also pulls mean q' to about 0.55–0.63. A
     constant elasticity estimated near 50% take-up does not extrapolate to a base of 0.88.
   - **E_ref.** Solved each year so that the weighted mean q' of unflagged entitled displaced units equals q'
-    (0.75). The sensitivity then tests the slope and not the level (Fable 5.2 ruling, 11 December 2026). A
-    fixed nominal E_ref would drift q' upward as awards uprate.
+    (0.75). The number of claims then stays the same and the larger awards are claimed first (Fable 5.2
+    ruling, 11 December 2026). Read it as a bound on who claims, not as a test of the elasticity. A fixed nominal E_ref would drift q' upward as awards uprate.
   - **What changed.** E_ref was the weighted mean entitlement. This file said mean q' would then fall slightly
     below 0.75. In the pilot it fell to 0.52–0.61, because entitlements are skewed.
 - **Requirements on item B for take-up that does not depend on `months_out`.** This assumption drives

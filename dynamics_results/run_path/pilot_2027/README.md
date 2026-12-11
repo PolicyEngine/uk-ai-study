@@ -18,8 +18,9 @@ baseline poverty line, which the shock does not move (an anchored line).
 
 The survivor pay uplift in these arrays (the round-4 "u4" family, shared by closures round4 and a) is set
 from cumulative displaced pay. Its rate doubles from 0.26% to 0.52% of the survivor wage bill as cumulative
-displaced pay goes from £12.3bn to £25.1bn. The tax on it doubles too, and offsets most of the cost of the
-second cohort. `year_diagnostics.py` splits the net cost (£bn; a minus sign is a gain to the government):
+displaced pay goes from £12.3bn to £25.1bn. The tax on it doubles too. In round 4 the extra tax (£1.65bn) offsets
+all of the second cohort's extra displacement cost (£1.66bn), and the £0.18bn fall in net cost is extra corporation
+and dividend tax. Under (a) the fall is mostly corporation tax (£2.39bn of £3.04bn). `year_diagnostics.py` splits the net cost (£bn; a minus sign is a gain to the government):
 
 | Closure | Year | Displacement | Survivor uplift | Dividends | Corporation tax | Net cost | Bootstrap s.e. |
 |---|---|---|---|---|---|---|---|
@@ -31,14 +32,16 @@ second cohort. `year_diagnostics.py` splits the net cost (£bn; a minus sign is 
 | b | 2028 | 4.63 | −2.25 | −0.43 | −1.55 | 0.41 | 0.07 |
 
 The net cost is a small difference between large terms. The bootstrap covers household sampling only, not
-the assumptions. The uplift also absorbs most of the labour cost saved in round 4, which is what turns its
+the assumptions, and it holds the firm account (profit, dividend factor, uplift rate) fixed. An approximate check
+by Fable 5.2 that resamples the account too gives standard errors of the same order for (a): 0.05 and 0.11. The uplift also absorbs most of the labour cost saved in round 4, which is what turns its
 profit negative later in the path (gate G7).
 
 ## Why the 2028 AHC poverty change falls: one sample household
 
-**Correction (11 December 2026).** This file said that the uplift lifts low-paid workers out of poverty. That
-was wrong. The fall comes from one sample household with a large weight, which sits just below the AHC
-poverty line in the 2028 baseline and crosses it in the runs. It alone moves the 2028 AHC change by −0.07pt.
+**Correction (11 December 2026).** This file said that the uplift lifts low-paid workers out of poverty in
+general. That was wrong. The uplift lifts one heavily weighted sample household, which sits just below the AHC
+poverty line in the 2028 baseline, over the line. It is not a general effect. Dividends play no part, and the
+smaller uplift under closure (c) does not lift the household over. It alone moves the 2028 AHC change by −0.07pt.
 
 | Closure | 2027 AHC pt (s.e.) | 2028 AHC pt (s.e.) | 2027 without it | 2028 without it |
 |---|---|---|---|---|
@@ -142,9 +145,11 @@ Sanity checks:
   this does not pass or fail gate F1 (F1 needs benefit-unit flags; see GATES.md).
 - **Gradient.** Corrected on 11 December 2026 (Fable 5.2 ruling (h)). E_ref is now solved each year so that the
   realised mean q' stays at 0.75 (£1.2k to £2.3k, against a mean entitlement of about £4.2k in 2027). The rows
-  therefore test the slope alone.
+  show what happens if the larger awards are the ones claimed, at the same number of claims. They do not test the
+  size of the elasticity: 96% to 99% of unflagged entitlement pounds are claimed at any ε from 0.46 up.
   - Caseload take-up is unchanged and expenditure take-up rises to about 0.99, because larger awards are claimed
-    more often. Cost rises by £0.030bn to £0.031bn in 2027 and £0.050bn to £0.052bn in 2028.
+    more often. Cost rises by £0.030bn to £0.031bn in 2027 and £0.050bn to £0.052bn in 2028. That is
+    85% to 94% of the effect of full take-up.
   - Between 43% and 61% of unflagged entitled households reach the cap of 1, so the sensitivity is close to "every
     large award is claimed".
   - The earlier rows set E_ref at the mean entitlement. The skewed awards then pulled mean q' down to 0.52–0.61,
