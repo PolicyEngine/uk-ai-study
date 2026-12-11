@@ -26,7 +26,7 @@ Checked by reading code only, on 2026-12-08. No simulation was run.
   1. Inclusion probabilities, cohorts and within-household ranks do not depend on the year: `prescribed_inclusion_probabilities` is invariant to a uniform scaling of weights. `run_path` therefore computes them once per period without loss.
   2. Years up to 2032-33 run at their own period.
   3. Years 2033-34 to 2036-37 run at period 2032 with their own cohort composition. They are labelled "projection at constant 2032 policy and prices", following Fable 5.2's review: do not hold every year at 2027, which would discard legislated policy in the headline window.
-  4. All years are reported in constant 2027-28 prices.
+  4. The plan is to report all years in constant 2027-28 prices. **Not done yet:** results so far, including the 2027-2028 pilot, are in each year's own prices.
 
 ## Gates
 
@@ -90,11 +90,104 @@ Notation: P_i(t) = `displaced_by(t)`; L_i = pay + employer NI + employer pension
 - **(b) Uplift tied to net saving:** λ = U/S on the single-cohort 7% path at t = 0, computed at run time (about 0.54); u_t^b = min(u_t, λ · S_t / B_t); profit ≥ (1 − λ) S_t > 0. Changes survivor pay inside every simulation, so it needs its own runs (suggested years 1, 5, 10) and must be fixed after item C is wired.
 - **Design consequence:** run each year at two bracketing dividend factors (about 0.95 and 1.20) and interpolate, as round 4 did between 1.00 and 1.15, so one set of arrays scores round 4 and (a) under any dynamics.
 
+### Tests 1-4 (2026-12-08, branch `dynamics-wiring`)
+
+Reviewed by Fable 5.2 on 11 December 2026 (see "Fable 5.2 review of the path runs" below). Of the questions listed here, (c) is answered: λ is the one computed at the dynamics in use (0.4207 at the default share). (f) is overtaken: the pilot has been run. (a), (b), (d) and (e) were ruled on in a second review the same day (same section): (a) differencing only P(re-employed) in `HazardDynamics`; (b) the unemployed-months JSA rule versus a per-person alternative with the same aggregate; (c) which λ for closure (b) is "as pre-registered" (0.5415 at share 0, 0.4207 at C's default); (d) path-run defaults (C all-ages band, default share, `--jsa unemployed`, round-4 arrays, factors 0.95/1.20); (e) G3 judged only at share 0 for now; (f) launching the two-year pilot.
+
+No shocked simulation was run. Tests 1 and 4 read statesim's saved `central_f100`/`central_f115` arrays. Test 2-3 plans loaded one baseline per period under the shared heavy-job lock (about 6 minutes for both paths).
+
+**1. Pair-mask truncation** (`run_path.py --gate-statesim`, `dynamics_results/run_path/gate_G1a.json`). Single 7% cohort, statesim's person-order ranks, K = 4, f100/f115 blend; G1a still passes (differences ≤ 2e-13). The pair mask is ranks 0 and 1 together in **person order**, because the saved arrays use person-order ranks; path runs use risk ranks.
+
+| Masks | Gap share | Cost £bn | BHC pt | AHC pt | Gini pt |
+|---|---|---|---|---|---|
+| Full (reference) | 0.23% (rank gap only) | 2.944 | +0.524 | +0.461 | +0.184 |
+| Single minus full | 3.63% (second-order 3.40%) | −0.812 | −0.033 | −0.043 | −0.010 |
+| Single + pair minus full | 1.05% (second-order 0.82%) | −0.148 | −0.003 | −0.006 | +0.001 |
+
+The pair mask removes 82% of the single-mask cost truncation; what is left is £0.148bn, 5.0% of the net cost. Against full masks only the second-order gap counts (full masks carry the 0.23% rank gap too): 0.82% for single plus pair, 3.40% for single, so about £0.18bn and £0.24bn per point of second-order gap respectively. On the path (risk ranks) the total gap is at most 0.73% in year 10 (G2), so the pair-mask truncation should stay under about £0.13bn a year, a pro-rata reading only. Poverty and Gini truncation with the pair mask are negligible.
+
+**2. Item C wired as `HazardDynamics`** (`--dynamics hazard`, C's all-ages band, `dynamics_results/run_path/*hazard*_plan.json`, summary `plan_hazard_closures_summary.json`). Only P(re-employed) is differenced (absorbing in C); P(inactive) is read as a level, so its fall after about 12 months needs no negative flows. `HazardDynamics.check` is exactly 0 for every band, lag 0-9 and inactive share 0, 0.253 and 0.412 (tests), and 0 in every plan year. With inactive share 0, year-1 lost pay is 0.43628 against statesim's 0.43592.
+
+| Linear path | 2027 | 2028 | 2029 | 2032 | 2036 |
+|---|---|---|---|---|---|
+| Cohort size (that period's weights) | 203,224 | 203,569 | 203,997 | 205,448 | 205,448 |
+| Unemployed, inactive share 0 | 75,933 | 88,832 | 94,683 | 99,495 | **99,873** |
+| G5 reference, cohort × 5.833/12 | 98,788 | 98,955 | 99,163 | 99,869 | 99,869 |
+| Unemployed, default share 0.253 | 77,464 | 93,406 | 101,874 | 111,112 | 113,053 |
+| Inactive, default share | 26,750 | 54,877 | 74,081 | 101,214 | 109,414 |
+
+- **G5 plumbing passes:** at share 0 the stock converges to cohort × mean completed spell / 12 (99,873 vs 99,869, 0.004%; C's fitted hazards give 5.833 months, round 4's rounded hazards 5.829). The stock is 98.7k-equivalent in 2027 weights and rises with the cohort size to 99.9k.
+- **G3 first look passes at share 0:** year-10 stock shares by elapsed duration are 59.1 / 17.8 / 12.9 / 10.2%, equal to UNEM01 (circular, plumbing only). At the default share the 24+ share is 16.6%, but the engine buckets by time since displacement, not by current spell, and C sends returners from inactivity back to unemployment at duration zero; G3 is therefore only meaningful at share 0 until the stock is bucketed by spell duration.
+- At the default share the unemployed stock is 13% higher (returns from inactivity to unemployment) and another 109k are inactive in year 10; displaced and not working ≈ 222k.
+- Logistic path: the stock peaks at 189k (share 0) and 204k (default) in 2030 and falls to 12k and 20k by 2036 as cohorts shrink.
+
+**3. Closures (a) and (b)** (`--closure round4|a|b`; `--plan` records all three). λ for (b) is computed at run time on the single-cohort 7% path at t = 0 with the dynamics in use: **0.5415** at inactive share 0 (the pre-registered "about 0.54") and **0.4207** at the default share, because the default lost pay share (0.561) raises S. Unit test: (a) on a single 7% cohort equals `statesim.results.closed_account` with spells {12: 1.0} to 1e-12. Profit (£bn, nominal) and dividend factor, item C wired, all-ages band:
+
+| Path, inactive share | Year | Profit round 4 / (a) / (b) | Factor round 4 / (a) / (b) | u^b / u |
+|---|---|---|---|---|
+| Linear, 0 | 2027 | 2.16 / 9.07 / 2.45 | 1.0042 / 1.0177 / 1.0048 | 0.91 |
+| | 2029 | −0.56 / 28.82 / 4.24 | 0.9990 / 1.0524 / 1.0077 | 0.51 |
+| | 2031 | −4.19 / 51.14 / 5.83 | 0.9929 / 1.0866 / 1.0099 | 0.41 |
+| | 2036 | −12.85 / 107.25 / 9.25 | 0.9790 / 1.1754 / 1.0151 | 0.33 |
+| Linear, 0.253 | 2027 | 3.70 / 9.07 / 3.99 | 1.0072 / 1.0177 / 1.0078 | 0.91 |
+| | 2029 | 4.06 / 28.82 / 8.03 | 1.0074 / 1.0524 / 1.0146 | 0.60 |
+| | 2031 | 2.15 / 51.14 / 11.03 | 1.0036 / 1.0866 / 1.0187 | 0.47 |
+| | 2036 | −5.32 / 107.25 / 16.04 | 0.9913 / 1.1754 / 1.0262 | 0.35 |
+| Logistic, 0 | 2027 | 2.09 / 8.78 / 2.37 | 1.0041 / 1.0172 / 1.0046 | 0.91 |
+| | 2030 | −1.41 / 64.88 / 8.98 | 0.9975 / 1.1137 / 1.0157 | 0.51 |
+| | 2036 | −18.25 / 107.25 / 6.77 | 0.9702 / 1.1754 / 1.0111 | 0.24 |
+| Logistic, 0.253 | 2027 | 3.58 / 8.78 / 3.86 | 1.0070 / 1.0172 / 1.0075 | 0.91 |
+| | 2030 | 8.29 / 64.88 / 16.97 | 1.0145 / 1.1137 / 1.0298 | 0.59 |
+| | 2036 | −14.76 / 107.25 / 10.57 | 0.9759 / 1.1754 / 1.0173 | 0.23 |
+
+- Round 4 still turns negative in 2029 on the linear path at share 0, as with dynamics off, but by less: +0.99, −0.56 … −12.85 £bn against the dynamics-off +0.28, −1.61 … −14.28. Spells beyond 12 months add lost pay at lags of one year or more (about 0.10 of one cohort's labour cost by year 10, roughly £1.4bn). C's default share delays the sign change to 2033 and roughly halves year 10, because inactivity raises current lost pay.
+- (a) does not depend on dynamics; its year-10 factor is 1.1754 (pre-registered "about 1.175"). (b) is positive in every year by construction; it cuts the survivor uplift to between 23% and 35% of the round-4 rate by year 10.
+- **G6:** every closure-year factor on both paths and both shares lies in [0.9702, 1.1754], inside the run factors [0.95, 1.20]; nothing would be extrapolated.
+- **Two-factor design** is the default for path runs (`--factors 0.95 1.20`, arrays in `f0.95/` and `f1.20/`, interpolated per closure in `--summarise`, which refuses to extrapolate). Run count from the plan: **143 a year** (71 state runs × 2 factors + baseline), so the two-year pilot is **286 runs**, not 144, and the full path about 1,430. Closure (b) needs its own arrays (`_ub` directories, tagged with their dynamics). Round-4/(a) arrays do not depend on the dynamics: `run_year` simulates the full run set (71 per factor) and pays survivors u_t, `engine.npz` keeps the person arrays of the account, and `--summarise` takes the dynamics flags, recomputes the account and interpolates at each closure's factor (test on fake two-factor arrays). Inactive share, JSA treatment and age bands are therefore scoring-time choices.
+
+**4. Engine + C on a single 7% cohort against `rerun.json`** (`run_path.py --gate-spells`, `dynamics_results/run_path/gate_spells_single_cohort.json`). Statesim's rule probabilities, person-order ranks, K = 4 full masks, f100/f115 blend at the engine's own round-4 closed-account factor, corporation tax netted.
+
+| Inactive share | JSA treatment | Cost £bn | BHC pt | AHC pt | Gini pt | Factor | JSA months per displaced |
+|---|---|---|---|---|---|---|---|
+| 0 | either | 2.950 (rerun 2.949) | +0.525 (0.525) | +0.461 | +0.184 | 1.0480 | 3.45 |
+| 0.253 (default) | round 4 | **3.623** (rerun 3.622) | **+0.907** (0.907) | +0.911 | +0.366 | 1.0780 | 4.06 |
+| 0.253 (default) | unemployed months only | **3.317** | **+0.929** | +0.940 | +0.378 | 1.0780 | 3.47 |
+| 0.412 (raw X02) | round 4 | 4.040 (rerun 4.040) | +1.162 (1.162) | +1.203 | +0.483 | 1.0971 | 4.44 |
+| 0.412 (raw X02) | unemployed months only | 3.543 | +1.198 | +1.249 | +0.502 | 1.0971 | 3.48 |
+
+- **Reproduction passes:** with round 4's JSA treatment the engine matches every `with_jsa` row within £0.0012bn and 0.0002pt (tolerance £0.1bn and 0.03pt). The residual is the binning (4 grid steps a month against the rerun's 0.01 months). There is no JSA gap to explain once the treatment is the same.
+- **Correct treatment** pays JSA only in unemployed months: jobs found at s carry min(s, 6) months, the unemployed at year end 6, and the inactive the rest of the expected unemployed months in the first six (mean 2.4 months). Total JSA months per displaced worker are 3.47, almost the 3.45 of share 0, because the exit hazard from unemployment is unchanged; only the destination changes. **The default-split cost is £3.32bn** (−£0.31bn against round 4's treatment), inside the [£1.50bn, £3.62bn] bracket of the rerun. The cost depends only on aggregate JSA months, so it does not depend on how those months are spread across people. BHC +0.93pt does depend on the spread, so report it as bracketed by [0.91, 1.01]. Against the round-4 central (£2.94bn, +0.52pt) the inactivity effect is +£0.37bn and +0.40pt.
+- Remaining bias: inactive states with 3 JSA months read the `tax12` run, which taxes 6 JSA months (at most about £500 a person at the basic rate).
+
+### Amendment (2026-12-08, branch `dynamics-wiring`)
+
+- G6: path runs are no longer exempt. They run each year at the two bracketing factors 0.95 and 1.20 and interpolate at each closure's own factor; `--plan` lists any closure-year factor outside the run factors, and `--summarise` refuses to extrapolate.
+- Commands: path runs are 71 state runs a year at each factor, 143 a year with the baseline. `--dynamics hazard` (item C) is now the default; `--closure round4|a|b`; `--gate-spells` is test 4.
+
+### Fable 5.2 review of the path runs (2026-12-11)
+
+Corrections and rulings. The pilot README has the figures.
+
+- **AHC in 2028.** The uplift lifts one heavily weighted sample household over the line; it is not a general effect, as the earlier text said. Path results must come with `analysis/dynamics/year_diagnostics.py`: household bootstrap, largest households and cost split.
+- **Poverty line.** Every run uses the baseline line of its year, so poverty is measured against an anchored line. Say so wherever it is reported.
+- **Prices.** Nothing is deflated yet.
+- **Interpolation.** Costs are understated by at least £0.017bn (2027) and £0.020bn (2028). Add one `s00_flag_re` run a year at dividend factor 1.00 before the full path.
+- **Closure (b)** does not equal round 4 in year 1 at the default inactive share (ratio 0.910). λ is the one computed at the dynamics in use. The current (b) arrays are for the pilot only.
+- **Round 4** stays as a labelled comparison.
+- **JSA tax at lags of a year or more** is suspected to be overstated (£0.006bn in 2028, £0.016bn in 2036). Open.
+
+**Second review, same day** (wording corrections above, and the questions left open under "Tests 1-4"):
+
+- (a) Differencing only P(re-employed): accepted. Revisit if item C ever allows a second job loss.
+- (b) The unemployed-months JSA rule: accepted as the default. Report single-cohort BHC with its bracket (0.91 to 1.01).
+- (d) Path defaults: the all-ages band, `--jsa unemployed` and factors 0.95/1.20 are accepted, with one everyone-employed run a year at factor 1.00. The inactive share (0.253) stays the author's call.
+- (e) G3 only at share 0: accepted as a plumbing check. It is circular, so do not cite it as validation.
+
 ### Next tests, in order
 
 1. Pair-mask truncation on the statesim arrays (no simulation).
 2. `--plan --dynamics hazard` on the linear path: stock converges to cohort × 5.829/12 (G5 plumbing, first look at G3).
 3. Closures (a) and (b) in `--plan`, with item E.
 4. Engine plus item C on a single cohort against `dynamics_results/spells_round4/rerun.json` (PR #45); `HazardDynamics.check` must be zero.
-5. Two-year pilot, `--path linear --years 2027 2028` (about 144 runs, about 65 minutes).
+5. Two-year pilot, `--path linear --years 2027 2028` (286 runs with the two bracketing factors, about 2.2 hours at 27 s a run).
 6. Full path with item C's dynamics and the two-factor design. The 720-run path with dynamics off under the round-4 closure is not justified.
