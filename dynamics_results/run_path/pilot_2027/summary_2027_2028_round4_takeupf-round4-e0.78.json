@@ -1,9 +1,9 @@
 [
   {
-    "cost_bn": 0.2855231325005183,
-    "pov_bhc_pp": 0.0997022497721741,
-    "pov_ahc_pp": 0.09054918116730318,
-    "gini_change_pp": 0.035354912850082965,
+    "cost_bn": 0.3006207176682454,
+    "pov_bhc_pp": 0.098215383931622,
+    "pov_ahc_pp": 0.08868704482261039,
+    "gini_change_pp": 0.03472602417122772,
     "year": 2027,
     "projection": false,
     "coverage": {
@@ -29,15 +29,16 @@
       "elasticity": 0.78
     },
     "takeup_diagnostics": {
-      "e_ref": 4238.414484833043,
-      "realised_mean_q": 0.5230215410749688,
-      "caseload_takeup_proxy": 0.7958949350532715,
-      "expenditure_takeup_proxy": 0.9608524815274023,
+      "e_ref": 1195.0631484648543,
+      "e_ref_rule": "realised mean q' = q",
+      "realised_mean_q": 0.7500000000000044,
+      "caseload_takeup_proxy": 0.8930218644429369,
+      "expenditure_takeup_proxy": 0.9956333581232695,
       "displaced_households": 202464.24104679786,
       "entitled_households": 71039.31007598463,
       "unflagged_entitled_households": 30398.611772756485,
       "uc_if_all_unflagged_claimed_bn": 0.12884191645646734,
-      "uc_claimed_by_unflagged_bn": 0.11204600807275367,
+      "uc_claimed_by_unflagged_bn": 0.12696844606121369,
       "by_state": {
         "0m_jsa0_re": {
           "households": 38653.05114692099,
@@ -77,20 +78,20 @@
       },
       "note": "household-level proxies (pair masks pool two benefit units); not gate F1",
       "entitlement_over_e_ref_quantiles": {
-        "p10": 0.01794550441256334,
-        "p25": 0.17399885043945276,
-        "p50": 0.5970022219499629,
-        "p75": 1.4196537011844172,
-        "p90": 2.6687194470084514
+        "p10": 0.06364557884455645,
+        "p25": 0.6171048358358475,
+        "p50": 2.117329840051251,
+        "p75": 5.034948001096222,
+        "p90": 9.464888256897748
       },
-      "share_capped_at_1": 0.24507620659276413
+      "share_capped_at_1": 0.6127843751877757
     }
   },
   {
-    "cost_bn": 0.11863577829526584,
-    "pov_bhc_pp": 0.12932667095616487,
-    "pov_ahc_pp": 0.05463599966594042,
-    "gini_change_pp": 0.05655916645940229,
+    "cost_bn": 0.14459565807878794,
+    "pov_bhc_pp": 0.1269825832571546,
+    "pov_ahc_pp": 0.051420419783131846,
+    "gini_change_pp": 0.05546697092232433,
     "year": 2028,
     "projection": false,
     "coverage": {
@@ -116,15 +117,16 @@
       "elasticity": 0.78
     },
     "takeup_diagnostics": {
-      "e_ref": 5099.484659479864,
-      "realised_mean_q": 0.5548573061721981,
-      "caseload_takeup_proxy": 0.8243840648897099,
-      "expenditure_takeup_proxy": 0.9620439805282762,
+      "e_ref": 1982.1239599264668,
+      "e_ref_rule": "realised mean q' = q",
+      "realised_mean_q": 0.7499999999999479,
+      "caseload_takeup_proxy": 0.9013709887046574,
+      "expenditure_takeup_proxy": 0.9922365488385685,
       "displaced_households": 404204.07705531665,
       "entitled_households": 116424.06346422217,
       "unflagged_entitled_households": 45931.16108184031,
       "uc_if_all_unflagged_claimed_bn": 0.23422525132894306,
-      "uc_claimed_by_unflagged_bn": 0.20183860577864632,
+      "uc_claimed_by_unflagged_bn": 0.22760094918894613,
       "by_state": {
         "0m_jsa0_re": {
           "households": 189013.02324944542,
@@ -184,13 +186,13 @@
       },
       "note": "household-level proxies (pair masks pool two benefit units); not gate F1",
       "entitlement_over_e_ref_quantiles": {
-        "p10": 0.028373587428907596,
-        "p25": 0.23721276218531814,
-        "p50": 0.6637514394539558,
-        "p75": 1.4572223477519892,
-        "p90": 2.487969692714809
+        "p10": 0.07299779264738455,
+        "p25": 0.6102861709223026,
+        "p50": 1.7076582250328554,
+        "p75": 3.749050593227368,
+        "p90": 6.400892950065887
       },
-      "share_capped_at_1": 0.2516303043758596
+      "share_capped_at_1": 0.5565058891000257
     }
   }
 ]

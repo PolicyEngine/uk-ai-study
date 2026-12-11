@@ -368,6 +368,32 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
 
 
 # ------------------------------------------------------------------ summaries
+def gradient_reference(ent, weight, q: float, elasticity: float, mean_ent: float) -> float:
+    """E_ref at which the entitlement gradient leaves the weighted mean q' at ``q``.
+
+    Fable 5.2 ruling (h), 11 December 2026. With E_ref at the mean entitlement
+    the skewed entitlements pulled the realised mean q' down to 0.52-0.61, so
+    the sensitivity mixed a lower level with the slope. The mean of
+    min(q (E / E_ref)^eps, 1) falls as E_ref rises, so bisection on log E_ref
+    is enough. q of 0 or 1 has no interior solution: the mean is returned.
+    """
+    if not 0 < q < 1:
+        return mean_ent
+    ent, weight = np.asarray(ent, float), np.asarray(weight, float)
+    f = lambda ref: float(np.average(  # noqa: E731
+        np.clip(de.takeup_claim_probability(q=q, elasticity=elasticity, ref_entitlement=ref)(
+            ent, np.zeros(ent.shape), np.zeros(ent.shape, bool)), 0.0, 1.0), weights=weight))
+    lo, hi = np.log(mean_ent) - 25.0, np.log(mean_ent) + 25.0
+    if not f(np.exp(lo)) >= q >= f(np.exp(hi)):
+        raise RuntimeError("entitlement gradient: no E_ref gives the target mean q'")
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if f(np.exp(mid)) > q else (lo, mid)
+        if hi - lo < 1e-12:
+            break
+    return float(np.exp((lo + hi) / 2))
+
+
 def blend(oa: dict, ob: dict | None, alpha: float) -> dict:
     """Linear interpolation of household outcomes between two dividend factors."""
     if ob is None or not alpha:
@@ -488,9 +514,9 @@ def f_takeup(eng: de.CohortEngine, t: int, uc, hh_w: np.ndarray, s: dict):
     simplification, because the engine keeps per-lag marginals, not the
     joint state history the carry-forward needs.
 
-    E_ref of the gradient is the weighted mean entitlement of unflagged
-    entitled displaced households in year t (F's rule), weighted by household
-    weight times state weight. The diagnostics are household-level proxies of
+    E_ref of the gradient is solved each year so that the weighted mean q' of
+    unflagged entitled displaced households stays at q (``gradient_reference``),
+    weighted by household weight times state weight. The diagnostics are household-level proxies of
     F's benefit-unit statistics, so they do not decide gate F1.
     """
     inputs: dict = {}
@@ -507,7 +533,9 @@ def f_takeup(eng: de.CohortEngine, t: int, uc, hh_w: np.ndarray, s: dict):
         den = sum(float(ww[sel(k)].sum()) for ww, k in rows)
         if not den > 0:
             raise RuntimeError("entitlement gradient: no unflagged entitled displaced household, so no E_ref")
-        ref = sum(float((ww * inputs[k][0])[sel(k)].sum()) for ww, k in rows) / den
+        mean_ent = sum(float((ww * inputs[k][0])[sel(k)].sum()) for ww, k in rows) / den
+        ref = gradient_reference(np.concatenate([inputs[k][0][sel(k)] for _, k in rows]),
+                                 np.concatenate([ww[sel(k)] for ww, k in rows]), s["q"], s["elasticity"], mean_ent)
     F = de.takeup_claim_probability(q=s["q"], elasticity=s["elasticity"], ref_entitlement=ref)
     probs: dict = {}
 
@@ -542,7 +570,7 @@ def f_takeup(eng: de.CohortEngine, t: int, uc, hh_w: np.ndarray, s: dict):
         acc["unfl_wp"] += float((ww * p)[u].sum())
         acc["uc_gain"] += float((ww * ent)[u].sum())
         acc["uc_claimed"] += float((ww * p * ent)[u].sum())
-    diag = {"e_ref": ref,
+    diag = {"e_ref": ref, "e_ref_rule": "realised mean q' = q" if ref is not None else None,
             "realised_mean_q": acc["unfl_wp"] / acc["unfl_w"] if acc["unfl_w"] else None,
             "caseload_takeup_proxy": acc["ent_wp"] / acc["ent_w"] if acc["ent_w"] else None,
             "expenditure_takeup_proxy": acc["ent_wpe"] / acc["ent_we"] if acc["ent_we"] else None,

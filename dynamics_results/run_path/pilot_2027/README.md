@@ -74,15 +74,15 @@ within 0.0002 in every column):
 | 2027 | F dwp_caseload_fye2025 | 0.404 | 0.225 | −0.045 | +0.1071 | +0.0052 | +0.0966 | +0.0047 | +0.0395 | +0.0028 | 0.745 / 0.821 |
 | 2027 | F flags_only | 0 | 0.172 | −0.098 | +0.1132 | +0.0114 | +0.1022 | +0.0103 | +0.0427 | +0.0060 | 0.572 / 0.700 |
 | 2027 | F full | 1 | 0.303 | +0.033 | +0.0981 | −0.0038 | +0.0885 | −0.0034 | +0.0347 | −0.0020 | 1 / 1 |
-| 2027 | F gradient ε = 0.46 | 0.574 | 0.287 | +0.017 | +0.0996 | −0.0022 | +0.0904 | −0.0015 | +0.0353 | −0.0013 | 0.818 / 0.964 |
-| 2027 | F gradient ε = 0.78 | 0.523 | 0.286 | +0.016 | +0.0997 | −0.0022 | +0.0905 | −0.0013 | +0.0354 | −0.0013 | 0.796 / 0.961 |
+| 2027 | F gradient ε = 0.46 | 0.75 | 0.300 | +0.030 | +0.0983 | −0.0036 | +0.0888 | −0.0031 | +0.0348 | −0.0019 | 0.893 / 0.994 |
+| 2027 | F gradient ε = 0.78 | 0.75 | 0.301 | +0.031 | +0.0982 | −0.0036 | +0.0887 | −0.0032 | +0.0347 | −0.0019 | 0.893 / 0.996 |
 | 2028 | constant (recorded) | 0.75 | 0.092 | | +0.1329 | | +0.0571 | | +0.0588 | | |
 | 2028 | F round4 (default) | 0.75 | 0.092 | +0.000 | +0.1329 | +0.0000 | +0.0571 | +0.0000 | +0.0588 | −0.0000 | 0.901 / 0.931 |
 | 2028 | F dwp_caseload_fye2025 | 0.404 | 0.011 | −0.082 | +0.1418 | +0.0090 | +0.0660 | +0.0089 | +0.0637 | +0.0049 | 0.765 / 0.837 |
 | 2028 | F flags_only | 0 | −0.085 | −0.177 | +0.1523 | +0.0195 | +0.0765 | +0.0194 | +0.0694 | +0.0107 | 0.606 / 0.726 |
 | 2028 | F full | 1 | 0.151 | +0.059 | +0.1264 | −0.0065 | +0.0506 | −0.0065 | +0.0552 | −0.0036 | 1 / 1 |
-| 2028 | F gradient ε = 0.46 | 0.605 | 0.120 | +0.028 | +0.1292 | −0.0036 | +0.0546 | −0.0025 | +0.0565 | −0.0022 | 0.844 / 0.964 |
-| 2028 | F gradient ε = 0.78 | 0.555 | 0.119 | +0.026 | +0.1293 | −0.0035 | +0.0546 | −0.0024 | +0.0566 | −0.0022 | 0.824 / 0.962 |
+| 2028 | F gradient ε = 0.46 | 0.75 | 0.142 | +0.050 | +0.1272 | −0.0057 | +0.0517 | −0.0053 | +0.0556 | −0.0032 | 0.901 / 0.989 |
+| 2028 | F gradient ε = 0.78 | 0.75 | 0.145 | +0.052 | +0.1270 | −0.0059 | +0.0514 | −0.0057 | +0.0555 | −0.0033 | 0.901 / 0.992 |
 
 Sanity checks:
 
@@ -102,17 +102,16 @@ Sanity checks:
   0.745 against 0.72. The gap is expected, because a household counts as entitled and claiming if another
   benefit unit in it receives UC. Expenditure is at least caseload in every row, but these are proxies, so
   this does not pass or fail gate F1 (F1 needs benefit-unit flags; see GATES.md).
-- **Gradient.** Cost rises, as F expects (larger awards are claimed more often): expenditure take-up rises to
-  about 0.96. But the realised mean q' falls to 0.52 to 0.61, not "slightly below 0.75" as
-  docs/dynamics/takeup.md predicts. The cause is the skew of entitlements among unflagged entitled
-  households. In 2027 the weighted quantiles of E/E_ref are 0.02, 0.17, 0.60, 1.42 and 2.67 at the 10th, 25th,
-  50th, 75th and 90th percentiles (`takeup_diagnostics.entitlement_over_e_ref_quantiles`). The small awards
-  include in-work UC after a job found within three months: mean £1.9k against E_ref £4.2k. At the median,
-  q' = 0.75 × 0.60^0.46 = 0.59, and the 19% (ε = 0.46) or 25% (ε = 0.78) capped at 1 cannot lift the mean
-  back. So the gradient lowers caseload take-up (0.89 to 0.80–0.82) while raising expenditure take-up. Cost at
-  ε = 0.78 is slightly below cost at ε = 0.46 (by £0.001bn to £0.002bn), because the larger elasticity
-  removes more small claims than it adds pounds. With the gradient on, each year is a fresh decision: F's
-  carry-forward is not applied, because the engine does not keep the joint state history it needs. Open for
-  Fable.
+- **Gradient.** Corrected on 11 December 2026 (Fable 5.2 ruling (h)). E_ref is now solved each year so that the
+  realised mean q' stays at 0.75 (£1.2k to £2.3k, against a mean entitlement of about £4.2k in 2027). The rows
+  therefore test the slope alone.
+  - Caseload take-up is unchanged and expenditure take-up rises to about 0.99, because larger awards are claimed
+    more often. Cost rises by £0.030bn to £0.031bn in 2027 and £0.050bn to £0.052bn in 2028.
+  - Between 43% and 61% of unflagged entitled households reach the cap of 1, so the sensitivity is close to "every
+    large award is claimed".
+  - The earlier rows set E_ref at the mean entitlement. The skewed awards then pulled mean q' down to 0.52–0.61,
+    which mixed a lower level with the slope and gave a cost rise of only £0.016bn to £0.028bn.
+  - Each year is a fresh decision: F's carry-forward is not applied, because the engine does not keep the joint
+    state history it needs. Fable 5.2 accepts this as a labelled simplification.
 - **Not scoreable from the saved arrays:** F's JSA age cap of 67 (`jsa_upper_age`). It changes JSA eligibility
   inside the runs, so it needs new runs, which were not made.

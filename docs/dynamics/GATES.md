@@ -175,7 +175,7 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 
 ### Item F wired (2026-12-09, branch `dynamics-takeup-wiring`)
 
-**Not reviewed by Fable 5.2** (usage limit until 14 December). A bug-check review by another model was done; it gives no rulings. No simulation was run. The branch contains item F (PR #41) by merge.
+Reviewed by Fable 5.2 on 11 December 2026 (sound as a draft; rulings below). The gradient fix was made after that review. No simulation was run. The branch contains item F (PR #41) by merge.
 
 - **Wiring.** `run_path.py --takeup constant|f`, in `--plan` and `--summarise`. `constant` (the default) is the round-4 q' = 0.75, used by every result above. `f` evaluates F's `takeup.claim_probability` per (mask, year state) through `CohortEngine.weights(t, claim=callable)`. F's entitlement comes from the paired claim- and flag-mode runs (`engine.key_takeup_inputs`): claim-mode UC minus flag-mode UC is never negative in the 280 saved pairs, and it is positive exactly where the displaced unit is unflagged and entitled. `--takeup-setting` selects F's named q' and `--takeup-elasticity` its gradient. Take-up enters neither the account nor the runs, so `--plan` only records it and any saved arrays can be rescored.
 - **Constant mode reproduces exactly.** With `--takeup constant`, `--gate-statesim` (G1a) and `--gate-spells` rewrite `gate_G1a.json` and `gate_spells_single_cohort.json` byte for byte. `--summarise` reproduces the three pilot summaries (`pilot_2027/summary_2027_2028_{round4,a,b}.json`) byte for byte, apart from the trailing newline of the committed copies. The existing test suite passes.
@@ -190,10 +190,18 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
   - F at default equals constant q' to within £0.000001bn and 0.0000001pt in every closure and year. The two-household gap is explained there.
   - F's DWP setting (q' = 0.404) lowers cost by £0.045bn and £0.082bn (2027, 2028) and raises BHC poverty by 0.005pt and 0.009pt.
   - flags_only and full bound the take-up effect at −£0.098bn/−£0.177bn and +£0.033bn/+£0.059bn on cost.
-  - The gradient raises cost by £0.016bn to £0.028bn, but its realised mean q' is 0.52 to 0.61.
+  - The gradient, with mean q' held at 0.75, raises cost by £0.030bn to £0.031bn (2027) and £0.050bn to £0.052bn (2028). Corrected on 11 December 2026; the first version let mean q' fall to 0.52–0.61.
 - **F1.** Not run. It needs benefit-unit flags, which the saved household arrays do not hold. The household-level proxies show expenditure take-up at least equal to caseload take-up in every row, but they are not F1 and no pass is recorded.
 - **Not scoreable without new runs:** F's JSA age cap of 67 (`jsa_upper_age`), which changes JSA eligibility inside the simulations.
-- **Open for Fable:**
+- **Rulings (Fable 5.2, 11 December 2026):**
+  - (g) The "never displaced" reading counts, so the sensitivity does not apply under C without immediate re-employment.
+  - (h) Set E_ref so that the realised mean q' is 0.75 (done). A fresh decision each year is acceptable if labelled.
+  - (i) One pooled entitlement per household is acceptable: pair masks hold about 0.15% of the displaced.
+  - (j) Use F's reading. The effect is about £0.000001bn.
+  - (k) Yes: the state dependence through entitlement is what was meant.
+  - F1 stays not run. Do not cite F's results as validated until it has been.
+  - **For the author:** whether central take-up stays at about 88% or moves towards DWP's 72%. It moves the 2028 cost by £0.08bn.
+- **The questions as put to Fable:**
   - (g) **The months_out = 0 sensitivity.** takeup.md asks for months_out = 0 units to keep their survey flag; engine.md's obligation says "never-displaced". Under C nobody has a spell clock of 0 (P(re-employed at 0) = 0), so the sensitivity is empty. On the run grid, however, 19% of a lag-0 cohort is binned at 0 months, and `YearState` keys pool lags, so the engine cannot tell a clock of 0 from re-employment before the year began. Which reading counts?
   - (h) **The gradient.** Should E_ref be the weighted mean entitlement (F's rule, which gives a realised mean q' of 0.52 to 0.61) or be chosen so that the realised mean is 0.75? And is a fresh decision each year acceptable in place of F's carry-forward, which needs joint state histories?
   - (i) **Household-level entitlement.** A pair mask with two displaced benefit units has one entitlement, their sum.
