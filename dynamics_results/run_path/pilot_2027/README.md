@@ -248,3 +248,36 @@ Sanity checks:
   one-at-a-time kappa and rho ranges need four more sets (rho kappa 0.0225, 0.15, 0.015 and 0.09). Price
   pass-through, payout and s are scored from each set. Its plan (the account only) is in
   `docs/dynamics/closure.md`.
+
+## Closure (c): rent-sharing, AI input costs and price cuts
+
+Own arrays (142 runs a year plus the baseline), made on 9 and 11 December 2026: the job was stopped after
+217 runs and resumed with the same command. All 288 saved files open and hold finite values. **Closure (c) was
+not pre-registered**: it was added after the round4/(a)/(b) pilot had been seen. Values: κ 0.3, ρ 0.15, payout
+0.5, UK-household share 0.25, price pass-through 0 in 2027 and 0.075 in 2028 (rising to 0.3 in 2031).
+
+| Closure | Year | Net cost £bn | Corporation tax £bn | Cost before CT £bn | Survivor uplift £bn | Profit £bn | Dividend factor | BHC pt | AHC pt | Gini pt |
+|---|---|---|---|---|---|---|---|---|---|---|
+| c | 2027 | 1.81 | 0.78 | 2.59 | 0.55 | 3.13 | 1.003 | +0.10 | +0.11 | +0.02 |
+| c | 2028 | 2.34 | 1.48 | 3.82 | 1.13 | 5.92 | 1.006 | +0.16 | +0.18 | +0.03 |
+| c, κ = 1 and ρ = 0.045 | 2027 | −0.63 | 2.93 | 2.30 | 0.55 | 11.70 | 1.011 | +0.10 | +0.11 | +0.03 |
+| c, κ = 1 and ρ = 0.045 | 2028 | −2.28 | 5.54 | 3.26 | 1.13 | 22.17 | 1.021 | +0.16 | +0.18 | +0.06 |
+
+- **Why the cost is higher than under round 4.** The survivor uplift is about a sixth of round 4's (£0.55bn
+  against £3.18bn in 2027), so much less income tax and National Insurance comes back.
+- **κ decides the sign.** κ = 0.3 says AI inputs cost 70% of the labour cost saved, and that this spending
+  leaves the UK tax base. With free AI inputs (κ = 1, same survivor pay) the net cost turns into a gain. The two rows belong
+  together.
+- **Poverty hardly depends on κ** and rises in both years. The 2028 AHC figure does not rest on the single
+  sample household behind the 2028 AHC dip in the round-4 rows (household 21886: +0.182pt with it, +0.183pt
+  without). The explanation of that dip earlier in this file is wrong and has still to be corrected.
+- **Price cuts.** The poverty figures above do not count the price fall as a gain to households
+  (`--price-household-share 0`). The command's current default is 1, an upper bound; it gives +0.157pt BHC and
+  +0.173pt AHC in 2028 (`summary_2027_2028_c_pihh1.json`).
+- **Known bias.** Interpolating between dividend factors 0.95 and 1.20 understates the cost in every closure. For
+  households with no eligible worker the error is £0.017bn in 2027 and £0.020bn in 2028; it has not been
+  corrected here.
+- **Not included:** immediate re-employment (j = 0 here). Amounts are in each year's own prices.
+
+Files: `summary_2027_2028_c.json`, `summary_2027_2028_c_k1.json`, `summary_2027_2028_c_pihh1.json`,
+`run_log_c.txt`. Gate G6 holds: every dividend factor is inside 0.95–1.20.
