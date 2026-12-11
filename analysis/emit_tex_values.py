@@ -1230,6 +1230,9 @@ def emit_extended() -> None:
     emit("genDataPersons", lambda: jload(ov)["persons_rows"], "{:,d}", ov)
     emit("genDataPopulationM", lambda: jload(ov)["population_m"], "{:.1f}", ov)
     emit("genDataEmployeesM", lambda: jload(ov)["employees_m"], "{:.1f}", ov)
+    emit("genDataSelfEmployedM",
+         lambda: jload("next_runs/obr_benchmark.json")["labour_force_components"]["self_employed_m"],
+         "{:.1f}", "next_runs/obr_benchmark.json")
     emit("genDataEmployeeRows", lambda: jload(ov)["employees_rows"], "{:,d}", ov)
     emit("genDataEmployeesSocPct", lambda: 100 * jload(ov)["employees_with_major_group_share"], "{:.1f}", ov)
     emit("genDataEmployeeKishN", lambda: jload(ov)["employee_kish_effective_n"], "{:,.0f}", ov)
