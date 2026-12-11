@@ -13,13 +13,17 @@ Each £1 saved goes to exactly one of seven lines, and the lines sum to the savi
 |---|---|---|
 | Survivor uplift | `S` (input) | Surviving workers (already in the household simulation) |
 | Price pass-through | `pi * N` | Buyers, through lower prices (not distributed here) |
-| Non-profit leakage | `(1 - phi)(1 - pi) N` | Replacement inputs (AI services, capital costs) and any other cost that keeps the saving out of reported profit |
+| Non-profit leakage | `(1 - kappa) saved + (1 - phi)(1 - pi) N` | Replacement inputs (AI services, capital costs) and any other cost that keeps the saving out of reported profit |
 | Corporation tax | `t P` | Exchequer |
 | Retained profit | `(1 - payout)(1 - t) P` | Companies (accrues to owners as unrealised value, not distributed here) |
 | UK-household dividends | `s * payout * (1 - t) P` | UK households, as taxable dividends |
 | Overseas and institutional | `(1 - s) * payout * (1 - t) P` | Overseas owners, UK pension funds, insurers and other institutions |
 
-Here `N = labour_cost_saved - survivor_cost` and `P = phi (1 - pi) N`. The function also returns the round-4
+Here `N = kappa * labour_cost_saved - survivor_cost` and `P = phi (1 - pi) N`. `kappa` (default 1, the
+round-4 corner) takes the cost of the replacing inputs off the gross saving *before* the survivor uplift, as
+the literature review of 2026-12-09 recommends (item 1d); `phi` still applies after price pass-through. At
+`kappa = 1` the function does exactly the arithmetic it did before (pinned byte for byte in
+`test_dyn_closure_c.py`). The function also returns the round-4
 keys `profit`, `corporation_tax` and `uk_household_payout`, the shares per £100 (`per_100`), and a memo line
 `memo_wage_shifting` outside the sum. `dividend_factor(acc, baseline_dividends)` gives round 4's
 multiplier on baseline dividends.
@@ -29,8 +33,9 @@ expected first-year saving of *private* employers only, and it covers pay, emplo
 contributions**. `survivor_cost` is the survivor uplift those employers pay, with employer NI at 15 per cent.
 Public-sector employers are excluded because their saving cannot become company profit.
 
-**Not included.** No reinvestment-to-wage-growth channel, no capital accumulation, no price-level effect on
-real incomes, no loss-relief timing, no profit shifting. Those are general-equilibrium questions for OG-UK
+**Not included.** No reinvestment-to-wage-growth channel, no capital accumulation, no loss-relief timing, no
+profit shifting. The price line's effect on real incomes is not in the account; `run_path.py` can score it as
+a uniform price-level deflator (below, "Price pass-through and household incomes"). Those are general-equilibrium questions for OG-UK
 (Paper B, #13).
 
 **Negative net saving.** If survivors cost more than the saving, `N < 0` and every line except the survivor
@@ -55,6 +60,13 @@ Symbols map to `ClosureParams` fields: `t` = `ct_rate`, `s` = `uk_share`, `omega
 | Profit share `phi` | 1 | 0.5-1 | [choice]. 1 is the round-4 corner: zero cost of the replacing inputs. 0.5 has no source. |
 | Price pass-through `pi` | 0 | 0, 0.5, 1 | Corners 0 and 1; 0.5 is a labelled midpoint [choice]. Harasztosi and Lindner (2019) as analogy only (below). |
 | Wage shifting `omega` (memo) | 0 | 0-0.49 | Arulampalam, Devereux and Maffini (2012), memo only (below). |
+| Net cost-saving share `kappa` | 1 | 0.15-1 | [choice]. 1 is the round-4 corner (the replacing AI and capital inputs cost nothing). 0.3 is the literature review's central for closure (c): robot cost savings of about 30% of labour costs (Acemoglu 2025, citing Acemoglu and Restrepo 2020), an analogy, not an AI estimate. |
+| Price phase-in `pi_phase_years` | 0 | 0, 4 | [choice]. `pi_t = pi * min(1, t / N)` with t = 0 in the first path year; 0 applies `pi` from the start. Closure (c) uses N = 4: 0 in 2027, 0.3 from 2031 ("0 in year 1 to 0.3 by year 5"). |
+
+Every parameter is settable from `run_path.py` (`--payout`, `--uk-share`, `--kappa`, `--price-share`,
+`--price-phase-years`). Unset, round4, (a) and (b) keep the defaults above, which reproduce every recorded
+result byte for byte, and (c) keeps `C_PARAMS`. None of them changes survivor pay under round4, (a) or
+(b), so the saved arrays score them by interpolation at the new dividend factor.
 
 ### UK-household share `s`
 
@@ -221,6 +233,102 @@ show the lower bound beside the reference.
   upper bound gives 1.079 at 7 per cent; higher displacement could push the factor above 1.15, which would be
   extrapolation and needs a gate.
 
+## Closure (c): NOT pre-registered
+
+**Status (11 December 2026): lead case for the path results.** The author chose it, after a Fable 5.2 recommendation and
+after the round4/(a)/(b) pilots had been seen. Report it as a range: κ 0.3 (AI costs 70% of the wages saved) beside
+κ 1 (AI costs nothing) at ρ 0.15, with κ 1 at ρ 0.045 (survivor pay held at the κ 0.3 level) to isolate the cost of
+AI. Show (a) beside them and round 4 as a labelled comparison. It is a range for cost and not for poverty. Both κ 1
+rows have been run for 2027 and 2028. `s` = 0.25 assumes that
+adopters are mostly large, quoted or foreign-owned firms; 0.5 is the upper row.
+
+Proposed in the literature review of 2026-12-09 (`firm_fiscal_exposure.md`, section 2.4): (a)'s base, (b)'s
+form, AI input costs netted. It was not pre-registered with Fable 5.2, and every parameter is a [choice]
+anchored in that review. `CohortEngine.account(..., closure="c")`, `run_path.py --closure c`.
+
+    S^a_t = sum w_i P_i(t) L_i               cumulative displaced labour cost, as (a)
+    R_t   = kappa S^a_t                      net rent after AI/capital input cost (kappa 0.3; 0.15-1)
+    U_t   = rho R_t                          survivor uplift (rho 0.15; 0.05-0.30), allocated by theta as now
+    Price = pi_t (R_t - U_t)                 pi_t = 0.3 min(1, t/4): 0 in 2027, 0.3 from 2031 (sensitivity 0, 0.75)
+    P_t   = (1 - pi_t)(R_t - U_t)            profit: CT 25%, payout 0.5, UK-household share 0.25
+    Leakage = (1 - kappa) S^a_t              AI/capital suppliers (partly overseas)
+
+The survivor uplift rate is U_t / B_t, as for (b). Survivor pay therefore depends on the product
+`rho * kappa` only (0.045 at the defaults), so (c) needs one array set per distinct `rho * kappa`
+(`..._uc-rk0.045`); for example kappa 1 with rho 0.045 shares the central set. Like round4/(a) arrays they do
+not depend on the dynamics, because S^a does not. Price pass-through, payout and `s` are scored from those arrays.
+`C_PARAMS`, `RHO_C` and `C_RANGES` in `closure.py` hold the values.
+
+**Plan, linear path** (`run_path.py --plan --path linear --closure c`, no shocked simulations;
+`dynamics_results/run_path/linear_exposure_hazard-idefault-all-jsaunemployed_pairK4_risk_uc-rk0.045_plan.json`;
+£bn nominal; uplift as % of the survivor wage bill B_t):
+
+| Year | Closure | Base £bn | Uplift £bn | Uplift % | Price £bn | Profit £bn | CT £bn | UK dividends £bn | Dividend factor |
+|---|---|---|---|---|---|---|---|---|---|
+| 2027 | round4 | 6.88 | 3.18 | 0.260 | 0 | 3.70 | 0.92 | 0.69 | 1.0072 |
+| 2027 | a | 12.26 | 3.18 | 0.260 | 0 | 9.07 | 2.27 | 1.70 | 1.0177 |
+| 2027 | b | 6.88 | 2.90 | 0.237 | 0 | 3.99 | 1.00 | 0.75 | 1.0078 |
+| 2027 | **c** | 12.26 | 0.55 | 0.045 | 0 | 3.13 | 0.78 | 0.29 | 1.0031 |
+| 2028 | round4 | 10.73 | 6.45 | 0.520 | 0 | 4.29 | 1.07 | 0.80 | 1.0081 |
+| 2028 | a | 25.09 | 6.45 | 0.520 | 0 | 18.64 | 4.66 | 3.50 | 1.0352 |
+| 2028 | b | 10.73 | 4.52 | 0.364 | 0 | 6.22 | 1.55 | 1.17 | 1.0117 |
+| 2028 | **c** | 25.09 | 1.13 | 0.091 | 0.48 | 5.92 | 1.48 | 0.55 | 1.0056 |
+| 2031 | round4 | 19.05 | 16.90 | 1.300 | 0 | 2.15 | 0.54 | 0.40 | 1.0036 |
+| 2031 | a | 68.03 | 16.90 | 1.300 | 0 | 51.14 | 12.78 | 9.59 | 1.0866 |
+| 2031 | b | 19.05 | 8.01 | 0.617 | 0 | 11.03 | 2.76 | 2.07 | 1.0187 |
+| 2031 | **c** | 68.03 | 3.06 | 0.236 | 5.20 | 12.14 | 3.04 | 1.14 | 1.0103 |
+| 2036 | round4 | 27.70 | 33.02 | 2.600 | 0 | -5.32 | -1.33 | -1.00 | 0.9913 |
+| 2036 | a | 140.27 | 33.02 | 2.600 | 0 | 107.25 | 26.81 | 20.11 | 1.1754 |
+| 2036 | b | 27.70 | 11.65 | 0.918 | 0 | 16.04 | 4.01 | 3.01 | 1.0262 |
+| 2036 | **c** | 140.27 | 6.31 | 0.497 | 10.73 | 25.04 | 6.26 | 2.35 | 1.0205 |
+
+Every year is in the plan file; the round4, (a) and (b) accounts in it equal the committed
+`..._u4_plan.json` exactly. Checks:
+
+- **Against the review.** U = 0.045 S^a in every year (£0.55bn, £1.13bn, £6.3bn in 2027, 2028, 2036, as the
+  review computes), 0.045% of the survivor wage bill in 2027 and 0.50% in 2036 (review: "about 0.5%"). Profit
+  in 2036 £25.0bn (review: "about £25bn"), between (b) (£16.0bn) and (a) (£107.3bn).
+- **Gate G6.** (c)'s dividend factor runs from 1.0031 (2027) to 1.0205 (2036), inside the run factors 0.95-1.20
+  in every year; no closure-year factor of any closure falls outside them. One at a time over (c)'s ranges
+  (computed from the plan's S^a and baseline dividends) the factor stays inside in every year: maximum 1.0682
+  at kappa = 1, 1.0409 at s = 0.5, 1.0336 at payout 0.82, 1.0292 at pi = 0, 1.0229 at rho = 0.05; minimum
+  1.0012 at s = 0.1. Compounded upper values (kappa 1, s 0.5, payout 0.82, pi 0) reach 1.32 by 2036 and leave
+  the bracket from 2033, so that corner would need other run factors. (c)'s factors sit in the lower
+  quarter of the bracket (interpolation weight 0.21-0.28), so tighter run factors (for example 0.99 and 1.05)
+  would cut interpolation error if (c) is run.
+- **Direction.** Profit is below (a)'s in every year (input cost and price line), above round 4's from 2028,
+  and positive in every year; the uplift is a fifth of (a)'s and grows with S^a, as the review wants.
+
+## Price pass-through and household incomes
+
+The price line is a fall in the prices that UK private employers charge. Two ways to put it into household
+incomes were considered: a transfer (a lump sum per household, which needs a consumption key the model does
+not have) or a price-level deflator. `run_path.py` uses the **uniform price-level deflator**, the simplest
+defensible choice:
+
+    d_t = household share x price line_t / baseline aggregate household net income (BHC, weighted)
+    real equivalised income = nominal equivalised income / (1 - d_t), every household, BHC and AHC
+
+Equivalently, the poverty lines are scaled by `1 - d_t` (`summarise_year`). Consequences:
+
+- **Gini unchanged**, by construction (a uniform scaling).
+- **Nominal cost unchanged.** `cost_bn` stays the nominal fiscal cost; benefit uprating does not respond to
+  the price fall.
+- **Poverty falls only against a fixed line.** The runs' poverty lines equal the baseline's (checked in the
+  saved arrays: £25,264 BHC and £21,881 AHC in 2028), so a price fall lowers measured poverty. Against a
+  relative line recomputed on deflated incomes it would not move.
+- **Household share** (`--price-household-share`, default 0): the share of the price line that reaches UK
+  households. The default was 1 until 11 December 2026. 1 is an upper bound, because part goes to exports,
+  government and investment buyers. Anything above 0 is a memo item (Fable 5.2).
+- **Size.** In the pilot years d is at most 0.1% (2028, closure (a) at (c)'s price setting); under (c) on the
+  linear path the 2036 price line is £10.7bn, 0.7% of 2027 baseline household net income (£1,564bn); the 2036
+  baseline was not loaded here and is larger in nominal terms, so d is somewhat below 0.7%.
+- The account's corporation-tax and dividend loss from `pi` is scored in any case; the deflator only adds the
+  buyers' side. It is off by default (no price line).
+
+Decided (Fable 5.2, 11 December 2026): report the price line as a memo only. A consumption-weighted transfer
+(item J) could replace the deflator later.
+
 ## Unverified or choices
 
 - `s = 0.5` as a point value (only direct household holdings of quoted shares, 0.116, are sourced, and they
@@ -229,3 +337,5 @@ show the lower bound beside the reference.
 - `phi` below 1, including 0.5 in the lower bound.
 - `pi = 0.5` midpoint.
 - The "49 cents" wording in the published EER text (read in the working-paper revision only).
+- Every closure (c) value: kappa 0.3 (robot analogy), rho 0.15, pi 0.3 with its phase-in, `s` 0.25.
+- The price-level deflator and its household share (0 by default; 1 as an upper bound).
