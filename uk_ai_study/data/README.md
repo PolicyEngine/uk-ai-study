@@ -4,9 +4,12 @@ Provenance: built in PolicyEngine/microcosm#325 (SOC2020 AI-exposure crosswalk).
 
 - `uk_soc2020_ai_exposure.csv` — unit-group (4-digit SOC2020) exposure indices:
   C-AIOE, complementarity θ (reconstructed from O*NET with a documented level
-  offset), Felten AIOE, Eloundou β, DSIT AIOE/LLM scores. Built by chaining
-  SOC2018→SOC2010→ISCO-08→SOC2020 crosswalks with unweighted many-to-many
-  means; ASHE 2025 Table 14 employment weights cover 340 of 412 unit groups.
+  offset), Felten AIOE, Eloundou β, DSIT AIOE/LLM scores. The US measures
+  (Felten, Eloundou) are chained US SOC2018→US SOC2010→ISCO-08→SOC2020 with
+  unweighted many-to-many means. The DfE/DSIT scores are published on UK SOC
+  2010 (DfE 2023, PDF p.7: "SOC 2010 was used instead of SOC 2020") and are
+  mapped UK SOC2010→SOC2020 with the ONS coding index. ASHE 2025 Table 14
+  employment weights cover 340 of 412 unit groups.
 - `uk_soc2020_major_group_ai_exposure.csv` — the nine 1-digit major-group
   aggregates used by `exposure.py` (employment-weighted means of the above).
 

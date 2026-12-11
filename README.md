@@ -204,9 +204,12 @@ visible boxed "pending" for any value whose source is missing, incomplete
   assumption they keep their benefit unit's survey-drawn UC take-up flag and
   receive no new-style JSA; `analysis/displaced_takeup_runs.py` reports
   runs with full take-up and with new-style JSA.
-- **Model year**: `uk_ai_study.data.PERIOD = 2026`, which PolicyEngine UK
-  runs on 2026-27 tax and benefit rates; every script imports it.
-- Self-employed are outside all shocks (as in JR16).
+- **Model year**: `uk_ai_study.data.PERIOD = 2027`, which PolicyEngine UK
+  runs on 2027-28 tax and benefit rates; every script imports it.
+- Self-employed people are outside both labour-market shocks. JR16 defines job
+  loss over employees (eq 3.4) and does not discuss the self-employed; this
+  study keeps the employee base. People with both kinds of income are shocked
+  on employee pay only.
 - No constituency or local-authority breakdown: the earlier maps used the
   enhanced FRS 2023-24 and were dropped with it. Microcosm's dense
   local-area build could restore them.

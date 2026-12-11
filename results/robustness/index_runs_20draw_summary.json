@@ -1,0 +1,508 @@
+{
+  "_metadata": {
+    "description": "20-draw (seeds 0-19) central-scenario runs under six exposure indices, imported unchanged from the dynamics track.",
+    "source_branch": "dynamics-a-index-results (PR #46)",
+    "source_commit": "b10d7f2b232b91209803ed5ea8b7e0340a6e3bde",
+    "source_file": "dynamics_results/index_runs/summary.json",
+    "producing_script": "analysis/dynamics/index_runs.py (on the source branch)",
+    "tax_year": "2027-28",
+    "certified_data_build_id": "microcosm-uk-2024-25-national-20261107T020434Z-eeb6093e",
+    "seed0_check": "C-AIOE seed-0 cost reproduces results/robustness/index_sensitivity_full.json (7.329972bn)"
+  },
+  "reference": "c_aioe",
+  "note": "Same seeds across indices, differences computed per seed. Little variance reduction is expected because the same seed selects mostly different people under different indices; see cost_correlation_with_reference. t uses the per-seed differences; no multiplicity adjustment across indices and metrics.",
+  "warnings": [],
+  "indices": {
+    "c_aioe|min_shift": {
+      "normalisation": "min_shift",
+      "draws": 20,
+      "exchequer_cost_bn": {
+        "mean": 7.1784415232,
+        "sd": 2.039001375727327,
+        "se": 0.4559345682341892
+      },
+      "poverty_change_bhc_pp": {
+        "mean": 2.37854399897247,
+        "sd": 0.19083789506988502,
+        "se": 0.042672650605923484
+      },
+      "gini_change_pp": {
+        "mean": 1.7311287186779918,
+        "sd": 0.10941527146530473,
+        "se": 0.02446599847730144
+      },
+      "transition_share_decile1_pct": {
+        "mean": 0.7536595046520234,
+        "sd": 0.20815657724604444,
+        "se": 0.046545225668584135
+      },
+      "transition_share_decile10_pct": {
+        "mean": 5.626650500297546,
+        "sd": 0.45817697329913665,
+        "se": 0.10245148580219755
+      },
+      "displaced_weighted_m": {
+        "mean": 2.020516097545624,
+        "sd": 0.07965961872273708,
+        "se": 0.01781243225257551
+      },
+      "central_cost_per_displaced_k": {
+        "mean": 3.545525484744972,
+        "sd": 0.986193713352351,
+        "se": 0.22051961820387986
+      },
+      "conclusions": {
+        "gini_rises_every_draw": true,
+        "decile10_above_decile1_every_draw": true
+      }
+    },
+    "felten_aioe|min_shift": {
+      "normalisation": "min_shift",
+      "draws": 20,
+      "exchequer_cost_bn": {
+        "mean": 7.9071576064,
+        "sd": 2.2276639006471246,
+        "se": 0.4981207912869308
+      },
+      "poverty_change_bhc_pp": {
+        "mean": 2.5033422137037205,
+        "sd": 0.21304774492540454,
+        "se": 0.04763892401062404
+      },
+      "gini_change_pp": {
+        "mean": 1.7866379108610855,
+        "sd": 0.11282125777025867,
+        "se": 0.025227600168132473
+      },
+      "transition_share_decile1_pct": {
+        "mean": 0.7396763741970063,
+        "sd": 0.17119813836570416,
+        "se": 0.038281067500712924
+      },
+      "transition_share_decile10_pct": {
+        "mean": 5.759828996658325,
+        "sd": 0.6933583518819018,
+        "se": 0.15503964075751514
+      },
+      "displaced_weighted_m": {
+        "mean": 2.037579435110092,
+        "sd": 0.09513907424004649,
+        "se": 0.02127374373171431
+      },
+      "central_cost_per_displaced_k": {
+        "mean": 3.862097184440497,
+        "sd": 1.0145072129382258,
+        "se": 0.2268507091793727
+      },
+      "cost_correlation_with_reference": -0.43435540479135454,
+      "diff_vs_reference": {
+        "exchequer_cost_bn": {
+          "mean_diff": 0.7287160831999999,
+          "se": 0.8082660385262501,
+          "t": 0.9015794904963502,
+          "draws": 20
+        },
+        "poverty_change_bhc_pp": {
+          "mean_diff": 0.12479821473125019,
+          "se": 0.0745508834765974,
+          "t": 1.6740004800939234,
+          "draws": 20
+        },
+        "gini_change_pp": {
+          "mean_diff": 0.05550919218309358,
+          "se": 0.034595645912146075,
+          "t": 1.6045138259322118,
+          "draws": 20
+        },
+        "transition_share_decile1_pct": {
+          "mean_diff": -0.01398313045501709,
+          "se": 0.05560785350555299,
+          "t": -0.2514596333703249,
+          "draws": 20
+        },
+        "transition_share_decile10_pct": {
+          "mean_diff": 0.1331784963607788,
+          "se": 0.20541838495250522,
+          "t": 0.648328027657169,
+          "draws": 20
+        },
+        "displaced_weighted_m": {
+          "mean_diff": 0.017063337564468362,
+          "se": 0.029869399590431354,
+          "t": 0.5712648328537073,
+          "draws": 20
+        },
+        "central_cost_per_displaced_k": {
+          "mean_diff": 0.31657169969552384,
+          "se": 0.3720990491395119,
+          "t": 0.8507726650406755,
+          "draws": 20
+        }
+      },
+      "mean_cost_within_20pct_of_reference": true,
+      "conclusions": {
+        "gini_rises_every_draw": true,
+        "decile10_above_decile1_every_draw": true
+      }
+    },
+    "eloundou_beta|min_shift": {
+      "normalisation": "min_shift",
+      "draws": 20,
+      "exchequer_cost_bn": {
+        "mean": 6.2299160576,
+        "sd": 2.4581395963215544,
+        "se": 0.5496567235558888
+      },
+      "poverty_change_bhc_pp": {
+        "mean": 2.4094164093785047,
+        "sd": 0.21806021596339442,
+        "se": 0.04875974660824347
+      },
+      "gini_change_pp": {
+        "mean": 1.7871241518057857,
+        "sd": 0.11150380948583481,
+        "se": 0.02493300977605125
+      },
+      "transition_share_decile1_pct": {
+        "mean": 0.7953407675027847,
+        "sd": 0.15478797707369293,
+        "se": 0.03461164388364563
+      },
+      "transition_share_decile10_pct": {
+        "mean": 5.4351179838180546,
+        "sd": 0.5106903659543348,
+        "se": 0.11419383737281369
+      },
+      "displaced_weighted_m": {
+        "mean": 2.038543152809143,
+        "sd": 0.07730384454586098,
+        "se": 0.01728566513266215
+      },
+      "central_cost_per_displaced_k": {
+        "mean": 3.0379909964593415,
+        "sd": 1.144053464814795,
+        "se": 0.25581813172200457
+      },
+      "cost_correlation_with_reference": -0.17423927236714334,
+      "diff_vs_reference": {
+        "exchequer_cost_bn": {
+          "mean_diff": -0.9485254655999998,
+          "se": 0.772871387415259,
+          "t": -1.2272746553242022,
+          "draws": 20
+        },
+        "poverty_change_bhc_pp": {
+          "mean_diff": 0.03087241040603441,
+          "se": 0.06641129194755432,
+          "t": 0.46486688484263594,
+          "draws": 20
+        },
+        "gini_change_pp": {
+          "mean_diff": 0.05599543312779396,
+          "se": 0.03393914437242201,
+          "t": 1.6498775724379862,
+          "draws": 20
+        },
+        "transition_share_decile1_pct": {
+          "mean_diff": 0.04168126285076142,
+          "se": 0.05072859994883303,
+          "t": 0.8216521428307281,
+          "draws": 20
+        },
+        "transition_share_decile10_pct": {
+          "mean_diff": -0.19153251647949218,
+          "se": 0.13967463627979396,
+          "t": -1.3712762859522853,
+          "draws": 20
+        },
+        "displaced_weighted_m": {
+          "mean_diff": 0.018027055263519276,
+          "se": 0.02844122452093795,
+          "t": 0.6338354120529537,
+          "draws": 20
+        },
+        "central_cost_per_displaced_k": {
+          "mean_diff": -0.5075344882856315,
+          "se": 0.3601103023366794,
+          "t": -1.4093861935977612,
+          "draws": 20
+        }
+      },
+      "mean_cost_within_20pct_of_reference": true,
+      "conclusions": {
+        "gini_rises_every_draw": true,
+        "decile10_above_decile1_every_draw": true
+      }
+    },
+    "dsit_aioe|min_shift": {
+      "normalisation": "min_shift",
+      "draws": 20,
+      "exchequer_cost_bn": {
+        "mean": 8.537717145600002,
+        "sd": 2.116336895541381,
+        "se": 0.4732273161721399
+      },
+      "poverty_change_bhc_pp": {
+        "mean": 2.415010924470996,
+        "sd": 0.25171674999727806,
+        "se": 0.056285576406923374
+      },
+      "gini_change_pp": {
+        "mean": 1.727262800233958,
+        "sd": 0.12485610901767193,
+        "se": 0.027918674716963892
+      },
+      "transition_share_decile1_pct": {
+        "mean": 0.7782198786735535,
+        "sd": 0.19440815804137895,
+        "se": 0.04347098567610457
+      },
+      "transition_share_decile10_pct": {
+        "mean": 5.7760148525238035,
+        "sd": 0.6333714657164221,
+        "se": 0.14162616523505972
+      },
+      "displaced_weighted_m": {
+        "mean": 2.0325791776180266,
+        "sd": 0.09694245294324812,
+        "se": 0.021676991468667733
+      },
+      "central_cost_per_displaced_k": {
+        "mean": 4.179734409909428,
+        "sd": 0.9188220979978595,
+        "se": 0.20545486703521873
+      },
+      "cost_correlation_with_reference": -0.004061887012541844,
+      "diff_vs_reference": {
+        "exchequer_cost_bn": {
+          "mean_diff": 1.3592756223999998,
+          "se": 0.6584627661366288,
+          "t": 2.064316605744044,
+          "draws": 20
+        },
+        "poverty_change_bhc_pp": {
+          "mean_diff": 0.03646692549852585,
+          "se": 0.06721857543175988,
+          "t": 0.5425126204221179,
+          "draws": 20
+        },
+        "gini_change_pp": {
+          "mean_diff": -0.0038659184440337337,
+          "se": 0.03670217372636468,
+          "t": -0.10533213844107238,
+          "draws": 20
+        },
+        "transition_share_decile1_pct": {
+          "mean_diff": 0.024560374021530162,
+          "se": 0.057219759699061644,
+          "t": 0.4292288913952383,
+          "draws": 20
+        },
+        "transition_share_decile10_pct": {
+          "mean_diff": 0.14936435222625732,
+          "se": 0.18793498100117084,
+          "t": 0.7947661017153947,
+          "draws": 20
+        },
+        "displaced_weighted_m": {
+          "mean_diff": 0.012063080072402943,
+          "se": 0.030027899981146137,
+          "t": 0.4017290613055554,
+          "draws": 20
+        },
+        "central_cost_per_displaced_k": {
+          "mean_diff": 0.6342089251644554,
+          "se": 0.2930230707617036,
+          "t": 2.1643651590840634,
+          "draws": 20
+        }
+      },
+      "mean_cost_within_20pct_of_reference": true,
+      "conclusions": {
+        "gini_rises_every_draw": true,
+        "decile10_above_decile1_every_draw": true
+      }
+    },
+    "dsit_llm|min_shift": {
+      "normalisation": "min_shift",
+      "draws": 20,
+      "exchequer_cost_bn": {
+        "mean": 6.2890491904,
+        "sd": 1.9569328752234745,
+        "se": 0.4375834936403803
+      },
+      "poverty_change_bhc_pp": {
+        "mean": 2.437092135698936,
+        "sd": 0.23306252175627887,
+        "se": 0.05211436416545632
+      },
+      "gini_change_pp": {
+        "mean": 1.7913061044461522,
+        "sd": 0.12518599266715746,
+        "se": 0.02799243894345543
+      },
+      "transition_share_decile1_pct": {
+        "mean": 0.7644039332866669,
+        "sd": 0.15449711466017357,
+        "se": 0.03454660507077274
+      },
+      "transition_share_decile10_pct": {
+        "mean": 5.481327903270722,
+        "sd": 0.6628520508558761,
+        "se": 0.14821822447388863
+      },
+      "displaced_weighted_m": {
+        "mean": 2.016205441951752,
+        "sd": 0.07313139327359239,
+        "se": 0.016352676664902345
+      },
+      "central_cost_per_displaced_k": {
+        "mean": 3.1072378351661265,
+        "sd": 0.910209356394848,
+        "se": 0.2035289994655213
+      },
+      "cost_correlation_with_reference": -0.5507861571376357,
+      "diff_vs_reference": {
+        "exchequer_cost_bn": {
+          "mean_diff": -0.8893923328000002,
+          "se": 0.7868479658251636,
+          "t": -1.1303229739779512,
+          "draws": 20
+        },
+        "poverty_change_bhc_pp": {
+          "mean_diff": 0.058548136726465916,
+          "se": 0.07813230719788906,
+          "t": 0.7493460621632294,
+          "draws": 20
+        },
+        "gini_change_pp": {
+          "mean_diff": 0.06017738576816091,
+          "se": 0.03238959937049795,
+          "t": 1.85792312772394,
+          "draws": 20
+        },
+        "transition_share_decile1_pct": {
+          "mean_diff": 0.01074442863464355,
+          "se": 0.057204884758267995,
+          "t": 0.18782362170724634,
+          "draws": 20
+        },
+        "transition_share_decile10_pct": {
+          "mean_diff": -0.14532259702682496,
+          "se": 0.19053647582990654,
+          "t": -0.7627022405754771,
+          "draws": 20
+        },
+        "displaced_weighted_m": {
+          "mean_diff": -0.0043106555938720705,
+          "se": 0.024511577579742583,
+          "t": -0.17586202193018294,
+          "draws": 20
+        },
+        "central_cost_per_displaced_k": {
+          "mean_diff": -0.4382876495788456,
+          "se": 0.3706729438988923,
+          "t": -1.1824106851952927,
+          "draws": 20
+        }
+      },
+      "mean_cost_within_20pct_of_reference": true,
+      "conclusions": {
+        "gini_rises_every_draw": true,
+        "decile10_above_decile1_every_draw": true
+      }
+    },
+    "ilo_genai_2025|min_shift": {
+      "normalisation": "min_shift",
+      "draws": 20,
+      "exchequer_cost_bn": {
+        "mean": 5.479707443200001,
+        "sd": 1.5617851495526236,
+        "se": 0.34922577606493416
+      },
+      "poverty_change_bhc_pp": {
+        "mean": 2.4557091431777835,
+        "sd": 0.21737655219686214,
+        "se": 0.048606874742671495
+      },
+      "gini_change_pp": {
+        "mean": 1.8173583559046793,
+        "sd": 0.09202034392009183,
+        "se": 0.020576374431823478
+      },
+      "transition_share_decile1_pct": {
+        "mean": 0.787729062139988,
+        "sd": 0.1982893077617679,
+        "se": 0.04433883713666897
+      },
+      "transition_share_decile10_pct": {
+        "mean": 5.377267384529114,
+        "sd": 0.4850138559378755,
+        "se": 0.10845239519063796
+      },
+      "displaced_weighted_m": {
+        "mean": 2.0221590042114257,
+        "sd": 0.07336564354061324,
+        "se": 0.016405056616982956
+      },
+      "central_cost_per_displaced_k": {
+        "mean": 2.694619080043501,
+        "sd": 0.7150589880639752,
+        "se": 0.15989205052332592
+      },
+      "cost_correlation_with_reference": -0.07245415296230909,
+      "diff_vs_reference": {
+        "exchequer_cost_bn": {
+          "mean_diff": -1.6987340800000006,
+          "se": 0.594060492095662,
+          "t": -2.8595304730792503,
+          "draws": 20
+        },
+        "poverty_change_bhc_pp": {
+          "mean_diff": 0.07716514420531348,
+          "se": 0.076607232508615,
+          "t": 1.0072827548839562,
+          "draws": 20
+        },
+        "gini_change_pp": {
+          "mean_diff": 0.08622963722668746,
+          "se": 0.03526495110911196,
+          "t": 2.4451937267653534,
+          "draws": 20
+        },
+        "transition_share_decile1_pct": {
+          "mean_diff": 0.034069557487964634,
+          "se": 0.050618487528745225,
+          "t": 0.6730654974354422,
+          "draws": 20
+        },
+        "transition_share_decile10_pct": {
+          "mean_diff": -0.2493831157684326,
+          "se": 0.15348104192479511,
+          "t": -1.6248463825951156,
+          "draws": 20
+        },
+        "displaced_weighted_m": {
+          "mean_diff": 0.001642906665802013,
+          "se": 0.021993980179084906,
+          "t": 0.07469801520346595,
+          "draws": 20
+        },
+        "central_cost_per_displaced_k": {
+          "mean_diff": -0.850906404701471,
+          "se": 0.28362958346083994,
+          "t": -3.0000622442790905,
+          "draws": 20
+        }
+      },
+      "mean_cost_within_20pct_of_reference": false,
+      "conclusions": {
+        "gini_rises_every_draw": true,
+        "decile10_above_decile1_every_draw": true
+      }
+    }
+  },
+  "data_builds": [
+    "microcosm-uk-2024-25-national-20261107T020434Z-eeb6093e"
+  ]
+}

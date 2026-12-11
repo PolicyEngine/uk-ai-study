@@ -236,28 +236,28 @@ The survivor-wage assumption matters for living standards as well as for the Exc
 Scaling dividends by one factor (\genDivScaleFactor) to the SPI total raises the central cost from \pounds\genDivCentralCostMeanBn~billion to \pounds\genCovDivUniformCostMeanBn~billion (a paired increase of \pounds\genCovDivUniformDiffCostAbsBn~billion) and changes the Gini response by $\genCovDivUniformDiffGiniSignedPp$ points; scaling dividends band by band to the SPI band totals (top-band factor \genDivTopBandFactor) gives \pounds\genCovDivBandedCostMeanBn~billion (an increase of \pounds\genCovDivBandedDiffCostAbsBn~billion); and scaling savings interest by \genSavScaleFactor{} to the SPI total of \pounds\genSavSpiBn~billion gives \pounds\genCovSavUniformCostMeanBn~billion (an increase of \pounds\genCovSavUniformDiffCostAbsBn~billion). These are sensitivities: the data do not show whether the gap reflects top-income dividends the projection misses or calibration error, and the draw spread does not capture it, because the capital uplift is the same in every draw.
 % results/robustness/dividend_coverage.json
 
-\paragraph{Exposure index.} Table~\ref{tab:indexsens} reruns the central scenario under five exposure indices: the C-AIOE, the unadjusted \citet{felten2021} AIOE, the \citet{eloundou2023} GPT-exposure beta, and the all-AI and large-language-model indices of \citet{dsit2023}. The quota is 7 per cent under every index, but a single draw realises a different number of displaced workers under each, and across the 50 exposure-proportional draws each additional million displaced adds \pounds\genIndexSlopeCostBn~billion to the cost. That slope is below the cost per displaced worker of Section~\ref{sec:results-channels} because a draw with a higher weighted count has selected records with higher weights, and the added weight forgoes less tax than the average displaced worker. I therefore shift each seed-0 result to the 50-draw mean displaced count along the slope estimated from those draws.
+\paragraph{Exposure index.} Table~\ref{tab:indexsens} reruns the central scenario under six exposure indices: the C-AIOE, the unadjusted \citet{felten2021} AIOE, the \citet{eloundou2023} GPT-exposure beta, the all-AI and large-language-model indices of \citet{dsit2023},\footnote{The Department for Education publishes these indices on UK SOC 2010 rather than SOC 2020 \citep[PDF p.~7]{dsit2023}; I map them to SOC2020 unit groups with the ONS coding index. \citet{gmyrek2025} publish their index on ISCO-08, which I map to SOC2020 unit groups with the same coding index.} and the refined generative-AI index of \citet{gmyrek2025}, each over the same \genIndexDrawsN{} draws (seeds 0--\genIndexDrawsLastSeed{}). The quota is 7 per cent under every index, but the cost of a single C-AIOE draw has a standard deviation of \pounds\genIndexDrawsCaioeCostSdBn~billion, so single-draw comparisons across indices mostly reflect which records the draw selects. Over the \genIndexDrawsN{} draws the mean cost ranges from \pounds\genIndexDrawsCostMinBn~billion under the ILO index to \pounds\genIndexDrawsCostMaxBn~billion under the DfE all-AI index, against \pounds\genIndexDrawsCaioeCostBn~billion under the C-AIOE.
 
-Adjusted, the cost ranges from \pounds\genIndexAdjCostMinBn~billion to \pounds\genIndexAdjCostMaxBn~billion; the Felten AIOE, which costs more than the C-AIOE at seed~0 because its draw displaces more workers, costs \pounds\genIndexAdjFeltenCostBn~billion against \pounds\genIndexAdjCaioeCostBn~billion once adjusted, a difference well inside the single-draw scatter. The Eloundou index, which loads less displacement on the highest-paid groups, costs least in this draw; the draws scatter around the fitted line with a standard deviation of \pounds\genIndexSlopeResidSdBn~billion. The Gini rises, and the transition share rises from the bottom to the top decile, under every index.
+The ILO index costs \pounds\genIndexDrawsIloDiffAbsBn~billion less than the C-AIOE (paired $t = \genIndexDrawsIloDiffT$). It puts more of the quota on administrative occupations and less on professional ones, which pay more, so less tax is lost per displaced worker. The DfE all-AI index costs \pounds\genIndexDrawsDsitAioeDiffAbsBn~billion more ($t = \genIndexDrawsDsitAioeDiffT$), just short of the 5 per cent level, and the other differences are within Monte Carlo noise; the $t$-statistics are not adjusted for the five comparisons; with a Bonferroni adjustment the ILO difference is about at the 5 per cent level. The distributional results barely move: the mean rise in absolute BHC poverty lies between \genIndexDrawsPovMinPp{} and \genIndexDrawsPovMaxPp{} points and the Gini rise between \genIndexDrawsGiniMinPp{} and \genIndexDrawsGiniMaxPp{} points across the six indices. Under every index the Gini rises, and more of the top decile than of the bottom decile moves to unemployment, in every draw.
 
 \begin{table}[htbp]
 \centering
-\caption{Central scenario under five exposure indices (seed 0, adjusted to the mean displaced count)}
+\caption{Central scenario under six exposure indices (means over \genIndexDrawsN{} draws)}
 \label{tab:indexsens}
 \small
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lrrrrrrr}
 \toprule
- & Displaced & \multicolumn{2}{c}{Cost (\pounds bn)} & $\Delta$Pov.\ BHC & $\Delta$Gini & D1 & D10 \\
-Index & (m) & Raw & Adjusted & adj.\ (pp) & adj.\ (pp) & (\%) & (\%) \\
+ & Displaced & Cost & $\Delta$Pov.\ BHC & $\Delta$Gini & D1 & D10 & Cost vs \\
+Index & (m) & (\pounds bn) & (pp) & (pp) & (\%) & (\%) & C-AIOE ($t$) \\
 \midrule
-\genIndexAdjRows
-% source: results/robustness/index_sensitivity_full.json; slopes from results/robustness/incidence_draws_five.csv
+\genIndexDrawsRows
+% source: results/robustness/index_runs_20draw_summary.json (imported from branch dynamics-a-index-results, PR #46)
 \bottomrule
 \end{tabular}
 
 \vspace{0.4em}
-\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Seed 0. Adjusted columns remove the effect of the draw's displaced count, using the 50-draw OLS slope. D1, D10: share of persons in the bottom and top deciles moving to unemployment; decile~1 depends on the household ranking (Section~\ref{sec:results-deciles}).}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Means over seeds 0--\genIndexDrawsLastSeed{} with Monte Carlo standard errors in parentheses; the C-AIOE row therefore differs slightly from the 50-draw central case. Last column: mean paired difference in cost against the C-AIOE on the same seeds, with its $t$-statistic, unadjusted for multiple comparisons. D1, D10: share of persons in the bottom and top deciles moving to unemployment; decile~1 depends on the household ranking (Section~\ref{sec:results-deciles}).}
 \end{table}
 
 \subsection{Where the displaced wage bill goes}
