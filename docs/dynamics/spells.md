@@ -18,7 +18,8 @@ Status: draft for review (issue #32). Code: `uk_ai_study/dynamics/spells.py`, op
 
 | Function | Returns |
 |---|---|
-| `state_probabilities(age_band, lag_months, *, hazard_scale=1, inactive_share=None, inactive_returns=True, never_return=0, window="2025")` | `{"out", "reemployed", "inactive"}`, summing to one; floats for a scalar lag, arrays otherwise (lags 0-240 months) |
+| `state_probabilities(age_band, lag_months, *, hazard_scale=1, inactive_share=None, inactive_returns=True, never_return=0, immediate_share=0, window="2025")` | `{"out", "reemployed", "inactive"}`, summing to one; floats for a scalar lag, arrays otherwise (lags 0-240 months) |
+| `immediate_share_from_reemployment_rate(rate, **kw)`, `immediate_share_for_loss(target, **kw)` | j estimated from the LFS re-employment rate of redundant workers, or calibrated to a year-1 lost-pay share (see "Immediate re-employment") |
 | `pay_factor(lag_years, penalty=0.10, profile="flat")` | re-employment pay as a share of prior pay; `profile="upward_wright_2019"` is the optional profile |
 | `expected_months(age_band, start, end, **kw)`, `months_unemployed(...)` | expected months in each state between two lags |
 | `lost_pay_share(age_band, start, end, penalty=..., **kw)` | expected share of prior pay lost between two lags (unemployed and inactive months lose all pay) |
@@ -138,6 +139,58 @@ need a tolerance of about 1e-3.
   (5-7) and 0.101 (7-10, held thereafter).
 - **No recovery profile:** the source shows a flat penalty with no clear recovery, so adding one would be
   unsupported.
+
+## Immediate re-employment (j)
+
+Added 2026-12-09 (branch `dynamics-immediate-reemployment`) after the literature review
+(`labour_market.md`, issue 1) found the year-1 lost pay too high: 0.436 at inactive share 0 and 0.561 at the
+default, against Upward and Wright's −0.367 (PSM) and −0.382 (FE). In the hazards-only model everyone starts
+unemployed, so there are no job-to-job moves and no notice periods.
+
+- **Model.** A share j of the displaced is re-employed at lag 0, at the usual re-employment pay, and draws no
+  JSA. The rest follow the hazards: P = (1 − j) P_hazards + j (0, 1, 0), applied after `never_return`. The
+  default is j = 0, which skips the step, so every earlier result is reproduced byte for byte. The engine has
+  the same mix as `HazardDynamics.immediate_share` (`run_path.py --immediate-share`). Use one route only;
+  passing both applies j twice.
+- **Estimate from UK evidence (preferred).** The ONS LFS re-employment rate is the share of people made
+  redundant in the three months before interview who are employed at interview. ONS published it for all ages
+  and by age, each quarter from Q1 1997 to Q1 2018, in RED02 (`data/red02_reemployment_rates.csv`). With
+  redundancy dates uniform over the three months, the model's counterpart is the mean P(re-employed) over
+  lags 0-3 months, j + (1 − j) R0. Netting off R0, the re-employment the hazards already give, yields:
+
+  | Window | All-ages rate | j at inactive share 0 | j at the default 0.253 | j at raw X02 | Use |
+  |---|---|---|---|---|---|
+  | 1997-2007 (inside Upward and Wright's sample) | 43.9% | 0.248 | **0.306** | 0.339 | gate UW |
+  | Q2 2014-Q1 2018 (last 16 quarters published) | 38.8% | 0.180 | **0.244** | 0.279 | projections |
+
+  Both windows were fixed before j or the gate was computed from this series, but after Fable 5.2 had estimated
+  the rate needed to pass (43.57% when computed exactly; 43.4% fails). The 1997-2007 mean has a standard error of
+  about 0.7 points, so the pass is not robust. The rate fell to 30.9% over 2008-2013, so j is lower in a slump.
+- **Correction (2026-12-11).** Until then j was 0.190, 0.253 and 0.287, from a mean rate of 39.5% for 1998-2003
+  (HC Deb 30 October 2003 vol 412 cc351-2W). That table covers only people aged over 41, and it was applied to
+  all ages. Over the same years the all-ages rate was 44.2%, and about 35% at 50 and over. Found in the Fable 5.2
+  review and checked against Hansard.
+- **Calibration (not estimation).** The j that makes year-1 lost pay equal −0.367 is 0.206, 0.421 and 0.507
+  at the three shares (0.161, 0.389 and 0.479 for FE's −0.382). The calibrated values are not used: they are
+  circular in year 1.
+- **Unemployment-share check.** Upward and Wright report that more than 40% of the displaced are unemployed
+  at three months. Their footnote 24 says this comes from interviews within three months, so the model's
+  counterpart is mean P(unemployed) over months 0-3. Every j above meets it (0.43-0.61), except the calibrated
+  j at the raw X02 share (0.37). The check therefore does not separate the estimated j from the calibrated
+  one; the LFS rate does. The calibrated 0.421 implies 53% of redundant workers employed within three months,
+  against 43.9% measured over 1997-2007. See gate UW in GATES.md.
+- **Nothing after Q1 2018.** The May 2018 edition of RED02 is the last one found with the series. The editions
+  checked from November 2020 to November 2026 have only redundancy levels and rates by age, industry and region.
+  `analysis/dynamics/red02_immediate_share.py <xlsx>` records this for the November 2026 file, with its URL and
+  hash, and gives R0 (0.254, 0.191 and 0.152 at inactive shares 0, default and raw X02). A newer rate then
+  converts directly: j = (rate − R0) / (1 − R0). It would need an ONS ad hoc table or LFS microdata.
+- **Caveats.**
+  - The LFS measure includes voluntary redundancy.
+  - "Employed" includes self-employment.
+  - The interview month is assumed uniform over the three months.
+  - R0 uses the 2025 UNEM01 hazards, not those of 1997-2007 or 2014-2018.
+  - The quarterly rates are noisy: the all-ages rate moves by up to 15 points from one quarter to the next. The May 2018
+    and August 2016 editions differ by about 0.03 points at most where they overlap.
 
 ## Literature (verified on the source named; never from memory)
 

@@ -1,0 +1,152 @@
+{
+  "inactive_0_refit": {
+    "inactive_share": 0.0,
+    "round4": {
+      "cost_bn": 1.2710139767187072,
+      "pov_bhc_pp": 0.34764143472848,
+      "pov_ahc_pp": 0.23489640744612728,
+      "gini_change_pp": 0.12984409859382318,
+      "dividend_factor": 1.023283176093958,
+      "corporation_tax_bn": 2.9763985765519627,
+      "lost_pay_share": 0.333377804920112,
+      "jsa_months": 2.392635355967806,
+      "hazard_check": 0.0
+    },
+    "unemployed": {
+      "cost_bn": 1.2710139767187072,
+      "pov_bhc_pp": 0.34764143472848,
+      "pov_ahc_pp": 0.23489640744612728,
+      "gini_change_pp": 0.12984409859382318,
+      "dividend_factor": 1.023283176093958,
+      "corporation_tax_bn": 2.9763985765519627,
+      "lost_pay_share": 0.333377804920112,
+      "jsa_months": 2.392635355967806,
+      "hazard_check": 0.0
+    },
+    "rerun_with_jsa": {
+      "cost_bn": 2.948965217262317,
+      "pov_bhc_pp": 0.5247163255429268,
+      "pov_ahc_pp": 0.461259969867772,
+      "gini_change_pp": 0.18384757699630994
+    },
+    "rerun_zero_jsa": {
+      "cost_bn": 1.1499989728568965,
+      "pov_bhc_pp": 0.5993281702111712,
+      "pov_ahc_pp": 0.5601403615191763,
+      "gini_change_pp": 0.21654514801194846
+    },
+    "rerun_dividend_factor": 1.0479299006295857,
+    "round4_minus_rerun_with_jsa": {
+      "cost_bn": -1.6779512405436097,
+      "pov_bhc_pp": -0.17707489081444677,
+      "pov_ahc_pp": -0.22636356242164474,
+      "gini_change_pp": -0.05400347840248676
+    },
+    "unemployed_minus_round4": {
+      "cost_bn": 0.0,
+      "pov_bhc_pp": 0.0,
+      "pov_ahc_pp": 0.0,
+      "gini_change_pp": 0.0
+    }
+  },
+  "inactive_default": {
+    "inactive_share": 0.25337657028439553,
+    "round4": {
+      "cost_bn": 1.7357687082293287,
+      "pov_bhc_pp": 0.6238935465182087,
+      "pov_ahc_pp": 0.5427126267513237,
+      "gini_change_pp": 0.25722062045164806,
+      "dividend_factor": 1.0441163558884403,
+      "corporation_tax_bn": 5.6396025327097785,
+      "lost_pay_share": 0.420299122335005,
+      "jsa_months": 2.8167173552021616,
+      "hazard_check": 0.0
+    },
+    "unemployed": {
+      "cost_bn": 1.5236486255959028,
+      "pov_bhc_pp": 0.6393034619993323,
+      "pov_ahc_pp": 0.5628124825507119,
+      "gini_change_pp": 0.2657024737266034,
+      "dividend_factor": 1.0441163558884403,
+      "corporation_tax_bn": 5.6396025327097785,
+      "lost_pay_share": 0.420299122335005,
+      "jsa_months": 2.406583151419169,
+      "hazard_check": 0.0
+    },
+    "rerun_with_jsa": {
+      "cost_bn": 3.62191038410727,
+      "pov_bhc_pp": 0.9066183720493668,
+      "pov_ahc_pp": 0.9106381745768292,
+      "gini_change_pp": 0.3662955343653018
+    },
+    "rerun_zero_jsa": {
+      "cost_bn": 1.503895683970084,
+      "pov_bhc_pp": 1.0140406418187446,
+      "pov_ahc_pp": 1.0440180019962328,
+      "gini_change_pp": 0.4182502623600204
+    },
+    "rerun_dividend_factor": 1.0779536347454537,
+    "round4_minus_rerun_with_jsa": {
+      "cost_bn": -1.8861416758779415,
+      "pov_bhc_pp": -0.2827248255311581,
+      "pov_ahc_pp": -0.36792554782550546,
+      "gini_change_pp": -0.10907491391365376
+    },
+    "unemployed_minus_round4": {
+      "cost_bn": -0.21212008263342597,
+      "pov_bhc_pp": 0.015409915481123582,
+      "pov_ahc_pp": 0.020099855799388222,
+      "gini_change_pp": 0.00848185327495532
+    }
+  },
+  "inactive_raw_x02": {
+    "inactive_share": 0.41195676152658284,
+    "round4": {
+      "cost_bn": 2.024058852827217,
+      "pov_bhc_pp": 0.8004207815726447,
+      "pov_ahc_pp": 0.7461538180458949,
+      "gini_change_pp": 0.33853814823878725,
+      "dividend_factor": 1.0573634010130677,
+      "corporation_tax_bn": 7.333034996276988,
+      "lost_pay_share": 0.47556915914388964,
+      "jsa_months": 3.0833047165717913,
+      "hazard_check": 0.0
+    },
+    "unemployed": {
+      "cost_bn": 1.6783944578435257,
+      "pov_bhc_pp": 0.8253375323164255,
+      "pov_ahc_pp": 0.7790126392550012,
+      "gini_change_pp": 0.35231873503756006,
+      "dividend_factor": 1.0573634010130677,
+      "corporation_tax_bn": 7.333034996276988,
+      "lost_pay_share": 0.47556915914388964,
+      "jsa_months": 2.415337058922061,
+      "hazard_check": 0.0
+    },
+    "rerun_with_jsa": {
+      "cost_bn": 4.039866315391951,
+      "pov_bhc_pp": 1.1618357512344102,
+      "pov_ahc_pp": 1.2028805864101935,
+      "gini_change_pp": 0.4825637460243448
+    },
+    "rerun_zero_jsa": {
+      "cost_bn": 1.7212896430029314,
+      "pov_bhc_pp": 1.290308841860033,
+      "pov_ahc_pp": 1.362394090435937,
+      "gini_change_pp": 0.5467323241615363
+    },
+    "rerun_dividend_factor": 1.0970445084599414,
+    "round4_minus_rerun_with_jsa": {
+      "cost_bn": -2.0158074625647338,
+      "pov_bhc_pp": -0.36141496966176545,
+      "pov_ahc_pp": -0.4567267683642986,
+      "gini_change_pp": -0.14402559778555757
+    },
+    "unemployed_minus_round4": {
+      "cost_bn": -0.3456643949836913,
+      "pov_bhc_pp": 0.024916750743780747,
+      "pov_ahc_pp": 0.032858821209106326,
+      "gini_change_pp": 0.01378058679877281
+    }
+  }
+}

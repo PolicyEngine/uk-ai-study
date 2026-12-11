@@ -89,14 +89,18 @@ def dyn_settings(args, inactive: str | None = None) -> dict:
     """The dynamics settings saved with a run and used to rebuild it."""
     if args.dynamics != "hazard":
         return {"dynamics": args.dynamics}
-    return {"dynamics": "hazard", "inactive_share": inactive or args.inactive_share[0],
-            "age_bands": args.age_bands, "jsa": args.jsa}
+    s = {"dynamics": "hazard", "inactive_share": inactive or args.inactive_share[0],
+         "age_bands": args.age_bands, "jsa": args.jsa}
+    if getattr(args, "immediate_share", 0.0):  # only when set, so earlier names and records do not change
+        s["immediate_share"] = float(args.immediate_share)
+    return s
 
 
 def dyn_tag(s: dict) -> str:
     if s["dynamics"] != "hazard":
         return s["dynamics"]
-    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}"
+    j = f"-j{s['immediate_share']:g}" if s.get("immediate_share") else ""
+    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{j}"
 
 
 def dynamics(s):
@@ -110,7 +114,7 @@ def dynamics(s):
     if name == "hazard":
         sp = de.spells_state_probabilities(by_age=s.get("age_bands", "all") == "by-age",
                                            inactive_share=inactive_value(str(s.get("inactive_share", "default"))))
-        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"))
+        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"), immediate_share=s.get("immediate_share", 0.0))
     raise ValueError(name)
 
 
@@ -640,11 +644,13 @@ def gate_statesim(rule: str = "exposure") -> dict:  # pragma: no cover - needs s
             "single_mask_f100": {k: single_f100[k] for k in NAMES}}
 
 
-def gate_spells(rule: str = "exposure", rerun_path: Path = ROOT / "dynamics_results" / "spells_round4" / "rerun.json"
-                ) -> dict:  # pragma: no cover - needs statesim's saved arrays
+def gate_spells(rule: str = "exposure", rerun_path: Path = ROOT / "dynamics_results" / "spells_round4" / "rerun.json",
+                immediate_share: float = 0.0) -> dict:  # pragma: no cover - needs statesim's saved arrays
     """Engine + item C on a single 7% cohort (statesim's ranks, K = 4 full masks,
     f100/f115 blend at the engine's own closed-account factor) against the
-    round-4 rescoring in rerun.json, under both JSA treatments."""
+    round-4 rescoring in rerun.json, under both JSA treatments. With
+    ``immediate_share`` > 0 the rerun rows (made at j = 0) are a comparison,
+    not a reference."""
     from uk_ai_study.dynamics import spells
 
     sr, f100, f115 = _statesim_settings()
@@ -664,7 +670,8 @@ def gate_spells(rule: str = "exposure", rerun_path: Path = ROOT / "dynamics_resu
     for name, share in cases.items():
         row = {"inactive_share": spells.derived_inactive_share() if share is None else share}
         for jsa in ("round4", "unemployed"):
-            dyn = de.HazardDynamics(de.spells_state_probabilities(inactive_share=share), jsa=jsa)
+            dyn = de.HazardDynamics(de.spells_state_probabilities(inactive_share=share), jsa=jsa,
+                                    immediate_share=immediate_share)
             eng = de.CohortEngine(people, p[None, :], pp["rank"], f100.K, dyn)
             acc = eng.account(0, path, closure="round4", **arrays)
             f = acc["dividend_factor"]
@@ -723,6 +730,9 @@ def parse(argv):
     a.add_argument("--inactive-share", nargs="+", default=["default"],
                    help="item C's share of unemployment exits to inactivity: 'default', 'x02' or a number "
                         "(several only with --plan)")
+    a.add_argument("--immediate-share", type=float, default=0.0,
+                   help="share j of the displaced re-employed at lag 0 (HazardDynamics.immediate_share); "
+                        "0 (default) reproduces earlier results and names")
     a.add_argument("--age-bands", default="all", choices=["all", "by-age"])
     a.add_argument("--jsa", default="unemployed", choices=["unemployed", "round4"])
     a.add_argument("--closure", default="round4", choices=CLOSURES)
@@ -746,6 +756,10 @@ def parse(argv):
         args.masks, args.dividend_factor, args.closure = "single", 1.0, "round4"
     if len(args.inactive_share) > 1 and not args.plan:
         a.error("several --inactive-share values only with --plan")
+    if not 0 <= args.immediate_share < 1:
+        a.error("--immediate-share must lie in [0, 1)")
+    if args.immediate_share and args.dynamics != "hazard":
+        a.error("--immediate-share needs --dynamics hazard")
     if args.factors[0] >= args.factors[1]:
         a.error("--factors must be increasing")
     if args.takeup == "constant" and (args.takeup_setting != "round4" or args.takeup_elasticity):
@@ -767,8 +781,10 @@ def main(argv=None) -> None:  # pragma: no cover - remote
         print(json.dumps(res, indent=2))
         return
     if args.gate_spells:
-        res = gate_spells(args.rule)
-        (SUMMARY_ROOT / "gate_spells_single_cohort.json").write_text(json.dumps(res, indent=2))
+        j = args.immediate_share
+        res = gate_spells(args.rule, immediate_share=j)
+        name = f"gate_spells_single_cohort_j{j:g}.json" if j else "gate_spells_single_cohort.json"
+        (SUMMARY_ROOT / name).write_text(json.dumps(res, indent=2))
         return
     root = args.out / run_name(args)
     if args.compare_smoke:
