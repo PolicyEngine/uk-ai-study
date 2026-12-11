@@ -204,7 +204,7 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 
 ### Correction: re-employment rate for all ages (2026-12-11, branch `dynamics-immediate-reemployment`)
 
-**This replaces every "LFS" j in the next section.** Fable 5.2 reviewed this branch on 11 December 2026 and found that the 1998-2003 rates (mean 39.5%) cover only people aged over 41, although they were applied to all ages. The all-ages series is in ONS RED02 up to May 2018 (spells.md, "Immediate re-employment"). The windows were set by the sources: 1997-2007 for the gate, the last 16 published quarters for projections. They were fixed before this series was run through the gate, but after Fable had reported the rate needed to pass (43.4%), so the pass is not blind.
+**This replaces every "LFS" j in the next section.** Fable 5.2 reviewed this branch on 11 December 2026 and found that the 1998-2003 rates (mean 39.5%) cover only people aged over 41, although they were applied to all ages. The all-ages series is in ONS RED02 up to May 2018 (spells.md, "Immediate re-employment"). The windows were set by the sources: 1997-2007 for the gate, the last 16 published quarters for projections. They were fixed before this series was run through the gate, but after Fable had estimated the rate needed to pass, so the result is not blind.
 
 | Inactive share | j | 0–1 y | 1–3 y | 3–5 y | 5–7 y | 7–10 y | PSM pass | Pass, pay-restated |
 |---|---|---|---|---|---|---|---|---|
@@ -214,7 +214,11 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 | 0.253 (default) | 0.244 (2014-2018) | 0.449* | 0.219 | 0.147 | 0.119 | 0.106 | Fail (year 1) | Pass |
 | 0.412 (X02) | 0.339 (1997-2007) | 0.458*+ | 0.258 | 0.171 | 0.132 | 0.112 | Fail (year 1) | Fail (year 1) |
 
-- **The default inactive share passes as registered, narrowly:** year 1 is 0.420 against an upper limit of 0.422. It is the only setting with an estimated j that passes. The year-1 tension reported below came mostly from the wrong rate.
+- **Not rejected, rather than validated.** The default inactive share meets the registered criterion with the 1997-2007 rate, by 0.002 in year 1 (0.420 against 0.422). It is the only setting with an estimated j that does.
+  - The pass is not robust to sampling error: it needs a rate of at least 43.57%, and the estimate is 43.9% with a standard error of about 0.7 points.
+  - The periods do not match: the target covers 1991-2007, the rate starts in 1997, and the model's own hazards are from 2025.
+  - Years 1-10 pass at every j from 0.145 to 0.315 at the default share. That is the firmer result.
+- **At the projection value the year-1 tension remains:** 0.449 at j = 0.244, against 0.445 with the old j.
 - **The 2014-2018 row is not the gate.** It compares a later labour market with a 1991-2007 target. It is shown because 0.244 is the value for projections.
 
 Rescored at the default inactive share (no new simulations):
@@ -232,7 +236,7 @@ The 2028 AHC figures rest on one sample household near the poverty line (PR #47,
 
 **Rulings (Fable 5.2, 11 December 2026), with what changed after the new series was found:**
 
-- (l) Which j: the estimate, not the calibrated value. Fable's interim 0.253 is replaced by **0.244** for projections; 0.306 is the upper row and 0.421 a circular reference only. Not yet confirmed by Fable.
+- (l) Which j: the estimate, not the calibrated value. Fable confirmed **0.244** (2014-2018) as central for projections in a second review the same day. Quote it as 0.24, since nearby windows give 0.233 to 0.256. Show 0.306 (1997-2007) as the high row and 0.145 (2008-2013, a rate of 30.9%) as the low row; the low row has not been scored yet. 0.421 is a circular reference only. `--immediate-share` keeps its default of 0 here and should change when the full path is scored, after (p).
 - (m) Add no new structure for the year-1 tension.
 - (n) Keep the registered PSM target (0.367). The pay-restated reading stays a sensitivity.
 - (o) Answered up to Q1 2018. Later years need an ONS ad hoc table or LFS microdata.

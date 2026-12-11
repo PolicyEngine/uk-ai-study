@@ -163,11 +163,12 @@ unemployed, so there are no job-to-job moves and no notice periods.
   | 1997-2007 (inside Upward and Wright's sample) | 43.9% | 0.248 | **0.306** | 0.339 | gate UW |
   | Q2 2014-Q1 2018 (last 16 quarters published) | 38.8% | 0.180 | **0.244** | 0.279 | projections |
 
-  Both windows were fixed before j or the gate was computed from this series, but after Fable 5.2 had reported
-  that a rate of at least 43.4% would pass. The rate fell to 30.9% over 2008-2013, so j is lower in a slump.
+  Both windows were fixed before j or the gate was computed from this series, but after Fable 5.2 had estimated
+  the rate needed to pass (43.57% when computed exactly; 43.4% fails). The 1997-2007 mean has a standard error of
+  about 0.7 points, so the pass is not robust. The rate fell to 30.9% over 2008-2013, so j is lower in a slump.
 - **Correction (2026-12-11).** Until then j was 0.190, 0.253 and 0.287, from a mean rate of 39.5% for 1998-2003
   (HC Deb 30 October 2003 vol 412 cc351-2W). That table covers only people aged over 41, and it was applied to
-  all ages. Over the same years the all-ages rate was 44.2%, and 35.3% at 50 and over. Found in the Fable 5.2
+  all ages. Over the same years the all-ages rate was 44.2%, and about 35% at 50 and over. Found in the Fable 5.2
   review and checked against Hansard.
 - **Calibration (not estimation).** The j that makes year-1 lost pay equal −0.367 is 0.206, 0.421 and 0.507
   at the three shares (0.161, 0.389 and 0.479 for FE's −0.382). The calibrated values are not used: they are
