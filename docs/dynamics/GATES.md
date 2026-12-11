@@ -356,3 +356,35 @@ Script: `analysis/dynamics/gate_g4.py`, on statesim's saved `uplift_u0` arrays (
 - **Matched-stock rows, NOT pre-registered.** The inflow is scaled so that average unemployment rises by 2.6% of employees, the size of the historical rise. `matched_flow3` (three equal yearly cohorts, third year read) is the row to judge the model by. The same rule is applied and reported next to the registered verdict.
 - **Comparators, not targets.** Absolute BHC poverty fell 1.2 points from 2007-08 to 2010-11 (IFS C124, Table 4.6) and AHC rose 0.4 (not significant, Table 4.5). Bargain et al. (2013, IZA DP 7737, Table A.6) put the fixed-line fall of 1.9 points from 2008 to 2010 at −1.7 from tax-benefit policy and −0.2 from everything else. "Everything else" is closer to what this model simulates, but it also holds pay, pensions and population change.
 - No parameter is changed because of the result.
+
+### G4 results (11 December 2026)
+
+Points of absolute BHC / AHC poverty. Sampling error (household bootstrap) is 0.01-0.05 (BHC) and 0.02-0.07 (AHC). Full output: `dynamics_results/gate_g4/gate_g4.json`.
+
+| Row | Unemployed, % of employees | Inactive, % of employees | BHC | AHC |
+|---|---|---|---|---|
+| Old backcast (five draws, all sectors) | 2.6 | 0 | +0.99 | +1.20 |
+| Bridge: spells off, survey take-up | 2.6 | 0 | +1.00 | +1.13 |
+| Bridge: spells off, central take-up | 2.6 | 0 | +0.92 | +1.08 |
+| **Registered: same inflow, spells on** | 0.99 | 0.34 | **+0.40** | +0.49 |
+| **Matched stock, three-year flow** | 2.6 | 1.89 | **+1.59** | +1.88 |
+| Matched stock, one cohort | 2.6 | 0.90 | +1.06 | +1.30 |
+| Matched flow, nobody becomes inactive | 2.6 | 0 | +0.82 | +1.02 |
+| Matched flow, job-finding rates halved | 2.6 | 0.73 | +1.18 | +1.40 |
+| Matched flow, 14.5% re-employed at once | 2.6 | 1.89 | +1.63 | +1.92 |
+
+- **Registered verdict: pass, and not validation.** The error falls from +0.92 to +0.40, but only because unemployment rises by 0.99% of employees instead of 2.6%.
+- **Same rule on the matched stock (not pre-registered): fail.** Once the unemployment rise is the historical one, spells make the error larger, +0.92 to +1.59.
+- **Exits to inactivity are the reason.** With none, the error is +0.82, slightly below the spells-off row. At the default inactive share (0.253) the model adds 1.89% of employees to inactivity by year three. In the ONS series the 16-64 inactivity rate rose 0.6 points from 2008 Q1 to 2010 Q1 (LF2S), about 0.9% of employees at the model's population. Matching that needs an inactive share near 0.12 at 2025 job-finding rates, or the default 0.253 if job-finding rates are halved, so 2008-10 does not settle the share. That net figure also holds changes in study, retirement and State Pension age, so it is a rough check on the share and not an estimate of it.
+- **The all-person outturn is a poor yardstick for job loss.** It fell mainly because of policy and pensioner incomes: Bargain et al. attribute −1.7 of −1.9 points to policy. Working-age adults without children were the group policy protected least. The groups below are close to the IFS ones but not identical; this breakdown was added after the first run.
+
+| Group | Outturn BHC | Matched flow BHC | No inactivity BHC | Outturn AHC | Matched flow AHC | No inactivity AHC |
+|---|---|---|---|---|---|---|
+| Working age, no children | +0.4 (n.s.) | +1.61 | +0.81 | **+2.1** | +2.01 | +1.05 |
+| Working age, parents | −1.0 (n.s.) | +2.14 | +1.09 | +0.2 (n.s.) | +2.51 | +1.38 |
+| Children | −2.4 | +2.10 | +1.11 | −1.4 | +2.39 | +1.33 |
+| Pensioners | −3.3 | +0.32 | +0.17 | −0.6 (n.s.) | +0.33 | +0.18 |
+
+- **What may be claimed.** The model is not validated by 2008-10. It overstates the all-person poverty rise, as Paper A already says, and spells do not fix that. For working-age adults without children the AHC rise is of the right size; the BHC rise is too large.
+- **Limits.** 2027-28 policy and population, private employees only, K = 3 (1.3% of displaced people not covered), and every extra unemployed person is modelled as a layoff, while in 2008-10 part of the rise was slower hiring. The yearly inflow needed (5.2% of employees on top of normal turnover) shows how strong that last assumption is.
+- No parameter has been changed.

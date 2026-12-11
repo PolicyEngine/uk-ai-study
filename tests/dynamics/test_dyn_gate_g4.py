@@ -48,3 +48,9 @@ def test_score_by_hand():
 
 def test_bootstrap_se_is_zero_without_variation():
     assert g.bootstrap_se(np.full(50, 0.01), np.ones(50), draws=20) == pytest.approx(0, abs=1e-12)
+
+
+def test_person_groups_partition_everyone():
+    m = g.person_groups(np.array([40.0, 10.0, 30.0, 70.0]), np.array([0, 0, 1, 1]), 2)
+    assert {k: np.flatnonzero(v).tolist() for k, v in m.items()} == {
+        "working_age_no_children": [2], "working_age_parents": [0], "children": [1], "pensioners": [3]}

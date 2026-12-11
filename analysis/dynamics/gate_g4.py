@@ -46,7 +46,10 @@ J_RECESSION = 0.145
 BENCHMARKS = {
     "ifs_c124_2007_08_to_2010_11_pp": {
         "absolute_bhc": -1.2, "absolute_ahc": 0.4, "absolute_ahc_significant": False,
-        "absolute_bhc_working_age_no_children": 0.4, "absolute_ahc_working_age_no_children": 2.1,
+        "bhc_by_group": {"working_age_no_children": 0.4, "working_age_parents": -1.0, "children": -2.4,
+                         "pensioners": -3.3},
+        "ahc_by_group": {"working_age_no_children": 2.1, "working_age_parents": 0.2, "children": -1.4,
+                         "pensioners": -0.6},
         "source": "Cribb, Joyce and Phillips (2012), IFS Commentary C124, Tables 4.5 (AHC) and 4.6 (BHC); "
                   "line fixed at 60% of the 1996-97 median"},
     "bargain_et_al_2008_to_2010_pp": {
@@ -56,6 +59,10 @@ BENCHMARKS = {
         "source": "Bargain, Callan, Doorley and Keane (2013), IZA DP 7737, Table A.6 (Shorrocks-Shapley columns); "
                   "line fixed at 60% of the 2008 median. 'Other' is everything except tax-benefit policy, "
                   "not job loss alone"},
+    "ons_lfs_2008q1_to_2010q1_pp": {
+        "unemployment_rate_16plus": 2.8, "inactivity_rate_16_64": 0.6, "employment_rate_16_64": -2.8,
+        "source": "ONS LMS series MGSX (5.2 to 8.0), LF2S (23.0 to 23.6), LF24 (73.0 to 70.2), read 2026-12-11. "
+                  "Today's vintage has +2.8 for unemployment; the paper's 2.6 is kept"},
 }
 
 
@@ -116,6 +123,18 @@ def relative_poverty(eq, w) -> float:
     return float(w[eq < 0.6 * median].sum() / cw[-1])
 
 
+def person_groups(age, hh_index, n_hh) -> dict:
+    """Person masks close to the IFS groups: by age and whether anyone in the
+    household is under 18 (the IFS uses dependent children in the family, and
+    State Pension age, 60 for women in 2008)."""
+    child = age < 18
+    with_child = np.zeros(n_hh, bool)
+    with_child[hh_index[child]] = True
+    work = ~child & (age < 65)
+    return {"working_age_no_children": work & ~with_child[hh_index],
+            "working_age_parents": work & with_child[hh_index], "children": child, "pensioners": age >= 65}
+
+
 def bootstrap_se(d, w, draws: int = 500, seed: int = 20261211) -> float:
     """Household-bootstrap s.e. of a population mean change, in points."""
     rng, n = np.random.default_rng(seed), len(d)
@@ -156,6 +175,9 @@ def main() -> None:  # pragma: no cover - needs statesim's saved arrays
         "matched_flow3_j0.145": (hazard(J_RECESSION), 3, True, q),
     }
     w = base["hh_w"] * base["hh_n"]
+    groups = person_groups(pp["age"], pp["hh_index"], st.n_hh)
+    by_group = lambda d: {k: 100 * float(np.average(d[pp["hh_index"][m]], weights=pp["weight"][m]))  # noqa: E731
+                          for k, m in groups.items()}
     rows = {}
     for name, (dyn, years, match, qk) in cases.items():
         rate = cohort_rate(dyn, TARGET, years) if match else TARGET
@@ -179,8 +201,12 @@ def main() -> None:  # pragma: no cover - needs statesim's saved arrays
             "absolute_ahc_pp": 100 * float((w * s["d_ahc"]).sum() / w.sum()),
             "absolute_ahc_se": bootstrap_se(s["d_ahc"], w),
             "largest_household_bhc_pp": 100 * float(np.abs(w * s["d_bhc"]).max() / w.sum()),
-            "relative_bhc_pp": s["relative_bhc_pp"], "gini_pp": s["gini_pp"]}
-        print(name, {k: round(v, 3) for k, v in rows[name].items()}, flush=True)
+            "relative_bhc_pp": s["relative_bhc_pp"], "gini_pp": s["gini_pp"],
+            "absolute_bhc_by_group_pp": by_group(s["d_bhc"]), "absolute_ahc_by_group_pp": by_group(s["d_ahc"])}
+        print(name, json.dumps({k: rows[name][k] for k in (
+            "displaced_per_year_pct_employees", "unemployed_pct_employees", "inactive_pct_employees",
+            "absolute_bhc_pp", "absolute_ahc_pp", "absolute_bhc_by_group_pp", "absolute_ahc_by_group_pp")},
+            default=float), flush=True)
 
     old = json.loads((ROOT / "results" / "robustness" / "recession_backcast.json").read_text())
     off, reg, mat = (rows[k]["absolute_bhc_pp"] for k in ("bridge_whole_year", "registered", "matched_flow3"))
