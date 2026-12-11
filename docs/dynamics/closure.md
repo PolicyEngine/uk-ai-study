@@ -237,8 +237,9 @@ show the lower bound beside the reference.
 
 **Status (11 December 2026): lead case for the path results.** The author chose it, after a Fable 5.2 recommendation and
 after the round4/(a)/(b) pilots had been seen. Report it as a range: κ 0.3 (AI costs 70% of the wages saved) beside
-κ 1 (AI costs nothing; ρ 0.045, which keeps survivor pay the same, so this is a range for cost and not for poverty;
-κ 1 with ρ 0.15 must be run before a full path is published), with (a) beside them and round 4 as a labelled comparison. `s` = 0.25 assumes that
+κ 1 (AI costs nothing) at ρ 0.15, with κ 1 at ρ 0.045 (survivor pay held at the κ 0.3 level) to isolate the cost of
+AI. Show (a) beside them and round 4 as a labelled comparison. It is a range for cost and not for poverty. Both κ 1
+rows have been run for 2027 and 2028. `s` = 0.25 assumes that
 adopters are mostly large, quoted or foreign-owned firms; 0.5 is the upper row.
 
 Proposed in the literature review of 2026-12-09 (`firm_fiscal_exposure.md`, section 2.4): (a)'s base, (b)'s

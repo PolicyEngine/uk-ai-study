@@ -310,6 +310,8 @@ Own arrays (142 runs a year plus the baseline), made on 9 and 11 December 2026: 
 | **c, κ = 0.3** | 2028 | 2.34 (0.09) | 1.48 | 3.82 | 1.13 | 5.92 | 1.006 | +0.16 (0.01) | +0.18 (0.01) | +0.03 |
 | **c, κ = 1 and ρ = 0.045** | 2027 | −0.63 (0.07) | 2.93 | 2.30 | 0.55 | 11.70 | 1.011 | +0.10 (0.00) | +0.11 (0.02) | +0.03 |
 | **c, κ = 1 and ρ = 0.045** | 2028 | −2.28 (0.10) | 5.54 | 3.26 | 1.13 | 22.17 | 1.021 | +0.16 (0.01) | +0.18 (0.01) | +0.06 |
+| **c, κ = 1 and ρ = 0.15** | 2027 | −0.87 (0.05) | 2.60 | 1.73 | 1.84 | 10.42 | 1.010 | +0.10 (0.00) | +0.11 (0.02) | +0.03 |
+| **c, κ = 1 and ρ = 0.15** | 2028 | −2.85 (0.08) | 4.93 | 2.08 | 3.76 | 19.73 | 1.019 | +0.14 (0.02) | +0.09 (0.08) | +0.06 |
 | c, κ = 0.3, UK share 0.5 | 2027 | 1.70 | 0.78 | 2.48 | 0.55 | 3.13 | 1.006 | +0.10 | +0.11 | +0.02 |
 | c, κ = 0.3, UK share 0.5 | 2028 | 2.14 | 1.48 | 3.62 | 1.13 | 5.92 | 1.011 | +0.16 | +0.18 | +0.04 |
 
@@ -318,20 +320,22 @@ cover household sampling only. The gap between the κ rows is far larger.
 
 Where the net cost comes from (£bn; a minus sign is a gain to the government):
 
-| κ | Year | Displacement | Survivor uplift | Dividends | Corporation tax | Net cost |
+| κ, ρ | Year | Displacement | Survivor uplift | Dividends | Corporation tax | Net cost |
 |---|---|---|---|---|---|---|
-| 0.3 | 2027 | 2.98 | −0.28 | −0.11 | −0.78 | 1.81 |
-| 0.3 | 2028 | 4.60 | −0.58 | −0.20 | −1.48 | 2.34 |
-| 1 | 2027 | 2.98 | −0.28 | −0.40 | −2.93 | −0.63 |
-| 1 | 2028 | 4.60 | −0.58 | −0.76 | −5.54 | −2.28 |
+| 0.3, 0.15 | 2027 | 2.98 | −0.28 | −0.11 | −0.78 | 1.81 |
+| 0.3, 0.15 | 2028 | 4.60 | −0.58 | −0.20 | −1.48 | 2.34 |
+| 1, 0.045 | 2027 | 2.98 | −0.28 | −0.40 | −2.93 | −0.63 |
+| 1, 0.045 | 2028 | 4.60 | −0.58 | −0.76 | −5.54 | −2.28 |
+| 1, 0.15 | 2027 | 2.98 | −0.90 | −0.35 | −2.60 | −0.87 |
+| 1, 0.15 | 2028 | 4.63 | −1.87 | −0.68 | −4.93 | −2.85 |
 
 - **κ decides the sign.** κ = 0.3 says AI inputs cost 70% of the labour cost saved, and that this spending
   leaves the UK tax base. With free AI inputs (κ = 1, same survivor pay) the net cost turns into a gain.
-- **The κ = 1 row also lowers ρ to 0.045**, so that survivor pay is the same and the same arrays can be used. It
-  is not (c) with free AI at ρ 0.15, where survivors would get 3.3 times as much. That case needs its own arrays.
-  - **Estimate, not a run:** scaling the cost split gives about −£0.9bn in 2027 and −£2.9bn in 2028 at κ 1 and ρ 0.15,
-    so the row shown understates the gain end of the range.
-  - Run those arrays (family `uc-rk0.15`) before a full path is published (Fable 5.2).
+- **Two κ = 1 rows.** κ 1 with ρ 0.15 is (c) with free AI and nothing else changed: it is the gain end of the
+  range. Survivors get 3.3 times the uplift of the κ 0.3 row. κ 1 with ρ 0.045 holds survivor pay at the κ 0.3 level,
+  so it isolates the cost of AI. It shares the κ 0.3 arrays; ρ 0.15 has its own (family `uc-rk0.15`, run on
+  11 December 2026, 288 files, all finite).
+  - Before the run, scaling the cost split gave about −£0.9bn and −£2.9bn. The run gives −£0.87bn and −£2.85bn.
 - **Why the cost is higher than under round 4.** The survivor uplift is about a sixth of round 4's (£0.55bn
   against £3.18bn in 2027), so much less income tax and National Insurance comes back. How far round 4
   overstates the uplift depends on κ: at ρ 0.15 it is 5.2 to 5.8 times (c)'s at κ 0.3, and 1.6 to 1.7 times at
@@ -339,12 +343,13 @@ Where the net cost comes from (£bn; a minus sign is a gain to the government):
 - **UK-household share.** 0.25 assumes the firms that adopt AI are mostly large, quoted or foreign-owned, so
   that only a quarter of their dividends reach UK households. 0.5, the round-4 value, is the upper row. It
   lowers the cost by £0.11bn and £0.20bn.
-- **Poverty is almost the same in both κ rows by construction**, because survivor pay is the same. The rows are a range
-  for cost, not for poverty. The change rises from 2027 to 2028.
+- **Poverty is almost the same in the two rows with the same survivor pay** (κ 0.3, ρ 0.15 and κ 1, ρ 0.045), by
+  construction. The change rises from 2027 to 2028.
   - In these rows the 2028 AHC figure does not rest on the single sample household behind the 2028 dip under round 4
     (+0.182pt with it, +0.183pt without).
-  - At κ 1 and ρ 0.15 the larger uplift would probably lift that household over the line, and the 2028 AHC change would
-    be nearer +0.11pt (estimate).
+  - At κ 1 and ρ 0.15 the larger uplift does lift that household over the line. The 2028 AHC change is +0.089pt with it
+    and +0.163pt without, and its standard error (0.08pt) is about as large as the estimate. **Do not read the lower
+    2028 AHC figure as free AI reducing poverty.** The rows are a range for cost, not for poverty.
 - **Price cuts.** Poverty does not count the price fall as a gain to households (`--price-household-share`, now
   0 by default). At 1, an upper bound, the 2028 change is +0.157pt BHC and +0.173pt AHC
   (`summary_2027_2028_c_pihh1.json`, memo only).
@@ -355,4 +360,4 @@ Where the net cost comes from (£bn; a minus sign is a gain to the government):
   prices, and poverty is against each year's baseline poverty line.
 
 Files: `summary_2027_2028_c.json`, `summary_2027_2028_c_k1.json`, `summary_2027_2028_c_s0.5.json`,
-`summary_2027_2028_c_pihh1.json`, `run_log_c.txt`. Gate G6 holds: every dividend factor is inside 0.95–1.20.
+`summary_2027_2028_c_pihh1.json`, `summary_2027_2028_c_k1_rho0.15.json`, `run_log_c.txt`, `run_log_c_k1.txt`. Gate G6 holds: every dividend factor is inside 0.95–1.20.
