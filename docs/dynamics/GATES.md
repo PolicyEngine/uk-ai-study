@@ -419,3 +419,14 @@ Displaced, unemployed and inactive are % of employees; "displaced, total" is ove
 > Poverty levels are not validated. Against 2008-10 the model overstates the all-person rise under every reading: +0.4 to +2.3 points, against an outturn of −1.2, and the result is sensitive to exits to inactivity. Read differences between scenarios, not levels.
 
 **Limits.** 2027-28 policy and population; private employees only; K = 3 (1.3% of displaced people not covered); and every extra unemployed person is modelled as a layoff, while in 2008-10 part of the rise was slower hiring. No parameter has been changed.
+
+## Item I: youth hiring margin (registered 12 December 2026, before the first scored row)
+
+Rules in `docs/dynamics/youth_hiring.md`, section 5, "Checks registered before scoring" (I1 to I6). Coverage for G2
+is the scoring engine's, not the main case's saved figure. Results, 12 December 2026 (`analysis/dynamics/youth_score.py`):
+
+- **I1 conservation:** pass in every year and share.
+- **I2 identity:** pass; s = 0 reproduces cost, BHC and AHC of the main long-run rows to 1e-9.
+- **I3 arrays:** pass at s ≤ 0.5 (gap 0.49% and 0.78% in 2029-30). **s = 1 fails G2** in 2028-29 (1.05%) and 2029-30
+  (1.47%) and is shown only as a stress row.
+- **I6 direction:** as expected at every share and both ends.

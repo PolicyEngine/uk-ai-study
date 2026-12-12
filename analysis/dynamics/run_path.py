@@ -554,7 +554,7 @@ def price_deflator(acc: dict, base: dict, household_share: float = 0.0) -> float
 
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
                    takeup: dict | None = None, params=None, rho: float | None = None,
-                   price_household_share: float = 0.0, real_terms: int = 0) -> dict:
+                   price_household_share: float = 0.0, real_terms: int = 0, engine=None) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -575,6 +575,13 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
 
     ``real_terms``: a base year adds the net cost and the account lines in that
     year's prices, and the unemployed and inactive stocks (year averages).
+
+    ``engine``: builds the engine in place of ``CohortEngine`` (item I's two
+    channels), called as ``engine(people, cohorts, rank, K, dynamics, masks, q)``
+    with the saved arrays. It must keep the saved rank and masks. Closure (c)
+    then accepts any ``uc-`` array family whose survivor uplift rate equals the
+    one the runs used, because a floated rho changes the family name but not
+    the rate. Coverage is always the scoring engine's.
     """
     from statesim import results as sr
 
@@ -592,11 +599,15 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     if params is None and closure == "c":
         params = ec.C_PARAMS
     want = uplift_family(closure, None if params is None else params.kappa, rho)
-    if want != family:
+    floated = engine is not None and closure == "c" and family.startswith("uc-") and "earnings" in z
+    if want != family and not floated:  # a floated rho is checked on the rate below
         raise RuntimeError(f"closure {closure} pays survivors differently from these arrays ({family})")
     if family == "ub" and dyn != saved_dyn:
         raise RuntimeError("closure (b) arrays can only be scored under the dynamics they were made with")
-    eng = de.CohortEngine(people, z["cohorts"], z["rank"], K, dynamics(dyn), masks=MASKS[args["masks"]](K), q=q)
+    build = de.CohortEngine if engine is None else engine
+    eng = build(people, z["cohorts"], z["rank"], K, dynamics(dyn), masks=MASKS[args["masks"]](K), q=q)
+    if not np.array_equal(eng.rank, z["rank"]):
+        raise RuntimeError("the scoring engine must keep the rank saved with the runs")
     t = int(args["t"])
     if "earnings" in z:  # recompute the account under the scoring dynamics
         path = dp.PATHS[args["path"]]()
@@ -654,7 +665,7 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     if np.abs(total - 1).max() > tol:
         raise RuntimeError(f"household weights do not sum to one (max error {np.abs(total - 1).max():.2e})")
     res["cost_bn"] -= acc["corporation_tax"] / 1e9
-    res.update(year=plan["year"], projection=plan["projection"], coverage=plan["coverage"], closure=closure,
+    res.update(year=plan["year"], projection=plan["projection"], coverage=eng.coverage(t), closure=closure,
                dyn=dyn, dividend_factor=acc["dividend_factor"], profit_bn=acc["profit"] / 1e9, alpha=alpha)
     if takeup is not None:
         res.update(takeup=takeup, takeup_diagnostics=diag)
