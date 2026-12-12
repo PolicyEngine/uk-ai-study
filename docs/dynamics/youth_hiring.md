@@ -169,7 +169,7 @@ values cost nothing to score. Reasons:
 
 - 0.25 is close to the US fall in levels (table above) and gives 13.1% in the three most exposed groups. 0.5 matches
   the US relative gap. 1 gives 34% for the more exposed young, about twice anything reported.
-- The share was chosen to match these figures, so the match is a calibration and not a test.
+- The share was chosen to match these figures. It is a scenario choice, not an estimate: no paper estimates s.
 - Zero is a live possibility (Humlum and Vestergaard; Klein Teeselink's ratio is close to it).
 - Known mismatches: the US evidence is for ages 22-25 and this channel covers 16-24; it is relative to less exposed
   young workers, whose employment grew, while nobody is hired elsewhere in this model except through re-employment;

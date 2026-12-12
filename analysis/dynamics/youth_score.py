@@ -50,14 +50,14 @@ def factory(r: yh.Reallocation, with_jsa: bool, young_hazards: bool, dyn_setting
     return build
 
 
-def score(d: Path, kappa: float, rho: float, row: tuple) -> dict:
+def score(d: Path, kappa: float, rho: float, row: tuple, ages: tuple = yh.YOUNG_AGES) -> dict:
     share, with_jsa, young_hazards = row
     plan = json.loads((d / "plan.json").read_text())
     z = dict(np.load(d / "engine.npz"))
     a = plan["args"]
     t, K = int(a["t"]), int(a["K"])
     w, el = z["weight"], z["eligible"].astype(bool)
-    young = yh.is_young(z["age"]) & el
+    young = yh.is_young(z["age"], ages) & el
     r = yh.reallocate(z["cohorts"], w, el, young, share)
     yh.check(r, z["cohorts"], w)  # I1
     kw = lr.settings(kappa, rho, lr.ROWS["main"])

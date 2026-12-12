@@ -554,7 +554,8 @@ def price_deflator(acc: dict, base: dict, household_share: float = 0.0) -> float
 
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
                    takeup: dict | None = None, params=None, rho: float | None = None,
-                   price_household_share: float = 0.0, real_terms: int = 0, engine=None) -> dict:
+                   price_household_share: float = 0.0, real_terms: int = 0, engine=None,
+                   saving_base: str = "displaced") -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -582,6 +583,10 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     then accepts any ``uc-`` array family whose survivor uplift rate equals the
     one the runs used, because a floated rho changes the family name but not
     the rate. Coverage is always the scoring engine's.
+
+    ``saving_base`` (closure c): ``"net"`` credits firms only with the labour
+    cost lost in the year (``CohortEngine.account``). Like ``engine``, it lets a
+    floated rho be scored on the runs' uplift rate.
     """
     from statesim import results as sr
 
@@ -599,7 +604,8 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     if params is None and closure == "c":
         params = ec.C_PARAMS
     want = uplift_family(closure, None if params is None else params.kappa, rho)
-    floated = engine is not None and closure == "c" and family.startswith("uc-") and "earnings" in z
+    floated = (engine is not None or saving_base != "displaced") and closure == "c" and family.startswith("uc-") \
+        and "earnings" in z
     if want != family and not floated:  # a floated rho is checked on the rate below
         raise RuntimeError(f"closure {closure} pays survivors differently from these arrays ({family})")
     if family == "ub" and dyn != saved_dyn:
@@ -615,7 +621,7 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
                           employer_ni=z["employer_ni"], employer_pension=z["employer_pension"],
                           complementarity=z["complementarity"],
                           baseline_dividends=float((z["weight"] * z["dividends"]).sum()),
-                          params=params, rho=rho)
+                          params=params, rho=rho, **({"saving_base": saving_base} if closure == "c" else {}))
         ran = plan["account"]["survivor_uplift_rate"]
         if abs(acc["survivor_uplift_rate"] - ran) > 1e-12 * max(1.0, abs(ran)):
             raise RuntimeError("survivor uplift differs from the one these arrays were run with")

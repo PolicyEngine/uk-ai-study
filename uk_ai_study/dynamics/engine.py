@@ -669,7 +669,8 @@ class CohortEngine:
     # ---- closed account
     def account(self, t: int, path, *, earnings, employer_ni, employer_pension, complementarity,
                 baseline_dividends: float, closure: str = "round4", lam: float | None = None,
-                account: Account | None = None, params=None, rho: float | None = None) -> dict:
+                account: Account | None = None, params=None, rho: float | None = None,
+                saving_base: str = "displaced") -> dict:
         """Closed account for year t, computed ex ante from person arrays.
 
         Notation (docs/dynamics/GATES.md, "Alternative closures"): L_i = pay +
@@ -695,6 +696,14 @@ class CohortEngine:
 
         ``params`` (a ``closure.ClosureParams``) with ``pi_phase_years`` > 0
         is evaluated at year t (``closure.params_for_year``).
+
+        ``saving_base`` (closure c only): ``"displaced"`` (default) is S_t^a,
+        the full labour cost of everyone displaced to date, also after they are
+        re-employed elsewhere; ``"net"`` is S_t, the labour cost actually lost
+        in year t (months out of work and the pay penalty on re-employment).
+        ``"net"`` is the output-neutral bound: a re-filled job is not counted
+        as a saving (OBR EFO March 2026, Box 2.2, holds GDP fixed; literature
+        review 2026-12-12).
 
         ``account`` splits (saved, survivor cost) into lines; default item E's
         ``closure.account`` (reference parameters reproduce round 4). The
@@ -740,8 +749,10 @@ class CohortEngine:
                 raise ValueError("closure 'c' needs rho in [0, 1]")
             if not isinstance(params, ec.ClosureParams):
                 raise ValueError("closure 'c' needs ClosureParams (kappa sets the net rent)")
-            saved = s_a
-            paid = rho * params.kappa * s_a
+            if saving_base not in ("displaced", "net"):
+                raise ValueError(f"unknown saving base {saving_base!r}")
+            saved = s_a if saving_base == "displaced" else s4
+            paid = rho * params.kappa * saved
             rate = paid / base
         else:
             raise ValueError(f"unknown closure {closure!r}")
@@ -754,7 +765,9 @@ class CohortEngine:
                    dividend_factor=1 + acc["uk_household_payout"] / baseline_dividends)
         # recorded only off the round-4 defaults, so earlier outputs are unchanged
         if closure == "c":
-            acc.update(rho=rho, net_rent=params.kappa * s_a, closure_pre_registered=False)
+            acc.update(rho=rho, net_rent=params.kappa * saved, closure_pre_registered=False)
+            if saving_base != "displaced":  # recorded only off the default
+                acc["saving_base"] = saving_base
         if record:
             acc["closure_params"] = used
         return acc
