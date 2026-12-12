@@ -41,8 +41,10 @@ from uk_ai_study.dynamics import youth as yh  # noqa: E402
 
 OUT = rp.SUMMARY_ROOT / "robustness"
 YEARS = (2027, 2028, 2029)
-#: share of UK corporation tax lost to profit shifting [Torslov, Wier and Zucman 2022, Table 3]
-CT_SHIFTED = 0.18
+#: profit shifting cost the UK 18% of the corporation tax it collected in 2015 [Torslov, Wier and
+#: Zucman, April 2022 working-paper version, Table 3]; as a haircut on the model's tax before
+#: shifting that is 0.18 / 1.18
+CT_SHIFTED = 0.18 / 1.18
 AGE_BANDS = ((16, 25, "16-24"), (25, 50, "25-49"), (50, 200, "50+"))
 
 
@@ -94,11 +96,18 @@ def main() -> None:  # pragma: no cover - needs the saved arrays
                                    "corporation_tax_bn": on[f"account_bn_{lr.BASE}_prices"]["corporation_tax"]},
                 "ct_haircut": {"cost_bn": main_row[f"cost_bn_{lr.BASE}_prices"] + CT_SHIFTED * ct,
                                "corporation_tax_bn": ct * (1 - CT_SHIFTED)},
-                "distribution_main": ds.distribution(d, **kw),
-                "distribution_output_neutral": ds.distribution(d, **{**kw, "rho": r_hold}, saving_base="net"),
+                "distribution_main": ds.distribution(d, f, **kw),
+                "distribution_output_neutral": ds.distribution(d, f, **{**kw, "rho": r_hold}, saving_base="net"),
                 "youth_22_24": None,
                 "displaced_by_age": {"main": by_age(d), "youth_s0.25": by_age(d, 0.25)},
             }
+            if end == "k1":  # output-neutral at the rho the rk0.045 arrays pay: close to rho 0.15
+                d_lo = lr.arrays(*lr.ENDS["k0.3"]) / y
+                r_lo = held_rho(d_lo, 1.0, 0.045)
+                lo = rp.summarise_year(d_lo, **{**lr.settings(1.0, r_lo, lr.ROWS["main"])}, saving_base="net")
+                res[end][y]["output_neutral_low_rho"] = {"cost_bn": lo[f"cost_bn_{lr.BASE}_prices"],
+                                                         "pov_bhc_pp": lo["pov_bhc_pp"], "pov_ahc_pp": lo["pov_ahc_pp"],
+                                                         "rho": r_lo}
             yr = ys.score(d, kappa, rho, (0.25, False, False), ages=(22, 25))
             res[end][y]["youth_22_24"] = {"cost_bn": yr[f"cost_bn_{lr.BASE}_prices"], "pov_bhc_pp": yr["pov_bhc_pp"],
                                           "pov_ahc_pp": yr["pov_ahc_pp"],

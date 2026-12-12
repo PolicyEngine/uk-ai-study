@@ -7,15 +7,17 @@ Asked for in the literature review of 12 December 2026
   for children (under 16), working-age adults in households with and without
   children, and pensioners (66 or over: the state pension age in 2027-28; it
   starts rising to 67 in 2026-28, so the split is approximate);
-* ``relative_poverty_pp``: BHC and AHC poverty on a floating line, 60% of the
-  shocked median. The line is the baseline line scaled by the ratio of the
-  shocked to the baseline median of the mixture of all scored states, the
-  same mixture the Gini uses;
+* ``relative_poverty_pp``: BHC and AHC poverty on a floating line: the saved
+  baseline line scaled by the ratio of the shocked to the baseline median of
+  the mixture of all scored states (the mixture the Gini uses);
 * ``income_change_by_decile_pct``: change in mean equivalised household net
   income (BHC) by baseline decile of people;
-* ``net_income_loss_bn`` and ``loss_per_displaced_person_gbp``: total household
-  net income lost, and that total per expected displaced person (displaced to
-  date).
+* ``net_income_change_bn`` and ``net_income_change_per_displaced_gbp``: the
+  net fall in household net income over all households (displaced losses less
+  survivor and dividend gains), in total and per expected person displaced to
+  date. It is not the loss borne by displaced households. Households with no
+  baseline income are counted as unchanged. In the year's prices unless
+  ``real_terms_factor`` is given.
 
 Outcomes are captured around ``statesim.results.summarise`` as in
 ``year_diagnostics.py``, so scoring is exactly the published one. Only
@@ -56,7 +58,7 @@ def person_groups(age: np.ndarray, hh_index: np.ndarray, n_hh: int) -> dict:
             "working_age_no_children": wa & ~hh_child[hh_index], "pensioners": pens}
 
 
-def distribution(out: Path, **kw) -> dict:
+def distribution(out: Path, real_terms_factor: float = 1.0, **kw) -> dict:
     """``kw`` goes to ``run_path.summarise_year``."""
     got: dict = {"parts": []}
     original = sr.summarise
@@ -120,11 +122,12 @@ def distribution(out: Path, **kw) -> dict:
     hh_income0 = b["hbai_household_net_income"]
     ratio = np.divide(got["eq"], base_eq, out=np.ones_like(base_eq), where=base_eq != 0)
     hh_income1 = hh_income0 * ratio  # equivalisation is per household, so the ratio carries over
-    loss_bn = float((hw * (hh_income0 - hh_income1)).sum() / 1e9)
+    loss_bn = float((hw * (hh_income0 - hh_income1)).sum() / 1e9) * real_terms_factor
     plan = json.loads((out / "plan.json").read_text())
     t = int(plan["args"]["t"])
     displaced = float((w_p * z["cohorts"][: t + 1].sum(axis=0))[z["eligible"].astype(bool)].sum())
     return {"year": res["year"], "poverty_by_group_pp": by_group, "relative_poverty_pp": rel,
-            "income_change_by_decile_pct": deciles, "net_income_loss_bn": loss_bn,
-            "loss_per_displaced_person_gbp": loss_bn * 1e9 / displaced if displaced else 0.0,
+            "income_change_by_decile_pct": deciles, "net_income_change_bn": loss_bn,
+            "net_income_change_per_displaced_gbp": loss_bn * 1e9 / displaced if displaced else 0.0,
+            "real_terms_factor": real_terms_factor,
             "displaced_to_date": displaced}

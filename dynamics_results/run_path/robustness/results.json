@@ -16,8 +16,8 @@
         "corporation_tax_bn": 0.27475478357126343
       },
       "ct_haircut": {
-        "cost_bn": 1.3693832427409371,
-        "corporation_tax_bn": 0.6406667130624794
+        "cost_bn": 1.3479305747963068,
+        "corporation_tax_bn": 0.6621193810071097
       },
       "distribution_main": {
         "year": 2027,
@@ -61,8 +61,9 @@
           -0.17978093931851902,
           -0.2021727736933876
         ],
-        "net_income_loss_bn": 2.203337311919729,
-        "loss_per_displaced_person_gbp": 10841.935951904627,
+        "net_income_change_bn": 2.203337311919729,
+        "net_income_change_per_displaced_gbp": 10841.935951904627,
+        "real_terms_factor": 1.0,
         "displaced_to_date": 203223.6052393082
       },
       "distribution_output_neutral": {
@@ -107,8 +108,9 @@
           -0.18724614143920126,
           -0.22085495962953505
         ],
-        "net_income_loss_bn": 2.3241323373037157,
-        "loss_per_displaced_person_gbp": 11436.330610151846,
+        "net_income_change_bn": 2.3241323373037157,
+        "net_income_change_per_displaced_gbp": 11436.330610151846,
+        "real_terms_factor": 1.0,
         "displaced_to_date": 203223.6052393082
       },
       "youth_22_24": {
@@ -147,8 +149,8 @@
         "corporation_tax_bn": 0.33723341431491455
       },
       "ct_haircut": {
-        "cost_bn": 1.7484537474223203,
-        "corporation_tax_bn": 1.1882901130640011
+        "cost_bn": 1.7086639586012438,
+        "corporation_tax_bn": 1.2280799018850774
       },
       "distribution_main": {
         "year": 2028,
@@ -192,8 +194,9 @@
           -0.2698682539131192,
           -0.2981599561471038
         ],
-        "net_income_loss_bn": 3.3576640445058756,
-        "loss_per_displaced_person_gbp": 8246.98907478367,
+        "net_income_change_bn": 3.2885965639465686,
+        "net_income_change_per_displaced_gbp": 8077.347696121184,
+        "real_terms_factor": 0.9794299013707695,
         "displaced_to_date": 407138.1705563799
       },
       "distribution_output_neutral": {
@@ -238,8 +241,9 @@
           -0.28613884382178156,
           -0.3391041382199256
         ],
-        "net_income_loss_bn": 3.6270754177106346,
-        "loss_per_displaced_person_gbp": 8908.708836496486,
+        "net_income_change_bn": 3.5524661186326694,
+        "net_income_change_per_displaced_gbp": 8725.455817070655,
+        "real_terms_factor": 0.9794299013707695,
         "displaced_to_date": 407138.1705563799
       },
       "youth_22_24": {
@@ -278,8 +282,8 @@
         "corporation_tax_bn": 0.34389332546831014
       },
       "ct_haircut": {
-        "cost_bn": 2.0571178500375695,
-        "corporation_tax_bn": 1.645979133872343
+        "cost_bn": 2.0020023850339896,
+        "corporation_tax_bn": 1.7010945988759227
       },
       "distribution_main": {
         "year": 2029,
@@ -323,8 +327,9 @@
           -0.3306844073601378,
           -0.3621055722957567
         ],
-        "net_income_loss_bn": 4.194123699762345,
-        "loss_per_displaced_person_gbp": 6853.258179555876,
+        "net_income_change_bn": 4.023367769622398,
+        "net_income_change_per_displaced_gbp": 6574.240544714641,
+        "real_terms_factor": 0.9592868636302686,
         "displaced_to_date": 611989.7412115509
       },
       "distribution_output_neutral": {
@@ -369,8 +374,9 @@
           -0.35534554749867553,
           -0.4235792618848211
         ],
-        "net_income_loss_bn": 4.6039703070282645,
-        "loss_per_displaced_person_gbp": 7522.9534042741025,
+        "net_income_change_bn": 4.4165282360760285,
+        "net_income_change_per_displaced_gbp": 7216.670376422758,
+        "real_terms_factor": 0.9592868636302686,
         "displaced_to_date": 611989.7412115509
       },
       "youth_22_24": {
@@ -411,8 +417,8 @@
         "corporation_tax_bn": 0.9158492785708782
       },
       "ct_haircut": {
-        "cost_bn": -0.9850760697694974,
-        "corporation_tax_bn": 2.1355557102082647
+        "cost_bn": -1.056584962918265,
+        "corporation_tax_bn": 2.2070646033570323
       },
       "distribution_main": {
         "year": 2027,
@@ -456,8 +462,9 @@
           -0.10137577739721682,
           -0.08092758917673804
         ],
-        "net_income_loss_bn": 1.0968530487502066,
-        "loss_per_displaced_person_gbp": 5397.271874291351,
+        "net_income_change_bn": 1.0968530487502066,
+        "net_income_change_per_displaced_gbp": 5397.271874291351,
+        "real_terms_factor": 1.0,
         "displaced_to_date": 203223.6052393082
       },
       "distribution_output_neutral": {
@@ -502,8 +509,9 @@
           -0.12625452179374497,
           -0.14320162291884264
         ],
-        "net_income_loss_bn": 1.4994842866249483,
-        "loss_per_displaced_person_gbp": 7378.494662857762,
+        "net_income_change_bn": 1.4994842866249483,
+        "net_income_change_per_displaced_gbp": 7378.494662857762,
+        "real_terms_factor": 1.0,
         "displaced_to_date": 203223.6052393082
       },
       "youth_22_24": {
@@ -524,6 +532,12 @@
           "25-49": 0.4557635680217969,
           "50+": 0.22581621340257169
         }
+      },
+      "output_neutral_low_rho": {
+        "cost_bn": 0.7105332422493296,
+        "pov_bhc_pp": 0.07995367895835859,
+        "pov_ahc_pp": 0.0828256468607696,
+        "rho": 0.10024197492006834
       }
     },
     "2028": {
@@ -542,8 +556,8 @@
         "corporation_tax_bn": 1.124111381049715
       },
       "ct_haircut": {
-        "cost_bn": -2.7261527012556415,
-        "corporation_tax_bn": 3.960967043546671
+        "cost_bn": -2.85878533065923,
+        "corporation_tax_bn": 4.093599672950258
       },
       "distribution_main": {
         "year": 2028,
@@ -587,8 +601,9 @@
           -0.1186421145233596,
           -0.06721895552920243
         ],
-        "net_income_loss_bn": 1.174271212432935,
-        "loss_per_displaced_person_gbp": 2884.2081076019467,
+        "net_income_change_bn": 1.1501163377757235,
+        "net_income_change_per_displaced_gbp": 2824.8796623613484,
+        "real_terms_factor": 0.9794299013707695,
         "displaced_to_date": 407138.1705563799
       },
       "distribution_output_neutral": {
@@ -633,8 +648,9 @@
           -0.17287997455864845,
           -0.2036904089489533
         ],
-        "net_income_loss_bn": 2.0722382755167583,
-        "loss_per_displaced_person_gbp": 5089.766632995659,
+        "net_income_change_bn": 2.029612129806112,
+        "net_income_change_per_displaced_gbp": 4985.069631355172,
+        "real_terms_factor": 0.9794299013707695,
         "displaced_to_date": 407138.1705563799
       },
       "youth_22_24": {
@@ -655,6 +671,12 @@
           "25-49": 0.4557635678839629,
           "50+": 0.22581621369875113
         }
+      },
+      "output_neutral_low_rho": {
+        "cost_bn": 1.178665616589217,
+        "pov_bhc_pp": 0.12146772166191473,
+        "pov_ahc_pp": 0.1348978791460791,
+        "rho": 0.12938222901262733
       }
     },
     "2029": {
@@ -673,8 +695,8 @@
         "corporation_tax_bn": 1.146311084894367
       },
       "ct_haircut": {
-        "cost_bn": -4.297736843619988,
-        "corporation_tax_bn": 5.486597112907811
+        "cost_bn": -4.481455060298588,
+        "corporation_tax_bn": 5.670315329586409
       },
       "distribution_main": {
         "year": 2029,
@@ -718,8 +740,9 @@
           -0.10909568026076233,
           -0.029813242076182078
         ],
-        "net_income_loss_bn": 0.9441607597636539,
-        "loss_per_displaced_person_gbp": 1542.7722005511184,
+        "net_income_change_bn": 0.905721013996447,
+        "net_income_change_per_displaced_gbp": 1479.9611055626501,
+        "real_terms_factor": 0.9592868636302686,
         "displaced_to_date": 611989.7412115509
       },
       "distribution_output_neutral": {
@@ -764,8 +787,9 @@
           -0.1913030026049256,
           -0.23471941428108156
         ],
-        "net_income_loss_bn": 2.3103441066732495,
-        "loss_per_displaced_person_gbp": 3775.1353512878845,
+        "net_income_change_bn": 2.216282751997256,
+        "net_income_change_per_displaced_gbp": 3621.4377509167066,
+        "real_terms_factor": 0.9592868636302686,
         "displaced_to_date": 611989.7412115509
       },
       "youth_22_24": {
@@ -786,6 +810,12 @@
           "25-49": 0.45576356807330437,
           "50+": 0.22581621341236582
         }
+      },
+      "output_neutral_low_rho": {
+        "cost_bn": 1.7350015028716528,
+        "pov_bhc_pp": 0.15198256875727434,
+        "pov_ahc_pp": 0.17865090174546408,
+        "rho": 0.15222051867966382
       }
     }
   }

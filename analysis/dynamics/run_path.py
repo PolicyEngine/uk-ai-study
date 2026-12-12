@@ -604,6 +604,8 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     if params is None and closure == "c":
         params = ec.C_PARAMS
     want = uplift_family(closure, None if params is None else params.kappa, rho)
+    if saving_base != "displaced" and closure != "c":
+        raise ValueError("saving_base applies to closure (c) only")
     floated = (engine is not None or saving_base != "displaced") and closure == "c" and family.startswith("uc-") \
         and "earnings" in z
     if want != family and not floated:  # a floated rho is checked on the rate below

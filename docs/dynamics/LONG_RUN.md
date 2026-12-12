@@ -76,39 +76,55 @@ The interpolation between dividend factors understates the cost by about £0.02b
 ## Robustness rows from the literature review (12 December 2026, no new simulations)
 
 `analysis/dynamics/robustness_score.py`; full rows in `dynamics_results/run_path/robustness/results.json` (aggregates
-only). 2027-28 prices; a minus sign is a gain to the government. Review: `docs/dynamics/literature/review_2026-12-12.md`.
+only). 2027-28 prices; a minus sign is a gain to the government. Review: `docs/dynamics/literature/review_2026-12-12.md`;
+checked by Fable 5.2 the same day.
 
 **Output-neutral saving base.** Firms are credited only with the labour cost lost in the year (`saving_base="net"`): months
-out of work plus the pay penalty, not jobs re-filled elsewhere. This matches the OBR's displacement scenario, which holds GDP
-fixed (EFO March 2026, Box 2.2: borrowing up £9bn a year). Survivor pay is held at the main case's rate, so ρ floats to 0.33
-(2027), 0.43 (2028) and 0.51 (2029). At ρ 0.15 survivors would get less and firms more; wages are taxed more heavily than
-profit, so the cost would probably be higher still (not scored: it needs new arrays).
+out of work plus the pay penalty, not jobs re-filled elsewhere. It uses the same assumption as the OBR's displacement
+scenario, that GDP is unchanged (EFO March 2026, Box 2.2: borrowing up £9bn a year); the OBR's scenario is otherwise
+different (larger shock, no re-employment or survivor pay).
 
 | Net cost, £bn | 2027-28 | 2028-29 | 2029-30 |
 |---|---|---|---|
 | κ 0.3, main | 1.23 | 1.49 | 1.70 |
-| κ 0.3, output-neutral | 1.80 | 2.75 | 3.59 |
+| κ 0.3, output-neutral, survivor pay held | 1.80 | 2.75 | 3.59 |
 | κ 1, main | −1.45 | −3.60 | −5.50 |
-| κ 1, output-neutral | 0.46 | 0.62 | 0.81 |
-| κ 0.3, corporation tax less 18% for profit shifting (memo) | 1.37 | 1.75 | 2.06 |
-| κ 1, corporation tax less 18% for profit shifting (memo) | −0.99 | −2.73 | −4.30 |
+| κ 1, output-neutral, survivor pay held (ρ 0.33, 0.43, 0.51) | 0.46 | 0.62 | 0.81 |
+| κ 1, output-neutral, ρ 0.10, 0.13, 0.15 (from the `uc-rk0.045` arrays) | 0.71 | 1.18 | 1.74 |
+| κ 0.3, corporation tax less 15.3% for profit shifting (memo) | 1.35 | 1.71 | 2.00 |
+| κ 1, corporation tax less 15.3% for profit shifting (memo) | −1.06 | −2.86 | −4.48 |
 
-In 2029-30 the main case credits firms with £37.0bn of labour cost (2027-28 prices); the output-neutral base credits
-£11.0bn. **With an output-neutral base, AI is a cost to the government even when it is free to run.** Poverty does not change
-between the two bases (survivor pay is held), so only the fiscal headline depends on this choice. The 18% is the share of UK
-corporation tax lost to profit shifting in 2015 (Tørsløv, Wier and Zucman, Table 3); dividends are left unchanged.
+- In 2029-30 the main case credits firms with £37.0bn of labour cost; the output-neutral base credits £11.0bn.
+- **With an output-neutral base, AI is a cost to the government even when it is free to run:** £0.8bn to £1.7bn in
+  2029-30. Holding survivor pay gives the lower figure; at ρ near 0.15 survivors get less, firms more, and wages are taxed
+  more heavily than profit, so the cost is higher.
+- Only the κ 1 rows have a clean reading. At κ 0.3 the output-neutral row also shrinks the AI bill, to 70% of the labour cost
+  lost (£7.7bn in 2029-30, against £25.9bn in the main case), so it is not a bound.
+- Absolute BHC poverty is the same under both bases (survivor pay is held); AHC moves by under 0.01 points. The income
+  outputs do change: at κ 1 the net fall in household income in 2029-30 is £0.91bn on the main base and £2.22bn
+  output-neutral.
+- Profit shifting cost the UK 18% of the corporation tax it collected in 2015 (Tørsløv, Wier and Zucman, April 2022
+  working-paper version, Table 3); as a haircut on the model's tax before shifting that is 0.18/1.18 = 15.3%. Dividends are
+  left unchanged.
 
-**Poverty by household type, 2029-30, absolute BHC, points** (`distribution.py`; pensioners are 66 or over, approximate):
+**Poverty by household type, 2029-30, absolute BHC, points** (`distribution.py`; children are under 16, so not the HBAI
+definition, which also counts dependent 16-19s; pensioners 66 or over, approximate):
 
-| | Children | Working age, with children | Working age, no children | Pensioners | Relative line (memo) |
+| | Children | Working age, with children | Working age, no children | Pensioners | Relative line, BHC (memo) |
 |---|---|---|---|---|---|
 | κ 0.3 | +0.21 | +0.21 | +0.15 | +0.02 | +0.02 |
 | κ 1 | +0.17 | +0.20 | +0.13 | −0.01 | +0.04 |
 
-The relative line barely moves because the median falls (0.3% at κ 0.3). Mean equivalised income by baseline decile changes
-by +0.05% in the bottom decile to −0.36% in the top at κ 0.3: displaced workers are better paid than average. Household net
-income lost is about £6,900 a year per person displaced to date at κ 0.3 (£1,500 at κ 1, where survivors and dividends gain).
+- On a relative line poverty barely moves, because the line falls with the median (−0.3% at κ 0.3). AHC relative poverty
+  falls slightly: −0.02 points at κ 0.3.
+- Mean equivalised income by baseline decile changes from +0.05% in the bottom decile to −0.36% in the top at κ 0.3,
+  because displaced workers are better paid than average.
+- The net fall in household net income over all households (losses of the displaced less gains to survivors and
+  shareholders) is about £6,600 a year per person displaced to date at κ 0.3, and £1,500 at κ 1. It is not the loss borne
+  by displaced households.
 
-**Who is displaced to date, 2029-30:** 9% aged 16-24, 61% 25-49, 30% 50 or over; with item I at s = 0.25, 32%, 46% and 23%.
-**Item I with ages 22-24 only** at s = 0.25 costs £1.34bn (κ 0.3) and −£5.16bn (κ 1) in 2029-30, against £1.30bn and
+**Who is displaced to date, 2029-30:** 9% aged 16-24, 61% 25-49 and 30% 50 or over; with item I at s = 0.25, 32%, 46%
+and 23%.
+
+**Item I with ages 22-24 only**, at s = 0.25, costs £1.34bn (κ 0.3) and −£5.16bn (κ 1) in 2029-30, against £1.30bn and
 −£5.10bn for 16-24. Sex and region need the person table and are not in the saved arrays.
