@@ -65,6 +65,70 @@
           },
           "rho": 0.2940337333760026
         }
+      },
+      "2028": {
+        "main": {
+          "cost_bn": 2.3363778247495466,
+          "cost_bn_2027_prices": 2.2883183024593015,
+          "pov_bhc_pp": 0.13903460932840783,
+          "pov_ahc_pp": 0.1621041327280415,
+          "stocks": {
+            "unemployed": 70615.0079286768,
+            "inactive": 41486.711246822575
+          },
+          "coverage": {
+            "expected_displaced": 407138.1705563799,
+            "rank_gap": 104.49823300754645,
+            "second_order_gap": 602.585560638181,
+            "gap_share": 0.0017367170282252167
+          },
+          "dividend_factor": 1.005585090656741,
+          "alpha": 0.222340362626964,
+          "account_bn_2027_prices": {
+            "survivor_uplift": 1.105857641379504,
+            "price_pass_through": 0.4699894975862891,
+            "non_profit_leakage": 17.20222997701451,
+            "corporation_tax": 1.4491342842243915,
+            "retained_profit": 2.1737014263365877,
+            "uk_household_dividends": 0.5434253565841469,
+            "overseas_and_institutional": 1.6302760697524405,
+            "labour_cost_saved": 24.57461425287787,
+            "net_saving": 6.266526634483855,
+            "profit": 5.796537136897566
+          },
+          "rho": 0.15
+        },
+        "output_neutral": {
+          "cost_bn": 3.48388406575595,
+          "cost_bn_2027_prices": 3.4122202269105455,
+          "pov_bhc_pp": 0.13908152854124067,
+          "pov_ahc_pp": 0.16342491497884995,
+          "stocks": {
+            "unemployed": 70615.0079286768,
+            "inactive": 41486.711246822575
+          },
+          "coverage": {
+            "expected_displaced": 407138.1705563799,
+            "rank_gap": 104.49823300754645,
+            "second_order_gap": 602.585560638181,
+            "gap_share": 0.0017367170282252167
+          },
+          "dividend_factor": 1.0017758786619304,
+          "alpha": 0.2071035146477218,
+          "account_bn_2027_prices": {
+            "survivor_uplift": 1.105857641379504,
+            "price_pass_through": 0.14944149905382725,
+            "non_profit_leakage": 7.229625578226802,
+            "corporation_tax": 0.46077795541596744,
+            "retained_profit": 0.6911669331239512,
+            "uk_household_dividends": 0.1727917332809878,
+            "overseas_and_institutional": 0.5183751998429633,
+            "labour_cost_saved": 10.328036540324002,
+            "net_saving": 1.9925533207176969,
+            "profit": 1.8431118216638698
+          },
+          "rho": 0.35691122156080596
+        }
       }
     },
     "k1": {
