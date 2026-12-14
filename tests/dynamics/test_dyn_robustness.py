@@ -65,3 +65,14 @@ def test_penalty_option_names_and_pay():
     b = rp.parse(["--path", "linear", "--years", "2027", "--closure", "c"])
     assert rp.run_name(b).endswith("_uc-rk0.045") and "penalty" not in rp.run_args(b, 0)
     assert "penalty" not in rp.dyn_settings(b)
+
+
+def test_path_cohorts_scale_the_linear_cohort():
+    import path_score as ps
+    from uk_ai_study.dynamics import paths as dp
+    lin = np.tile(np.array([0.001, 0.0, 0.002]), (10, 1))
+    out = ps.path_cohorts(lin, dp.logistic_path(midpoint=5.0))
+    assert out.sum(axis=0) == pytest.approx(lin.sum(axis=0))
+    assert out[0] == pytest.approx(lin[0] * dp.logistic_path(midpoint=5.0).displacement[0] / 0.007)
+    with pytest.raises(ValueError, match="proportional"):
+        ps.path_cohorts(lin * np.arange(1, 11)[:, None], dp.logistic_path())

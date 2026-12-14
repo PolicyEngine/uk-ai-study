@@ -29,7 +29,7 @@ import run_path as rp  # noqa: E402
 PENALTY = 0.2
 OUT = rp.SUMMARY_ROOT / "penalty"
 KEEP = ("cost_bn", f"cost_bn_{lr.BASE}_prices", "pov_bhc_pp", "pov_ahc_pp", "pov_bhc_se", "pov_ahc_se", "stocks",
-        "coverage", "account")
+        "coverage", "dividend_factor", "alpha", f"account_bn_{lr.BASE}_prices", "rho")
 
 
 def keep(r: dict) -> dict:

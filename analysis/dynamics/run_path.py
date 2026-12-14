@@ -563,7 +563,7 @@ def price_deflator(acc: dict, base: dict, household_share: float = 0.0) -> float
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
                    takeup: dict | None = None, params=None, rho: float | None = None,
                    price_household_share: float = 0.0, real_terms: int = 0, engine=None,
-                   saving_base: str = "displaced") -> dict:
+                   saving_base: str = "displaced", path=None) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -631,7 +631,7 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
         if pfs and plan["pay_factors"] and not np.allclose(pfs, plan["pay_factors"]):
             raise RuntimeError(f"pay factor {pfs} differs from the runs' {plan['pay_factors']}")
     if "earnings" in z:  # recompute the account under the scoring dynamics
-        path = dp.PATHS[args["path"]]()
+        path = dp.PATHS[args["path"]]() if path is None else path
         acc = eng.account(t, path, closure=closure, lam=plan.get("lam"), earnings=z["earnings"],
                           employer_ni=z["employer_ni"], employer_pension=z["employer_pension"],
                           complementarity=z["complementarity"],
