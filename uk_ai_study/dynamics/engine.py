@@ -749,9 +749,15 @@ class CohortEngine:
                 raise ValueError("closure 'c' needs rho in [0, 1]")
             if not isinstance(params, ec.ClosureParams):
                 raise ValueError("closure 'c' needs ClosureParams (kappa sets the net rent)")
-            if saving_base not in ("displaced", "net"):
-                raise ValueError(f"unknown saving base {saving_base!r}")
-            saved = s_a if saving_base == "displaced" else s4
+            if isinstance(saving_base, str):
+                if saving_base not in ("displaced", "net"):
+                    raise ValueError(f"unknown saving base {saving_base!r}")
+                theta = 1.0 if saving_base == "displaced" else 0.0
+            else:  # share theta of re-filled jobs that is new output: s4 + theta (S^a - s4)
+                theta = float(saving_base)
+                if not 0 <= theta <= 1:
+                    raise ValueError("a numeric saving base must lie in [0, 1]")
+            saved = s_a if theta == 1 else s4 if theta == 0 else s4 + theta * (s_a - s4)  # ends exact
             paid = rho * params.kappa * saved
             rate = paid / base
         else:

@@ -76,3 +76,16 @@ def test_path_cohorts_scale_the_linear_cohort():
     assert out[0] == pytest.approx(lin[0] * dp.logistic_path(midpoint=5.0).displacement[0] / 0.007)
     with pytest.raises(ValueError, match="proportional"):
         ps.path_cohorts(lin * np.arange(1, 11)[:, None], dp.logistic_path())
+
+
+def test_numeric_saving_base_interpolates():
+    eng, path, arr = _engine()
+    t = len(path) - 1
+    full = eng.account(t, path, closure="c", **arr)
+    net = eng.account(t, path, closure="c", saving_base="net", **arr)
+    mid = eng.account(t, path, closure="c", saving_base=0.5, **arr)
+    assert mid["labour_cost_saved"] == pytest.approx((full["labour_cost_saved"] + net["labour_cost_saved"]) / 2)
+    assert eng.account(t, path, closure="c", saving_base=1.0, **arr)["labour_cost_saved"] == pytest.approx(
+        full["labour_cost_saved"])
+    with pytest.raises(ValueError, match="numeric"):
+        eng.account(t, path, closure="c", saving_base=1.5, **arr)

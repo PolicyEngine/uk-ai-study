@@ -72,14 +72,15 @@ def score(d: Path, kappa: float, rho: float, path: dp.ScenarioPath, **extra) -> 
             "dividend_factor": r["dividend_factor"], "alpha": r["alpha"]}
 
 
-def _rate(d: Path, kappa: float, coh, path, saving_base: str) -> float:
+def _rate(d: Path, kappa: float, coh, path, saving_base, params=None) -> float:
     z = dict(np.load(d / "engine.npz"))
     a = json.loads((d / "plan.json").read_text())["args"]
     kw = lr.settings(kappa, 1.0, lr.ROWS["main"])
     people = de.People(z["hh_index"], z["weight"], z["eligible"].astype(bool), z["age"], int(z["hh_index"].max()) + 1)
     eng = de.CohortEngine(people, coh, z["rank"], int(a["K"]), rp.dynamics(kw["dyn"]),
                           masks=rp.MASKS[a["masks"]](int(a["K"])))
-    acc = eng.account(int(a["t"]), path, closure="c", params=kw["params"], rho=1.0, saving_base=saving_base,
+    acc = eng.account(int(a["t"]), path, closure="c", params=kw["params"] if params is None else params, rho=1.0,
+                      saving_base=saving_base,
                       earnings=z["earnings"], employer_ni=z["employer_ni"], employer_pension=z["employer_pension"],
                       complementarity=z["complementarity"], baseline_dividends=float((z["weight"] * z["dividends"]).sum()))
     return acc["survivor_uplift_rate"]
