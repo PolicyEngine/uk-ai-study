@@ -288,7 +288,7 @@ def macros(lr, rb, paths, hm, pen, yt) -> None:
         for p, t in (("delayed", "Slow"), ("front_loaded", "Fast")):
             mac(f"dynCost{t}Hi", paths["rows"][p]["k1"]["2029"]["main"][COST])
             mac(f"dynCost{t}NeutralHi", paths["rows"][p]["k1"]["2029"]["output_neutral_low_rho"][COST])
-            mac(f"dynCum{t}", paths["paths"][p]["cumulative"][2] * 100, "{:.1f}")
+            mac(f"dynCum{t}", paths["paths"][p]["cumulative"][2] * 100, "{:.2f}")
     if hm.get("shock"):
         for x, t in (("0.05", "Five"), ("0.1", "Ten")):
             mac(f"dynShock{t}Lo", hm["shock"]["rk0.045"][x]["2029"]["cost_bn"])
