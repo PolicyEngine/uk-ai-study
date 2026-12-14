@@ -100,13 +100,15 @@ def sex_region_table(sr) -> None:
     y = sr["2029"]
     rows = []
     for dim in ("sex", "region"):
+        if any(y[c][dim] == "withheld" for c in ("private_employees", "main", "item_i_s0.25")):
+            continue  # a cell under 100,000: the split is not published
         for k, v in y["main"][dim].items():
             rows.append(f"{k} & {y['private_employees'][dim][k]['share'] * 100:.0f}\\% & {v['share'] * 100:.0f}\\% & "
                         f"{y['item_i_s0.25'][dim][k]['share'] * 100:.0f}\\% & {v['count_rounded'] / 1e3:.0f}\\\\")
         rows.append("\\midrule")
     (PAPER / "table_sex_region.tex").write_text(
-        "\\begin{tabular}{lrrrr}\\toprule & Private employees & Displaced, main & Displaced, with youth hiring & "
-        "Displaced, thousands\\\\\\midrule\n" + "\n".join(rows[:-1]) + "\n\\bottomrule\\end{tabular}\n")
+        "\\begin{tabular}{lrrrr}\\toprule & \\shortstack{Private\\\\employees} & \\shortstack{Displaced,\\\\main} & "
+        "\\shortstack{Displaced, with\\\\youth hiring} & \\shortstack{Displaced,\\\\thousands}\\\\\\midrule\n" + "\n".join(rows[:-1]) + "\n\\bottomrule\\end{tabular}\n")
 
 
 def rows_table(lr) -> None:

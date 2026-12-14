@@ -28,11 +28,10 @@ from uk_ai_study.dynamics import youth as yh  # noqa: E402
 
 OUT = rp.SUMMARY_ROOT / "robustness" / "sex_region.json"
 YEARS = (2027, 2028, 2029)
-REGION_GROUPS = {
-    "London": ("LONDON",),
-    "South and East of England": ("SOUTH_EAST", "SOUTH_WEST", "EAST_OF_ENGLAND"),
-    "Midlands and North of England": ("NORTH_EAST", "NORTH_WEST", "YORKSHIRE", "EAST_MIDLANDS", "WEST_MIDLANDS"),
-    "Scotland, Wales and Northern Ireland": ("SCOTLAND", "WALES", "NORTHERN_IRELAND"),
+REGION_GROUPS = {  # two groups: with four, London and the nations each fall under 100,000 displaced
+    "London, South and East of England": ("LONDON", "SOUTH_EAST", "SOUTH_WEST", "EAST_OF_ENGLAND"),
+    "Rest of the UK": ("NORTH_EAST", "NORTH_WEST", "YORKSHIRE", "EAST_MIDLANDS", "WEST_MIDLANDS",
+                       "SCOTLAND", "WALES", "NORTHERN_IRELAND"),
 }
 MIN_CELL, ROUND = 100_000, 10_000
 
@@ -47,14 +46,13 @@ def shares(p: np.ndarray, labels: np.ndarray, groups: dict) -> dict:
             for k, g in groups.items()}
 
 
-def public(cells: dict) -> dict:
-    """Round counts to 10,000; refuse to write a cell under 100,000."""
-    out = {}
-    for k, v in cells.items():
-        if v["count"] < MIN_CELL:
-            raise ValueError(f"{k}: {v['count']:.0f} is under {MIN_CELL}; merge groups first")
-        out[k] = {"count_rounded": int(round(v["count"] / ROUND) * ROUND), "share": round(v["share"], 3)}
-    return out
+def public(cells: dict) -> dict | str:
+    """Round counts to 10,000. If any cell is under 100,000 the whole split is
+    withheld (the other shares would reveal it): returns ``"withheld"``."""
+    if any(v["count"] < MIN_CELL for v in cells.values()):
+        return "withheld"
+    return {k: {"count_rounded": int(round(v["count"] / ROUND) * ROUND), "share": round(v["share"], 3)}
+            for k, v in cells.items()}
 
 
 def main() -> None:  # pragma: no cover - needs Microcosm and the saved arrays

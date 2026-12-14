@@ -1,0 +1,188 @@
+{
+  "2027": {
+    "private_employees": {
+      "sex": {
+        "Women": {
+          "count_rounded": 10570000,
+          "share": 0.453
+        },
+        "Men": {
+          "count_rounded": 12760000,
+          "share": 0.547
+        }
+      },
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 11190000,
+          "share": 0.479
+        },
+        "Rest of the UK": {
+          "count_rounded": 12150000,
+          "share": 0.521
+        }
+      }
+    },
+    "main": {
+      "sex": "withheld",
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 100000,
+          "share": 0.504
+        },
+        "Rest of the UK": {
+          "count_rounded": 100000,
+          "share": 0.496
+        }
+      }
+    },
+    "item_i_s0.25": {
+      "sex": "withheld",
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 100000,
+          "share": 0.493
+        },
+        "Rest of the UK": {
+          "count_rounded": 100000,
+          "share": 0.507
+        }
+      }
+    }
+  },
+  "2028": {
+    "private_employees": {
+      "sex": {
+        "Women": {
+          "count_rounded": 10590000,
+          "share": 0.453
+        },
+        "Men": {
+          "count_rounded": 12780000,
+          "share": 0.547
+        }
+      },
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 11200000,
+          "share": 0.479
+        },
+        "Rest of the UK": {
+          "count_rounded": 12170000,
+          "share": 0.521
+        }
+      }
+    },
+    "main": {
+      "sex": {
+        "Women": {
+          "count_rounded": 200000,
+          "share": 0.483
+        },
+        "Men": {
+          "count_rounded": 210000,
+          "share": 0.517
+        }
+      },
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 210000,
+          "share": 0.504
+        },
+        "Rest of the UK": {
+          "count_rounded": 200000,
+          "share": 0.496
+        }
+      }
+    },
+    "item_i_s0.25": {
+      "sex": {
+        "Women": {
+          "count_rounded": 200000,
+          "share": 0.49
+        },
+        "Men": {
+          "count_rounded": 210000,
+          "share": 0.51
+        }
+      },
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 200000,
+          "share": 0.493
+        },
+        "Rest of the UK": {
+          "count_rounded": 210000,
+          "share": 0.507
+        }
+      }
+    }
+  },
+  "2029": {
+    "private_employees": {
+      "sex": {
+        "Women": {
+          "count_rounded": 10610000,
+          "share": 0.453
+        },
+        "Men": {
+          "count_rounded": 12810000,
+          "share": 0.547
+        }
+      },
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 11230000,
+          "share": 0.479
+        },
+        "Rest of the UK": {
+          "count_rounded": 12190000,
+          "share": 0.521
+        }
+      }
+    },
+    "main": {
+      "sex": {
+        "Women": {
+          "count_rounded": 300000,
+          "share": 0.483
+        },
+        "Men": {
+          "count_rounded": 320000,
+          "share": 0.517
+        }
+      },
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 310000,
+          "share": 0.504
+        },
+        "Rest of the UK": {
+          "count_rounded": 300000,
+          "share": 0.496
+        }
+      }
+    },
+    "item_i_s0.25": {
+      "sex": {
+        "Women": {
+          "count_rounded": 300000,
+          "share": 0.49
+        },
+        "Men": {
+          "count_rounded": 310000,
+          "share": 0.51
+        }
+      },
+      "region": {
+        "London, South and East of England": {
+          "count_rounded": 300000,
+          "share": 0.493
+        },
+        "Rest of the UK": {
+          "count_rounded": 310000,
+          "share": 0.507
+        }
+      }
+    }
+  }
+}
