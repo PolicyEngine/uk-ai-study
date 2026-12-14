@@ -69,8 +69,8 @@ NEVER_RETURN_MAX = 0.05
 UPWARD_WRIGHT_REEMPLOYED_PAY = ((1, 0.106), (3, 0.145), (5, 0.119), (7, 0.112), (10, 0.101))
 
 #: Upward and Wright (2019), accepted manuscript, effect of displacement on
-#: monthly pay including zeros (col. 1) as a share of the treated's pay at
-#: r = 0, by window of years since displacement: (lo, hi, estimate, s.e.).
+#: monthly pay including zeros (col. 1); Table 4's caption gives the denominator
+#: as the treated's total income last month at r = 0 (not pay; GATES.md open point), by window of years since displacement: (lo, hi, estimate, s.e.).
 #: Table 7: propensity-score matched; Table 4: fixed effects (unmatched);
 #: Table D.2 col. 6: matched, control group restricted to employer stayers.
 UPWARD_WRIGHT_PAY_INCL_ZEROS = {

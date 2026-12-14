@@ -26,11 +26,11 @@ Closure (c), always shown as two ends: **κ 0.3** (AI costs 70% of the wages sav
 |---|---|---|
 | Re-employed at once (j) | 0.244 | 0.306 and 0.145 |
 | Share of exits that leave the labour force | 0.253 | 0 (j 0.180) and raw X02, 0.412 (j 0.279) |
-| Take-up of Universal Credit | q' 0.75, about 88% of those entitled | DWP caseload, 72% (`--takeup f --takeup-setting dwp_caseload_fye2025`) |
+| Take-up of Universal Credit | q' 0.75, about 88% of those entitled | DWP caseload take-up of UC (or equivalent), 72% (`--takeup f --takeup-setting dwp_caseload_fye2025`) |
 | UK-household share of dividends | 0.25 | 0.5 |
 | Worker share with free AI (κ 1 only) | ρ 0.15 | ρ 0.045, which holds survivor pay at the κ 0.3 level |
 
-j is solved again for each inactive share, so that the model's re-employment rate stays at the observed 38.8%: the share of
+j is solved again for each inactive share, so that the model's re-employment rate stays at the observed 38.8% (our mean of the 16 quarterly rates): the share of
 people made redundant in the last three months who are in work at interview (ONS RED02, Q2 2014-Q1 2018, discontinued in
 2018; 30.9% in 2008-13, which j 0.145 matches). It is not a one-year rate, and j itself is backed out, not observed. Every row in
 this table is scored from the same two array sets. Round 4 and closure (a) are shown for 2027 and 2028 only: their arrays
@@ -43,10 +43,10 @@ are not extended.
    (`year_diagnostics.py`). The first line of the split compares with everyone keeping their job, so no separate run is needed.
 2. **2036-37**, if it is run, is a projection: a separate row, never joined to the first five years in a trend or a total.
 3. **Poverty** is absolute (fixed line: the baseline line, frozen). It always carries its standard error and the result without the single most influential household, with this
-   wording: levels are not validated; against 2008-10 the model overstates the rise; read differences between scenarios. The standard errors cover sampling only; the rows beside the main case are the model uncertainty, and the larger of the two.
+   wording: levels are not validated; against 2007-08 to 2010-11 the model overstates the rise; read differences between scenarios. The standard errors cover sampling only; the rows beside the main case are the model uncertainty, and the larger of the two.
 4. **The unemployed and inactive stocks** are printed for every year.
 5. **The size of the shock** is stated next to the headline: about +0.2 points on unemployment
-   (59,000 people in 2027-28, 82,000 in 2031-32 and 85,000 in 2036-37), against +1.4 points in the OBR scenario.
+   (59,000 people in 2027-28, 82,000 in 2031-32 and 85,000 in 2036-37), against a 1.4-point rise in the equilibrium rate (4.1% to 5.5%) in the OBR scenario.
 
 ## Checks before anything is reported
 
@@ -81,7 +81,7 @@ checked by Fable 5.2 the same day.
 
 **Output-neutral saving base.** Firms are credited only with the labour cost lost in the year (`saving_base="net"`): months
 out of work plus the pay penalty, not jobs re-filled elsewhere. It uses the same assumption as the OBR's displacement
-scenario, that GDP is unchanged (EFO March 2026, Box 2.2: borrowing up £9bn a year); the OBR's scenario is otherwise
+scenario, that GDP is unchanged (EFO March 2026, Box 2.2 for the scenario; para 6.18 for the fiscal effect: borrowing up by an average of £9bn a year); the OBR's scenario is otherwise
 different (larger shock, no re-employment or survivor pay).
 
 | Net cost, £bn | 2027-28 | 2028-29 | 2029-30 |

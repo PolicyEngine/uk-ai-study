@@ -17,7 +17,7 @@ page on 11 December 2026; [recall] from memory, **unverified**; [choice] a choic
   National Insurance record.
 - Proposed central share 0.25, shown with 0, 0.5 and 1. No paper estimates this share. At 0.25 employment of 16-24s
   in the more exposed 57% of their jobs falls 11% in three years, close to the fall in levels that Brynjolfsson,
-  Chandar and Chen report for the United States (about 9% over the same length of time). At 0.5 the model matches
+  Chandar and Chen report for the United States (11% over 43 months; about 9% pro-rated to 36 months, our calculation). At 0.5 the model matches
   their larger relative gap instead.
 - **New simulations for 2027-28 to 2029-30 at ρ 0.15:**
   - κ 1 (AI is free): **0**, by interpolating between the two saved array sets. The interpolation is new code

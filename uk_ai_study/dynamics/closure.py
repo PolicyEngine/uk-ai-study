@@ -64,8 +64,8 @@ class ClosureParams:
     payout: share of post-tax profit paid out [choice, round 4]; constructed
         ONS average range 0.36-0.82.
     uk_share: share ``s`` of the payout reaching UK households as taxable
-        dividends [choice, round 4]; range 0.1-0.5. ONS direct household
-        holdings of quoted shares are 11.6%; the lower end is set at 0.1.
+        dividends [choice, round 4]; range 0.1-0.5. ONS: UK-resident
+        individuals hold 11.6% of quoted shares (end 2024); the lower end is set at 0.1.
     phi: share of the post-pass-through net saving that becomes taxable profit.
     pi: price pass-through share of the net saving; corners 0 and 1.
     wage_shift: share of corporation tax borne by workers (memo only).
