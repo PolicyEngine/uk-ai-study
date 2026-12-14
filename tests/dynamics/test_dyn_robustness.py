@@ -55,3 +55,13 @@ def test_person_groups_partition_everyone():
 def test_weighted_median():
     assert ds.weighted_median(np.array([1.0, 2.0, 3.0]), np.array([1.0, 1.0, 10.0])) == 3.0
     assert ds.weighted_median(np.array([3.0, 1.0, 2.0]), np.ones(3)) == 2.0
+
+
+def test_penalty_option_names_and_pay():
+    import run_path as rp
+    a = rp.parse(["--path", "linear", "--years", "2027", "--closure", "c", "--penalty", "0.2"])
+    assert rp.run_name(a).endswith("_uc-rk0.045_pen0.2") and rp.run_args(a, 0)["penalty"] == 0.2
+    assert rp.dynamics(rp.dyn_settings(a)).pay_factor(0) == pytest.approx(0.8)
+    b = rp.parse(["--path", "linear", "--years", "2027", "--closure", "c"])
+    assert rp.run_name(b).endswith("_uc-rk0.045") and "penalty" not in rp.run_args(b, 0)
+    assert "penalty" not in rp.dyn_settings(b)

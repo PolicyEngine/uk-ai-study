@@ -48,11 +48,11 @@ CT_SHIFTED = 0.18 / 1.18
 AGE_BANDS = ((16, 25, "16-24"), (25, 50, "25-49"), (50, 200, "50+"))
 
 
-def held_rho(d: Path, kappa: float, rho: float) -> float:
+def held_rho(d: Path, kappa: float, rho: float, penalty: float | None = None) -> float:
     """rho at which the output-neutral base pays survivors the runs' uplift rate."""
     z = dict(np.load(d / "engine.npz"))
     a = json.loads((d / "plan.json").read_text())["args"]
-    kw = lr.settings(kappa, rho, lr.ROWS["main"])
+    kw = lr.settings(kappa, rho, lr.ROWS["main"], penalty)
     people = de.People(z["hh_index"], z["weight"], z["eligible"].astype(bool), z["age"], int(z["hh_index"].max()) + 1)
     eng = de.CohortEngine(people, z["cohorts"], z["rank"], int(a["K"]), rp.dynamics(kw["dyn"]),
                           masks=rp.MASKS[a["masks"]](int(a["K"])))

@@ -129,6 +129,8 @@ def dyn_settings(args, inactive: str | None = None) -> dict:
         out["hazard_scale"] = float(args.hazard_scale)
     if getattr(args, "immediate_share", 0.0):  # only when set, so earlier names and records do not change
         out["immediate_share"] = float(args.immediate_share)
+    if getattr(args, "penalty", None) is not None:  # only when set
+        out["penalty"] = float(args.penalty)
     return out
 
 
@@ -137,7 +139,8 @@ def dyn_tag(s: dict) -> str:
         return s["dynamics"]
     hs = f"-hs{s['hazard_scale']:g}" if "hazard_scale" in s else ""
     j = f"-j{s['immediate_share']:g}" if s.get("immediate_share") else ""
-    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{hs}{j}"
+    pen = f"-pen{s['penalty']:g}" if "penalty" in s else ""
+    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{hs}{j}{pen}"
 
 
 def dynamics(s):
@@ -153,7 +156,9 @@ def dynamics(s):
         sp = de.spells_state_probabilities(by_age=s.get("age_bands", "all") == "by-age",
                                            inactive_share=inactive_value(str(s.get("inactive_share", "default"))),
                                            **kw)
-        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"), immediate_share=s.get("immediate_share", 0.0))
+        pen = {} if "penalty" not in s else {"pay_factor": (lambda lag, p=float(s["penalty"]): 1 - p)}
+        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"), immediate_share=s.get("immediate_share", 0.0),
+                                 **pen)
     raise ValueError(name)
 
 
@@ -231,8 +236,9 @@ def run_name(args, inactive: str | None = None) -> str:
         return "smoke"
     stem = f"{args.path}_{args.rule}_{args.masks}K{args.K}_{args.rank}"
     fam = family_of(args)
-    if fam != "ub":  # round4/(a) and (c) arrays do not depend on the dynamics
-        return f"{stem}_{fam}"
+    if fam != "ub":  # round4/(a) and (c) arrays do not depend on the dynamics, except the pay penalty
+        pen = getattr(args, "penalty", None)
+        return f"{stem}_{fam}" + ("" if pen is None else f"_pen{pen:g}")
     return f"{stem}_{dyn_tag(dyn_settings(args, inactive))}_ub"
 
 
@@ -367,6 +373,8 @@ def run_args(args, t: int) -> dict:
             del out["dynamics"]
             if args.closure == "c":  # survivor pay rho * kappa * S^a
                 out.update(closure="c", rho_kappa=rho_kappa(closure_params(args, "c").kappa, rho_of(args)))
+            if getattr(args, "penalty", None) is not None:  # re-employment pay in the 're' and 'tax' runs
+                out.update(penalty=float(args.penalty))
     return out
 
 
@@ -617,6 +625,11 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     if not np.array_equal(eng.rank, z["rank"]):
         raise RuntimeError("the scoring engine must keep the rank saved with the runs")
     t = int(args["t"])
+    if "pay_factors" in plan:  # the scoring dynamics must re-employ at the pay the runs used
+        pfs = sorted({st.pay_factor for _, _, st in (k for k, _ in eng.weights(t))
+                      if st is not None and st.months_out < 12})
+        if pfs and plan["pay_factors"] and not np.allclose(pfs, plan["pay_factors"]):
+            raise RuntimeError(f"pay factor {pfs} differs from the runs' {plan['pay_factors']}")
     if "earnings" in z:  # recompute the account under the scoring dynamics
         path = dp.PATHS[args["path"]]()
         acc = eng.account(t, path, closure=closure, lam=plan.get("lam"), earnings=z["earnings"],
@@ -945,6 +958,9 @@ def parse(argv):
                         "default 0: above 0 is a memo item, and 1 is an upper bound)")
     a.add_argument("--real-terms", type=int, default=0, metavar="YEAR",
                    help="with --summarise, also report the net cost and account in YEAR prices (model CPI) and the stocks")
+    a.add_argument("--penalty", type=float, default=None,
+                   help="pay penalty on re-employment (default the model's 0.1); changes the 're' and 'tax' runs, "
+                        "so the arrays get their own directory (_penP)")
     a.add_argument("--hazard-scale", type=float, default=1.0,
                    help="item C's hazard_scale (scoring only; round4/a arrays; recession sensitivity 0.5)")
     a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),

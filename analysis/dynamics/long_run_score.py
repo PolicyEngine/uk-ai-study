@@ -44,16 +44,17 @@ ROWS = {
 }
 
 
-def arrays(kappa: float, rho: float) -> Path:
-    return rp.ARRAY_ROOT / f"linear_exposure_pairK4_risk_{rp.uplift_family('c', kappa, rho)}"
+def arrays(kappa: float, rho: float, penalty: float | None = None) -> Path:
+    pen = "" if penalty is None else f"_pen{penalty:g}"
+    return rp.ARRAY_ROOT / f"linear_exposure_pairK4_risk_{rp.uplift_family('c', kappa, rho)}{pen}"
 
 
-def settings(kappa: float, rho: float, row: tuple) -> dict:
+def settings(kappa: float, rho: float, row: tuple, penalty: float | None = None) -> dict:
     """Keyword arguments for ``run_path.summarise_year``."""
     j, inactive, takeup, uk = row
     params = replace(ec.C_PARAMS, kappa=kappa, **({} if uk is None else {"uk_share": uk}))
     dyn = {"dynamics": "hazard", "inactive_share": inactive, "age_bands": "all", "jsa": "unemployed",
-           "immediate_share": j}
+           "immediate_share": j, **({} if penalty is None else {"penalty": penalty})}
     return {"closure": "c", "dyn": dyn, "takeup": takeup, "params": params, "rho": rho, "real_terms": BASE}
 
 
