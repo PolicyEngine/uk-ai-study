@@ -31,7 +31,7 @@
 \let\GENincludegraphics\includegraphics
 \renewcommand{\includegraphics}[2][]{\IfFileExists{#2}{\GENincludegraphics[#1]{#2}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending figure}}\\\footnotesize\detokenize{#2}}}}}
 % The same for a generated table that does not exist yet.
-\newcommand{\geninput}[1]{\IfFileExists{#1.tex}{\input{#1}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending table}}\\\footnotesize\detokenize{#1.tex}}}}}
+\newcommand{\dyninput}[1]{\IfFileExists{#1.tex}{\input{#1}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending table}}\\\footnotesize\detokenize{#1.tex}}}}}
 % Absolute value of a signed number macro: \dynabs{\dynCostMainHi} prints 5.50 for -5.50.
 \makeatletter
 \newcommand{\dynabs}[1]{\expandafter\dyn@abs#1\@nil}
@@ -278,7 +278,7 @@ Workers displaced by technology may have to change occupation and lose more pay 
 \caption{Pay penalty on re-employment of 10 per cent (main case) and 20 per cent. Cost in 2027--28 prices; poverty is absolute (fixed line), BHC, in points.}
 \label{tab:penalty}
 \small\setlength{\tabcolsep}{4pt}
-\geninput{table_penalty}
+\dyninput{table_penalty}
 \end{table}
 
 \subsection{Who is displaced}
@@ -290,7 +290,7 @@ By 2029--30, 9 per cent of the displaced are aged 16--24, 61 per cent 25--49 and
 \caption{People displaced to date by sex and region, 2029--30, against all private employees. Counts are survey-based and rounded.}
 \label{tab:sexregion}
 \small
-\geninput{table_sex_region}
+\dyninput{table_sex_region}
 \end{table}
 
 \section{Robustness}
