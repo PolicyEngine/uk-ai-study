@@ -105,8 +105,25 @@ def sex_region_table(sr) -> None:
                         f"{y['item_i_s0.25'][dim][k]['share'] * 100:.0f}\\% & {v['count_rounded'] / 1e3:.0f}\\\\")
         rows.append("\\midrule")
     (PAPER / "table_sex_region.tex").write_text(
-        "\\begin{tabular}{lrrrr}\\toprule & Private employees & Displaced, main & Displaced, item I & "
+        "\\begin{tabular}{lrrrr}\\toprule & Private employees & Displaced, main & Displaced, with youth hiring & "
         "Displaced, thousands\\\\\\midrule\n" + "\n".join(rows[:-1]) + "\n\\bottomrule\\end{tabular}\n")
+
+
+def rows_table(lr) -> None:
+    names = [("main", "Main settings"), ("j_high", "$j$ 0.306 (re-employed at once)"),
+             ("j_low", "$j$ 0.145 (2008-13 re-employment rate)"), ("inactive_0", "No exits to inactivity ($j$ 0.180)"),
+             ("inactive_x02", "Raw X02 inactivity share 0.412 ($j$ 0.279)"),
+             ("takeup_dwp", "DWP caseload take-up (72\\%)"), ("uk_share_0.5", "UK-household dividend share 0.5")]
+    rows = []
+    for k, lab in names:
+        a, b = lr[f"k0.3_{k}"]["2029"], lr[f"k1_{k}"]["2029"]
+        rows.append(f"{lab} & {money(a[COST])} & {money(b[COST])} & +{a['pov_bhc_pp']:.3f} & +{b['pov_bhc_pp']:.3f}\\\\")
+    r = lr["k1_rho0.045"]["2029"]
+    rows.append(f"Survivor share $\\rho$ 0.045 & -- & {money(r[COST])} & -- & +{r['pov_bhc_pp']:.3f}\\\\")
+    (PAPER / "table_rows.tex").write_text(
+        "\\begin{tabular}{lrrrr}\\toprule & \\multicolumn{2}{c}{Net cost} & \\multicolumn{2}{c}{Poverty BHC, points}\\\\"
+        " & $\\kappa$ 0.3 & $\\kappa$ 1 & $\\kappa$ 0.3 & $\\kappa$ 1\\\\\\midrule\n" + "\n".join(rows)
+        + "\n\\bottomrule\\end{tabular}\n")
 
 
 # ---------------------------------------------------------------- figures
@@ -254,6 +271,50 @@ def macros(lr, rb, paths, hm, pen, yt) -> None:
     if pen and pen.get("rows", {}).get("k1", {}).get("2029"):
         mac("dynCostPenHi", pen["rows"]["k1"]["2029"]["main"][COST])
         mac("dynCostPenNeutralHi", pen["rows"]["k1"]["2029"]["output_neutral"][COST])
+    for end, tag in (("k0.3", "Lo"), ("k1", "Hi")):
+        d = lr[f"{end}_main"]["2029"].get("diagnostics")
+        if d:
+            f = lr[f"{end}_main"]["2029"].get("real_terms_factor", 1.0)
+            mac(f"dynSeCost{tag}", d["bootstrap_se"]["cost_bn"] * f)
+            mac(f"dynSePov{tag}", d["bootstrap_se"]["pov_bhc_pp"], "{:.3f}")
+            mac(f"dynPovNoTop{tag}", d["largest_households"]["bhc"][0]["rate_without_pp"], "{:.3f}")
+            for k, n in (("displacement", "JobLoss"), ("survivor_uplift", "Survivor"), ("dividends", "Dividends"),
+                         ("corporation_tax", "CorpTax")):
+                mac(f"dynSplit{n}{tag}", d["cost_components_bn"][k] * f)
+        mac(f"dynPovAhc{tag}", lr[f"{end}_main"]["2029"]["pov_ahc_pp"], "{:.2f}")
+    if paths:
+        for p, t in (("delayed", "Slow"), ("front_loaded", "Fast")):
+            mac(f"dynCost{t}Hi", paths["rows"][p]["k1"]["2029"]["main"][COST])
+            mac(f"dynCost{t}NeutralHi", paths["rows"][p]["k1"]["2029"]["output_neutral_low_rho"][COST])
+            mac(f"dynCum{t}", paths["paths"][p]["cumulative"][2] * 100, "{:.1f}")
+    if hm.get("shock"):
+        for x, t in (("0.05", "Five"), ("0.1", "Ten")):
+            mac(f"dynShock{t}Lo", hm["shock"]["rk0.045"][x]["2029"]["cost_bn"])
+            mac(f"dynShock{t}Hi", hm["shock"]["rk0.15"][x]["2029"]["cost_bn"])
+            mac(f"dynShock{t}Pov", hm["shock"]["rk0.045"][x]["2029"]["pov_bhc_pp"], "{:.2f}")
+    for k, lo, hi, t in (("hazard_scale", "0.75", "1.25", "Hazard"), ("price_pass_through", "0", "0.75", "Pi"),
+                         ("takeup", "0", "1", "Takeup"), ("household_dividend_share", "0.036", "0.41", "DivShare")):
+        if hm.get(k):
+            for s_, e in (("rk0.045", "Lo"), ("rk0.15", "Hi")):
+                mac(f"dyn{t}Low{e}", hm[k][s_][lo]["cost_bn"])
+                mac(f"dyn{t}High{e}", hm[k][s_][hi]["cost_bn"])
+                mac(f"dyn{t}LowPov{e}", hm[k][s_][lo]["pov_bhc_pp"], "{:.3f}")
+                mac(f"dyn{t}HighPov{e}", hm[k][s_][hi]["pov_bhc_pp"], "{:.3f}")
+    if hm.get("j_inactive"):
+        cells = [c for r in hm["j_inactive"].values() for c in r.values()]
+        mac("dynJiCostMin", min(c["cost_bn"] for c in cells))
+        mac("dynJiCostMax", max(c["cost_bn"] for c in cells))
+        mac("dynJiPovMin", min(c["pov_bhc_pp"] for c in cells), "{:.3f}")
+        mac("dynJiPovMax", max(c["pov_bhc_pp"] for c in cells), "{:.3f}")
+    if pen:
+        for y in YEARS:
+            for end, e in (("k0.3", "Lo"), ("k1", "Hi")):
+                r = pen["rows"].get(end, {}).get(y)
+                if r:
+                    yy = {"2027": "A", "2028": "B", "2029": "C"}[y]
+                    mac(f"dynPenCost{e}{yy}", r["main"][COST])
+                    mac(f"dynPenPov{e}{yy}", r["main"]["pov_bhc_pp"], "{:.3f}")
+    rows_table(lr)
     (PAPER / "values_generated.tex").write_text(
         "% generated by analysis/dynamics/paper_build.py; do not edit\n"
         + "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items()))
