@@ -65,7 +65,7 @@ def main_table(lr, rb) -> None:
 
 def youth_table(yt) -> None:
     rows = []
-    for s, lab in (("s0", "No hiring channel ($s$ = 0)"), ("s0.25", "Central ($s$ = 0.25)"), ("s0.5", "$s$ = 0.5"),
+    for s, lab in (("s0", "No hiring channel ($s$ = 0)"), ("s0.25", "Reference ($s$ = 0.25)"), ("s0.5", "$s$ = 0.5"),
                    ("s1", "$s$ = 1")):
         a, b = yt[f"k0.3_{s}"]["2029"], yt[f"k1_{s}"]["2029"]
         rows.append(f"{lab} & {money(a[COST])} & {money(b[COST])} & +{a['pov_bhc_pp']:.3f} & "
@@ -113,7 +113,7 @@ def sex_region_table(sr) -> None:
 
 def rows_table(lr) -> None:
     names = [("main", "Main settings"), ("j_high", "$j$ 0.306 (re-employed at once)"),
-             ("j_low", "$j$ 0.145 (2008-13 re-employment rate)"), ("inactive_0", "No exits to inactivity ($j$ 0.180)"),
+             ("j_low", "$j$ 0.145 (2008-13 three-month re-employment share)"), ("inactive_0", "No exits to inactivity ($j$ 0.180)"),
              ("inactive_x02", "Raw X02 inactivity share 0.412 ($j$ 0.279)"),
              ("takeup_dwp", "DWP caseload take-up (72\\%)"), ("uk_share_0.5", "UK-household dividend share 0.5")]
     rows = []

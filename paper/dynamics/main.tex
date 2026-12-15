@@ -13,8 +13,9 @@
 \setcounter{topnumber}{3}
 \setcounter{totalnumber}{4}
 \usepackage{xcolor}
-% Paper chrome follows the companion paper (paper/main.tex).
-\definecolor{paperblue}{rgb}{0,0,0.7}   % MyBlue, matching the companion paper
+% Paper chrome uses the firm-microsim template blue (YGTemplate MyBlue);
+% figures use the PolicyEngine palette separately.
+\definecolor{paperblue}{rgb}{0,0,0.7}   % MyBlue, matching the sister paper
 \definecolor{peteal}{HTML}{39C6C0}      % PolicyEngine teal accent
 \usepackage{sectsty}
 \allsectionsfont{\color{paperblue}}
@@ -25,11 +26,13 @@
 \bibliographystyle{apalike}
 \usepackage{tikz}
 \usetikzlibrary{fit,arrows.meta,calc}
-\input{values_generated} % machine-generated numeric macros (analysis/dynamics/paper_build.py)
+\input{../values_generated} % gen-prefixed macros of the one-year analysis (generated from results/)
+\input{values_generated}    % dyn-prefixed macros of the dynamics (analysis/dynamics/paper_build.py)
 % A figure whose PNG has not been generated yet prints a visible placeholder
-% instead of stopping the build (copied from the companion paper).
+% instead of stopping the build (the rerun fills results/ stage by stage).
 \let\GENincludegraphics\includegraphics
 \renewcommand{\includegraphics}[2][]{\IfFileExists{#2}{\GENincludegraphics[#1]{#2}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending figure}}\\\footnotesize\detokenize{#2}}}}}
+
 % The same for a generated table that does not exist yet.
 \newcommand{\dyninput}[1]{\IfFileExists{#1.tex}{\input{#1}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending table}}\\\footnotesize\detokenize{#1.tex}}}}}
 % Absolute value of a signed number macro: \dynabs{\dynCostMainHi} prints 5.50 for -5.50.
@@ -43,478 +46,40 @@
 % A sentence that waits for a result that has not been scored yet.
 \newcommand{\pendingtext}[1]{\textcolor{red}{[#1]}}
 
-\title{\bfseries AI displacement over time:\\[0.15cm] spells, firm accounts and the public finances in the UK\thanks{\textbf{Acknowledgements:} I thank Max Ghenis, Seyed Mahdi Hosseini and colleagues at PolicyEngine for valuable comments and helpful discussions.}\\[0.7cm]}
+
+\title{\bfseries Who bears the AI shock?\\[0.15cm] The distributional and fiscal incidence in the UK\thanks{\textbf{Acknowledgements:} I thank Max Ghenis, Seyed Mahdi Hosseini and colleagues at PolicyEngine for valuable comments and helpful discussions.}\\[0.7cm]}
 \author{Vahid Ahmadi\thanks{Research Associate at PolicyEngine. Email: \href{mailto:vahid@policyengine.org}{vahid@policyengine.org}.}}
-\date{\small \ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\ \the\year}
+\date{\small Version 2, December 2026: adds labour-market dynamics}
+%\date{\small \ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\ \the\year}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent I extend a static microsimulation of AI-driven job loss in the UK to a three-year path, 2027--28 to 2029--30, in which 0.7 per cent of employees are displaced each year, most find work again at lower pay, some leave the labour force, and firms' savings are split between the cost of AI, survivors' pay, prices, tax and dividends. Whether the path costs or benefits the public finances depends on what firms are assumed to save. If every re-filled job is new output, the net cost in 2029--30 is \pounds\dynCostMainLo~billion when AI costs 70 per cent of the wages saved and a net gain of \pounds\dynabs{\dynCostMainHi}~billion when AI is free. If output is unchanged, AI is a net cost even when it is free: \pounds\dynCostNeutralHi--\dynCostNeutralLowRhoHi~billion. Absolute poverty before housing costs rises by \dynPovMainHi--\dynPovMainLo~points on the linear path, with the largest rises among families with children. Moving a quarter of the displacement to young people who are not hired lowers the cost to \pounds\dynCostYouthLo~billion at the first end and the gain to \pounds\dynabs{\dynCostYouthHi}~billion at the second. Poverty levels are not validated; differences between scenarios are the result.
+\noindent I estimate how much of an AI-driven labour-market shock the UK tax-benefit system absorbs and who bears the rest, using occupation-level AI exposure and PolicyEngine UK on the 2024--25 Family Resources Survey. Displacing 7 per cent of employees in one year costs the Exchequer \pounds\genIncUniformCostMeanBn--\genIncCompressionCostMeanBn~billion across four incidence rules. The same earnings loss through wage cuts costs \pounds\genWcPairCostDiffAbsBn~billion more but raises absolute poverty before housing costs by \genWcWagePovBhcMeanOneDpPp~rather than \genWcJobPovBhcMeanOneDpPp~points, because job loss concentrates losses on fewer households. A three-year path instead displaces 0.7 per cent of employees a year (2.1 per cent by 2029--30, not 7), with re-employment at lower pay and an account of firms' savings. As AI's cost falls from 70 per cent of wages saved to zero, the 2029--30 result runs from a cost of \pounds\dynCostMainLo~billion to a gain of \pounds\dynabs{\dynCostMainHi}~billion if re-filled jobs add output; if output is unchanged, the government balance falls even when AI costs firms nothing, by \pounds\dynCostNeutralHi--\dynCostNeutralLowRhoHi~billion. Absolute poverty before housing costs rises by \dynPovMainHi--\dynPovMainLo~points in 2029--30; a backcast overstates poverty rises, so differences between scenarios are more reliable than levels.
 \end{abstract}
 
 \medskip
-\noindent\textbf{Keywords:} artificial intelligence, job displacement, unemployment spells, microsimulation, poverty, public finances
+\noindent\textbf{Keywords:} artificial intelligence, labour market, job displacement, microsimulation, poverty, inequality, public finances
 
-\noindent\textbf{JEL classification:} H22, H24, H53, I32, J63, O33
+\noindent\textbf{JEL classification:} H22, H24, H53, I32, J23, J63, O33
 
 \newpage
-\section{Introduction}
-\label{sec:intro}
-
-The companion paper \citep{ahmadi2026static} asks who bears a one-off AI shock in a single year. It displaces 7 per cent of employees at once and holds them out of work for a spell. This paper spreads the same shock over time. Each year a cohort of 0.7 per cent of baseline employees loses a job; cohorts then move through unemployment, inactivity and re-employment at lower pay, and their employers' saving is traced through an explicit account to survivors' pay, prices, corporation tax and dividends. I report 2027--28 to 2029--30.
-
-The shock is a scenario, not a forecast. Its size follows the illustration in \citet{briggs2023} that 7 per cent of US employment could be displaced over about ten years, applied to the UK from 2027. Estimates of the effect so far are small: \citet{humlum2025} find no detectable effect of AI chatbots on earnings or hours in Danish administrative data and rule out effects above 1 per cent in their 2025 version and 2 per cent in the March 2026 revision. The \citet{obr2026frs} judges that about 10 per cent of the labour force is exposed to substitution over ten years.
-
-The main finding is that the sign of the fiscal effect hinges on one assumption, the \emph{saving base}: the labour cost that firms are credited with saving. I show two.
-\begin{itemize}
-\item \textbf{Main base.} Firms save the full yearly labour cost of every job displaced to date, also after the worker has found another job. This implies that the economy absorbs everyone it displaces and that output rises. The net cost to the government in 2029--30 is then \pounds\dynCostMainLo~billion if AI costs 70 per cent of the wages it saves ($\kappa=0.3$), and a net gain of \pounds\dynabs{\dynCostMainHi}~billion if AI costs nothing ($\kappa=1$, an upper bound on the gain to firms).
-\item \textbf{Output-neutral base.} Firms are credited only with the labour cost lost in the year: months out of work and the pay cut on re-employment. Free AI is then a net cost of \pounds\dynCostNeutralHi~billion when survivors' pay is held and \pounds\dynCostNeutralLowRhoHi~billion when workers get 15 per cent of the smaller rent. The reason is that wages are taxed more heavily than profit: the \citet{obr2026frs} applies an average tax rate of 46 per cent to wages and 27 per cent to profits.
-\end{itemize}
-
-Absolute poverty before housing costs (BHC), measured against a fixed line, rises in every case scored: by \dynPovMainHi--\dynPovMainLo~points in 2029--30 on the linear path, by \dynPovSlowLo~points on a slow-start path and \dynPovFastLo~points on a fast-start path (both at $\kappa=0.3$). The rise is largest for children and for working-age adults who live with children, and close to zero for pensioners. The saving base does not move BHC poverty, because survivors' pay is held when the base changes.
-
-Three further results follow. If a quarter of each year's displacement is young people who are not hired, rather than workers of all ages who are laid off, the cost falls to \pounds\dynCostYouthLo~billion at $\kappa=0.3$ and the gain to \pounds\dynabs{\dynCostYouthHi}~billion at $\kappa=1$. A haircut on corporation tax for profit shifting moves the two ends to \pounds\dynCtHaircutLo~billion and a gain of \pounds\dynabs{\dynCtHaircutHi}~billion. And the extra unemployed stock stays small, about \dynUnemployed{,}000 people in 2029--30 with a further \dynInactive{,}000 inactive (survey-based, rounded): about 0.2 points on the unemployment rate, against a rise of 1.4 points in the equilibrium rate, from 4.1 to 5.5 per cent, in the displacement scenario of the \citet{obr2026}.
-
-Section~\ref{sec:channels} sets out the channels. Section~\ref{sec:model} describes the model and data, Section~\ref{sec:results} the results and Section~\ref{sec:robustness} the robustness design. Section~\ref{sec:limits} lists the limits.
-
-\section{Channels}
-\label{sec:channels}
-
-Figure~\ref{fig:channels} shows how the shock reaches household incomes, poverty and the government budget. On the worker side, the adoption path and the size of the shock set each year's displaced cohort, drawn in proportion to occupational AI exposure. A cohort passes through spell states; these determine lost pay, lost income tax and National Insurance (NI), and benefit entitlement. On the firm side, the labour cost saved is split in turn into the cost of AI, survivors' pay, lower prices, corporation tax, and dividends, part of which reaches UK households and is taxed there.
-
-Two channels are fixed in the simulated household arrays: the rise in survivors' pay and the pay cut on re-employment. Changing either needs new simulations. Every other channel is rescored from the saved arrays. Because survivors' pay is fixed in pounds, the worker share $\rho$ floats whenever the saving base, the path or $\kappa$ is changed in a rescored row, and I report the $\rho$ that results.
-
-\begin{figure}[p]
-\centering
-\begin{tikzpicture}[
-  >={Stealth[length=2.2mm]},
-  every node/.style={font=\footnotesize},
-  box/.style={draw=paperblue, thick, rounded corners=2pt, fill=white, align=center, inner sep=3pt, minimum height=9mm},
-  fixed/.style={box, draw=black, double, double distance=1pt, fill=black!12},
-  outcome/.style={draw=paperblue, thick, fill=paperblue!10, align=center, inner sep=3pt},
-  flow/.style={->, thick},
-  memo/.style={->, thick, dashed, black!55},
-  lab/.style={font=\scriptsize, inner sep=1.5pt, fill=white, text=black!75}]
-% ---------------------------------------------------------------- outcomes
-\node[outcome, minimum width=9mm, minimum height=115mm] (hh) at (7.5,-7.35) {\rotatebox{90}{\textbf{Household income}}};
-\draw[draw=paperblue, thick, fill=paperblue!10] (0,-14.3) -- (14.7,-14.3) -- (14.7,-2.9) -- (15.6,-2.9) -- (15.6,-15.2) -- (0,-15.2) -- cycle;
-\node at (7.35,-14.75) {\textbf{Government budget (net cost)}};
-\node at (15.15,-8.6) {\rotatebox{90}{\textbf{Government budget}}};
-\coordinate (budR) at (14.7,0);
-\coordinate (budB) at (0,-14.3);
-% ---------------------------------------------------------------- top row
-\node[box, text width=28mm] (path) at (1.65,0) {Adoption path and shock size};
-\node[box, text width=28mm] (coh) at (5.5,0) {Displaced cohorts (exposure ranks)};
-\draw[flow] (path) -- (coh);
-% ---------------------------------------------------------------- worker side
-\node[box, text width=23mm] (s1) at (1.45,-2.2) {Re-employed at once (share $j$)};
-\node[box, text width=23mm] (s2) at (4.45,-2.2) {Unemployed};
-\node[fixed, text width=23mm] (s4) at (1.45,-3.9) {Re-employed with pay cut};
-\node[box, text width=23mm] (s3) at (4.45,-3.9) {Left the labour force};
-\node[draw=black!50, densely dotted, thick, rounded corners=3pt, inner sep=5pt, fit=(s1)(s2)(s3)(s4)] (spell) {};
-\node[font=\scriptsize\itshape, anchor=south west, inner sep=1pt] at (spell.north west) {Spell states};
-\draw[flow] (coh.south) -- (coh.south |- spell.north);
-\draw[flow] (s1) -- (s4);
-\draw[flow] (s2) -- (s4);
-\draw[flow] (s2) -- (s3);
-\draw[flow] (s3) -- (s4);
-\draw[flow] (s3.north east) to[bend right=25] (s2.south east);
-\node[box, text width=23mm] (tax) at (1.45,-6.9) {Lost income tax and NI};
-\node[box, text width=23mm] (ben) at (4.45,-9.3) {Benefit entitlement and take-up ($q'$)};
-\draw[flow] (spell.south -| tax) -- (tax.north);
-\draw[flow] (spell.south -| ben) -- (ben.north);
-\draw[flow] (tax.south) -- (tax.south |- budB);
-\draw[flow] (ben.south) -- node[lab, pos=0.5] {benefit spending} (ben.south |- budB);
-\draw[flow] (spell.east) -- node[lab, above, fill=none, pos=0.45] {lost pay} (spell.east -| hh.west);
-\draw[flow] (ben.east) -- node[lab, above, fill=none, pos=0.45] {benefits} (ben.east -| hh.west);
-% ---------------------------------------------------------------- firm side
-\node[box, text width=42mm] (lcs) at (11.3,-1.9) {Labour cost saved (saving base $\theta$)};
-\draw[flow] (coh.east) -| (lcs.north);
-\node[box, text width=22mm] (rent) at (9.7,-3.7) {Net rent (share $\kappa$)};
-\node[box, text width=20mm] (ai) at (13.05,-3.7) {AI cost (share $1-\kappa$)};
-\draw[flow] (lcs.south -| rent) -- (rent.north);
-\draw[flow] (lcs.south -| ai) -- (ai.north);
-\node[fixed, text width=22mm] (surv) at (9.7,-5.5) {Survivor pay (share $\rho$)};
-\node[box, text width=22mm] (rem) at (9.7,-7.3) {Net rent less survivor pay};
-\node[box, text width=20mm] (profit) at (13.05,-7.3) {Profit};
-\node[box, text width=20mm] (ct) at (13.05,-9.0) {Corporation tax};
-\node[box, text width=22mm] (price) at (9.7,-9.1) {Price pass-through ($\pi$)};
-\node[outcome, rounded corners=2pt, text width=22mm, minimum height=9mm] (pov) at (9.7,-10.9) {\textbf{Poverty} (absolute, fixed line)};
-\node[box, text width=40mm] (div) at (11.3,-12.7) {Dividends to UK households (payout $\times$ UK-household share)};
-\draw[flow] (rent) -- (surv);
-\draw[flow] (surv) -- (rem);
-\draw[flow] (rem) -- (profit);
-\draw[flow] (rem) -- (price);
-\draw[flow] (profit) -- (ct);
-\draw[flow] (profit.south west) -- (11.42,-8.2) -- (11.42,-12.7 |- div.north);
-\draw[flow] (surv.west) -- (surv.west -| hh.east);
-\draw[flow] (surv.east) -- node[lab, above, fill=none] {tax and NI on pay} (surv.east -| budR);
-\draw[flow] (ct.east) -- (ct.east -| budR);
-\draw[flow] (div.east) -- node[lab, above, fill=none, pos=0.5] {dividend} node[lab, below, fill=none, pos=0.5] {tax} (div.east -| budR);
-\draw[flow] (div.west) -- node[lab, above, fill=none] {dividends} (div.west -| hh.east);
-\draw[flow] (hh.east |- pov) -- (pov.west);
-\draw[memo] (price) -- node[lab, right, fill=none] {memo} (pov);
-% ---------------------------------------------------------------- legend
-\node[box, minimum width=9mm, minimum height=5mm] (l1) at (0.5,-16.0) {};
-\node[anchor=west] at (l1.east) {Rescored from saved arrays};
-\node[fixed, minimum width=9mm, minimum height=5mm] (l2) at (6.0,-16.0) {};
-\node[anchor=west] at (l2.east) {Fixed in the simulations};
-\node[outcome, minimum width=9mm, minimum height=5mm] (l3) at (11.4,-16.0) {};
-\node[anchor=west] at (l3.east) {Outcome};
-\draw[memo] (0.05,-16.8) -- (0.95,-16.8);
-\node[anchor=west] at (0.95,-16.8) {Memo item, off in the main case};
-\end{tikzpicture}
-\caption{Channels from the shock to household income, poverty and the government budget. Double-bordered grey boxes are fixed in the simulated arrays and need new simulations to change; every other box is rescored from saved arrays. Survivors' higher pay and UK households' dividends enter household income before tax, and the tax on them enters the budget. The cost of AI leaves the account and bears no UK tax. Price pass-through lowers profit in every case; its effect on households, a uniform deflator on the fixed poverty line, is a memo item that is off in the main case. Because survivor pay is fixed in pounds, $\rho$ floats when $\theta$, $\kappa$ or the path changes.}
-\label{fig:channels}
-\end{figure}
-
-\section{Model and data}
-\label{sec:model}
-
-\subsection{Tax-benefit model and data}
-
-I use PolicyEngine UK 2.174.1 \citep{ahmadi2026policyengine} on the same microdata as the companion paper, a calibrated dataset built from the 2024--25 Family Resources Survey. Each tax year from 2027--28 is simulated under that year's policy. The data hold about 29.0 million employees, of whom 23.3 million work for private employers (survey-based, rounded). Cost is the fall in the government balance, in 2027--28 prices using the model's consumer price index; a minus sign is a gain to the government. Poverty is the share of people below the baseline poverty line, frozen (absolute, fixed line).
-
-\subsection{The cohort engine}
-
-The method is cohort accounting on a statically aged cross-section. Nobody ages and nobody enters. At the start of each tax year a cohort of baseline employees is displaced: 0.7 per cent of all baseline employees, drawn from private employees only, which is about 0.87 per cent of private employees or about 204{,}000 people a year (rounded). Displacement probabilities follow the companion paper's exposure-proportional rule. Year $t$ holds the cohorts displaced in years 0 to $t$.
-
-A displaced person's year is described by months without pay (0, 3, 6, 9 or 12), months of contributory Jobseeker's Allowance (JSA, 0 to 6), how the year ends, and pay on re-employment. Outcomes are exact first-order expectations over household states; there are no random draws. Members are ranked within each household by risk, and I simulate the states in which any one of the four highest-risk members is displaced, or the two highest-risk members together. The share of expected displacement that these states miss, the coverage gap, must stay below 1 per cent; it is 0.25 per cent in 2029--30. Each year needs 142 state simulations and one baseline for each set of household arrays.
-
-\subsection{Spells}
-
-Three pieces set the spell states.
-\begin{itemize}
-\item \textbf{Job finding.} Monthly exit rates from unemployment are 0.206 in months 0--6, 0.192 in months 6--12 and 0.068 after 12 months, fitted to the 2025 duration stocks of unemployment (ONS UNEM01; \citealp{onsunem01}).
-\item \textbf{Leaving the labour force.} A share 0.253 of exits from unemployment go to inactivity. The raw share in the ONS Labour Force Survey flows is 0.412 \citep{onsx02}; the lower value attributes the excess to misreported status, which inflates measured flows between unemployment and inactivity \citep{gomes2012}. The share comes from all unemployed people, not from job losers. People return from inactivity at the observed quarterly rates, 6.6 per cent to employment and 5.8 per cent to unemployment.
-\item \textbf{Re-employed at once.} A share $j=0.244$ of each cohort moves straight to a new job and draws no JSA. It is backed out, not observed: it makes the model's share of people in work within three months of redundancy equal 38.8 per cent, my mean of the 16 quarterly rates from the second quarter of 2014 to the first quarter of 2018 \citep[ONS RED02, discontinued in 2018;][]{onsred02}. The mean over 2008--13 was 30.9 per cent, which $j=0.145$ matches. When the inactive share changes, $j$ is solved again so that the 38.8 per cent still holds.
-\end{itemize}
-Everyone who is re-employed, at once or later, is paid 10 per cent less than before. \citet{upward2019} find a penalty of 10 to 14.5 per cent for re-employed UK workers. The penalty is flat and permanent, and re-employment is absorbing.
-
-\subsection{Benefits and take-up}
-
-A laid-off worker with a contribution record gets contributory JSA for up to 26 weeks. Universal Credit (UC) entitlement comes from the model. Households that the data flag as claimants claim; of the other entitled households with a displaced member, a share $q'=0.75$ claims, which gives take-up of about 88 per cent of those entitled. That is close to the expenditure-based take-up of UC of 87 per cent estimated by the \citet{dwp2026takeup}; their caseload-based rate is 72 per cent, which corresponds to $q'=0.42$ in Appendix Figure~\ref{fig:lines}.
-
-\subsection{Firm account}
-
-Let $S^{a}_t$ be the yearly labour cost (pay, employer NI and employer pension contributions) of every job displaced up to year $t$, and $S^{n}_t$ the labour cost actually lost in year $t$: months out of work plus the pay cut. The saving base is
-\begin{equation}
-S_t = S^{n}_t + \theta\,(S^{a}_t - S^{n}_t), \qquad 0\le\theta\le1 .
-\end{equation}
-$\theta=1$ is the main base and $\theta=0$ the output-neutral base; $\theta$ is the share of re-filled jobs that is new output. In 2029--30 the main base credits firms with \pounds37.0~billion and the output-neutral base with \pounds11.0~billion. The output-neutral base makes the same assumption as the \citet{obr2026} displacement scenario, that GDP is unchanged; that scenario is otherwise different, with a larger shock and no re-employment or survivor pay, and raises borrowing by an average of \pounds9~billion a year (Box~2.2 and paragraph~6.18).
-
-The account then splits the saving:
-\begin{align}
-R_t &= \kappa S_t && \text{net rent after the cost of AI, } (1-\kappa)S_t,\\
-U_t &= \rho R_t && \text{survivors' pay,}\\
-P_t &= (1-\pi_t)(R_t-U_t) && \text{profit, after price pass-through } \pi_t (R_t-U_t).
-\end{align}
-Profit bears corporation tax at 25 per cent. Half of post-tax profit is paid out, and a quarter of the payout reaches UK households as taxable dividends, allocated in proportion to baseline dividend income. Price pass-through $\pi_t$ rises linearly from zero in 2027--28 to 0.3 in 2031--32. The cost of AI leaves the account and bears no UK tax.
-
-I report two ends of $\kappa$. $\kappa=0.3$ follows the observation in \citet{acemoglu2025} that robot cost savings have been about 30 per cent of labour costs; it is an analogy, not an estimate for AI. $\kappa=1$ means AI costs nothing and is an upper bound on the gain to firms. Both use $\rho=0.15$. \citet{kline2019} estimate that workers capture a share of about 0.29 of patent-induced surplus, so 0.15 is below that. Survivors' pay depends on the product $\rho\kappa$ only, so there are two sets of simulated arrays, one for each product.
-
-\subsection{Checks}
-
-Before a row is reported, the coverage gap is below 1 per cent, each year's dividend factor lies between the two simulated factors (0.95 and 1.20, with outcomes interpolated between them), there is one re-employment pay factor, and the state weights of each household sum to one. A backcast of 2007--08 to 2010--11 does not validate poverty levels: the model overstates the all-person rise in absolute BHC poverty under every reading, at $+0.4$ to $+2.3$ points against an outturn of $-1.2$ points \citep[Table~4.6]{cribb2012}, and the result is sensitive to exits to inactivity. For working-age adults without children, the group closest to those displaced here, the outturn was $+0.4$ points BHC (not significant) and $+2.1$ points after housing costs. I therefore read differences between scenarios, not levels. Standard errors from a household bootstrap cover sampling only: in 2029--30 they are \pounds\dynSeCostLo~billion on the cost at $\kappa=0.3$ and \pounds\dynSeCostHi~billion at $\kappa=1$, and \dynSePovLo~and \dynSePovHi~points on the poverty rise. The differences between the rows below are the larger uncertainty.
-
-\section{Results, 2027--28 to 2029--30}
-\label{sec:results}
-
-\subsection{Main case}
-
-Table~\ref{tab:main} gives the main results. On the main saving base the net cost at $\kappa=0.3$ rises to \pounds\dynCostMainLo~billion in 2029--30; at $\kappa=1$ the government gains \pounds\dynabs{\dynCostMainHi}~billion, because corporation tax and tax on survivors' pay and dividends exceed the cost of job loss. On the output-neutral base both ends are a net cost. Only the $\kappa=1$ rows have a clean reading across the two bases. At $\kappa=0.3$ the output-neutral base also shrinks the bill for AI, to \pounds7.7~billion in 2029--30 against \pounds25.9~billion on the main base, so that row is not a bound. At $\kappa=1$ with survivors' pay held, the output-neutral cost is \pounds\dynCostNeutralHi~billion, and $\rho$ floats up to 0.51 by 2029--30. With $\rho$ near 0.15 instead, survivors get less and firms more, and the cost is \pounds\dynCostNeutralLowRhoHi~billion.
-
-\begin{table}[ht]
-\centering
-\caption{Net cost to the government and absolute poverty, linear path. Cost in 2027--28 prices; a minus sign is a gain. Poverty is absolute (fixed line), before housing costs. Stocks are survey-based and rounded. Output-neutral rows hold survivors' pay.}
-\label{tab:main}
-\small
-\input{table_main}
-\end{table}
-
-A haircut on corporation tax for profit shifting changes the size and not the sign. \citet{torslov2023} estimate that shifting cost the UK 18 per cent of the corporation tax it collected in 2015 ; as a share of tax before shifting that is 15.3 per cent. Applying it gives a cost of \pounds\dynCtHaircutLo~billion at $\kappa=0.3$ and a gain of \pounds\dynabs{\dynCtHaircutHi}~billion at $\kappa=1$ on the main base.
-
-\subsection{Poverty and incomes by group}
-
-Absolute BHC poverty rises by \dynPovMainLo~points at $\kappa=0.3$ and \dynPovMainHi~points at $\kappa=1$ in 2029--30. Figure~\ref{fig:groups} splits this by household type and shows income changes by decile. At $\kappa=0.3$ the rise is 0.21 points for children and for working-age adults with children, 0.15 points for working-age adults without children and 0.02 points for pensioners; at $\kappa=1$ the four figures are 0.17, 0.20, 0.13 and $-0.01$.\footnote{Children are people aged under 16 and pensioners people aged 66 or over, so the groups differ slightly from the official definitions.} On a relative line poverty barely moves ($+0.02$ and $+0.04$ points), because the line falls with the median, by 0.3 per cent at $\kappa=0.3$.
-
-Mean equivalised income changes by $+0.05$ per cent in the bottom baseline decile and $-0.36$ per cent in the top at $\kappa=0.3$, because displaced workers are better paid than average. Over all households, net income falls by about \pounds6{,}600 a year for each person displaced to date at $\kappa=0.3$ and \pounds1{,}500 at $\kappa=1$. This nets the losses of the displaced against the gains of survivors and shareholders; it is not the loss borne by displaced households. The saving base leaves BHC poverty unchanged but not incomes: at $\kappa=1$ the net fall in household income is \pounds0.91~billion on the main base and \pounds2.22~billion on the output-neutral base.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/groups_deciles.png}
-\caption{Change in absolute BHC poverty by group (left) and in mean equivalised income by baseline decile (right), 2029--30, main saving base.}
-\label{fig:groups}
-\end{figure}
-
-\subsection{Youth hiring}
-
-Two US studies find less hiring of young workers rather than more layoffs. \citet{brynjolfsson2025} report that US employment of 22--25-year-olds in the most AI-exposed occupations fell about 11 per cent in 43 months and stands 19 per cent below the path of less exposed workers of the same age, mainly through reduced hiring. \citet{hosseini2026} find that junior employment at adopting US firms falls by about 9 per cent against other firms after six quarters, mainly through slower hiring.
-
-I keep the yearly quota and move a share $s$ of it from layoffs at all ages to jobs that 16--24-year-olds would have filled. A private employee aged 16--24 stands in for the entrant who is not hired; unlike a laid-off worker, this person gets no contributory JSA. No study estimates $s$: it is a scenario choice. At $s=0.25$ a young person's risk is 3.5 times their layoff risk, and employment of 16--24-year-olds in the more exposed part of their jobs falls by 10.8 per cent in three years, close to the US fall in levels pro-rated to 36 months (about 9 per cent, my calculation). At $s=0.5$ the model matches the US relative gap instead. Survivors' pay is held, so $\rho$ floats (0.173 at $s=0.25$).
-
-Table~\ref{tab:youth} gives the results. At $s=0.25$ the share of the displaced aged 16--24 rises from 9 to 32 per cent, the cost at $\kappa=0.3$ falls from \pounds\dynCostMainLo~billion to \pounds\dynCostYouthLo~billion, and the gain at $\kappa=1$ falls from \pounds\dynabs{\dynCostMainHi}~billion to \pounds\dynabs{\dynCostYouthHi}~billion. Young workers are paid less, so less tax is lost when they are not hired, but firms also save less and pay less corporation tax. The poverty rise is smaller: 87 per cent of young private employees live with someone aged 25 or over. Almost all of the effect comes from who loses the job; the absence of JSA is worth about \pounds0.02~billion a year. Restricting the channel to ages 22--24 gives \pounds1.34~billion and a gain of \pounds5.16~billion. The $s=1$ row is a stress case and fails the coverage check.
-
-\begin{table}[ht]
-\centering
-\caption{Youth hiring, 2029--30. Cost in 2027--28 prices; survivors' pay held. $s$ is the share of each year's displacement that falls on 16--24-year-olds who are not hired.}
-\label{tab:youth}
-\small
-\input{table_youth}
-\end{table}
-
-\subsection{Adoption paths}
-
-The linear path displaces 2.1 per cent of employees by 2029--30. I rescore two S-shaped paths that also reach 7 per cent by 2036--37: a fast start (3.15 per cent by 2029--30) and a slow start. At $\kappa=0.3$ on the main base the 2029--30 cost is \pounds\dynCostSlowLo~billion on the slow path and \pounds\dynCostFastLo~billion on the fast path, against \pounds\dynCostMainLo~billion on the linear path, and the poverty rise is \dynPovSlowLo~and \dynPovFastLo~points against \dynPovMainLo. Survivors' pay is held at the linear path's level, so $\rho$ floats. Figure~\ref{fig:shock} in Section~\ref{sec:robustness} shows the paths for each year at both ends of $\kappa$.
-
-\subsection{A larger pay penalty}
-
-Workers displaced by technology may have to change occupation and lose more pay than the average redundant worker. Table~\ref{tab:penalty} doubles the pay cut on re-employment to 20 per cent, which needs new simulations because the pay cut is built into the arrays. In 2029--30 the main-base cost at $\kappa=0.3$ is \pounds\dynCostPenLo~billion and the poverty rise \dynPovPenLo~points; at $\kappa=1$ the net cost is \dynmoney{\dynCostPenHi}~billion on the main base and \dynmoney{\dynCostPenNeutralHi}~billion on the output-neutral base. On the main base, doubling the pay cut adds about \pounds1.3~billion to the 2029--30 net cost at both ends of $\kappa$ (from \pounds\dynCostMainLo~billion at $\kappa=0.3$) and raises the poverty rise from +0.152 to +0.179 points. On that base the addition is the same at both ends because the extra pay loss reaches the budget through households' taxes and benefits, not through the firm account; on the output-neutral base the pay cut also enters the saving base, and the addition is \pounds1.1~billion at $\kappa=0.3$ and \pounds0.6~billion at $\kappa=1$. Its size matches the main case's own costing: the further 10 points of pay on about 480,000 re-employed people equal about 48,000 full-time jobs, at the main case's average fiscal cost of about \pounds26,000 per full-time job lost (a rough check, not a decomposition).
-
-\begin{table}[ht]
-\centering
-\caption{Pay penalty on re-employment of 10 per cent (main case) and 20 per cent. Cost in 2027--28 prices; poverty is absolute (fixed line), BHC, in points.}
-\label{tab:penalty}
-\small\setlength{\tabcolsep}{4pt}
-\dyninput{table_penalty}
-\end{table}
-
-\subsection{Who is displaced}
-
-By 2029--30, 9 per cent of the displaced are aged 16--24, 61 per cent 25--49 and 30 per cent 50 or over; with youth hiring at $s=0.25$ the shares are 32, 46 and 23 per cent. Table~\ref{tab:sexregion} adds sex and region. For comparison, \citet{gmyrek2025} find that in high-income countries the occupations most exposed to generative AI hold 9.6 per cent of women's employment and 3.5 per cent of men's. By 2029--30 women are 48 per cent of the displaced, against 45 per cent of private employees, and 49 per cent with youth hiring at $s=0.25$. London and the South and East of England hold 50 per cent of the displaced and 48 per cent of private employees. The risk ranks therefore tilt displacement only slightly towards women, a much smaller gap than the exposure measure of \citet{gmyrek2025} would suggest. The two are not directly comparable: theirs is exposure across all employment, mine is who is displaced under the risk ranks. Regions are merged into two groups because finer groups fall below 100,000 displaced people, the smallest cell I publish; the 2027--28 split by sex is withheld for the same reason.
-
-\begin{table}[ht]
-\centering
-\caption{People displaced to date by sex and region, 2029--30, against all private employees. Counts are survey-based and rounded.}
-\label{tab:sexregion}
-\small
-\dyninput{table_sex_region}
-\end{table}
-
-\section{Robustness}
-\label{sec:robustness}
-
-\subsection{Which settings are choices}
-
-Table~\ref{tab:settings} in the appendix lists every setting with its source. The spell settings rest on UK data: job-finding rates, the flows to and from inactivity, and the re-employment rate behind $j$. The statutory settings are the corporation tax rate and the benefit rules. The rest are my choices, informed by the literature but not estimated for AI: the size and shape of the path, the saving base $\theta$, the cost of AI $\kappa$, the worker share $\rho$, the payout ratio, the UK-household share of dividends, price pass-through $\pi$ and the youth share $s$. The robustness design varies the choices over grids and the data-based settings over their plausible ranges, all from the saved arrays and for 2029--30 unless stated. Wherever the account changes, $\rho$ floats to hold survivors' pay and is reported in the cell; cells that would need $\rho$ above one are marked as not feasible.
-
-\subsection{Saving base and the cost of AI}
-
-Figure~\ref{fig:thetakappa} crosses the saving base $\theta$ (0, 0.25, 0.5, 0.75, 1) with $\kappa$ (0.15, 0.3, 0.5, 0.7, 1), in two panels: survivors' pay as in the $\kappa=0.3$ simulations and as in the $\kappa=1$ simulations. The four corners already scored are the rows of Table~\ref{tab:main}: at $\kappa=1$ the net cost runs from a gain of \pounds\dynabs{\dynCostMainHi}~billion at $\theta=1$ to a cost of \pounds\dynCostNeutralHi--\dynCostNeutralLowRhoHi~billion at $\theta=0$. With survivors' pay as in the $\kappa=0.3$ simulations (left panel), the budget gains only when AI costs at most half the labour it replaces and at least half of the saving base is cumulative: the sign turns between $\kappa=0.3$ and $0.5$ at $\theta=1$, between $0.5$ and $0.7$ at $\theta=0.75$ and between $0.7$ and $1$ at $\theta=0.5$, and at $\theta\le0.25$ the cost stays positive at every $\kappa$. In the right panel the gains start at lower $\kappa$ except at $\theta=1$, but at $\theta=0$ the cost is still positive at $\kappa=0.7$ and $1$. Cells marked n/a need a worker share above 1 to hold survivors' pay and cannot be scored.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/theta_kappa.png}
-\caption{Net cost in 2029--30 (\pounds~billion, 2027--28 prices) by saving base $\theta$ and net saving share $\kappa$. Each cell also gives the worker share $\rho$ that holds survivors' pay at the simulated level. Left: survivors' pay as in the $\kappa=0.3$ simulations. Right: as in the $\kappa=1$ simulations.}
-\label{fig:thetakappa}
-\end{figure}
-
-\subsection{Re-employment and inactivity}
-
-Figure~\ref{fig:jinactive} crosses $j$ (0.145 to 0.306) with the share of unemployment exits that leave the labour force (0 to 0.412) at $\kappa=0.3$, as changes from the main case. The dashed line joins the cells that reproduce the 38.8 per cent re-employment rate: $j=0.180$ with no exits to inactivity, 0.244 at the main share and 0.279 at the raw survey share. Cells off the line imply a different re-employment rate; $j=0.145$ at the main share matches the 30.9 per cent of 2008--13. In levels, along the calibrated line the net cost runs from \pounds0.61~billion with no exits to inactivity to \pounds2.35~billion at the raw survey share, and the poverty rise from +0.076 to +0.198 points. The inactivity share matters far more than $j$: at the main share, moving $j$ across its whole range changes the cost by \pounds0.63~billion, while moving the inactivity share from 0 to 0.412 at $j=0.244$ changes it by \pounds2.06~billion. Poverty rises in every cell.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/j_inactive.png}
-\caption{Change from the main case in net cost (left) and absolute BHC poverty (right), 2029--30, $\kappa=0.3$, by the share re-employed at once and the share of unemployment exits that leave the labour force. The dashed line is the locus calibrated to a 38.8 per cent re-employment rate.}
-\label{fig:jinactive}
-\end{figure}
-
-\subsection{Shock size and adoption path}
-
-Figure~\ref{fig:shock} shows the net cost in each year for linear paths that reach 5, 7 and 10 per cent by 2036--37 and for the two S-shaped paths, at both ends of $\kappa$. The 7 per cent is a US illustration \citep{briggs2023}; \citet{acemoglu2025} implies less, and the \citet{obr2026frs} judges about 10 per cent of the labour force exposed to substitution over ten years. At $\kappa=0.3$ the 2029--30 net cost is \pounds\dynShockFiveLo, \pounds\dynCostMainLo~and \pounds\dynShockTenLo~billion for the 5, 7 and 10 per cent paths, a little more than proportional to the shock because survivors' pay is held in pounds, and the poverty rise is +0.107, +0.152 and +0.220 points. At $\kappa=1$ the gain grows with the shock, from \pounds\dynabs{\dynShockFiveHi}~to \pounds\dynabs{\dynShockTenHi}~billion. The fast-start path raises the 2029--30 cost more than the 10 per cent end point does (\pounds\dynCostFastLo~against \pounds\dynShockTenLo~billion) although a similar share has been displaced by then (\dynCumFast~against 3.0 per cent), because more of its cohorts are recent; the slow-start path (\dynCumSlow~per cent displaced) lowers the cost by less than the 5 per cent end point does.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/shock_paths.png}
-\caption{Net cost by year for three shock sizes on a linear path and for two S-shaped paths that reach 7 per cent. Left: $\kappa=0.3$. Right: $\kappa=1$. Main saving base; survivors' pay held.}
-\label{fig:shock}
-\end{figure}
-
-\subsection{What holds and what moves}
-
-In the rows scored so far, the direction of three results holds. First, absolute BHC poverty rises in every row: across both ends of $\kappa$, both saving bases and the youth-hiring rows, and on the three paths at $\kappa=0.3$. Second, the fiscal ranking of the rows is as expected: a higher cost of AI, an output-neutral base and a profit-shifting haircut each raise the net cost, a faster path raises it at $\kappa=0.3$, and youth hiring lowers the cost at $\kappa=0.3$ and lowers the gain at $\kappa=1$. Third, the extra unemployed stock is small beside the shock, because most of each cohort is back in work within the year.
-
-The size, and for the budget the sign, moves. The 2029--30 net cost at $\kappa=1$ runs from $-$\pounds\dynabs{\dynCostMainHi}~billion to \pounds\dynCostNeutralHi~billion across the saving base alone (\pounds\dynCostNeutralLowRhoHi~billion if the worker share is also held near 0.15), and the cost at $\kappa=0.3$ about doubles between the linear and the fast path. The poverty rise at $\kappa=0.3$ runs from \dynPovSlowLo~to \dynPovFastLo~points across the paths. The budget result should therefore be read as conditional on $\theta$ and $\kappa$, and the poverty result as a direction with a wide range. Appendix Figure~\ref{fig:lines} gives the remaining one-way lines: take-up, the dividend share reaching UK households, the scale of job-finding rates and price pass-through.
-
-\section{Limits}
-\label{sec:limits}
-
-\begin{itemize}
-\item \textbf{No macroeconomic feedback beyond the saving base.} There are no demand effects and no general-equilibrium response of wages or prices. The main base is not neutral in this respect: it implies that the economy absorbs everyone it displaces and that output rises. The output-neutral base removes that and nothing else.
-\item \textbf{No congestion.} Job-finding rates do not fall as more people look for work, re-employed workers do not take other people's jobs, and nobody is displaced twice.
-\item \textbf{No new tasks or jobs.} Nobody is hired except through re-employment, and survivors' gains come only through the assumed pay rise.
-\item \textbf{The self-employed are left out.} Only private employees are displaced.
-\item \textbf{The size of the shock is borrowed.} It is a US illustration applied to the UK from 2027, not a UK estimate, and measured effects on earnings and hours are close to zero.
-\item \textbf{Static population.} Nobody ages, enters or reaches State Pension age; age bands stay at baseline age.
-\item \textbf{Fixed channels.} The 10 per cent pay cut is permanent, also applies to people re-employed at once, and re-employed workers never receive the survivors' pay rise.
-\item \textbf{Spell calibration.} The share leaving the labour force comes from all unemployed people, not job losers, and is probably high for this group. $j$ is backed out of a series that ended in 2018. Spells do not vary by age in the main case.
-\item \textbf{Household behaviour.} Partners' labour supply does not respond, and households do not run down savings.
-\item \textbf{Firm account.} Suppliers of AI pay no UK tax; profit shifting enters only as a memo; retained profit and the share of dividends going to institutions and overseas owners are not distributed to households; lower prices do not reach household incomes in the main case. Dividends go to existing recipients in proportion to baseline dividends, which inherits the survey's under-reporting at the top.
-\item \textbf{Numerical approximations.} Interpolating between the two dividend factors understates the cost by about \pounds0.02~billion a year. Displaced members of one household share one spell state.
-\item \textbf{Poverty levels are not validated.} Against 2007--08 to 2010--11 the model overstates the rise; only differences between scenarios should be read.
-\item \textbf{Horizon.} Results stop at 2029--30. Later years have not been simulated.
-\end{itemize}
+\input{sections/intro}
+\input{sections/literature}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/dynamics_model}
+\input{sections/dynamics_results}
+\input{sections/dynamics_robustness}
+\input{sections/policy}
+\input{sections/discussion}
+\label{pg:mainend}% last page of the main text
 
 \clearpage
-\begin{thebibliography}{99}
-
-\bibitem[Acemoglu(2025)]{acemoglu2025}
-Acemoglu, D. (2025).
-\newblock The simple macroeconomics of AI.
-\newblock \emph{Economic Policy}, 40(121), 13--58.
-\newblock \url{https://doi.org/10.1093/epolic/eiae042}.
-
-\bibitem[Ahmadi(2026)]{ahmadi2026static}
-Ahmadi, V. (2026).
-\newblock Who bears the AI shock? The distributional and fiscal incidence in the UK.
-\newblock Working paper, PolicyEngine.
-
-\bibitem[Ahmadi et~al.(2026)]{ahmadi2026policyengine}
-Ahmadi, V., Ghenis, M., Woodruff, N., Makarchuk, P. and Volk, A. (2026).
-\newblock policyengine: A microsimulation tool for tax-benefit policy analysis.
-\newblock \emph{Journal of Open Source Software}, 11(125), 11115.
-\newblock \url{https://doi.org/10.21105/joss.11115}.
-
-\bibitem[Hatzius et~al.(2023)]{briggs2023}
-Hatzius, J., Briggs, J., Kodnani, D. and Pierdomenico, G. (2023).
-\newblock The potentially large effects of artificial intelligence on economic growth.
-\newblock Global Economics Analyst, Goldman Sachs, 26 March 2023.
-
-\bibitem[Brynjolfsson et~al.(2026)]{brynjolfsson2025}
-Brynjolfsson, E., Chandar, B. and Chen, R. (2026).
-\newblock Canaries in the coal mine? Six facts about the recent employment effects of artificial intelligence.
-\newblock Working paper, Stanford Digital Economy Lab, August 2026 version (first circulated August 2025).
-\newblock \url{https://digitaleconomy.stanford.edu/app/uploads/2026/08/Canaries_August2026.pdf}.
-
-\bibitem[Cribb et~al.(2012)]{cribb2012}
-Cribb, J., Joyce, R. and Phillips, D. (2012).
-\newblock Living standards, poverty and inequality in the UK: 2012.
-\newblock IFS Commentary C124, Institute for Fiscal Studies, London.
-
-\bibitem[DWP(2026)]{dwp2026takeup}
-Department for Work and Pensions (2026).
-\newblock Income-related benefits: estimates of take-up: financial year ending 2025.
-\newblock Official Statistics in Development, DWP, London.
-
-\bibitem[Gmyrek et~al.(2025)]{gmyrek2025}
-Gmyrek, P., Berg, J., Kami\'{n}ski, K. et~al. (2025).
-\newblock Generative AI and jobs: A refined global index of occupational exposure.
-\newblock ILO Working Paper 140, International Labour Organization, Geneva.
-\newblock \url{https://doi.org/10.54394/HETP0387}.
-
-\bibitem[Gomes(2009)]{gomes2012}
-Gomes, P. (2009).
-\newblock Labour market flows: Facts from the United Kingdom.
-\newblock Bank of England Working Paper 367. Published in \emph{Labour Economics}, 19(2), 165--175 (2012).
-
-\bibitem[Hosseini and Lichtinger(2026)]{hosseini2026}
-Hosseini, S.~M. and Lichtinger, G. (2026).
-\newblock Generative AI as seniority-biased technological change: Evidence from U.S. r\'{e}sum\'{e} and job posting data.
-\newblock SSRN Working Paper No.~5425555, version of 6 May 2026.
-\newblock \url{https://doi.org/10.2139/ssrn.5425555}.
-
-\bibitem[Humlum and Vestergaard(2025)]{humlum2025}
-Humlum, A. and Vestergaard, E. (2025).
-\newblock Still waters, rapid currents: Early labor market transformation under generative AI.
-\newblock NBER Working Paper No.~33777, National Bureau of Economic Research, Cambridge, MA. Revised March 2026; previously circulated as ``Large language models, small labor market effects''.
-\newblock \url{https://doi.org/10.3386/w33777}.
-
-\bibitem[Kline et~al.(2019)]{kline2019}
-Kline, P., Petkova, N., Williams, H. and Zidar, O. (2019).
-\newblock Who profits from patents? Rent-sharing at innovative firms.
-\newblock \emph{The Quarterly Journal of Economics}, 134(3), 1343--1404.
-
-\bibitem[OBR(2026a)]{obr2026}
-Office for Budget Responsibility (2026a).
-\newblock Economic and fiscal outlook -- March 2026.
-\newblock OBR, London.
-\newblock \url{https://obr.uk/efo/economic-and-fiscal-outlook-march-2026/}.
-
-\bibitem[OBR(2026b)]{obr2026frs}
-Office for Budget Responsibility (2026b).
-\newblock Fiscal risks and sustainability -- July 2026.
-\newblock OBR, London.
-\newblock \url{https://obr.uk/frs/fiscal-risks-and-sustainability-july-2026/}.
-
-\bibitem[ONS(2018)]{onsred02}
-Office for National Statistics (2018).
-\newblock RED02: Redundancies by age, industry and region. May 2018 edition.
-\newblock ONS, Newport.
-
-\bibitem[ONS(2026a)]{onsunem01}
-Office for National Statistics (2026a).
-\newblock UNEM01 SA: Unemployment by age and duration (seasonally adjusted). Released 17 November 2026.
-\newblock ONS, Newport.
-
-\bibitem[ONS(2026b)]{onsx02}
-Office for National Statistics (2026b).
-\newblock X02: Labour Force Survey flows estimates. Released 17 November 2026.
-\newblock ONS, Newport.
-
-\bibitem[ONS(2026c)]{onsshares}
-Office for National Statistics (2026c).
-\newblock Ownership of UK quoted shares: 2024. Released 29 January 2026.
-\newblock ONS, Newport.
-
-\bibitem[T{\o}rsl{\o}v et~al.(2023)]{torslov2023}
-T{\o}rsl{\o}v, T., Wier, L. and Zucman, G. (2023).
-\newblock The missing profits of nations.
-\newblock \emph{The Review of Economic Studies}, 90(3), 1499--1534.
-
-\bibitem[Upward and Wright(2019)]{upward2019}
-Upward, R. and Wright, P.~W. (2019).
-\newblock Don't look down: The consequences of job loss in a flexible labour market.
-\newblock \emph{Economica}, 86(341), 166--200.
-\newblock \url{https://doi.org/10.1111/ecca.12254}.
-
-\end{thebibliography}
-
+\input{sections/references}
 \clearpage
-\appendix
-\section{Settings and further lines}
-\label{app:settings}
-
-\begin{table}[ht]
-\centering
-\caption{Settings of the main case. ``[choice]'' marks a setting chosen by the author and not estimated.}
-\label{tab:settings}
-\footnotesize
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}}
-\toprule
-Setting & Main value & Source or status\\
-\midrule
-Shock size & 0.7\% of all employees a year, private employees only & \citet{briggs2023}: 7\% of US employment, for illustration; applied to the UK from 2027 [choice]\\
-Path & Linear & [choice]; two S-shaped paths beside it\\
-Who is displaced & In proportion to occupational AI exposure & Companion paper \citep{ahmadi2026static}\\
-Monthly job-finding rates & 0.206, 0.192, 0.068 (months 0--6, 6--12, 12+) & Fitted to \citet{onsunem01}, 2025\\
-Share of unemployment exits to inactivity & 0.253; range 0 to 0.412 & Derived from \citet{onsx02}, 2025; 0.412 is the raw share\\
-Returns from inactivity, a quarter & 6.6\% to work, 5.8\% to unemployment & \citet{onsx02}, 2025\\
-Re-employed at once, $j$ & 0.244; 0.145 and 0.306 beside it & Backed out of the 38.8\% re-employment rate \citep{onsred02}\\
-Pay on re-employment & 10\% lower, permanent & \citet{upward2019}; fixed in the simulations\\
-Contributory JSA & Up to 26 weeks, lay-offs only & Statute, as coded in the model\\
-UC take-up among newly entitled, $q'$ & 0.75 (about 88\% of those entitled) & Companion paper; \citet{dwp2026takeup}: 87\% by expenditure, 72\% by caseload\\
-Saving base, $\theta$ & 1; 0 beside it & [choice]\\
-Net saving share, $\kappa$ & 0.3 and 1, always both & [choice]; 0.3 by analogy with robots \citep{acemoglu2025}\\
-Worker share of net rent, $\rho$ & 0.15 & [choice]; below the 0.29 of \citet{kline2019}; fixed in the simulations through $\rho\kappa$\\
-Corporation tax & 25\% & Statutory main rate\\
-Payout of post-tax profit & 0.5 & [choice]; 0.36 to 0.82 in 2015--2025, constructed from ONS sector accounts\\
-UK-household share of dividends & 0.25; 0.5 beside it & [choice]; UK-resident individuals held 11.6\% of quoted shares at the end of 2024 \citep{onsshares}\\
-Price pass-through, $\pi$ & 0 in 2027--28, rising to 0.3 by 2031--32 & [choice]\\
-Share of the price fall reaching households & 0 (memo only) & [choice]\\
-Youth share, $s$ & 0 in the main case; 0.25 central where shown & [choice]; no estimate exists\\
-Prices & 2027--28, model CPI & Convention\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/appendix_lines.png}
-\caption{One-way lines, 2029--30: net cost (top) and absolute BHC poverty (bottom) by UC take-up $q'$, payout times UK-household share of dividends, the scale of job-finding rates and price pass-through $\pi$, at both ends of $\kappa$. The $\pi$ axis is the value reached in 2031--32 (0.15 applies in 2029--30 on the main path); $q'=0.42$ is the DWP caseload case.}
-\label{fig:lines}
-\end{figure}
+\input{sections/appendix}
+\input{sections/appendix_dynamics}
 
 \end{document}
