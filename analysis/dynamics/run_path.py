@@ -129,6 +129,8 @@ def dyn_settings(args, inactive: str | None = None) -> dict:
         out["hazard_scale"] = float(args.hazard_scale)
     if getattr(args, "immediate_share", 0.0):  # only when set, so earlier names and records do not change
         out["immediate_share"] = float(args.immediate_share)
+    if getattr(args, "penalty", None) is not None:  # only when set
+        out["penalty"] = float(args.penalty)
     return out
 
 
@@ -137,7 +139,8 @@ def dyn_tag(s: dict) -> str:
         return s["dynamics"]
     hs = f"-hs{s['hazard_scale']:g}" if "hazard_scale" in s else ""
     j = f"-j{s['immediate_share']:g}" if s.get("immediate_share") else ""
-    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{hs}{j}"
+    pen = f"-pen{s['penalty']:g}" if "penalty" in s else ""
+    return f"hazard-i{s['inactive_share']}-{s['age_bands']}-jsa{s['jsa']}{hs}{j}{pen}"
 
 
 def dynamics(s):
@@ -153,7 +156,9 @@ def dynamics(s):
         sp = de.spells_state_probabilities(by_age=s.get("age_bands", "all") == "by-age",
                                            inactive_share=inactive_value(str(s.get("inactive_share", "default"))),
                                            **kw)
-        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"), immediate_share=s.get("immediate_share", 0.0))
+        pen = {} if "penalty" not in s else {"pay_factor": (lambda lag, p=float(s["penalty"]): 1 - p)}
+        return de.HazardDynamics(sp, jsa=s.get("jsa", "unemployed"), immediate_share=s.get("immediate_share", 0.0),
+                                 **pen)
     raise ValueError(name)
 
 
@@ -231,8 +236,9 @@ def run_name(args, inactive: str | None = None) -> str:
         return "smoke"
     stem = f"{args.path}_{args.rule}_{args.masks}K{args.K}_{args.rank}"
     fam = family_of(args)
-    if fam != "ub":  # round4/(a) and (c) arrays do not depend on the dynamics
-        return f"{stem}_{fam}"
+    if fam != "ub":  # round4/(a) and (c) arrays do not depend on the dynamics, except the pay penalty
+        pen = getattr(args, "penalty", None)
+        return f"{stem}_{fam}" + ("" if pen is None else f"_pen{pen:g}")
     return f"{stem}_{dyn_tag(dyn_settings(args, inactive))}_ub"
 
 
@@ -367,6 +373,8 @@ def run_args(args, t: int) -> dict:
             del out["dynamics"]
             if args.closure == "c":  # survivor pay rho * kappa * S^a
                 out.update(closure="c", rho_kappa=rho_kappa(closure_params(args, "c").kappa, rho_of(args)))
+            if getattr(args, "penalty", None) is not None:  # re-employment pay in the 're' and 'tax' runs
+                out.update(penalty=float(args.penalty))
     return out
 
 
@@ -554,7 +562,8 @@ def price_deflator(acc: dict, base: dict, household_share: float = 0.0) -> float
 
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
                    takeup: dict | None = None, params=None, rho: float | None = None,
-                   price_household_share: float = 0.0, real_terms: int = 0) -> dict:
+                   price_household_share: float = 0.0, real_terms: int = 0, engine=None,
+                   saving_base: str = "displaced", path=None) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -575,6 +584,17 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
 
     ``real_terms``: a base year adds the net cost and the account lines in that
     year's prices, and the unemployed and inactive stocks (year averages).
+
+    ``engine``: builds the engine in place of ``CohortEngine`` (item I's two
+    channels), called as ``engine(people, cohorts, rank, K, dynamics, masks, q)``
+    with the saved arrays. It must keep the saved rank and masks. Closure (c)
+    then accepts any ``uc-`` array family whose survivor uplift rate equals the
+    one the runs used, because a floated rho changes the family name but not
+    the rate. Coverage is always the scoring engine's.
+
+    ``saving_base`` (closure c): ``"net"`` credits firms only with the labour
+    cost lost in the year (``CohortEngine.account``). Like ``engine``, it lets a
+    floated rho be scored on the runs' uplift rate.
     """
     from statesim import results as sr
 
@@ -592,19 +612,31 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     if params is None and closure == "c":
         params = ec.C_PARAMS
     want = uplift_family(closure, None if params is None else params.kappa, rho)
-    if want != family:
+    if saving_base != "displaced" and closure != "c":
+        raise ValueError("saving_base applies to closure (c) only")
+    floated = (engine is not None or saving_base != "displaced") and closure == "c" and family.startswith("uc-") \
+        and "earnings" in z
+    if want != family and not floated:  # a floated rho is checked on the rate below
         raise RuntimeError(f"closure {closure} pays survivors differently from these arrays ({family})")
     if family == "ub" and dyn != saved_dyn:
         raise RuntimeError("closure (b) arrays can only be scored under the dynamics they were made with")
-    eng = de.CohortEngine(people, z["cohorts"], z["rank"], K, dynamics(dyn), masks=MASKS[args["masks"]](K), q=q)
+    build = de.CohortEngine if engine is None else engine
+    eng = build(people, z["cohorts"], z["rank"], K, dynamics(dyn), masks=MASKS[args["masks"]](K), q=q)
+    if not np.array_equal(eng.rank, z["rank"]):
+        raise RuntimeError("the scoring engine must keep the rank saved with the runs")
     t = int(args["t"])
+    if "pay_factors" in plan:  # the scoring dynamics must re-employ at the pay the runs used
+        pfs = sorted({st.pay_factor for _, _, st in (k for k, _ in eng.weights(t))
+                      if st is not None and st.months_out < 12})
+        if pfs and plan["pay_factors"] and not np.allclose(pfs, plan["pay_factors"]):
+            raise RuntimeError(f"pay factor {pfs} differs from the runs' {plan['pay_factors']}")
     if "earnings" in z:  # recompute the account under the scoring dynamics
-        path = dp.PATHS[args["path"]]()
+        path = dp.PATHS[args["path"]]() if path is None else path
         acc = eng.account(t, path, closure=closure, lam=plan.get("lam"), earnings=z["earnings"],
                           employer_ni=z["employer_ni"], employer_pension=z["employer_pension"],
                           complementarity=z["complementarity"],
                           baseline_dividends=float((z["weight"] * z["dividends"]).sum()),
-                          params=params, rho=rho)
+                          params=params, rho=rho, **({"saving_base": saving_base} if closure == "c" else {}))
         ran = plan["account"]["survivor_uplift_rate"]
         if abs(acc["survivor_uplift_rate"] - ran) > 1e-12 * max(1.0, abs(ran)):
             raise RuntimeError("survivor uplift differs from the one these arrays were run with")
@@ -654,7 +686,7 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     if np.abs(total - 1).max() > tol:
         raise RuntimeError(f"household weights do not sum to one (max error {np.abs(total - 1).max():.2e})")
     res["cost_bn"] -= acc["corporation_tax"] / 1e9
-    res.update(year=plan["year"], projection=plan["projection"], coverage=plan["coverage"], closure=closure,
+    res.update(year=plan["year"], projection=plan["projection"], coverage=eng.coverage(t), closure=closure,
                dyn=dyn, dividend_factor=acc["dividend_factor"], profit_bn=acc["profit"] / 1e9, alpha=alpha)
     if takeup is not None:
         res.update(takeup=takeup, takeup_diagnostics=diag)
@@ -926,6 +958,9 @@ def parse(argv):
                         "default 0: above 0 is a memo item, and 1 is an upper bound)")
     a.add_argument("--real-terms", type=int, default=0, metavar="YEAR",
                    help="with --summarise, also report the net cost and account in YEAR prices (model CPI) and the stocks")
+    a.add_argument("--penalty", type=float, default=None,
+                   help="pay penalty on re-employment (default the model's 0.1); changes the 're' and 'tax' runs, "
+                        "so the arrays get their own directory (_penP)")
     a.add_argument("--hazard-scale", type=float, default=1.0,
                    help="item C's hazard_scale (scoring only; round4/a arrays; recession sensitivity 0.5)")
     a.add_argument("--factors", type=float, nargs=2, default=list(FACTORS),

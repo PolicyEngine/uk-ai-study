@@ -1,0 +1,46 @@
+\section{Robustness of the dynamic results}
+\label{sec:dyn-robustness}
+
+\subsection{Which settings are choices}
+
+Table~\ref{tab:dyn-settings} in the appendix lists every setting with its source. The spell settings rest on UK data: job-finding rates, the flows to and from inactivity, and the three-month re-employment share behind $j$. The statutory settings are the corporation tax rate and the benefit rules. The rest are my choices, informed by the literature but not estimated for AI: the size and shape of the path, the saving base $\theta$, the cost of AI $\kappa$, the worker share $\rho$, the payout ratio, the UK-household share of dividends, price pass-through $\pi$ and the youth share $s$. The robustness design varies the choices over grids and the data-based settings over their plausible ranges, all from the saved arrays and for 2029--30 unless stated. Wherever the account changes, $\rho$ floats to hold survivors' pay and is reported in the cell; cells that would need $\rho$ above one are marked as not feasible.
+
+\subsection{Saving base and the cost of AI}
+
+Figure~\ref{fig:dyn-thetakappa} crosses the saving base $\theta$ (0, 0.25, 0.5, 0.75, 1) with $\kappa$ (0.15, 0.3, 0.5, 0.7, 1), in two panels: survivors' pay as in the $\kappa=0.3$ simulations and as in the $\kappa=1$ simulations. The four corners already scored are the rows of Table~\ref{tab:dyn-main}: at $\kappa=1$ the net cost runs from a gain of \pounds\dynabs{\dynCostMainHi}~billion at $\theta=1$ to a cost of \pounds\dynCostNeutralHi--\dynCostNeutralLowRhoHi~billion at $\theta=0$. With survivors' pay as in the $\kappa=0.3$ simulations (left panel), the budget gains only when AI costs at most half the labour it replaces and at least half of the saving base is cumulative: the sign turns between $\kappa=0.3$ and $0.5$ at $\theta=1$, between $0.5$ and $0.7$ at $\theta=0.75$ and between $0.7$ and $1$ at $\theta=0.5$, and at $\theta\le0.25$ the cost stays positive at every $\kappa$. In the right panel the gains start at lower $\kappa$ except at $\theta=1$, but at $\theta=0$ the cost is still positive at $\kappa=0.7$ and $1$. Cells marked n/a need a worker share above 1 to hold survivors' pay and cannot be scored.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/theta_kappa.png}
+\caption{Net cost in 2029--30 (\pounds~billion, 2027--28 prices) by saving base $\theta$ and net saving share $\kappa$. Each cell also gives the worker share $\rho$ that holds survivors' pay at the simulated level. Left: survivors' pay as in the $\kappa=0.3$ simulations. Right: as in the $\kappa=1$ simulations.}
+\label{fig:dyn-thetakappa}
+\end{figure}
+
+\subsection{Re-employment and inactivity}
+
+Figure~\ref{fig:dyn-jinactive} crosses $j$ (0.145 to 0.306) with the share of unemployment exits that leave the labour force (0 to 0.412) at $\kappa=0.3$, as changes from the main case. The dashed line joins the cells that reproduce the 38.8 per cent three-month re-employment share: $j=0.180$ with no exits to inactivity, 0.244 at the main share and 0.279 at the raw survey share. Cells off the line imply a different three-month share; $j=0.145$ at the main share matches the 30.9 per cent of 2008--13. In levels, along the calibrated line the net cost runs from \pounds0.61~billion with no exits to inactivity to \pounds2.35~billion at the raw survey share, and the poverty rise from +0.076 to +0.198 points. The inactivity share matters far more than $j$: at the main share, moving $j$ across its whole range changes the cost by \pounds0.63~billion, while moving the inactivity share from 0 to 0.412 at $j=0.244$ changes it by \pounds2.06~billion. Poverty rises in every cell.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/j_inactive.png}
+\caption{Change from the main case in net cost (left) and absolute BHC poverty (right), 2029--30, $\kappa=0.3$, by the share re-employed at once and the share of unemployment exits that leave the labour force. The dashed line is the locus calibrated to a 38.8 per cent three-month re-employment share.}
+\label{fig:dyn-jinactive}
+\end{figure}
+
+\subsection{Shock size and adoption path}
+
+Figure~\ref{fig:dyn-shock} shows the net cost in each year for linear paths that reach 5, 7 and 10 per cent by 2036--37 and for the two S-shaped paths, at both ends of $\kappa$. The 7 per cent is a US illustration over about ten years \citep{briggs2023}; \citet{acemoglu2025} implies less, and the \citet{obr2026frs} judges about 10 per cent of the labour force exposed to substitution over ten years. At $\kappa=0.3$ the 2029--30 net cost is \pounds\dynShockFiveLo, \pounds\dynCostMainLo~and \pounds\dynShockTenLo~billion for the 5, 7 and 10 per cent paths, a little more than proportional to the shock because survivors' pay is held in pounds, and the poverty rise is +0.107, +0.152 and +0.220 points. At $\kappa=1$ the gain grows with the shock, from \pounds\dynabs{\dynShockFiveHi}~to \pounds\dynabs{\dynShockTenHi}~billion. The fast-start path raises the 2029--30 cost more than the 10 per cent end point does (\pounds\dynCostFastLo~against \pounds\dynShockTenLo~billion) although a similar share has been displaced by then (\dynCumFast~against 3.0 per cent), because more of its cohorts are recent; the slow-start path (\dynCumSlow~per cent displaced) lowers the cost by less than the 5 per cent end point does.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/shock_paths.png}
+\caption{Net cost by year for three shock sizes on a linear path and for two S-shaped paths that reach 7 per cent. Left: $\kappa=0.3$. Right: $\kappa=1$. Main saving base; survivors' pay held.}
+\label{fig:dyn-shock}
+\end{figure}
+
+\subsection{What holds and what moves}
+
+In the rows scored so far, the direction of three results holds. First, absolute BHC poverty rises in every row: across both ends of $\kappa$, both saving bases and the youth-hiring rows, and on the three paths at $\kappa=0.3$. Second, the ordering of the rows follows the direction of each assumption: a higher cost of AI, an output-neutral base and a profit-shifting haircut each raise the net cost, a faster path raises it at $\kappa=0.3$, and youth hiring lowers the cost at $\kappa=0.3$ and lowers the gain at $\kappa=1$. Third, the extra unemployed stock is about \dynUnemployed{,}000 people in 2029--30, against three cohorts of about 204{,}000 displaced to date, because most of each cohort is back in work within the year.
+
+The size, and for the budget the sign, moves. The 2029--30 net cost at $\kappa=1$ runs from $-$\pounds\dynabs{\dynCostMainHi}~billion to \pounds\dynCostNeutralHi~billion across the saving base alone (\pounds\dynCostNeutralLowRhoHi~billion if the worker share is also held near 0.15), and the cost at $\kappa=0.3$ about doubles between the linear and the fast path. The poverty rise at $\kappa=0.3$ runs from \dynPovSlowLo~to \dynPovFastLo~points across the paths. The budget result should therefore be read as conditional on $\theta$ and $\kappa$, and the poverty result as a direction with a wide range. Appendix Figure~\ref{fig:dyn-lines} gives the remaining one-way lines: take-up, the dividend share reaching UK households, the scale of job-finding rates and price pass-through.
+
