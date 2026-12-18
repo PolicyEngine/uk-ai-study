@@ -16,7 +16,7 @@ The pipeline is `C-AIOE exposure → employment/wage/capital shocks (JR16 eqs
 | SILC microdata | **Microcosm UK 2024-25** (PolicyEngine's calibrated FRS-based dataset, pinned by `policyengine[uk]==6.16.1`) |
 | SWITCH microsimulation | **PolicyEngine UK** 2.174.1, via `policyengine.uk.managed_microsimulation()` |
 | ISCO occupations | SOC2020 major groups from Microcosm's `soc2020_major_group` |
-| C-AIOE (Pizzinelli et al. 2023) | Same measure, via the populace PR #325 UK crosswalk |
+| C-AIOE (Pizzinelli et al. 2023) | Same measure, via the microcosm PR #325 UK crosswalk |
 
 ### 1. Exposure (`uk_ai_study/exposure.py`, `uk_ai_study/data.py`)
 
@@ -29,7 +29,7 @@ key as the exposure table, so no join to raw survey files is needed
 **C-AIOE** score (Felten AIOE × Pizzinelli complementarity adjustment) and
 complementarity **θ** from the packaged crosswalk
 (`uk_ai_study/data/uk_soc2020_major_group_ai_exposure.csv`, derived in
-[populace PR #325](https://github.com/PolicyEngine/populace/pull/325)
+[microcosm PR #325](https://github.com/PolicyEngine/microcosm/pull/325)
 from open-licensed sources: Felten et al. 2021, O*NET-reconstructed θ per IMF
 WP/23/216, ASHE 2025 Table 14 employment weights; OGL v3 / CC BY 4.0 / MIT).
 Persons without a major group receive the employment-weighted mean score;
@@ -204,9 +204,12 @@ visible boxed "pending" for any value whose source is missing, incomplete
   assumption they keep their benefit unit's survey-drawn UC take-up flag and
   receive no new-style JSA; `analysis/displaced_takeup_runs.py` reports
   runs with full take-up and with new-style JSA.
-- **Model year**: `uk_ai_study.data.PERIOD = 2026`, which PolicyEngine UK
-  runs on 2026-27 tax and benefit rates; every script imports it.
-- Self-employed are outside all shocks (as in JR16).
+- **Model year**: `uk_ai_study.data.PERIOD = 2027`, which PolicyEngine UK
+  runs on 2027-28 tax and benefit rates; every script imports it.
+- Self-employed people are outside both labour-market shocks. JR16 defines job
+  loss over employees (eq 3.4) and does not discuss the self-employed; this
+  study keeps the employee base. People with both kinds of income are shocked
+  on employee pay only.
 - No constituency or local-authority breakdown: the earlier maps used the
   enhanced FRS 2023-24 and were dropped with it. Microcosm's dense
   local-area build could restore them.
