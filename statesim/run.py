@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gc
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -23,7 +24,8 @@ sys.path.insert(0, str(ROOT / "analysis"))
 
 from statesim import engine  # noqa: E402
 
-OUT_ROOT = Path.home() / "uk-ai-study-rescue" / "state-arrays"
+#: where the per-state arrays live (large, never committed); STATESIM_OUT overrides
+OUT_ROOT = Path(os.environ.get("STATESIM_OUT", Path.home() / "uk-ai-study-rescue" / "state-arrays"))
 HH_VARS = ("gov_balance", "household_benefits", "hbai_household_net_income",
            "equiv_hbai_household_net_income", "equiv_hbai_household_net_income_ahc",
            "hbai_household_net_income_ahc", "poverty_threshold_bhc", "poverty_threshold_ahc",

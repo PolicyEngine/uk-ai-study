@@ -1,9 +1,74 @@
 \section{Results}
 \label{sec:results}
 
-I first report the central scenario, how the tax-benefit system absorbs it and where in the income distribution the loss falls, then the two comparisons that organise the paper: who loses the job, and how the earnings loss arrives. The section closes with the assumptions that move the central cost and an account of where the displaced wage bill goes; Appendix~\ref{sec:results-obr} benchmarks the simulation against the OBR.
+I first report the evidence-based main case of Section~\ref{sec:evidence} and how it differs, step by step, from the conventions of the Irish study. The remaining subsections use those conventions as a benchmark, which I call the central scenario: they report how the tax-benefit system absorbs it and where in the income distribution the loss falls, then the two comparisons that organise the paper: who loses the job, and how the earnings loss arrives. The section closes with the assumptions that move the central cost and an account of where the displaced wage bill goes; Appendix~\ref{sec:results-obr} benchmarks the simulation against the OBR.
 
-\subsection{The central scenario and its three channels}
+\subsection{The evidence-based main case}
+\label{sec:results-evidence}
+
+In the main case \genEvDisplacedM~million employees lose their jobs in expectation, \genEvPublicDisplacedM~million of them in the public sector. If AI is free to firms, the Exchequer cost is \pounds\genEvCostBn~billion a year; if AI absorbs 70 per cent of the labour cost saved, it is \pounds\genEvCostAiBn~billion. Absolute poverty rises by \genEvPovBhcPp~points before housing costs and \genEvPovAhcPp~points after (\genEvPovBhcAiPp~and \genEvPovAhcAiPp~if AI is costly), and the Gini by \genEvGiniPp~points (\genEvGiniAiPp). The cost of AI to firms barely moves poverty but doubles the cost, because it decides how much of the saved labour cost returns as taxable profit: corporation tax offsets \pounds\genEvCorpTaxBn~billion of the \pounds\genEvHouseholdSideBn~billion fall in the household-side balance when AI is free and \pounds\genEvCorpTaxAiBn~billion when it is costly. Outside the headline, public employers save \pounds\genEvPublicPayBn~billion of pay and \pounds\genEvPublicPensionBn~billion of pension contributions (\pounds\genEvPublicPayAiBn~billion and \pounds\genEvPublicPensionAiBn~billion if the same AI cost applies); whether that is a saving depends on whether the services continue.
+
+Table~\ref{tab:evsteps} moves from the round-4 settings to the main case one assumption at a time. Removing the 2.6 per cent pay rise for survivors raises the cost most, from \pounds\genEvRoundFourCostBn~billion to \pounds\genEvStepPayFlatCostBn~billion, because the tax on that rise disappears. Redistributing pay across occupations leaves the cost almost unchanged (\pounds\genEvStepPayOccCostBn~billion). Displacing public-sector employees at the private rate raises it to \pounds\genEvStepPublicCostBn~billion: at a fixed total, fewer private jobs go, so less labour cost turns into taxable profit. JSA take-up of 60 rather than 100 per cent lowers it to \pounds\genEvStepJsaCostBn~billion.
+
+\begin{table}[htbp]
+\centering
+\caption{From the round-4 settings to the main case, one change at a time}
+\label{tab:evsteps}
+\small
+\begin{tabular}{p{7.4cm}rrrr}
+\toprule
+Change & Exchequer cost & \multicolumn{2}{c}{$\Delta$ Poverty (pp)} & $\Delta$ Gini \\
+ & (\pounds bn/yr) & BHC & AHC & (pp) \\
+\midrule
+\genEvStepRows
+% source: results/evidence/evidence_results.json (statesim/evidence.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row adds one change to the row above. Round-4 settings: ONS spells, 10 per cent re-employment penalty, private employees only, every eligible displaced worker claims new-style JSA (2027--28 rates), UC take-up 88 per cent, closed profit account with AI free. Rows up to the second use up to three employees per household, the rest up to four.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{The main case under alternative assumptions}
+\label{tab:evsens}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Exchequer cost (\pounds bn/yr)} & \multicolumn{2}{c}{$\Delta$ Poverty, AI free (pp)} \\
+ & AI free & AI costs 70\% & BHC & AHC \\
+\midrule
+\genEvSensRows
+% source: results/evidence/evidence_results.json (statesim/evidence.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row changes one assumption of the main case. The survivors'-pay rows replace the occupation pattern and use up to three employees per household; the main case on that basis costs \pounds\genEvKThreeCostBn~billion.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Job loss and survivors' pay by SOC2020 major group, main case}
+\label{tab:evocc}
+\small
+\begin{tabular}{lrr}
+\toprule
+Major group & Job-loss rate (\%) & Pay change, private survivors (\%) \\
+\midrule
+\genEvOccRows
+% source: results/evidence/evidence_results.json (statesim/evidence.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Job-loss rates cover all employees. Pay changes follow Equation~\eqref{eq:occpay}, weighted by the expected wage bill of private survivors; they sum to zero over all groups.}
+\end{table}
+
+Poverty is far less sensitive than cost (Table~\ref{tab:evsens}). Across the rules for who loses the job, the cost runs from \pounds\genEvRuleCostMinBn~billion to \pounds\genEvRuleCostMaxBn~billion if AI is free (\pounds\genEvRuleCostMinAiBn--\genEvRuleCostMaxAiBn~billion if it is costly), but the rise in absolute BHC poverty stays between \genEvPovBhcMinPp~and \genEvPovBhcMaxPp~points across every row except those that change survivors' pay or spell length. Pay matters in both directions: a flat 2.6 per cent rise for survivors cuts the cost to \pounds\genEvUpCostBn~billion and the poverty rise to \genEvUpPovBhcPp~points, a 2.6 per cent cut raises them to \pounds\genEvDownCostBn~billion and \genEvDownPovBhcPp~points. Spells matter most for poverty: if every displaced worker stays out of work for the full year, poverty rises by \genEvStressPovBhcPp~points, close to the \genCentralMcPovBhcMeanPp~points of the central scenario below, which makes the same assumption; the cost, \pounds\genEvStressCostBn~billion, is higher than there because survivors get no pay rise.
+
+\subsection{The central scenario (Irish conventions) and its three channels}
 \label{sec:results-channels}
 
 Table~\ref{tab:presets} summarises the central scenario and the two presets. Over 50 assignment draws, the central shock displaces \genCentralMcDisplacedMeanM~million employees, costs the Exchequer \pounds\genCentralMcCostMeanBn~billion a year (draw standard deviation \pounds\genCentralMcCostSdBn~billion; standard error of the mean \pounds\genCentralMcCostSeBn~billion), and raises the Gini coefficient by \genCentralMcGiniMeanPp~points from a baseline of \genBaselineGini. The exposure-proportional rule concentrates job loss in higher-income households: \genTransDOnePct~per cent of people in the bottom decile move from employment to unemployment, against \genTransDTenPct~per cent in the top (Figure~\ref{fig:transition}; deciles of HBAI income, whose bottom decile depends on the household ranking, Section~\ref{sec:results-deciles}). Most of that gradient reflects where employees sit in the income distribution, since uniform incidence produces a similar one (Figure~\ref{fig:incidence}); the allocation rule steepens it.

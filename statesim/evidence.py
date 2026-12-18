@@ -358,6 +358,11 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
         r["rule_exposure_K3"] = ev(small)
         for nm, st in have.items():
             r[nm] = ev(st)
+    from uk_ai_study.checkpoint import certified_data_build_id, code_fingerprint
+    res["_metadata"] = {"certified_data_build_id": certified_data_build_id(),
+                        "code_fingerprint": code_fingerprint(Path(__file__)),
+                        "settings": {n: SETTINGS[n] for n in SETTINGS if (root / n / "DONE").exists()}}
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(res, indent=2))
     print("wrote", path)
 
