@@ -37,7 +37,10 @@ from statesim import engine, results  # noqa: E402
 from statesim.run import OUT_ROOT, outcomes  # noqa: E402
 from uk_ai_study import shocks  # noqa: E402
 
-PUBLIC_RATIO = 0.5  # Fontaine et al. (2020): UK job-loss odds given occupation
+#: Author's choice, 18 December 2026: same odds as private employees. Public
+#: employers' expectations of AI job cuts match the all-employer average (21 per
+#: cent, CIPD autumn 2026). 0.5 (Fontaine et al. 2020, UK job-loss odds) and 0 are shown.
+PUBLIC_RATIO = 1.0
 JSA_TAKEUP = 0.60  # judgement: no official estimate exists; 0.4, 0.9 and 1 shown
 PAY_CAP = 0.02  # largest group change; bound in Humlum and Vestergaard (2025)
 UC_Q_OFFICIAL = (0.72 - 0.53) / (1 - 0.53)  # DWP take-up by family, FYE 2025
@@ -334,14 +337,14 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
     # one change at a time, from the round-4 central case to the new main case
     old = dict(public_ratio=0.0, jsa_q=1.0)
     steps = [("round4_settings", "ev_up26", old), ("pay_flat0", "ev_flat0", old), ("pay_by_occupation", None, old),
-             ("public_half", None, dict(jsa_q=1.0)), ("jsa_60pct", None, {}), ("ai_costs_70pct", None, dict(kept=0.3))]
+             ("public_same_rate", None, dict(jsa_q=1.0)), ("jsa_60pct", None, {}), ("ai_costs_70pct", None, dict(kept=0.3))]
     res["steps"] = {k: evaluate(have[n] if n else occ, pair, **kw) for k, n, kw in steps if n is None or n in have}
     for label, kept in KEPT.items():
         r = res[label] = {}
         ev = lambda st=occ, **k: evaluate(st, pair, kept=kept, **k)  # noqa: E731,B023
         for rule in results.RULES:
             r[f"rule_{rule}"] = ev(rule=rule)
-        for x in (0.0, 1.0):
+        for x in (0.0, 0.5):
             r[f"public_ratio_{x:g}"] = ev(public_ratio=x)
         for x in (0.0, 0.4, 0.9, 1.0):
             r[f"jsa_takeup_{x:g}"] = ev(jsa_q=x)

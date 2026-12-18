@@ -32,7 +32,7 @@ def test_quota_holds_for_every_rule_and_ratio(rule, ratio):
 
 def test_public_workers_face_half_the_odds_within_an_occupation():
     st = toy()
-    p, pub = ev.probabilities(st), st.pp["sector"] == "PUBLIC"
+    p, pub = ev.probabilities(st, public_ratio=0.5), st.pp["sector"] == "PUBLIC"
     for k in (1, 2, 3):
         g = st.pp["group"] == k
         assert p[g & pub].max() == pytest.approx(.5 * p[g & ~pub].max())
@@ -141,7 +141,7 @@ def test_score_runs_end_to_end_on_synthetic_runs(tmp_path):
                     np.savez(d / f"s{b:02d}_{m}_{k}.npz", **out(5, 0))
     ev.score(str(tmp_path / "r.json"), tmp_path)
     r = json.loads((tmp_path / "r.json").read_text())
-    assert list(r["steps"]) == ["round4_settings", "pay_flat0", "pay_by_occupation", "public_half", "jsa_60pct",
+    assert list(r["steps"]) == ["round4_settings", "pay_flat0", "pay_by_occupation", "public_same_rate", "jsa_60pct",
                                 "ai_costs_70pct"]
     w = toy(n).pp["weight"]
     for lab in ev.KEPT:
@@ -153,3 +153,10 @@ def test_score_runs_end_to_end_on_synthetic_runs(tmp_path):
         assert main["household_side_bn"] == pytest.approx(.07 * w.sum() * 9000 / 1e9, rel=1e-5)
         assert main["cost_bn"] == pytest.approx(main["household_side_bn"] - a["corporation_tax"] - a["public_employer_ni"])
     assert r["steps"]["ai_costs_70pct"]["cost_bn"] == pytest.approx(r["ai_costs_70pct"]["rule_exposure"]["cost_bn"])
+
+
+def test_default_treats_public_and_private_alike():
+    st = toy()
+    p = ev.probabilities(st)
+    for k in (1, 2, 3):
+        assert np.ptp(p[st.pp["group"] == k]) == pytest.approx(0, abs=1e-12)
