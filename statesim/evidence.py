@@ -1,0 +1,375 @@
+"""Evidence-based settings for the paper (author's choices, 18 December 2026).
+
+Adds to the round-4 engine without changing its defaults (the dynamics branches
+import ``engine``, ``results`` and ``run.outcomes``):
+
+- all employees can be displaced; a public-sector employee's odds are
+  ``public_ratio`` times those of a private employee in the same occupation;
+- survivors' pay varies by occupation and sums to zero over private survivors
+  (``pay_pattern``). No National Living Wage floor is applied: on the hours in
+  the data 31 per cent of private employees are paid below it, far too many to
+  be real, so hourly pay cannot identify who is protected;
+- new-style JSA has its own take-up, as a state dimension (claim or not), at
+  the 2027-28 rates DWP proposed on 11 November 2026;
+- firms keep a share ``kept`` of the labour cost they save (1: AI is free;
+  0.3: AI costs 70 per cent of it); saved public pay is reported separately and
+  employer NI on public pay, which government pays to itself, is netted out.
+
+Usage: python -m statesim.evidence run SETTING [...]
+       python -m statesim.evidence score OUT.json
+"""
+from __future__ import annotations
+
+import copy
+import gc
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "analysis"))
+
+from statesim import engine, results  # noqa: E402
+from statesim.run import OUT_ROOT, outcomes  # noqa: E402
+from uk_ai_study import shocks  # noqa: E402
+
+#: Author's choice, 18 December 2026: same odds as private employees. Public
+#: employers' expectations of AI job cuts match the all-employer average (21 per
+#: cent, CIPD autumn 2026). 0.5 (Fontaine et al. 2020, UK job-loss odds) and 0 are shown.
+PUBLIC_RATIO = 1.0
+JSA_TAKEUP = 0.60  # judgement: no official estimate exists; 0.4, 0.9 and 1 shown
+PAY_CAP = 0.02  # largest group change; bound in Humlum and Vestergaard (2025)
+UC_Q_OFFICIAL = (0.72 - 0.53) / (1 - 0.53)  # DWP take-up by family, FYE 2025
+KEPT = {"ai_free": 1.0, "ai_costs_70pct": 0.3}
+JSA_WEEKLY = {"25plus": 98.90, "under25": 78.30}
+JSA_PENSION_DISREGARD = 50.0  # a week; JSA Regulations 1996, reg. 81(1)
+
+_BASE = {"spells": [3, 6, 9, 12], "modes": ["flag", "claim"], "penalty": engine.REEMPLOYMENT_PENALTY}
+SETTINGS = {
+    "ev_occ_f100": {**_BASE, "K": 4, "pay": {"kind": "occupation", "cap": PAY_CAP}, "dividend_factor": 1.0},
+    "ev_occ_f115": {**_BASE, "K": 4, "pay": {"kind": "occupation", "cap": PAY_CAP}, "dividend_factor": 1.15,
+                    "jsa_runs": False},
+    "ev_flat0": {**_BASE, "K": 3, "pay": {"kind": "flat", "rate": 0.0}, "dividend_factor": 1.0},
+    "ev_up26": {**_BASE, "K": 3, "pay": {"kind": "flat", "rate": 0.026}, "dividend_factor": 1.0},
+    "ev_down26": {**_BASE, "K": 3, "pay": {"kind": "flat", "rate": -0.026}, "dividend_factor": 1.0},
+    "ev_down5": {**_BASE, "K": 3, "pay": {"kind": "flat", "rate": -0.05}, "dividend_factor": 1.0},
+}
+
+
+# ---------------------------------------------------------------- who loses a job
+def probabilities(st, rule: str = "exposure", public_ratio: float = PUBLIC_RATIO) -> np.ndarray:
+    """Displacement probabilities over all employees; quota 7% of employees."""
+    pp, w, g = st.pp, st.pp["weight"], st.pp["group"]
+    public = pp["sector"] == "PUBLIC"
+    el = pp["eligible"].astype(bool) & ~(public & (public_ratio == 0))
+    m = np.where(public, public_ratio, 1.0)
+    quota = results.RATE * float(w[st.employed].sum())
+    expo = st.exposure - st.exposure[st.employed].min()
+    earn, p = pp["earnings"], np.zeros(len(w))
+    young = np.where(pp["age"] < 25, results.JUNIOR_MULT, 1.0)
+    if rule in ("exposure", "junior", "uniform"):
+        e = np.ones_like(expo) if rule == "uniform" else expo
+        raw = {k: float((w * e * m)[el & (g == k)].sum()) for k in np.unique(g[el])}
+        scale = quota / sum(raw.values())
+        tilt = m * (young if rule == "junior" else 1.0)
+        for k, r in raw.items():
+            i = np.flatnonzero(el & (g == k))
+            if r > 0:
+                p[i] = shocks.prescribed_inclusion_probabilities(w[i], r * scale, tilt[i])
+        return p
+    if rule == "compression":
+        med = results._weighted_quantile(st.exposure[el], w[el], 0.5)
+        top = results._weighted_quantile(earn[el], w[el], 2 / 3)
+        tilt = np.where((st.exposure > med) & (earn >= top), results.COMPRESSION_MULT, 1.0)
+    elif rule == "top_loaded":
+        med = results._weighted_quantile(earn[el], w[el], 0.5)
+        tilt = np.where(expo > 0, expo, 1e-9) * young * np.where(
+            earn >= med, results.HIGH_WAGE_MULT, results.LOW_WAGE_MULT)
+    else:
+        raise ValueError(rule)
+    i = np.flatnonzero(el)
+    p[i] = shocks.prescribed_inclusion_probabilities(w[i], quota, (tilt * m)[i])
+    return p
+
+
+# ---------------------------------------------------------------- survivors' pay
+def pay_pattern(weight, earnings, p, exposure, theta, group, paid, cap=PAY_CAP) -> np.ndarray:
+    """Proportional pay change of each survivor, by occupation.
+
+    change = c * s * (theta - theta_bar): ``s`` is exposure shifted to start at
+    zero, so unexposed jobs do not move; ``theta`` is complementarity.
+    ``theta_bar`` makes the changes sum to zero over the expected wage bill of
+    the ``paid`` survivors and ``c`` sets the largest occupation-group change to
+    ``cap``.
+    """
+    paid = np.asarray(paid, bool)
+    bill = weight * (1 - p) * earnings * paid
+    s = np.where(paid, np.clip(exposure, 0, None), 0.0)
+    if not (s * bill).any():
+        return np.zeros_like(earnings)
+    raw = s * (theta - (s * theta * bill).sum() / (s * bill).sum())
+    groups = [g for g in (group == k for k in np.unique(group[paid])) if bill[g].sum() > 0]
+    top = max(abs(float((raw * bill)[g].sum() / bill[g].sum())) for g in groups)
+    return cap * raw / top if top > 1e-12 else np.zeros_like(raw)
+
+
+def jsa_weekly(age, qualifies, pension_income) -> np.ndarray:
+    """Weekly new-style JSA after the occupational-pension deduction."""
+    rate = np.where(np.asarray(age) >= 25, JSA_WEEKLY["25plus"], JSA_WEEKLY["under25"])
+    cut = np.clip(np.asarray(pension_income) / 52 - JSA_PENSION_DISREGARD, 0, None)
+    return np.where(qualifies, np.clip(rate - cut, 0, None), 0.0)
+
+
+# ---------------------------------------------------------------- public accounts
+def account(st, p, spells=None, kept: float = 1.0) -> dict:
+    """Closed account for private employers; public pay saved, separately (£)."""
+    spells = spells or engine.SPELL_WEIGHTS
+    pp, w, e = st.pp, st.pp["weight"], st.pp["earnings"]
+    public = pp["sector"] == "PUBLIC"
+    private = pp["eligible"].astype(bool) & ~public
+    pen = st.cfg["penalty"]
+    lost = engine.lost_pay_share(spells, pen)
+    saved = float((w * p * lost * (e + pp["employer_ni"] + pp["employer_pension"]))[private].sum())
+    paid = float((w * (1 - p) * pp["pay_change"] * e * (1 + engine.EMPLOYER_NI_MARGINAL))[private].sum())
+    acc = engine.closed_account(kept * saved, paid)
+    # employer NI is charged above a threshold, so it falls faster than pay
+    ni = sum(ws * np.minimum(pp["employer_ni"], engine.EMPLOYER_NI_MARGINAL * e * engine.lost_pay_share({s: 1.0}, pen))
+             for s, ws in spells.items())
+    div = float((w * pp["dividends"]).sum())
+    acc.update(labour_cost_saved=saved, survivor_pay_change=paid, lost_pay_share=lost,
+               dividend_factor=1 + acc["uk_household_payout"] / div,
+               public_employer_ni=float((w * p * ni)[public].sum()),
+               public_pay_saved=kept * float((w * p * lost * e)[public].sum()),
+               public_pension_saved=kept * float((w * p * lost * pp["employer_pension"])[public].sum()),
+               public_displaced_m=float((w * p)[public].sum() / 1e6))
+    return acc
+
+
+# ---------------------------------------------------------------- outcomes
+class Setting(results.Setting):
+    """Saved runs; the nobody-displaced state is stored once (``s00_all``)."""
+
+    def run(self, key):
+        if key.startswith("s00"):
+            key = "s00_all"
+        return super().run(key)
+
+
+def household(st, b: int, m: str, s: int, jsa: bool) -> dict:
+    """Outcome of state b, UC mode m, spell s, with or without a JSA claim."""
+    if b == 0:
+        t, hbai, gov = st.run("s00_all"), None, None
+    elif s == 0:
+        t, hbai, gov = st.run(f"s{b:02d}_{m}_re"), None, None
+    else:
+        t = st.run(f"s{b:02d}_{m}_{'tax' if jsa else 'taxnj'}{s}")
+        ben = lambda k: st.run(f"s{b:02d}_{m}_{k}")["household_benefits"]  # noqa: E731
+        mix = engine.benefit_mix(s, ben("out_jsa" if jsa else "out"), ben("out"), ben("re"))
+        gov = t["gov_balance"] + t["household_benefits"] - mix
+        hbai = np.maximum(0, t["hbai_household_net_income"] - t["household_benefits"] + mix)
+    h0, ha = t["hbai_household_net_income"], t["hbai_household_net_income_ahc"]
+    hbai, gov = h0 if hbai is None else hbai, t["gov_balance"] if gov is None else gov
+    fac = np.divide(t["equiv_hbai_household_net_income"], h0, out=np.zeros_like(h0), where=h0 > 0)
+    fac_a = np.divide(t["equiv_hbai_household_net_income_ahc"], ha, out=fac.copy(), where=ha > 0)
+    return {"gov": gov, "eq": hbai * fac, "eqa": (hbai - (h0 - ha)) * fac_a,
+            "thr": t["poverty_threshold_bhc"], "thra": t["poverty_threshold_ahc"]}
+
+
+def combos(st, p, spells, q, jsa_q, pair=None, alpha=0.0):
+    """Yield (household weight, outcome) over state x UC mode x JSA claim x spell.
+
+    ``pair`` = settings at dividend factors 1.00 and 1.15; ``alpha`` times their
+    difference is added, so a setting run at factor 1 can borrow the response.
+    The response is taken without a JSA claim: dividends do not affect JSA.
+    """
+    pp = st.pp
+    probs = engine.state_probabilities(p, pp["hh_index"], pp["rank"], st.K, st.n_hh)
+    for b in range(2 ** st.K):
+        dims = [("flag", False, 12, 1.0)] if b == 0 else [
+            (m, j, int(s), mw * jw * ws)
+            for m, mw in (("flag", 1 - q), ("claim", q))
+            for j, jw in ((False, 1 - jsa_q), (True, jsa_q))
+            for s, ws in spells.items() if mw * jw * ws > 0]
+        for m, j, s, weight in dims:
+            o = household(st, b, m, s, j)
+            if pair is not None and alpha:
+                lo, hi = (household(x, b, m, s, False) for x in pair)
+                o = {k: o[k] + alpha * (hi[k] - lo[k]) for k in o}
+            yield probs[b] * weight, o
+
+
+def evaluate(st, pair, rule="exposure", public_ratio=PUBLIC_RATIO, spells=None, q=engine.TAKEUP_Q,
+             jsa_q=JSA_TAKEUP, kept=1.0, mult=None) -> dict:
+    """Headline cost = taxes and benefits, less corporation tax on profit, less
+    employer NI government pays itself. Saved public pay is a separate line."""
+    spells = spells or engine.SPELL_WEIGHTS
+    p = probabilities(st, rule, public_ratio)
+    acc = account(st, p, spells, kept)
+    alpha = (acc["dividend_factor"] - 1) / (pair[1].cfg["dividend_factor"] - 1)
+    res = results.summarise(st, combos(st, p, spells, q, jsa_q, pair, alpha), mult)
+    res["household_side_bn"] = res["cost_bn"]
+    res["cost_bn"] -= (acc["corporation_tax"] + acc["public_employer_ni"]) / 1e9
+    res["cost_after_public_pay_saving_bn"] = res["cost_bn"] - acc["public_pay_saved"] / 1e9
+    plain = ("lost_pay_share", "dividend_factor", "public_displaced_m")
+    res["account_bn"] = {k: v if k in plain else v / 1e9 for k, v in acc.items()}
+    res["expected_displaced_m"] = float(p @ st.pp["weight"] / 1e6)
+    res["coverage_gap_m"] = engine.coverage_gap(p, st.pp["weight"], st.pp["rank"], st.K) / 1e6
+    return res
+
+
+def occupation_table(st, p) -> list[dict]:
+    pp, w, e = st.pp, st.pp["weight"], st.pp["earnings"]
+    emp, private = st.employed, st.employed & (pp["sector"] != "PUBLIC")
+    out = []
+    for k in np.unique(pp["group"][emp]):
+        a, b = emp & (pp["group"] == k), private & (pp["group"] == k)
+        bill = (w * (1 - p) * e)[b]
+        out.append({"group": int(k), "job_loss_pct": float(100 * np.average(p[a], weights=w[a])),
+                    "private_survivor_pay_pct": float(100 * np.average(pp["pay_change"][b], weights=bill))})
+    return out
+
+
+# ---------------------------------------------------------------- simulations
+def run_setting(name: str, only: list[str] | None = None, root: Path = OUT_ROOT) -> None:  # pragma: no cover
+    import displaced_takeup_runs as tk
+    from policyengine_uk import CountryTaxBenefitSystem
+    from uk_ai_study.data import PERIOD, microsimulation
+    from uk_ai_study.runner import build_person_table
+
+    cfg, out = SETTINGS[name], root / name
+    if (out / "DONE").exists():
+        print(f"[{name}] already done", flush=True)
+        return
+    out.mkdir(parents=True, exist_ok=True)
+    stored = out / "config.json"
+    if stored.exists() and json.loads(stored.read_text()) != cfg:
+        raise SystemExit(f"{out} holds runs made with a different configuration")
+    stored.write_text(json.dumps(cfg, indent=2))
+    sim = microsimulation()
+    persons = build_person_table(sim, PERIOD)
+    c = lambda v, m="person": sim.calculate(v, period=PERIOD, map_to=m).values  # noqa: E731
+    hh_ids = c("household_id", "household")
+    pos = {h: i for i, h in enumerate(hh_ids)}
+    hh_index = np.array([pos[h] for h in c("person_household_id")])
+    n_hh = len(hh_ids)
+    person_bu, bu_id = c("person_benunit_id"), c("benunit_id", "benunit")
+    flags = np.asarray(c("would_claim_uc", "benunit"), bool)
+    jsa0 = np.asarray(c("jsa_contrib_reported"), float)
+    arrays = {v: c(v) for v in list(shocks.TRANSITION_ZEROED_VARIABLES) + ["employment_status"]}
+    employed, weight, _, group = shocks._employee_groups(persons)
+    sector = np.asarray(c("employment_sector")).astype(str)
+    age, earnings = persons["age"].to_numpy(float), persons["employment_income"].to_numpy(float)
+    rank = engine.within_household_rank(hh_index, employed)
+    par = CountryTaxBenefitSystem().parameters(f"{PERIOD}-06-01").gov
+    lel = float(par.hmrc.national_insurance.class_1.thresholds.lower_earnings_limit)
+    weekly = jsa_weekly(age, tk.jsa_eligible(age, earnings, employed, lel), np.asarray(c("private_pension_income"), float))
+    pp = dict(hh_index=hh_index, rank=rank, eligible=employed, weight=weight, group=group, age=age, sector=sector,
+              earnings=earnings, complementarity=persons["complementarity"].to_numpy(float),
+              dividends=persons["dividend_income"].to_numpy(float), employer_ni=np.asarray(c("ni_employer"), float),
+              employer_pension=np.asarray(c("employer_pension_contributions"), float))
+
+    class Table:
+        pass
+    t = Table()
+    t.pp, t.exposure, t.employed = pp, persons["exposure"].to_numpy(float), employed
+    private = employed & (sector != "PUBLIC")
+    if cfg["pay"]["kind"] == "occupation":
+        change = pay_pattern(weight, earnings, probabilities(t), t.exposure - t.exposure[employed].min(),
+                             pp["complementarity"], group, private, cfg["pay"]["cap"])
+    else:
+        change = np.where(private, cfg["pay"]["rate"], 0.0)
+    pp["pay_change"] = change
+    np.savez_compressed(out / "persons.npz", **pp)
+    np.save(out / "exposure.npy", t.exposure)
+    np.save(out / "employed.npy", employed)
+    np.savez_compressed(out / "baseline_flag.npz", hh_w=c("household_weight", "household"),
+                        hh_n=c("household_count_people", "household"), **outcomes(sim, hh_index, n_hh, PERIOD))
+
+    survivor_pay, f, pen = earnings * (1 + change), cfg["dividend_factor"], cfg["penalty"]
+    jobs = [(0, "flag", "all", None, 0)]
+    for b in range(1, 2 ** cfg["K"]):
+        for m in cfg["modes"]:
+            jobs += [(b, m, "re", 0, 0), (b, m, "out", None, 0)]
+            jobs += [(b, m, f"taxnj{s}", s, 0) for s in cfg["spells"]]
+            if cfg.get("jsa_runs", True):
+                jobs += [(b, m, "out_jsa", None, 12)] + [(b, m, f"tax{s}", s, min(s, 6)) for s in cfg["spells"]]
+    for b, m, kind, s, months in jobs:
+        key = "s00_all" if b == 0 else f"s{b:02d}_{m}_{kind}"
+        if (out / f"{key}.npz").exists() or (only and key not in only):
+            continue
+        t0 = time.time()
+        mask = engine.state_mask(rank, b, cfg["K"])
+        work = 0.0 if s is None else (12 - s) / 12
+        tab = persons.copy()
+        tab["employment_income"] = np.where(mask, work * (1 - pen) * earnings, survivor_pay)
+        tab["dividend_income"] = pp["dividends"] * f
+        tab["displaced"] = mask & (work == 0)
+        new = shocks.build_shocked_simulation(None, tab, PERIOD, base_arrays=arrays)
+        if 0 < work < 1:
+            for v in shocks.TRANSITION_ZEROED_VARIABLES:
+                vals = np.asarray(arrays[v], float).copy()
+                vals[mask] *= work
+                new.set_input(v, PERIOD, vals)
+        if m == "claim":
+            tk._set_checked(new, "would_claim_uc", flags | np.isin(bu_id, np.unique(person_bu[mask])))
+        if months:
+            new.set_input("jsa_contrib_reported", PERIOD, np.where(mask, weekly * 52 * months / 12, jsa0))
+        tmp = out / f".{key}.npz"
+        np.savez_compressed(tmp, **outcomes(new, hh_index, n_hh, PERIOD))
+        tmp.rename(out / f"{key}.npz")
+        del new, tab
+        gc.collect()
+        print(f"[{name}] {key} {time.time() - t0:.1f}s", flush=True)
+    if not only:
+        (out / "DONE").write_text(time.strftime("%F %T"))
+
+
+def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs the runs
+    occ, hi = Setting("ev_occ_f100", root), Setting("ev_occ_f115", root)
+    pair = (occ, hi)
+    res = {"occupations": occupation_table(occ, probabilities(occ))}
+    have = {n: Setting(n, root) for n in SETTINGS if n.startswith(("ev_flat0", "ev_up", "ev_down"))
+            and (root / n / "DONE").exists()}
+    # one change at a time, from the round-4 central case to the new main case
+    old = dict(public_ratio=0.0, jsa_q=1.0)
+    steps = [("round4_settings", "ev_up26", old), ("pay_flat0", "ev_flat0", old), ("pay_by_occupation", None, old),
+             ("public_same_rate", None, dict(jsa_q=1.0)), ("jsa_60pct", None, {}), ("ai_costs_70pct", None, dict(kept=0.3))]
+    res["steps"] = {k: evaluate(have[n] if n else occ, pair, **kw) for k, n, kw in steps if n is None or n in have}
+    for label, kept in KEPT.items():
+        r = res[label] = {}
+        ev = lambda st=occ, **k: evaluate(st, pair, kept=kept, **k)  # noqa: E731,B023
+        for rule in results.RULES:
+            r[f"rule_{rule}"] = ev(rule=rule)
+        for x in (0.0, 0.5):
+            r[f"public_ratio_{x:g}"] = ev(public_ratio=x)
+        for x in (0.0, 0.4, 0.9, 1.0):
+            r[f"jsa_takeup_{x:g}"] = ev(jsa_q=x)
+        for lab, x in (("flags", 0.0), ("official_72pct", UC_Q_OFFICIAL), ("full", 1.0)):
+            r[f"uc_{lab}"] = ev(q=x)
+        r["stress_12m"] = ev(spells={12: 1.0})
+        # the survivor-pay settings cover three displaced people per household;
+        # compare them with the main case cut to the same coverage
+        small = copy.copy(occ)
+        small.K = 3
+        r["rule_exposure_K3"] = ev(small)
+        for nm, st in have.items():
+            r[nm] = ev(st)
+    from uk_ai_study.checkpoint import certified_data_build_id, code_fingerprint
+    res["_metadata"] = {"certified_data_build_id": certified_data_build_id(),
+                        "code_fingerprint": code_fingerprint(Path(__file__)),
+                        "settings": {n: SETTINGS[n] for n in SETTINGS if (root / n / "DONE").exists()}}
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(res, indent=2))
+    print("wrote", path)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    if sys.argv[1] == "run":
+        for n in sys.argv[2:]:
+            run_setting(n)
+    else:
+        score(sys.argv[2])

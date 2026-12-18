@@ -472,6 +472,17 @@ MANIFEST = [
         "resumable": True,
     },
     {
+        "stage": "evidence",
+        # scores the per-state arrays written by `python -m statesim.evidence
+        # run ...` (about 980 simulations; arrays outside the repo, see
+        # STATESIM_OUT in statesim/run.py)
+        "cmd": [PY, "-m", "statesim.evidence", "score", "results/evidence/evidence_results.json"],
+        "outputs": ["evidence/evidence_results.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": [],
+        "log": True,
+    },
+    {
         "stage": "tex_values",
         # --strict: a stale or incomplete source fails the build instead of
         # printing \GENPENDING; post_takeup_runs.py and post_wage_cut.py are
@@ -490,7 +501,7 @@ MANIFEST = [
             "paper_scenarios", "policy", "caseloads", "tax_composition",
             "gender", "poverty_decomposition", "recession_backcast",
             "figures", "obr_benchmark", "capital_variants",
-            "obr_household_deciles", "takeup", "wage_cut",
+            "obr_household_deciles", "takeup", "wage_cut", "evidence",
         ],
     },
     {
@@ -861,7 +872,7 @@ def build(manifest, keep_build=False, only_stages=None):
             shutil.rmtree(build_results)
         for sub in ["jr16", "appendix", "robustness", "incidence", "policy",
                     "caseloads", "paper_scenarios", "tax_composition",
-                    "next_runs", "takeup", "wage_cut"]:
+                    "next_runs", "takeup", "wage_cut", "evidence"]:
             (build_results / sub).mkdir(parents=True, exist_ok=True)
         # non-generated inputs (e.g. the imported 20-draw index summary) must
         # be present before the emitter stage reads them
