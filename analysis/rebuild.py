@@ -126,7 +126,10 @@ LATEX_CMD = (
 # ---------------------------------------------------------------------------
 # Certified Microcosm UK 2024-25 build pinned by policyengine[uk] (see
 # uk_ai_study/data.py); its sha256 is checked by policyengine.py on load.
-MICROCOSM_INPUTS = ["data/microcosm_uk_2024_25.h5"]
+#: the certified dataset as policyengine.py materialises it (6.28 and later
+#: keep each build under data/releases/<release>/<build id>/)
+MICROCOSM_INPUTS = ["data/releases/microcosm-uk-2024-25-national/"
+                    "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5"]
 
 MANIFEST = [
     {
