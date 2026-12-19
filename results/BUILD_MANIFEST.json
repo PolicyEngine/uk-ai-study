@@ -1,0 +1,462 @@
+{
+  "git_commit": "e2d545e9d46df8268c2c979b10009d9973c12500",
+  "git_dirty_at_build": false,
+  "invoking_checkout_dirty_at_start": false,
+  "started_utc": null,
+  "finished_utc": "2026-12-19T20:36:25Z",
+  "recovery_note": "Full clean-room rebuild on the new Microcosm build at 2004d2d (19 December 2026); its last stage stopped on the 20-draw index file, which was then rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (imported, non-generated). Later commits change paper text, tests, provenance files and the ev_selfemp setting only.",
+  "outside_clean_room": {
+    "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the new certified Microcosm build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026); the arrays live outside the repository (STATESIM_OUT)."
+  },
+  "python": {
+    "version": "3.13.15",
+    "implementation": "CPython",
+    "executable": "python"
+  },
+  "package_versions": {
+    "uk-ai-study": null,
+    "policyengine": "6.28.3",
+    "policyengine-uk": "3.0.1",
+    "policyengine-core": "3.43.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2"
+  },
+  "stages": [
+    {
+      "stage": "presets",
+      "cmd": [
+        "python",
+        "analysis/run_all.py"
+      ]
+    },
+    {
+      "stage": "jr16_figs",
+      "cmd": [
+        "python",
+        "analysis/replicate_jr16.py",
+        "figs"
+      ]
+    },
+    {
+      "stage": "jr16_grid",
+      "cmd": [
+        "python",
+        "analysis/replicate_jr16.py",
+        "grid"
+      ]
+    },
+    {
+      "stage": "incidence",
+      "cmd": [
+        "python",
+        "analysis/incidence_scenarios.py"
+      ]
+    },
+    {
+      "stage": "measured_incidence",
+      "cmd": [
+        "python",
+        "analysis/measured_incidence.py"
+      ]
+    },
+    {
+      "stage": "appendix_fast",
+      "cmd": [
+        "python",
+        "analysis/appendix.py",
+        "fast"
+      ]
+    },
+    {
+      "stage": "appendix_decomp",
+      "cmd": [
+        "python",
+        "analysis/appendix.py",
+        "decomp"
+      ]
+    },
+    {
+      "stage": "appendix_grids",
+      "cmd": [
+        "python",
+        "analysis/appendix.py",
+        "grids"
+      ]
+    },
+    {
+      "stage": "robustness",
+      "cmd": [
+        "python",
+        "analysis/robustness.py",
+        "fast"
+      ]
+    },
+    {
+      "stage": "monte_carlo",
+      "cmd": [
+        "python",
+        "analysis/monte_carlo_families.py"
+      ]
+    },
+    {
+      "stage": "index_sensitivity",
+      "cmd": [
+        "python",
+        "analysis/index_sensitivity.py"
+      ]
+    },
+    {
+      "stage": "duration_takeup",
+      "cmd": [
+        "python",
+        "analysis/sensitivity_duration_takeup.py"
+      ]
+    },
+    {
+      "stage": "duration_reforms",
+      "cmd": [
+        "python",
+        "analysis/sensitivity_duration_reforms.py"
+      ]
+    },
+    {
+      "stage": "wage_tier",
+      "cmd": [
+        "python",
+        "analysis/sensitivity_wage_tier.py"
+      ]
+    },
+    {
+      "stage": "mixed_wage_adjustment",
+      "cmd": [
+        "python",
+        "analysis/sensitivity_mixed_wage_adjustment.py"
+      ]
+    },
+    {
+      "stage": "dividend_coverage",
+      "cmd": [
+        "python",
+        "analysis/sensitivity_dividend_coverage.py"
+      ]
+    },
+    {
+      "stage": "paper_scenarios",
+      "cmd": [
+        "python",
+        "analysis/paper_scenarios.py"
+      ]
+    },
+    {
+      "stage": "policy",
+      "cmd": [
+        "python",
+        "analysis/policy_counterfactuals.py"
+      ]
+    },
+    {
+      "stage": "caseloads",
+      "cmd": [
+        "python",
+        "analysis/caseloads.py"
+      ]
+    },
+    {
+      "stage": "tax_composition",
+      "cmd": [
+        "python",
+        "analysis/tax_composition.py"
+      ]
+    },
+    {
+      "stage": "gender",
+      "cmd": [
+        "python",
+        "analysis/gender.py"
+      ]
+    },
+    {
+      "stage": "poverty_decomposition",
+      "cmd": [
+        "python",
+        "analysis/poverty_decomposition.py"
+      ]
+    },
+    {
+      "stage": "recession_backcast",
+      "cmd": [
+        "python",
+        "analysis/recession_backcast.py"
+      ]
+    },
+    {
+      "stage": "figures",
+      "cmd": [
+        "python",
+        "analysis/figures.py"
+      ]
+    },
+    {
+      "stage": "obr_benchmark",
+      "cmd": [
+        "python",
+        "analysis/next_runs.py",
+        "obr"
+      ]
+    },
+    {
+      "stage": "capital_variants",
+      "cmd": [
+        "python",
+        "analysis/next_runs.py",
+        "capital"
+      ]
+    },
+    {
+      "stage": "obr_household_deciles",
+      "cmd": [
+        "python",
+        "analysis/post_next_runs.py"
+      ]
+    },
+    {
+      "stage": "takeup",
+      "cmd": [
+        "python",
+        "analysis/displaced_takeup_runs.py"
+      ]
+    },
+    {
+      "stage": "wage_cut",
+      "cmd": [
+        "python",
+        "analysis/wage_cut_household.py"
+      ]
+    },
+    {
+      "stage": "evidence",
+      "cmd": [
+        "python",
+        "-m",
+        "statesim.evidence",
+        "score",
+        "results/evidence/evidence_results.json"
+      ]
+    },
+    {
+      "stage": "tex_values",
+      "cmd": [
+        "python",
+        "analysis/emit_tex_values.py",
+        "--strict"
+      ]
+    },
+    {
+      "stage": "paper_pdf",
+      "cmd": [
+        "tectonic",
+        "--keep-logs",
+        "paper/main.tex"
+      ]
+    }
+  ],
+  "script_sha256": {
+    "analysis/appendix.py": "54cd3451f1e1704982c34958dd2a420254d89b77bf6387652d9d1ba5fe8ed778",
+    "analysis/build_pss_crosswalk.py": "2e37305a6e41ce885c37e51d5fde33bd92f87bf5ef5002b6b95dab50806d070f",
+    "analysis/build_ripple_routing.py": "4f49abe94802a2dbcc2c0d96b6876f019ee2d531317ca190ffb40705b43fa3b5",
+    "analysis/caseloads.py": "d088c32671bce59202f3a2778c1bb7e7eb29d48bfb5024c223d4b86d151fd101",
+    "analysis/displaced_takeup_runs.py": "1aedb52b6ee3176471d85548b55568c37aea7ee8b9f349e54e14b7960cffdc7a",
+    "analysis/download_data.py": "efc08ad770a0beadeb97ca9ee9f4fec95474d02f7565255ec5cf93ca539ee050",
+    "analysis/emit_tex_values.py": "43ec0c96664dd1e939b7071af7d6cc78c0bab0b31e6aaa513f15a128e6943dfc",
+    "analysis/export_site_data.py": "d623a09b84b9878c99a14b9ae280565629d9fa4a181b89e0e0669cf5b819af27",
+    "analysis/figstyle.py": "2993ad5510b9573c9d8661d6dddf1359b1ae996c5d76b5cad17712674294dccc",
+    "analysis/figures.py": "051c7ad97dcb33536c1b45322cfeb1cb8302d568a92bc4f000914849c820d3cd",
+    "analysis/gender.py": "394ab867e96e7adac358c4ada014ae2594e2cf29330a2cbc264ab50f091fe192",
+    "analysis/incidence_scenarios.py": "e0fc10c7cb4e517830ac45eac4bef24163756456cdc4bdf98b70a59e5768ea16",
+    "analysis/index_sensitivity.py": "f078facd31c1e5046e45496331664b17f8cc509cf6ea071ee1b344d92a0323b0",
+    "analysis/measured_incidence.py": "eb1aa95152921317e28c4541748cd75176856c01bad0af5e1869bd5eee3d0325",
+    "analysis/monte_carlo_families.py": "f76d42b4f52904b36cb90b735ce042e3a7943e0b192fbb3c9cd02e10ed763efb",
+    "analysis/next_runs.py": "a83e4a5d10b7b0bcfeb5b0a9ad53b1a301d0a5e62553c7967c32fea51b80eaed",
+    "analysis/paper_scenarios.py": "6beba39dad683baf845ba8cc3fbfa6f178e4ccb41ccb2c27ec84116530ce0257",
+    "analysis/policy_counterfactuals.py": "a27baa3b8a8200bfe9a1fd7a719579d1a854ab9ac68e9b95d4cccea414679247",
+    "analysis/post_next_runs.py": "4f762d409326376920956317535e587df45b66aa09fc90fda51ab092408eaed0",
+    "analysis/post_takeup_runs.py": "0d10f408e30b41123d238cfa2a00dfebb26fd0fb567d724ba7d9cdadd71a25d0",
+    "analysis/post_wage_cut.py": "1a3a57e6468d203fec934ae7c6dc7c9fca0a702564b9c0b7bd9cac0ac1d848e2",
+    "analysis/poverty_decomposition.py": "774e1d3ab27ebf4149be89d5d94d09b0098b42462215187749b74650260f4e98",
+    "analysis/rebuild.py": "93b5d339a9fc7e6011c7db09e3594ee81e2dab8bc16cfea0fb8818de2f0212ac",
+    "analysis/recession_backcast.py": "93d6f7baedaa6454cbd0d63d75560e5d825344dc9650bc3822269c78ede88b9b",
+    "analysis/replicate_gov_spending_5yr.py": "ee3385327ff12d42665067dcdc56b4fcc5252db4104251c0a02511becc4396d4",
+    "analysis/replicate_jr16.py": "7835eb6de2afd98376a64ca3a7d6a3cdb270dcb4edc6b466bd60b94da9acb70c",
+    "analysis/restamp_checkpoints.py": "6e7cc1d5272b11b6f828b43b7acf71c4bc29d090a9f87f920568c5107d7d1db6",
+    "analysis/revision_accounting.py": "826b741cc781399a5f0bfc79d2d8cd16fc98f73ea9fdadababe4bd330b1fff12",
+    "analysis/robustness.py": "cff53f6e9541e4c7168b3a515950dd7be4272dde89e8c506105cbeb9cad14f8b",
+    "analysis/run_all.py": "30b24cfc605664b80bd73714f1f7c2114186a86b928c9be0ebaa462b6abda764",
+    "analysis/sensitivity_dividend_coverage.py": "f1615d61ed928937448266015ccc6f0fd011487bb3ee63f54ffce422efa08b48",
+    "analysis/sensitivity_duration_reforms.py": "687a97b561dba41d7ca34db49f3bcb70fb85b171564944ceda197f3c43243d1c",
+    "analysis/sensitivity_duration_takeup.py": "9c7425411c7632319d906b53af61a3bec2643e4a2ed481bbd7e0e93a7374ff90",
+    "analysis/sensitivity_mixed_wage_adjustment.py": "3769e2baa9b967e738b0df03af1102c12fe8a2a8884d2291bdb1c8d0e6440f57",
+    "analysis/sensitivity_wage_tier.py": "950e78875abc90799d65b51787983cdb76cccf8ed44be9ac8d6b8e05e4b3ee6a",
+    "analysis/tax_composition.py": "5070f7ca3009da7497ff50799bba9687b6e816fe1da348843c6dc2cf7225e493",
+    "analysis/verify_exposure_crosswalk.py": "dc3fccf15c1b22f0d3aa5d30729694c30115dfc0dd50c154856b0e4b7652086f",
+    "analysis/wage_cut_household.py": "295e555ba1cf8eda5dd3c4591920038d29a7307a94d26ea1f5101eb5792ef4b4",
+    "statesim/__init__.py": "22024a4cc5a0aad93485db95623e1020579449034760a293aa3c57467602afa3",
+    "statesim/engine.py": "f8ed3ac06446679a82aaae50f884cbb14957eeac1602d10907ff380254a48581",
+    "statesim/evidence.py": "11682cb08bc4bb4a3c79b5edde1379a6de09ede7135c02596a4542fecb500870",
+    "statesim/results.py": "80b507d64bbf3b980b8eb73851c1e44c15cf11f583727a50385ea2ef060f0260",
+    "statesim/run.py": "8bdfb518c8846428943d182a32e7370a3220fce715fadd15cc30b36de725171b",
+    "uk_ai_study/__init__.py": "a9517050d950899c078b463621f2768e30fcea2595a7450df535aa52247d17cd",
+    "uk_ai_study/checkpoint.py": "b5eb681a6d91b6ec30d7668b160143bd8e86137d93da378c8f2f880d472a4899",
+    "uk_ai_study/data.py": "7ad7e57009b4878509d4174dffafd519d6e0cc8fde0559d5ab94b582089fd360",
+    "uk_ai_study/exposure.py": "dd949cc38e56077c3c6aec7821e0617cfa4418515c1312f0c9f8737dbf65e442",
+    "uk_ai_study/runner.py": "6383c57fc6f4cba46d024eaa249be571d1d0917ebc46801636c6967699e6d794",
+    "uk_ai_study/shocks.py": "f31c65d8e6f76521509193db45f5f376f2b0b01b7da66ca8285d78369b3d5c0c"
+  },
+  "data_sha256": {
+    "uk_ai_study/data/ashe_table14_2025_soc4.csv": "64ee952b7e4c4b54b3c3a8c4da6f4c36a1b89da13edc67edc00d3efe6d4e6fa5",
+    "uk_ai_study/data/uk_soc2020_ai_exposure.csv": "2cb46020097da04e0f23c08e49bd5e7c0c86197a0cd5e76e886536d4e8ba1e67",
+    "uk_ai_study/data/uk_soc2020_major_group_ai_exposure.csv": "9c9a1225de4e759f31be474de9953e98b84870545a535ad48a9fe2e5619b32b1",
+    "uk_ai_study/data/uk_soc2020_major_group_genai_expertise.csv": "bbad9fee0989cc2c8494edc9c5b749a7560c7ff62f52eb204d66cd21939f8189",
+    "uk_ai_study/data/uk_soc2020_major_group_ripple_routing.csv": "c6004f126e4ab5bb4c13f3c14bf007fdc92016d8bf66a50fc999017bf70723b7"
+  },
+  "lock_sha256": {
+    "uv.lock": "5044a5cd7ab0681bf3ec1bb6ab9be37d08149728317a1b6f492fec03a4960fe5",
+    "pyproject.toml": "0244e2e722bfe0d537566e8e03c7a72869029c062a6831f7778bbbcdfc9f4173"
+  },
+  "inputs": {
+    "data/releases/microcosm-uk-2024-25-national/uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7"
+  },
+  "presentation_files": {
+    "paper/values_generated.tex": "5693cdce36d9f9c9c1c8d9a593ad938d8cbeb2d650262c2a364b820bef0c8cd3",
+    "paper/main.pdf": "9b1a433df9fb048455b4c46214fde70b76b903799f59c4e497a1b30ffd01eeea"
+  },
+  "seed_policy": "headline single-draw results use seed 0; incidence and policy Monte Carlo use paired seeds 0..49; other sensitivities declare their own fixed draw budgets",
+  "non_generated": [
+    "RESTAMP_LOG.json",
+    "robustness/index_runs_20draw_summary.json"
+  ],
+  "files": {
+    "RESTAMP_LOG.json": "8a85f6fd6c28f5f9d2e1ac98a403d992433b385e1190984b9f85b3756ca0e2c5",
+    "appendix/b11_grid_no_capital.png": "6f72219e0e3b6d8806872b1aac9fcd815cabf484c63bd266e346065ffdd5fd5c",
+    "appendix/b1_market_income_less_capital.png": "5f8e1efe9f6e49768d79a790aafdcc7c71fafbf334ae938a60a0ddf5648117f2",
+    "appendix/b2_capital_income.png": "8b10a4384d21b3b88a931ee96fb9256943a2856af75e9aa8a68b569810bcda73",
+    "appendix/b3_benefits.png": "c648cc81aad6bc024e9a051c504a090e1791950c779f391ed8c0c560b6481303",
+    "appendix/b4_tax_and_ni.png": "110399cd7b06cf7c040340a91cfe02a1593cddde137bc5b8a82a0c41d6b425f7",
+    "appendix/b5_disposable_income.png": "0aceb86e7e6e29ab34831b94d0543d77818ed70056b8c5ea1effa7253ea7329f",
+    "appendix/b7_uniform_vs_ai_decile.csv": "393c370075103d3e6aba4f81f8586b5d0dc2e17e05b80a21e8eeaff7902aa906",
+    "appendix/b7_uniform_vs_ai_decile.png": "a5c2d7bbf2123d891b53c67112ab2f0c6ea02d78872211b60ea07aaef0f7db82",
+    "appendix/b8_alternative_index_decile.csv": "0c6331b43ce71e3b7efe918336f11a26d7b8133804d705366b2b7b8cea799a0d",
+    "appendix/b8_alternative_index_decile.png": "975ff2548a16b5055d8d9a3213a3d188addaa2778e311fa6de4451725461c632",
+    "appendix/b9_grid_by_decile.png": "ad61ff7466c04c33a806f5bea709f2f25a0057f4a3f656057e0332e7c7721cec",
+    "appendix/baseline_distributions.csv": "88b7aefb3c424a6ec6cc4f120ef1572ddbdeb1e3e332de431f87f5891a7122ad",
+    "appendix/complementarity_incidence_by_decile.png": "c4087163681c8241d133cd3adaf24d9ebd2a5db5cad7fd38bec8414514abd5a6",
+    "appendix/decile_ranking_sensitivity.csv": "55fc61d03d8522d177022e7e76886b935472d33a0f8841c5e86efa8d8de692f4",
+    "appendix/decomposition_ci.csv": "044a00210be9077dd550bd2ee8928b2977a16e423afe01e52185ea0c4feb55d9",
+    "appendix/decomposition_ci.png": "ace9091a75f8b6404d3751eaa41e026d4c5b30f6877a233e2f3354019749ae76",
+    "appendix/exposure_incidence_by_decile.png": "ccdd4d96aa3834ea97aadc3718fed83c85226b01407a3cb5bac20a6993de6585",
+    "appendix/gender_incidence.json": "aae9c15546d0025999cb45e4fcc43dfd60c7d987845f2cde12343f172e45a6e0",
+    "appendix/grid_deciles_capital.csv": "dc83b4b395331344c1082705a2dfab05f4c07b8c6cea9a7eda7dd015889f76f1",
+    "appendix/job_loss_by_major_group.csv": "c1834808ee6e039ae3d5f5b93d46de74ca3e43d7ca43f4f9311d02b0700edcb6",
+    "caseloads/caseloads.png": "50d70e3a2c30bda3105952b04bfde72ac6c4df527a26921e9d052c64f817ea61",
+    "caseloads/central.json": "1cc320a845330bd80dd89b439d52ecb7a0c9cae250538f1f1ab83b6beaa639d2",
+    "caseloads/high.json": "b79e65cd933f18dc920506836240c8cecf87aa874c870e15af3e9c8a4ceb7355",
+    "caseloads/incidence_compression.json": "d1a7a4fcf27db82fab29c8a9fc3ac69b019027bea7fee849f0225f08fde7b63d",
+    "caseloads/incidence_exposure.json": "fa1705ca51204f70dd228c93e3d01581ccdd2cba45a4f7645def8b0c408209f5",
+    "caseloads/incidence_junior.json": "364a988c49255008b3062bca943275c775a9ab5becbda7a4215d077fadfd7e91",
+    "caseloads/incidence_uniform.json": "e20cc78170f017871b7f336515e95c397edad8befab86372dc15cb4d8a2fd8c1",
+    "caseloads/low.json": "1fd36b31ed69baa87bab15dbca3189de87c697e0726740eba01a50eef4f2745a",
+    "caseloads/summary.csv": "48cc4a516efe2dce3d0ac527f92815ea2bd6329b37b84896f779c3e4031bc247",
+    "central.json": "a02c1f3efee7a242f0c86661d83e3483452e4ed1c65ad13895179bb3bbe7283e",
+    "central_ripple.json": "36995a2efca58874dd301aa399d3f9a3f83f730e5137cea2fdad1a7c6aeacd86",
+    "central_ripple_high.json": "72270b6275fcf9016051c9dfa4cf215b6e234002f8da144ffe86a14228ef9a88",
+    "central_ripple_low.json": "b8122e7e4d7a92c027e9767eff94f0bf41b51429ce94609aa948e3b66d1e7eb8",
+    "central_youth_tilted.json": "310a70d60254b6fd0f2aae6e51f2cad8f96d3fb3f54f69fea0983ace6f1b65eb",
+    "evidence/evidence_results.json": "6296777efeae3f0e57e9ab563a56eb138d3933bff5a6f90f49ca1edc5c223292",
+    "high.json": "3946d2d5982d6be63deab0a59a48e1dc5dcc7ac02ae3b4a13ab2acfad0fc50ee",
+    "incidence/compression.json": "10e5fcba1e983f3b15f7e6ffd44558d6f83cf9d7d7a607d5b8a9728377fd08ef",
+    "incidence/compression_compound.json": "d5bd3f38174bc69120e2a74e16b5e8450102f9ef3947db3310aecea87b87c783",
+    "incidence/exposure.json": "e8e0f9ecb53b72b2c6eed2cbd058a2c3bfb3b044a4fee7b5e4fa32b30ba4cbfa",
+    "incidence/incidence_families.png": "7795071bfbd4fb005230be2bbd4ca06ffe04045a5e95d465271cd4f13a85f88f",
+    "incidence/junior.json": "9a07e9abc5376e13fb07846cda667d97659b8587b3dae991f487cc0abcc51d68",
+    "incidence/klein_top_loaded.json": "4c805f051c42dec56a4aa1bfdda4a0ad8f73e6f370e5f446d9a80119e13acc7a",
+    "incidence/summary.csv": "15e19fc110a5b2712da663bb853e5927cc06f00abcd364a85dbdc93ffccd9281",
+    "incidence/summary_five.csv": "048675695f529214edb425cbabe6ad9ec8e4952b115d29e22dcf7c344ae89e9c",
+    "incidence/uniform.json": "eb3084df8918f061c5652ba458d2173053719d04511026a8aa1a7ea976033f46",
+    "incidence/uniform_compound.json": "032efd8bb2904b6f6f63da62f07ec31743c35c7e703b44598069edc63182226f",
+    "jr16/fig4_1_transition.png": "5ad12ceecb4eb9e793da0fb8e6bd327e9390f5df0da8d5ccb5cb685b764a5193",
+    "jr16/fig4_1_transition_by_decile.csv": "c50c41a43fae3a50dc5aecb07acdd0bb962470781eb6017b508ab6759895d4a4",
+    "jr16/fig4_2_wage_gain_by_decile.csv": "66ecd36f3e52a2cb596b81a7684b6049b75d62134acdd4026d77c8a077316643",
+    "jr16/fig4_2_wages.png": "780fca930bb930d337ee6fc8a50e5f5ed19dbe9a92e89312ac93ab44e6f1ff74",
+    "jr16/fig4_3_capital.png": "f6abdaf208766ddc39716a8b6dd723055e1837855317466f17eb905d33c80d9b",
+    "jr16/fig4_3_capital_by_decile.csv": "4fcaa0ea94a7ad1105cac687ce5b13ca80f36d89a18fd2b1c3dc5d336c6c9f49",
+    "jr16/fig4_4_decomposition.csv": "7c269c696bf8714160dd75b09a4ceb8acbf34ba32bcd86e42a33041183fd36b6",
+    "jr16/fig4_4_decomposition.png": "fed4073a52188cccbe16a0455ce0c32b366bcd387d952bb2692887ab414b81bb",
+    "jr16/fig4_5_disposable_grid.png": "db9cc513134ac8c163e01bf8b605a8155b67661379384a75808c2360a2467174",
+    "jr16/fig4_6_exchequer_grid.png": "2e43d9f03dac3f7182e2e390e331751faadf931e3e02d07b5655a5bf90d25b7b",
+    "jr16/fig4_7_gini_grid.png": "81ec8feb6b3240d582f646e48594a9a508049de9b7a399ccbb7805524417bf6f",
+    "jr16/grid.csv": "96c983520ae71fa8f84be8a3d0ca60bf7a0c589f931a83e69adbfd86b0b1d67f",
+    "low.json": "2cb6b40a4f156325520114ffeb5772149c413634e43ae63d3331ef8f2f0d2a89",
+    "next_runs/capital_variants.json": "650bfaa0e32965bbe82a0a21242f4434bb7e35a05b235004ec179be78b9d0a8e",
+    "next_runs/capital_variants_decile_family.csv": "8019edc853ed6f1c2555c84a5330df03690874ceefe0bd5c9f7088a9900bdc2d",
+    "next_runs/capital_variants_deciles.csv": "316cacbc49e9b2f7bc9bf9952d0d6260e654ee50faf49af47cf20b04e2fc1723",
+    "next_runs/capital_variants_draws.csv": "b77825b65b111614679c6b3097136c8ecee8592109e33fdd57e1262334e2788c",
+    "next_runs/obr_benchmark.json": "58e595ea9c2c1f0064dbff9432f6c1e7ea81fb24c5b8da49156bc039bd4bf8ed",
+    "next_runs/obr_benchmark_decile_family.csv": "6d9561dfa51bdae31162b5f998b53a5a348cfc7c7fac5c26e3ae5fdc1364601d",
+    "next_runs/obr_benchmark_deciles.csv": "7ee7cf5d40346cff1c3467fc7aac09db86f40768b4b5d09f72d0ac20eb38986b",
+    "next_runs/obr_benchmark_draws.csv": "a822e1871e0441301bd65462e9407a857447ce30a39c4b14434390422599789c",
+    "next_runs/obr_household_deciles.csv": "40fa20c631cbe4997c62026f4b459e085a57ceef71ec498b4defac8cf547abe5",
+    "paper_scenarios/brynjolfsson_canaries_2025.json": "cb8044e210fa685759528a6534f90514e790c2ce36da8348e1e6639ca7642aa2",
+    "paper_scenarios/hosseini_lichtinger_2026.json": "b57af8c765284a6ad8d7b359c2a205af173a9b96a093bcf5b850818b15a157f9",
+    "paper_scenarios/hosseini_lichtinger_2026_adopter_scaled.json": "7941dd9da2785419c2a120089332b12147875c5fa97e2c15ce93d208b7f5c486",
+    "paper_scenarios/klein_teeselink_2025.json": "e137b7adf9e8db186722340aecb4fd039ed0f4e5c92c958b123a6a0df0fab4ea",
+    "policy/R1_wage_insurance_exposure.json": "856c970fe8726041d928dc0bb221c5bb5310d0c519671e7c423f6cf612d4af9d",
+    "policy/R1_wage_insurance_junior.json": "883e3036dc53bcd831815c998eb1ad11a2d3639b955805e002cfca709fbcc619",
+    "policy/R1_wage_insurance_uniform.json": "188f07f0a906b345ff3eb17320d0668e1298f5d461474a68efd45571cc9b6b1f",
+    "policy/R2_uc_circuit_breaker_exposure.json": "1727a097e334561c1eee0788b8b766ad86dea927c4476c4acefd0f7d2d7261c7",
+    "policy/R3_cap_suspension_taper_cut_exposure.json": "8038e2751119d63976d947b84779b23754676d5385e6e52cc0a9944ada467219",
+    "policy/policy_reforms.png": "acb32018fa56cf621d4aa29a7e64a3c94990f416eaf8c3d7be3cddb3a4ccd357",
+    "policy/summary.csv": "dcd717a3425a559a528fcf061c0989323f59c3a48211747d84d351100f1bf10e",
+    "robustness/age_exposure_moments.csv": "7d16cbda8496ef27d526489d52de3eecbb1a14ef108617839e70de6c29edccb6",
+    "robustness/central_cost_components_draws.csv": "dfc190a26cd228d7736eff296a8f62cbd89c6b656667f6ab70d752493903d943",
+    "robustness/central_cost_decomposition.json": "29333e5f949711494dabe94d61eab9d176ff056d16bc2cc49c0d3bce289f43a0",
+    "robustness/central_monte_carlo.json": "5e26767051140a426d45c0b63f63d24300a0e7fb9b70d5504f08a66c9afbcc64",
+    "robustness/dividend_coverage.json": "cde1c0597c54bb0a15e7f13bce7bf7b4280dcfd475123068afdf70c53a660cd4",
+    "robustness/dividend_coverage_draws.csv": "e7822b1103d97f6b7eac3e36bf9d7e2ed9f9a4d5e58c2264489b19e6629a4742",
+    "robustness/duration_reform_draws.csv": "e4476d92fbe2a4f3344fe3bd45716993295a446f8e89f16e6f954cd15cba9bfe",
+    "robustness/duration_reform_ranking.json": "eb7e5012e57edac45d70221a22d2280b226a923cdd49f0f1869de67f73e4e812",
+    "robustness/duration_takeup_draws.csv": "ccbd8aba2f451a263b1aacce9a7955a1fb507a6a5a99a491d449536f9303a52f",
+    "robustness/duration_takeup_sensitivity.json": "48399542573caf80425c101c5a4e4f79ccb107f38b7aa436845d2c79dee4830e",
+    "robustness/exposure_sensitivity.json": "fb5433ac5d163e4b70e8dec1f7e29d6e2ddc290dd203661a228fefcf0ea73d87",
+    "robustness/incidence_draws_five.csv": "9c115e4d5952fd9078f18997b1e0b2f2c0fde84236c524ebef6f17a723c0e49a",
+    "robustness/incidence_monte_carlo.json": "5fdc6ba51ce042312a2eaca337788e5d8e5111d7dd4b736366ca9c14abe8002e",
+    "robustness/index_runs_20draw_summary.json": "fbb04042a01b9817ecc676ce64133b97fee326acba96721ad19ffef2a62ba200",
+    "robustness/index_sensitivity.png": "0c11801ac627eaf63f137538926c346ccb7a334278d1fbf67617138b35c8b787",
+    "robustness/index_sensitivity_full.json": "816a69f0a5ed1cf309752314a16808a74864d4764670e744a5bb357c37436f3e",
+    "robustness/measured_wage_tier_draws.csv": "a23041961998cc8c7054e89f8af96038afd8aa1dd5631d4014c8f2e0721f13e1",
+    "robustness/measured_wage_tier_sensitivity.json": "e8c13a8d4abec2b74e96ead14a4e41815bf41765bdc1b1db96ea0ca4e54aa732",
+    "robustness/mixed_adjustment.csv": "24f66817d2311c7c1e45926b2ea32056a866579c5674250a5aaa4d6c379cd84b",
+    "robustness/mixed_wage_adjustment.json": "29d987c09efc0137e4bb0b72c98f48ffe171da8563875a51ee6dbbc8e3f59a63",
+    "robustness/occupation_coverage.json": "dd676f3d9245b189d9cb4ce03125104b2a5652253d3b126884fa97f1014106ad",
+    "robustness/occupation_vs_ashe.csv": "7bfd1b1932698053a4e325cccd9a1cb91c91e6a0a9d4146af2929b4ba4419e8a",
+    "robustness/policy_draws.csv": "76ee992d31328b170c76ef1f500d4853bd1f0076288b8e571fde55a0a467dd39",
+    "robustness/policy_monte_carlo.json": "4d9220336999be03c22d8764ac7b910c12db8a72d2a659764539798d00826936",
+    "robustness/poverty_decomposition.json": "8da7fa9efe0f8251220e699309e4a96d2714c268c989ee3f387914bf089392c2",
+    "robustness/recession_backcast.json": "9edb07a95bac134fac9a7469a7550c45552f638f04186f7d4d02406382cd6d12",
+    "robustness/sensitivity_run.log": "2e888323065e0dd99fea47a06d9649bba5143da076f097ad5db6cf8b0ea3ea59",
+    "robustness/survivor_wage_grid.csv": "ed4568b5cceb7303efdc64961e3dc53bf8d0c754c5f3cc96c1ed15851a19be60",
+    "robustness/uniform_comparator.json": "2e679159f7fc0486daf3d2f7e867aca951fb15929c3bced4646c6ad52ba6c982",
+    "takeup/takeup_deciles.csv": "4cfdf78eee19c20684a43263b1c44dec5fd393cb1037b63831eb672be1b400c4",
+    "takeup/takeup_draws.csv": "05f6fa60deaf2ea5cc95fa850fcd54c3e570a32572e56c3f3568537c35bc54f6",
+    "takeup/takeup_runs.json": "74fd06034bbca637e185a644776c259bf5b80d8b155492e919910db93f605aed",
+    "tax_composition/composition_grid.csv": "793dcb6f52dc57e51dba6c9c2197756aabf6cf871329db37635e383e9ef464e7",
+    "tax_composition/composition_sims.csv": "ef3cd510b0d8b63ff49a94576fdd172d8ee10f6980b3445fa9ebcb636886a180",
+    "tax_composition/recycling_case.json": "bf7e2e8218f6611db14e4e7207d9618d7578cf93627d29654df2752f54133b65",
+    "tax_composition/revenue_shortfall_phi.png": "c7feb65bc1b614b73b780df88f7cd28f5f186d668684d59a0384f9c4a4419b7f",
+    "wage_cut/wage_cut.json": "4a23a8f5cbc5c1ed9cb0650a87b30f07974e9e540ef81ee45d906559e6cf0b19",
+    "wage_cut/wage_cut_decile_family.csv": "74c95b10a5fb14f280deb2ceff65677e216a13effb241f68ca8b57f7cb0aa698",
+    "wage_cut/wage_cut_deciles.csv": "998d2291f2b6c5713d769a3a62b96b65cbc025ed6535c2e70108025dd678e28c",
+    "wage_cut/wage_cut_draws.csv": "c965cc438cfadc1d5fed940dfc464da6c62ec21230258f916f4507578d94df08",
+    "wage_margin_central.json": "068fdcf956541b6e7f5367312d6efc1e5126793e383ee541eac19e95fa5ab54a",
+    "wage_margin_pss.json": "f1b05892973570473f73a52c4b298e82cbdd1ad7dd91965690367f2d370022d9"
+  }
+}
