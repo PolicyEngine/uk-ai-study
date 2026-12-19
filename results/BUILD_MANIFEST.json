@@ -1,12 +1,16 @@
 {
-  "git_commit": "e2d545e9d46df8268c2c979b10009d9973c12500",
+  "git_commit": "fb7c7992e180d739a67bbe6d176f73de423009a9",
   "git_dirty_at_build": false,
   "invoking_checkout_dirty_at_start": false,
   "started_utc": null,
-  "finished_utc": "2026-12-19T20:36:25Z",
-  "recovery_note": "Full clean-room rebuild on the new Microcosm build at 2004d2d (19 December 2026); its last stage stopped on the 20-draw index file, which was then rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (imported, non-generated). Later commits change paper text, tests, provenance files and the ev_selfemp setting only.",
+  "finished_utc": "2026-12-19T21:11:22Z",
+  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room.",
   "outside_clean_room": {
-    "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the new certified Microcosm build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026); the arrays live outside the repository (STATESIM_OUT)."
+    "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026; arrays outside the repository, STATESIM_OUT); rescored 19 December 2026 with TAKEUP_Q = 0.51 re-derived on this build.",
+    "breakeven_wage": "Run on 19 December 2026 with python analysis/breakeven_wage_draws.py in the paper/final-fixes worktree, after the clean-room build; its +2.6 rows reproduce the exposure rows of robustness/incidence_draws_five.csv exactly.",
+    "baseline_validation": "Run on 19 December 2026 with python analysis/baseline_validation.py in the paper/final-fixes worktree, after the clean-room build (one baseline simulation).",
+    "tex_values": "The clean-room build stopped at this stage (31 of 32): the imported 20-draw index file was from the previous data build. values_generated.tex was regenerated with emit_tex_values.py --strict (0 pending) at a later commit, after that file was rerun on the new build.",
+    "paper_pdf": "Not reached in the clean-room build; paper/main.pdf built with tectonic at the attested commit (0 overfull boxes, 0 undefined references)."
   },
   "python": {
     "version": "3.13.15",
@@ -82,6 +86,13 @@
         "python",
         "analysis/appendix.py",
         "grids"
+      ]
+    },
+    {
+      "stage": "baseline_validation",
+      "cmd": [
+        "python",
+        "analysis/baseline_validation.py"
       ]
     },
     {
@@ -235,6 +246,13 @@
       ]
     },
     {
+      "stage": "breakeven_wage",
+      "cmd": [
+        "python",
+        "analysis/breakeven_wage_draws.py"
+      ]
+    },
+    {
       "stage": "evidence",
       "cmd": [
         "python",
@@ -263,12 +281,14 @@
   ],
   "script_sha256": {
     "analysis/appendix.py": "54cd3451f1e1704982c34958dd2a420254d89b77bf6387652d9d1ba5fe8ed778",
+    "analysis/baseline_validation.py": "b4a7abc52bad911ae111f7aa4e40e658077f6bbaa84c24a6a78a206c0aac4451",
+    "analysis/breakeven_wage_draws.py": "7b51dda2ea42c503c77205b25cda5b958586ec464762efef2c27cb607e953811",
     "analysis/build_pss_crosswalk.py": "2e37305a6e41ce885c37e51d5fde33bd92f87bf5ef5002b6b95dab50806d070f",
     "analysis/build_ripple_routing.py": "4f49abe94802a2dbcc2c0d96b6876f019ee2d531317ca190ffb40705b43fa3b5",
     "analysis/caseloads.py": "d088c32671bce59202f3a2778c1bb7e7eb29d48bfb5024c223d4b86d151fd101",
     "analysis/displaced_takeup_runs.py": "1aedb52b6ee3176471d85548b55568c37aea7ee8b9f349e54e14b7960cffdc7a",
     "analysis/download_data.py": "efc08ad770a0beadeb97ca9ee9f4fec95474d02f7565255ec5cf93ca539ee050",
-    "analysis/emit_tex_values.py": "43ec0c96664dd1e939b7071af7d6cc78c0bab0b31e6aaa513f15a128e6943dfc",
+    "analysis/emit_tex_values.py": "b2054ef8351483ecc0daa4e5ead3a5410cf21654e77e6f87867485a9164618d8",
     "analysis/export_site_data.py": "d623a09b84b9878c99a14b9ae280565629d9fa4a181b89e0e0669cf5b819af27",
     "analysis/figstyle.py": "2993ad5510b9573c9d8661d6dddf1359b1ae996c5d76b5cad17712674294dccc",
     "analysis/figures.py": "051c7ad97dcb33536c1b45322cfeb1cb8302d568a92bc4f000914849c820d3cd",
@@ -284,7 +304,7 @@
     "analysis/post_takeup_runs.py": "0d10f408e30b41123d238cfa2a00dfebb26fd0fb567d724ba7d9cdadd71a25d0",
     "analysis/post_wage_cut.py": "1a3a57e6468d203fec934ae7c6dc7c9fca0a702564b9c0b7bd9cac0ac1d848e2",
     "analysis/poverty_decomposition.py": "774e1d3ab27ebf4149be89d5d94d09b0098b42462215187749b74650260f4e98",
-    "analysis/rebuild.py": "93b5d339a9fc7e6011c7db09e3594ee81e2dab8bc16cfea0fb8818de2f0212ac",
+    "analysis/rebuild.py": "46d749e69dc8955b9593a33cf70957c929782631642069347c448d3626da34d6",
     "analysis/recession_backcast.py": "93d6f7baedaa6454cbd0d63d75560e5d825344dc9650bc3822269c78ede88b9b",
     "analysis/replicate_gov_spending_5yr.py": "ee3385327ff12d42665067dcdc56b4fcc5252db4104251c0a02511becc4396d4",
     "analysis/replicate_jr16.py": "7835eb6de2afd98376a64ca3a7d6a3cdb270dcb4edc6b466bd60b94da9acb70c",
@@ -301,8 +321,8 @@
     "analysis/verify_exposure_crosswalk.py": "dc3fccf15c1b22f0d3aa5d30729694c30115dfc0dd50c154856b0e4b7652086f",
     "analysis/wage_cut_household.py": "295e555ba1cf8eda5dd3c4591920038d29a7307a94d26ea1f5101eb5792ef4b4",
     "statesim/__init__.py": "22024a4cc5a0aad93485db95623e1020579449034760a293aa3c57467602afa3",
-    "statesim/engine.py": "f8ed3ac06446679a82aaae50f884cbb14957eeac1602d10907ff380254a48581",
-    "statesim/evidence.py": "11682cb08bc4bb4a3c79b5edde1379a6de09ede7135c02596a4542fecb500870",
+    "statesim/engine.py": "7e453faaee9ef0320bd09f6f5070ee49dd1a23af4d0d7c912c2d6f594e9c4f87",
+    "statesim/evidence.py": "ae1bf4535f18829c1d460f3c25a29edd5c5db1936274e83edae2cb756756c4e6",
     "statesim/results.py": "80b507d64bbf3b980b8eb73851c1e44c15cf11f583727a50385ea2ef060f0260",
     "statesim/run.py": "8bdfb518c8846428943d182a32e7370a3220fce715fadd15cc30b36de725171b",
     "uk_ai_study/__init__.py": "a9517050d950899c078b463621f2768e30fcea2595a7450df535aa52247d17cd",
@@ -314,6 +334,7 @@
   },
   "data_sha256": {
     "uk_ai_study/data/ashe_table14_2025_soc4.csv": "64ee952b7e4c4b54b3c3a8c4da6f4c36a1b89da13edc67edc00d3efe6d4e6fa5",
+    "uk_ai_study/data/baseline_benchmarks.csv": "63824129a1e7a8d998c02b75fb3f7c967c13f6061089fe746ca06fa1a36ccfc1",
     "uk_ai_study/data/uk_soc2020_ai_exposure.csv": "2cb46020097da04e0f23c08e49bd5e7c0c86197a0cd5e76e886536d4e8ba1e67",
     "uk_ai_study/data/uk_soc2020_major_group_ai_exposure.csv": "9c9a1225de4e759f31be474de9953e98b84870545a535ad48a9fe2e5619b32b1",
     "uk_ai_study/data/uk_soc2020_major_group_genai_expertise.csv": "bbad9fee0989cc2c8494edc9c5b749a7560c7ff62f52eb204d66cd21939f8189",
@@ -327,8 +348,8 @@
     "data/releases/microcosm-uk-2024-25-national/uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7"
   },
   "presentation_files": {
-    "paper/values_generated.tex": "5693cdce36d9f9c9c1c8d9a593ad938d8cbeb2d650262c2a364b820bef0c8cd3",
-    "paper/main.pdf": "9b1a433df9fb048455b4c46214fde70b76b903799f59c4e497a1b30ffd01eeea"
+    "paper/values_generated.tex": "91f0292ecbfdb21b2777049efa05069be784385aae8e053ec29a7ca177844b9a",
+    "paper/main.pdf": "912285ac0d94e0e31d5dd1ced178404edc398d05ca2a1a920813696773370e25"
   },
   "seed_policy": "headline single-draw results use seed 0; incidence and policy Monte Carlo use paired seeds 0..49; other sensitivities declare their own fixed draw budgets",
   "non_generated": [
@@ -349,6 +370,7 @@
     "appendix/b8_alternative_index_decile.png": "975ff2548a16b5055d8d9a3213a3d188addaa2778e311fa6de4451725461c632",
     "appendix/b9_grid_by_decile.png": "ad61ff7466c04c33a806f5bea709f2f25a0057f4a3f656057e0332e7c7721cec",
     "appendix/baseline_distributions.csv": "88b7aefb3c424a6ec6cc4f120ef1572ddbdeb1e3e332de431f87f5891a7122ad",
+    "appendix/baseline_validation.json": "23f77f6682ff475533c3e969179caa5fec41bcc37f7ab80c0887291ed926de7f",
     "appendix/complementarity_incidence_by_decile.png": "c4087163681c8241d133cd3adaf24d9ebd2a5db5cad7fd38bec8414514abd5a6",
     "appendix/decile_ranking_sensitivity.csv": "55fc61d03d8522d177022e7e76886b935472d33a0f8841c5e86efa8d8de692f4",
     "appendix/decomposition_ci.csv": "044a00210be9077dd550bd2ee8928b2977a16e423afe01e52185ea0c4feb55d9",
@@ -371,7 +393,7 @@
     "central_ripple_high.json": "72270b6275fcf9016051c9dfa4cf215b6e234002f8da144ffe86a14228ef9a88",
     "central_ripple_low.json": "b8122e7e4d7a92c027e9767eff94f0bf41b51429ce94609aa948e3b66d1e7eb8",
     "central_youth_tilted.json": "310a70d60254b6fd0f2aae6e51f2cad8f96d3fb3f54f69fea0983ace6f1b65eb",
-    "evidence/evidence_results.json": "6296777efeae3f0e57e9ab563a56eb138d3933bff5a6f90f49ca1edc5c223292",
+    "evidence/evidence_results.json": "756567326438ef8bb4ff70c767021458979384003f0df36f6453b7d75ed7fd37",
     "high.json": "3946d2d5982d6be63deab0a59a48e1dc5dcc7ac02ae3b4a13ab2acfad0fc50ee",
     "incidence/compression.json": "10e5fcba1e983f3b15f7e6ffd44558d6f83cf9d7d7a607d5b8a9728377fd08ef",
     "incidence/compression_compound.json": "d5bd3f38174bc69120e2a74e16b5e8450102f9ef3947db3310aecea87b87c783",
@@ -417,6 +439,8 @@
     "policy/policy_reforms.png": "acb32018fa56cf621d4aa29a7e64a3c94990f416eaf8c3d7be3cddb3a4ccd357",
     "policy/summary.csv": "dcd717a3425a559a528fcf061c0989323f59c3a48211747d84d351100f1bf10e",
     "robustness/age_exposure_moments.csv": "7d16cbda8496ef27d526489d52de3eecbb1a14ef108617839e70de6c29edccb6",
+    "robustness/breakeven_wage_draws.csv": "efeab448677160a4d010235e4abb45c4a5b4e9912cb7ab3d1efb93cf5710d542",
+    "robustness/breakeven_wage_draws.json": "78cccd29a4f78782934caee9562142168b1698dc76342a31632d911eb77f189f",
     "robustness/central_cost_components_draws.csv": "dfc190a26cd228d7736eff296a8f62cbd89c6b656667f6ab70d752493903d943",
     "robustness/central_cost_decomposition.json": "29333e5f949711494dabe94d61eab9d176ff056d16bc2cc49c0d3bce289f43a0",
     "robustness/central_monte_carlo.json": "5e26767051140a426d45c0b63f63d24300a0e7fb9b70d5504f08a66c9afbcc64",
@@ -429,7 +453,7 @@
     "robustness/exposure_sensitivity.json": "fb5433ac5d163e4b70e8dec1f7e29d6e2ddc290dd203661a228fefcf0ea73d87",
     "robustness/incidence_draws_five.csv": "9c115e4d5952fd9078f18997b1e0b2f2c0fde84236c524ebef6f17a723c0e49a",
     "robustness/incidence_monte_carlo.json": "5fdc6ba51ce042312a2eaca337788e5d8e5111d7dd4b736366ca9c14abe8002e",
-    "robustness/index_runs_20draw_summary.json": "fbb04042a01b9817ecc676ce64133b97fee326acba96721ad19ffef2a62ba200",
+    "robustness/index_runs_20draw_summary.json": "a9c21b46ddaac5e41cb46ccb9c6a4dd5c105e9f8b2994737895313d3c9c104d7",
     "robustness/index_sensitivity.png": "0c11801ac627eaf63f137538926c346ccb7a334278d1fbf67617138b35c8b787",
     "robustness/index_sensitivity_full.json": "816a69f0a5ed1cf309752314a16808a74864d4764670e744a5bb357c37436f3e",
     "robustness/measured_wage_tier_draws.csv": "a23041961998cc8c7054e89f8af96038afd8aa1dd5631d4014c8f2e0721f13e1",
