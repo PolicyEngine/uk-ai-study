@@ -3,7 +3,7 @@
     "description": "20-draw (seeds 0-19) central-scenario runs under six exposure indices, rerun on the new Microcosm build.",
     "source_branch": "dynamics-a-index-results (PR #46)",
     "source_file": "dynamics_results/index_runs/summary.json (rerun 2026-12-19)",
-    "producing_script": "analysis/dynamics/index_runs.py from branch dynamics-a-index-results (PR #46, commit b10d7f2), run unmerged on paper/final-fixes",
+    "producing_script": "analysis/dynamics/index_runs.py and uk_ai_study/dynamics/ from branch dynamics-a-index-results (PR #46, commit b10d7f2b), overlaid unmerged on paper/final-fixes commit 83c6bd9",
     "tax_year": "2027-28",
     "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
     "seed0_check": "C-AIOE seed-0 cost reproduces results/robustness/index_sensitivity_full.json (4.066296bn)"
