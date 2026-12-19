@@ -2006,6 +2006,12 @@ def emit_evidence() -> None:
     emit("genEvUpPovBhcPp", lambda: r(row="ev_up26")["pov_bhc_pp"], "{:.2f}", ev)
     emit("genEvDownCostBn", lambda: r(row="ev_down26")["cost_bn"], "{:.1f}", ev)
     emit("genEvDownPovBhcPp", lambda: r(row="ev_down26")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvSelfEmpCostBn", lambda: r(row="ev_selfemp")["cost_bn"], "{:.1f}", ev)
+    emit("genEvSelfEmpPovBhcPp", lambda: r(row="ev_selfemp")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvSelfEmpRemovedBn", lambda: r(row="ev_selfemp")["self_employment_removed_bn"], "{:.1f}", ev)
+    emit("genEvSelfEmpCutPct", lambda: 100 * r(row="ev_selfemp")["self_employment_cut_share"], "{:.1f}", ev)
+    emit("genEvSelfEmpCutM", lambda: r(row="ev_selfemp")["self_employed_cut_m"], "{:.1f}", ev)
+    emit("genEvKThreePovBhcPp", lambda: r(row="rule_exposure_K3")["pov_bhc_pp"], "{:.2f}", ev)
     emit("genEvPovBhcMinPp", lambda: min(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
                                          if not k.startswith(("ev_", "stress"))), "{:.2f}", ev)
     emit("genEvPovBhcMaxPp", lambda: max(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
@@ -2044,7 +2050,8 @@ def emit_evidence() -> None:
                                                    ("uc_full", "All entitled claim")]),
                   ("Survivors' pay", [("ev_flat0", "0\\% for all"), ("ev_up26", "$+2.6$\\% for all"),
                                       ("ev_down26", "$-2.6$\\% for all"), ("ev_down5", "$-5$\\% for all")]),
-                  ("Out-of-work spell", [("stress_12m", "12 months for every displaced worker")])]
+                  ("Out-of-work spell", [("stress_12m", "12 months for every displaced worker")]),
+                  ("Self-employed", [("ev_selfemp", "Self-employment income also cut")])]
         out = []
         for head, rows in groups:
             out.append(f"\\multicolumn{{5}}{{l}}{{\\emph{{{head}}}}} \\\\")
