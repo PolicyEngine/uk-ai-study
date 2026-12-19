@@ -57,6 +57,10 @@ SETTINGS = {
     "ev_up26": {**_BASE, "K": 3, "pay": {"kind": "flat", "rate": 0.026}, "dividend_factor": 1.0},
     "ev_down26": {**_BASE, "K": 3, "pay": {"kind": "flat", "rate": -0.026}, "dividend_factor": 1.0},
     "ev_down5": {**_BASE, "K": 3, "pay": {"kind": "flat", "rate": -0.05}, "dividend_factor": 1.0},
+    # issue #54: the main case plus a cut to self-employment income (K = 3, so it
+    # is compared with the main case at the same coverage, rule_exposure_K3)
+    "ev_selfemp": {**_BASE, "K": 3, "pay": {"kind": "occupation", "cap": PAY_CAP}, "dividend_factor": 1.0,
+                   "self_employed_cut": "same_share"},
 }
 
 
@@ -115,6 +119,25 @@ def pay_pattern(weight, earnings, p, exposure, theta, group, paid, cap=PAY_CAP) 
     groups = [g for g in (group == k for k in np.unique(group[paid])) if bill[g].sum() > 0]
     top = max(abs(float((raw * bill)[g].sum() / bill[g].sum())) for g in groups)
     return cap * raw / top if top > 1e-12 else np.zeros_like(raw)
+
+
+def self_employed_cut(se, employed, exposure, weight, share) -> np.ndarray:
+    """Share of each person's self-employment income removed (issue #54).
+
+    Only people with self-employment income and no employee pay are cut, so no
+    one is shocked twice. The cut is proportional to occupational exposure,
+    shifted as in the job-loss rule so the least-exposed group is not cut, and
+    scaled so the cut removes ``share`` of their total self-employment income:
+    the same share of income as the main case removes from private employees.
+    """
+    target = (se > 0) & ~employed
+    g = np.maximum(exposure - exposure[employed].min(), 0.0)
+    base = float((weight * g * se)[target].sum())
+    k = share * float((weight * se)[target].sum()) / base if base > 0 else 0.0
+    cut = np.where(target, k * g, 0.0)
+    if (cut > 1).any():
+        raise ValueError("self-employment cut above 100 per cent for some people")
+    return cut
 
 
 def jsa_weekly(age, qualifies, pension_income) -> np.ndarray:
@@ -283,6 +306,14 @@ def run_setting(name: str, only: list[str] | None = None, root: Path = OUT_ROOT)
     else:
         change = np.where(private, cfg["pay"]["rate"], 0.0)
     pp["pay_change"] = change
+    se = np.asarray(c("self_employment_income"), float)
+    se_new = None
+    if cfg.get("self_employed_cut"):
+        p = probabilities(t)
+        lost = engine.lost_pay_share(engine.SPELL_WEIGHTS, cfg["penalty"])
+        share = lost * float((weight * p * earnings)[private].sum()) / float((weight * earnings)[private].sum())
+        pp["se_income"], pp["se_cut"] = se, self_employed_cut(se, employed, t.exposure, weight, share)
+        se_new = se * (1 - pp["se_cut"])
     np.savez_compressed(out / "persons.npz", **pp)
     np.save(out / "exposure.npy", t.exposure)
     np.save(out / "employed.npy", employed)
@@ -309,6 +340,8 @@ def run_setting(name: str, only: list[str] | None = None, root: Path = OUT_ROOT)
         tab["dividend_income"] = pp["dividends"] * f
         tab["displaced"] = mask & (work == 0)
         new = shocks.build_shocked_simulation(None, tab, PERIOD, base_arrays=arrays)
+        if se_new is not None:
+            new.set_input("self_employment_income", PERIOD, se_new)
         if 0 < work < 1:
             for v in shocks.TRANSITION_ZEROED_VARIABLES:
                 vals = np.asarray(arrays[v], float).copy()
@@ -332,7 +365,7 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
     occ, hi = Setting("ev_occ_f100", root), Setting("ev_occ_f115", root)
     pair = (occ, hi)
     res = {"occupations": occupation_table(occ, probabilities(occ))}
-    have = {n: Setting(n, root) for n in SETTINGS if n.startswith(("ev_flat0", "ev_up", "ev_down"))
+    have = {n: Setting(n, root) for n in SETTINGS if n.startswith(("ev_flat0", "ev_up", "ev_down", "ev_selfemp"))
             and (root / n / "DONE").exists()}
     # one change at a time, from the round-4 central case to the new main case
     old = dict(public_ratio=0.0, jsa_q=1.0)
@@ -358,6 +391,11 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
         r["rule_exposure_K3"] = ev(small)
         for nm, st in have.items():
             r[nm] = ev(st)
+            if "se_cut" in st.pp:
+                w, se, cut = st.pp["weight"], st.pp["se_income"], st.pp["se_cut"]
+                r[nm].update(self_employment_removed_bn=float((w * se * cut).sum() / 1e9),
+                             self_employment_cut_share=float((w * se * cut).sum() / (w * se)[cut > 0].sum()),
+                             self_employed_cut_m=float(w[cut > 0].sum() / 1e6))
     from uk_ai_study.checkpoint import certified_data_build_id, code_fingerprint
     res["_metadata"] = {"certified_data_build_id": certified_data_build_id(),
                         "code_fingerprint": code_fingerprint(Path(__file__)),

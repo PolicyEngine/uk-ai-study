@@ -160,3 +160,25 @@ def test_default_treats_public_and_private_alike():
     p = ev.probabilities(st)
     for k in (1, 2, 3):
         assert np.ptp(p[st.pp["group"] == k]) == pytest.approx(0, abs=1e-12)
+
+
+def test_self_employed_cut_removes_target_share_and_skips_employees():
+    se = np.array([10_000.0, 20_000.0, 30_000.0, 0.0, 5_000.0])
+    employed = np.array([False, False, False, True, True])
+    exposure = np.array([1.0, 2.0, 0.5, 0.5, 3.0])  # employed minimum is 0.5
+    weight = np.array([1.0, 2.0, 1.0, 1.0, 1.0])
+    cut = ev.self_employed_cut(se, employed, exposure, weight, 0.05)
+    target = (se > 0) & ~employed
+    removed = (weight * se * cut)[target].sum()
+    assert removed == pytest.approx(0.05 * (weight * se)[target].sum())
+    assert cut[4] == 0.0  # employee with self-employment income: not shocked twice
+    assert cut[2] == 0.0  # least-exposed occupation: no cut
+    assert cut[1] > cut[0] > 0
+
+
+def test_self_employed_cut_rejects_cut_above_one():
+    se = np.array([1.0, 1000.0])
+    employed = np.array([False, True])
+    exposure = np.array([1.0, 0.0])
+    with pytest.raises(ValueError):
+        ev.self_employed_cut(se, employed, exposure, np.ones(2), 2.0)
