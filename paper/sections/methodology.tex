@@ -6,12 +6,12 @@ The analysis has three stages. I attach an occupation-level measure of AI exposu
 \subsection{Measuring AI exposure}
 \label{sec:exposure}
 
-I start from the AI Occupational Exposure (AIOE) index of \citet{felten2021}, which links progress in ten AI application areas to the ability requirements of each occupation in O*NET. The AIOE is standardised across occupations (mean zero, unit standard deviation), so it takes negative values for occupations with below-average exposure. I combine it with the complementarity index $\theta_l\in[0,1]$ of \citet{pizzinelli2023}, built from O*NET work-context descriptors and job-zone requirements; high-$\theta$ occupations are those in which AI is more likely to complement than replace human judgement. The complementarity-adjusted exposure of occupation group $l$ is
+I start from the AI Occupational Exposure (AIOE) index of \citet{felten2021}, which links progress in ten AI application areas to the ability requirements of each occupation in O*NET. The AIOE is standardised across occupations (mean zero, unit standard deviation), so it takes negative values for occupations with below-average exposure. I combine it with the complementarity index $\theta_l\in[0,1]$ of \citet{pizzinelli2023}, built from O*NET work-context descriptors and job-zone requirements; high-$\theta$ occupations are those in which AI is more likely to complement than replace human judgement. The complementarity-adjusted exposure of occupation $o$ is
 \begin{equation}
 \label{eq:caioe}
-\text{C-AIOE}_l = \text{AIOE}_l \times \bigl(1 - (\theta_l - \theta_{\min})\bigr),
+\text{C-AIOE}_o = \text{AIOE}_o \times \bigl(1 - (\theta_o - \theta_{\min})\bigr),
 \end{equation}
-where $\theta_{\min}$ is the lowest complementarity among the groups.
+where $\theta_{\min}$ is the lowest complementarity among the occupations. The adjustment is applied to the US occupations before they are mapped to UK codes, so a major group's C-AIOE is the employment-weighted mean of its unit groups' scores rather than equation~\eqref{eq:caioe} applied to the group means of AIOE and $\theta$.
 
 Because the standardised AIOE can be negative, so can the C-AIOE (Table~\ref{tab:jobloss}). For the four groups with a negative AIOE the complementarity factor moves the score towards zero, so there a higher $\theta$ raises the score; Table~\ref{tab:indexsens} reports the central cost under the unadjusted AIOE beside the C-AIOE. Before allocating job losses I therefore shift the scores so that the least-exposed group scores zero, $\widetilde{\text{C}}_l = \text{C-AIOE}_l - \min_k \text{C-AIOE}_k \ge 0$, and the allocation rule uses $\widetilde{\text{C}}_l$. The shift is a normalisation of my choosing, and it gives the least-exposed group no displacement.
 
