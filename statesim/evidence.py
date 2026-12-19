@@ -7,7 +7,7 @@ import ``engine``, ``results`` and ``run.outcomes``):
   ``public_ratio`` times those of a private employee in the same occupation;
 - survivors' pay varies by occupation and sums to zero over private survivors
   (``pay_pattern``). No National Living Wage floor is applied: on the hours in
-  the data 31 per cent of private employees are paid below it, far too many to
+  the data 30 per cent of private employees are paid below it, far too many to
   be real, so hourly pay cannot identify who is protected;
 - new-style JSA has its own take-up, as a state dimension (claim or not), at
   the 2027-28 rates DWP proposed on 11 November 2026;
