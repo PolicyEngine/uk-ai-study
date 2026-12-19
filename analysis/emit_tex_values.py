@@ -304,7 +304,7 @@ TABLE_ROW_MACROS = {
     "genMixedRows", "genSurvivorRows", "genJobLossRows", "genPolicyRows", "genRippleRows",
     "genFactorRows", "genIndexAdjRows", "genPresetMcRows", "genPolicyMcRows", "genCapVariantRows",
     "genObrLineRows", "genObrDecileRows", "genWcMarginRows", "genIndexDrawsRows",
-    "genEvStepRows", "genEvSensRows", "genEvOccRows",
+    "genEvStepRows", "genEvSensRows", "genEvOccRows", "genBaselineValidationRows",
 }
 
 
@@ -2071,6 +2071,122 @@ def emit_evidence() -> None:
     emit("genEvOccRows", occ_rows, "{}", ev)
 
 
+# ---------------------------------------------------------------------------
+# Baseline validation (appendix): model aggregates from
+# analysis/baseline_validation.py beside the official benchmarks in
+# uk_ai_study/data/baseline_benchmarks.csv.
+# ---------------------------------------------------------------------------
+BV_JSON = "appendix/baseline_validation.json"
+BV_CSV = ROOT / "uk_ai_study" / "data" / "baseline_benchmarks.csv"
+
+#: benchmark URL -> (short source label, bibliography key)
+BV_SOURCES = {
+    "tablea11principalprojectionuksummary": ("projection", "ons2026npp"),
+    "annualmidyearpopulationestimates": ("mid-year estimate", "ons2026pop"),
+    "timeseries/mgrn": ("LFS", "ons2026lms"),
+    "realtimeinformationstatistics": ("PAYE RTI", "ons2026rti"),
+    "economic-and-fiscal-outlook-march-2026": ("EFO", "obr2026"),
+    "benefit-expenditure-and-caseload-tables-2026": ("GB", "dwp2026bect"),
+    "households-below-average-income": ("HBAI", "dwp2026hbai"),
+}
+
+#: table layout: (model key, label, model scale, format, has benchmark)
+BV_LINES = [
+    ("population_m", "Population (million)", 1, "{:.2f}", True),
+    ("employees_m", "Employees (million)", 1, "{:.2f}", True),
+    ("employees_with_soc_m", r"\quad with a recorded SOC major group", 1, "{:.2f}", False),
+    ("employment_income_bn", r"Employment income (\pounds bn)", 1, "{:,.1f}", True),
+    ("income_tax_bn", r"Income tax (\pounds bn)", 1, "{:.1f}", True),
+    ("ni_total_bn", r"National Insurance contributions (\pounds bn)", 1, "{:.1f}", True),
+    ("ni_employee_bn", r"\quad employee", 1, "{:.1f}", False),
+    ("ni_employer_bn", r"\quad employer", 1, "{:.1f}", False),
+    ("ni_self_employed_bn", r"\quad self-employed", 1, "{:.1f}", False),
+    ("cash_benefits_bn", r"Cash benefits (\pounds bn)", 1, "{:.1f}", True),
+    ("universal_credit_bn", r"\quad Universal Credit", 1, "{:.1f}", True),
+    ("state_pension_bn", r"\quad State Pension", 1, "{:.1f}", True),
+    ("child_benefit_bn", r"\quad Child Benefit", 1, "{:.1f}", True),
+    ("housing_benefit_bn", r"\quad Housing Benefit", 1, "{:.1f}", True),
+    ("pension_credit_bn", r"\quad Pension Credit", 1, "{:.1f}", True),
+    ("absolute_poverty_bhc_rate", r"Absolute poverty, BHC (\% of persons)", 100, "{:.1f}", True),
+    ("relative_poverty_bhc_rate", r"Relative poverty, BHC (\% of persons)", 100, "{:.1f}", True),
+    ("gini_bhc", r"Gini, equivalised net income BHC (\%)", 100, "{:.1f}", True),
+]
+
+
+def bv_benchmarks(path: Path = BV_CSV) -> pd.DataFrame:
+    """The benchmark CSV, checked for its columns and known sources."""
+    d = pd.read_csv(path)
+    want = ["line", "value", "unit", "year", "source", "url", "note"]
+    if list(d.columns) != want:
+        raise Pending(f"{path.name}: columns {list(d.columns)}, expected {want}")
+    for url in d["url"]:
+        bv_source(url)
+    return d
+
+
+def bv_source(url: str) -> tuple[str, str]:
+    hits = [v for k, v in BV_SOURCES.items() if k in url]
+    if len(hits) != 1:
+        raise Pending(f"baseline benchmark URL without one known source: {url}")
+    return hits[0]
+
+
+def bv_year(year: str) -> str:
+    """En dash for ranges (2025--26, Jan--Mar), not for "mid-2027"."""
+    return re.sub(r"(?<=[0-9n])-(?=[0-9M])", "--", str(year)).replace(" (forecast)", " (f)")
+
+
+def baseline_validation_rows(model: dict, bench: pd.DataFrame) -> str:
+    """Table rows: line, model value, benchmark value, benchmark year/source.
+
+    A line with several benchmarks gets one row per benchmark, the model
+    value on the first only; a model-only line prints "--" as benchmark.
+    """
+    keys = {k for k, *_ in BV_LINES}
+    stray = set(bench["line"]) - keys
+    if stray:
+        raise Pending(f"benchmarks for lines the table does not show: {sorted(stray)}")
+    rows = []
+    for key, label, scale, fmt, has_bench in BV_LINES:
+        val = m(scale * float(model[key]), fmt).replace(",", "{,}")
+        b = bench[bench["line"] == key]
+        if has_bench and b.empty:
+            raise Pending(f"no benchmark for {key}")
+        if b.empty:
+            rows.append(row_tex([label, val, "--", ""]))
+            continue
+        for i, (_, r) in enumerate(b.iterrows()):
+            src, cite = bv_source(r["url"])
+            rows.append(row_tex([label if i == 0 else "", val if i == 0 else "",
+                                 m(float(r["value"]), fmt).replace(",", "{,}"),
+                                 f"\\citet{{{cite}}}, {src}, {bv_year(r['year'])}"]))
+    return "\n".join(rows)
+
+
+def emit_baseline_validation() -> None:
+    bv = BV_JSON
+    src = f"{bv} + uk_ai_study/data/baseline_benchmarks.csv"
+    emit("genBaselineValidationRows", lambda: baseline_validation_rows(jload(bv), bv_benchmarks()), "{}", src)
+
+    def bench(line, year_prefix):
+        d = bv_benchmarks()
+        hit = d[(d["line"] == line) & d["year"].astype(str).str.startswith(year_prefix)]
+        if len(hit) != 1:
+            raise Pending(f"baseline_benchmarks.csv: no single {line} row for {year_prefix}")
+        return float(hit["value"].iloc[0])
+    emit("genBvEmployeesM", lambda: jload(bv)["employees_m"], "{:.2f}", bv)
+    emit("genBvPopulationM", lambda: jload(bv)["population_m"], "{:.2f}", bv)
+    emit("genBvLfsEmployeesM", lambda: bench("employees_m", "Jan"), "{:.2f}", src)
+    emit("genBvRtiEmployeesM", lambda: bench("employees_m", "March"), "{:.2f}", src)
+    emit("genBvProjPopulationM", lambda: bench("population_m", "mid-2027"), "{:.2f}", src)
+    emit("genBvEmployeeGapPct",
+         lambda: 100 * (1 - jload(bv)["employees_m"] / bench("employees_m", "Jan")), "{:.1f}", src)
+    emit("genBvCashBenefitsBn", lambda: jload(bv)["cash_benefits_bn"], "{:.1f}", bv)
+    emit("genBvHouseholdBenefitsBn", lambda: jload(bv)["household_benefits_bn"], "{:.0f}", bv)
+    emit("genBvRelPovBhcPct", lambda: 100 * jload(bv)["relative_poverty_bhc_rate"], "{:.1f}", bv)
+    emit("genBvGiniPct", lambda: 100 * jload(bv)["gini_bhc"], "{:.1f}", bv)
+
+
 def main() -> None:
     # --- presets -----------------------------------------------------------
     for rel, prefix in [("central.json", "Central"), ("low.json", "Low"),
@@ -2292,6 +2408,7 @@ def main() -> None:
     emit_wage_cut()
     emit_evidence()
     emit_review()
+    emit_baseline_validation()
     check_directions()
     define_used_but_missing()
 

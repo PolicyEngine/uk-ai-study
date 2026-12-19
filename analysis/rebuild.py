@@ -229,6 +229,15 @@ MANIFEST = [
         "resumable": True,
     },
     {
+        # one baseline simulation; benchmarks are packaged data
+        # (uk_ai_study/data/baseline_benchmarks.csv, hashed via DATA_GLOBS)
+        "stage": "baseline_validation",
+        "cmd": [PY, "analysis/baseline_validation.py"],
+        "outputs": ["appendix/baseline_validation.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": [],
+    },
+    {
         "stage": "robustness",
         "cmd": [PY, "analysis/robustness.py", "fast"],
         "outputs": [
@@ -511,6 +520,7 @@ MANIFEST = [
             "gender", "poverty_decomposition", "recession_backcast",
             "figures", "obr_benchmark", "capital_variants",
             "obr_household_deciles", "takeup", "wage_cut", "evidence",
+            "baseline_validation",
         ],
     },
     {

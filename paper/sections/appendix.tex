@@ -281,6 +281,30 @@ I simulate the closest equivalent the household model allows. Displacement adds 
 
 The two sets of numbers measure different things in four ways. First, timing: the OBR figures average the forecast years, over which the unemployment gap builds up as the central forecast falls back to its equilibrium rate by 2030, whereas the simulation applies the full \genObrUnempRisePp-point rise in one year, so the OBR's average spans years in which the gap is still opening and is smaller than its effect once the full rise is in place. Second, coverage: the OBR's receipts include VAT on lower consumption and corporation tax on higher profits, and its borrowing includes debt interest; the simulation has neither consumption nor profit responses. Third, the OBR's welfare figure covers all welfare spending, including the contributory benefits that the central simulation does not pay to the newly displaced. Fourth, the OBR's scenario does not allocate unemployment across occupations, whereas exposure-proportional incidence displaces higher earners, whose income tax and NI make up most of the simulated cost. The long-term counterpart in the OBR's fiscal risks report, in which the wage share of GDP halves by 2075--76, lowers tax receipts by nearly 4 percentage points of GDP because wages and salaries carry an average effective tax rate of 46 per cent against 27 per cent on profits \citep[Box~4.1]{obr2026frs}.
 
+\subsection{Baseline validation}
+\label{app:baseline-validation}
+
+Table~\ref{tab:baseline-validation} sets the baseline, before any shock, beside official figures, which differ from the model in year, coverage, definition, weighting and input data. The receipts and spending benchmarks and the population projection are for \genSimTaxYear, but the other benchmarks are outturns up to three years earlier; the FRS samples private households, so the model omits people in communal establishments such as care homes, and the DWP lines cover Great Britain while the model covers the UK. The model counts as an employee everyone with employment income in the year, \genBvEmployeesM~million, whereas the LFS counts employees in a reference week, \genBvLfsEmployeesM~million, and PAYE RTI counts people on a payroll in a month, \genBvRtiEmployeesM~million; the model's shortfall of \genBvEmployeeGapPct~per cent against the LFS reflects these differences in definition and coverage, and I do not rescale the weights to close it. Microcosm's household weights are calibrated to 1{,}540 targets, 99.0 per cent of them within 10 per cent, including OBR receipts and DWP caseloads, so the tax and benefit lines are partly fitted rather than independent checks, whereas poverty and the Gini are not targeted. The model and HBAI FYE 2025 both start from the FRS 2024--25, so the model's lower poverty rates and Gini come from Microcosm's imputation and calibration, its uprating to \genSimTaxYear{} and the policy changes in between, not from a different survey year. Cash benefits exclude the in-kind public services, childcare support, student support, statutory pay and council tax reduction in the model's total of \pounds\genBvHouseholdBenefitsBn~billion.
+
+\begin{table}[htbp]
+\centering
+\caption{Baseline aggregates against official benchmarks}
+\label{tab:baseline-validation}
+\small
+\begin{tabular}{p{0.33\textwidth}rrp{0.29\textwidth}}
+\toprule
+ & This paper & Official & Benchmark source, \\
+ & (model, \genSimTaxYear) & benchmark & year \\
+\midrule
+\genBaselineValidationRows
+% source: results/appendix/baseline_validation.json (analysis/baseline_validation.py); uk_ai_study/data/baseline_benchmarks.csv
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Model values are weighted totals from one baseline simulation of Microcosm UK 2024--25 (build \texttt{uk-frs-calibration-attempt-20261211T015746Z-e735f9c8}). (f): forecast. Employees: people with employment income above zero. Poverty: share of persons in households below the HBAI before-housing-costs line; the absolute line is 60 per cent of the FYE 2025 median held constant in real terms, the reference year HBAI adopted in March 2026, so the absolute and relative benchmarks coincide in FYE 2025. Gini: equivalised household net income before housing costs across persons. Employment income benchmark: the sum of the monthly PAYE RTI pay totals for April 2025 to March 2026. National Insurance and receipts benchmarks are all classes combined. Cash benefits: OBR welfare spending, UK; DWP lines are for Great Britain and exclude the Universal Credit housing element from Housing Benefit.}
+\end{table}
+
 \subsection{Comparison with the Irish simulation}
 \label{app:ireland}
 
