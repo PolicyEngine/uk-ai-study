@@ -87,3 +87,16 @@ and step 2 has no upstream code.
   (same convention as the exposure files above). ISCO-08 major group 0
   (armed forces) has no SOC2020 counterpart and is dropped. Spearman rank
   correlation of `pss` with `c_aioe` across the nine major groups: 0.78.
+
+# Baseline benchmarks
+
+- `baseline_benchmarks.csv` — official figures beside which the appendix's
+  baseline validation table (`\genBaselineValidationRows`, built by
+  `analysis/emit_tex_values.py` from `results/appendix/baseline_validation.json`)
+  sets the model's baseline aggregates. Columns: `line` (the JSON key the
+  benchmark is compared with), `value`, `unit`, `year`, `source` (publisher,
+  table, release date), `url`, `note` (concept, coverage and later vintages).
+  Each value was read from the primary source on 19 December 2026. One is
+  derived from a published monthly series: RTI employment income for 2025-26 is
+  the sum of the twelve monthly aggregate-pay values; the other figures are
+  quoted as published.
