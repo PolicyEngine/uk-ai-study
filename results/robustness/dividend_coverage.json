@@ -1,13 +1,13 @@
 {
   "provenance": {
-    "bundle_id": "uk-6.16.1",
-    "policyengine_version": "6.16.1",
-    "model_version": "2.174.1",
+    "bundle_id": "uk-6.28.3",
+    "policyengine_version": "6.28.3",
+    "model_version": "3.0.1",
     "default_dataset": "microcosm_uk_2024_25",
-    "certified_data_build_id": "microcosm-uk-2024-25-national-20261107T020434Z-eeb6093e",
-    "certified_data_artifact_sha256": "0a9b77db1c0dee2693cb2d47bad68da34cb662916eee4829942bcd45de581f25"
+    "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
+    "certified_data_artifact_sha256": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7"
   },
-  "certified_data_build_id": "microcosm-uk-2024-25-national-20261107T020434Z-eeb6093e",
+  "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
   "period": 2027,
   "draws": 20,
   "seeds": [
@@ -18,28 +18,28 @@
   "basis": "SPI covers income tax payers (total income from \u00a312,570). Scaling factors use Microcosm capital income of people with baseline total income >= \u00a312,570 as the numerator and scale only their income; income below the threshold is left unchanged.",
   "coverage": {
     "dividend_income": {
-      "microcosm_all_bn": 95.87604901520503,
-      "microcosm_taxpayers_bn": 95.64881258076683,
-      "microcosm_below_threshold_bn": 0.22723643443820066,
+      "microcosm_all_bn": 94.30069795518187,
+      "microcosm_taxpayers_bn": 94.05019225281296,
+      "microcosm_below_threshold_bn": 0.25050570236891406,
       "spi_bn": 82.552136032,
-      "holders_m": 4.888663326947413
+      "holders_m": 4.891719510929946
     },
     "savings_interest_income": {
-      "microcosm_all_bn": 28.686695973588716,
-      "microcosm_taxpayers_bn": 27.730548898426154,
-      "microcosm_below_threshold_bn": 0.9561470751625553,
+      "microcosm_all_bn": 28.918631058708623,
+      "microcosm_taxpayers_bn": 28.079508436099257,
+      "microcosm_below_threshold_bn": 0.8391226226093667,
       "spi_bn": 21.098701843,
-      "holders_m": 22.834641662188925
+      "holders_m": 22.73832297221109
     }
   },
   "spi_dividends_2026_bn": 82.552136032,
-  "microcosm_dividends_2026_bn": 95.87604901520503,
-  "microcosm_dividends_taxpayers_2026_bn": 95.64881258076683,
-  "microcosm_dividend_holders_m": 4.888663326947413,
-  "microcosm_to_spi_ratio": 1.1586473370439514,
-  "scale_factor": 0.8630753880221161,
-  "savings_scale_factor": 0.7608468884003033,
-  "baseline_dividend_tax_bn": 26.905309184,
+  "microcosm_dividends_2026_bn": 94.30069795518187,
+  "microcosm_dividends_taxpayers_2026_bn": 94.05019225281296,
+  "microcosm_dividend_holders_m": 4.891719510929946,
+  "microcosm_to_spi_ratio": 1.1392823586824685,
+  "scale_factor": 0.8777455319824818,
+  "savings_scale_factor": 0.7513914244978493,
+  "baseline_dividend_tax_bn": 26.296307712,
   "scaling": {
     "div_uniform": {
       "column": "dividend_income",
@@ -49,111 +49,111 @@
           "lower": 12570,
           "upper": 15000,
           "spi_bn": 0.201290564,
-          "microcosm_bn": 0.18510052452460588,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 0.17973873458571527,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 15000,
           "upper": 20000,
           "spi_bn": 0.983448186,
-          "microcosm_bn": 1.0075996527531215,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 1.3120145209700533,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 20000,
           "upper": 30000,
           "spi_bn": 3.830271882,
-          "microcosm_bn": 2.569501597517668,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 1.567505474649709,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 30000,
           "upper": 40000,
           "spi_bn": 5.406089443,
-          "microcosm_bn": 2.4258415500966333,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 3.987728692383076,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 40000,
           "upper": 50000,
           "spi_bn": 9.66194709,
-          "microcosm_bn": 5.592579984226235,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 5.729189694898176,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 50000,
           "upper": 70000,
           "spi_bn": 14.377897456,
-          "microcosm_bn": 16.729011132649855,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 14.6975892148497,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 70000,
           "upper": 100000,
           "spi_bn": 10.858188159,
-          "microcosm_bn": 14.436854492289536,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 16.190129856081498,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 100000,
           "upper": 150000,
           "spi_bn": 7.902092442,
-          "microcosm_bn": 10.809744705057321,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 9.771809437644484,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 150000,
           "upper": 200000,
           "spi_bn": 3.968299698,
-          "microcosm_bn": 3.6550225861546353,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 3.5942368388155033,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 200000,
           "upper": 300000,
           "spi_bn": 4.255857647,
-          "microcosm_bn": 4.6965904618202785,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 4.509382453450359,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 300000,
           "upper": 500000,
           "spi_bn": 3.945295062,
-          "microcosm_bn": 3.587486101117395,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 4.0915349554825315,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 500000,
           "upper": 1000000,
           "spi_bn": 4.393885462,
-          "microcosm_bn": 5.207342584080166,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 5.328255940968224,
+          "factor": 0.8777455319824818,
           "empty_band": false
         },
         {
           "lower": 1000000,
           "upper": Infinity,
           "spi_bn": 12.767572941,
-          "microcosm_bn": 24.746137208479386,
-          "factor": 0.8630753880221161,
+          "microcosm_bn": 23.091076438033927,
+          "factor": 0.8777455319824818,
           "empty_band": false
         }
       ],
-      "scaled_total_bn": 82.7793724664382,
+      "scaled_total_bn": 82.8026417343689,
       "scaled_taxpayers_bn": 82.552136032,
-      "baseline_dividend_tax_bn": 22.455476224,
-      "baseline_gov_balance_change_bn": -4.644143104
+      "baseline_dividend_tax_bn": 22.451400704,
+      "baseline_gov_balance_change_bn": -3.988078592
     },
     "div_banded": {
       "column": "dividend_income",
@@ -163,111 +163,111 @@
           "lower": 12570,
           "upper": 15000,
           "spi_bn": 0.201290564,
-          "microcosm_bn": 0.18510052452460588,
-          "factor": 1.087466199876932,
+          "microcosm_bn": 0.17973873458571527,
+          "factor": 1.1199064267585956,
           "empty_band": false
         },
         {
           "lower": 15000,
           "upper": 20000,
           "spi_bn": 0.983448186,
-          "microcosm_bn": 1.0075996527531215,
-          "factor": 0.9760306916669422,
+          "microcosm_bn": 1.3120145209700533,
+          "factor": 0.7495711139484005,
           "empty_band": false
         },
         {
           "lower": 20000,
           "upper": 30000,
           "spi_bn": 3.830271882,
-          "microcosm_bn": 2.569501597517668,
-          "factor": 1.4906672506840746,
+          "microcosm_bn": 1.567505474649709,
+          "factor": 2.4435460953372123,
           "empty_band": false
         },
         {
           "lower": 30000,
           "upper": 40000,
           "spi_bn": 5.406089443,
-          "microcosm_bn": 2.4258415500966333,
-          "factor": 2.2285418611881918,
+          "microcosm_bn": 3.987728692383076,
+          "factor": 1.3556813564890013,
           "empty_band": false
         },
         {
           "lower": 40000,
           "upper": 50000,
           "spi_bn": 9.66194709,
-          "microcosm_bn": 5.592579984226235,
-          "factor": 1.727636818293406,
+          "microcosm_bn": 5.729189694898176,
+          "factor": 1.6864421680091917,
           "empty_band": false
         },
         {
           "lower": 50000,
           "upper": 70000,
           "spi_bn": 14.377897456,
-          "microcosm_bn": 16.729011132649855,
-          "factor": 0.8594588970019148,
+          "microcosm_bn": 14.6975892148497,
+          "factor": 0.9782486941105485,
           "empty_band": false
         },
         {
           "lower": 70000,
           "upper": 100000,
           "spi_bn": 10.858188159,
-          "microcosm_bn": 14.436854492289536,
-          "factor": 0.7521159241993581,
+          "microcosm_bn": 16.190129856081498,
+          "factor": 0.6706671444590877,
           "empty_band": false
         },
         {
           "lower": 100000,
           "upper": 150000,
           "spi_bn": 7.902092442,
-          "microcosm_bn": 10.809744705057321,
-          "factor": 0.7310156398331052,
+          "microcosm_bn": 9.771809437644484,
+          "factor": 0.8086621513062188,
           "empty_band": false
         },
         {
           "lower": 150000,
           "upper": 200000,
           "spi_bn": 3.968299698,
-          "microcosm_bn": 3.6550225861546353,
-          "factor": 1.0857114024498973,
+          "microcosm_bn": 3.5942368388155033,
+          "factor": 1.104072957893273,
           "empty_band": false
         },
         {
           "lower": 200000,
           "upper": 300000,
           "spi_bn": 4.255857647,
-          "microcosm_bn": 4.6965904618202785,
-          "factor": 0.9061589852461904,
+          "microcosm_bn": 4.509382453450359,
+          "factor": 0.9437783756273825,
           "empty_band": false
         },
         {
           "lower": 300000,
           "upper": 500000,
           "spi_bn": 3.945295062,
-          "microcosm_bn": 3.587486101117395,
-          "factor": 1.0997380758551674,
+          "microcosm_bn": 4.0915349554825315,
+          "factor": 0.9642579386284909,
           "empty_band": false
         },
         {
           "lower": 500000,
           "upper": 1000000,
           "spi_bn": 4.393885462,
-          "microcosm_bn": 5.207342584080166,
-          "factor": 0.8437865170294233,
+          "microcosm_bn": 5.328255940968224,
+          "factor": 0.8246385891893859,
           "empty_band": false
         },
         {
           "lower": 1000000,
           "upper": Infinity,
           "spi_bn": 12.767572941,
-          "microcosm_bn": 24.746137208479386,
-          "factor": 0.5159420572769284,
+          "microcosm_bn": 23.091076438033927,
+          "factor": 0.5529223800052123,
           "empty_band": false
         }
       ],
-      "scaled_total_bn": 82.7793724664382,
+      "scaled_total_bn": 82.80264173436893,
       "scaled_taxpayers_bn": 82.552136032,
-      "baseline_dividend_tax_bn": 20.513349632,
-      "baseline_gov_balance_change_bn": -6.645547008
+      "baseline_dividend_tax_bn": 20.54187008,
+      "baseline_gov_balance_change_bn": -5.94092032
     },
     "savings_uniform": {
       "column": "savings_interest_income",
@@ -277,238 +277,238 @@
           "lower": 12570,
           "upper": 15000,
           "spi_bn": 0.315163512,
-          "microcosm_bn": 0.39560954859522496,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 0.3273041460231118,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 15000,
           "upper": 20000,
           "spi_bn": 1.575817561,
-          "microcosm_bn": 1.38790046565471,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 1.4854980462945888,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 20000,
           "upper": 30000,
           "spi_bn": 3.600225523,
-          "microcosm_bn": 4.908378394610087,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 4.9231826798744835,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 30000,
           "upper": 40000,
           "spi_bn": 2.910086445,
-          "microcosm_bn": 3.4266618170407934,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 3.111887452773794,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 40000,
           "upper": 50000,
           "spi_bn": 2.150933459,
-          "microcosm_bn": 2.682989821749905,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 3.09314251112305,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 50000,
           "upper": 70000,
           "spi_bn": 2.691542404,
-          "microcosm_bn": 4.058751154589594,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 3.6034194439802825,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 70000,
           "upper": 100000,
           "spi_bn": 1.86337551,
-          "microcosm_bn": 2.321925888859001,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 2.6948382630889847,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 100000,
           "upper": 150000,
           "spi_bn": 1.449292064,
-          "microcosm_bn": 1.9381857830931215,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 2.3278366648089075,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 150000,
           "upper": 200000,
           "spi_bn": 0.747650668,
-          "microcosm_bn": 1.0479640073478316,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 0.9995659467244771,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 200000,
           "upper": 300000,
           "spi_bn": 0.843119907,
-          "microcosm_bn": 0.9476500000327627,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 0.7950991808200135,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 300000,
           "upper": 500000,
           "spi_bn": 0.774105999,
-          "microcosm_bn": 1.095662735920282,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 1.0106474797624925,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 500000,
           "upper": 1000000,
           "spi_bn": 0.751101363,
-          "microcosm_bn": 1.0268115338918742,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 1.0721424252539669,
+          "factor": 0.7513914244978493,
           "empty_band": false
         },
         {
           "lower": 1000000,
           "upper": Infinity,
           "spi_bn": 1.426287428,
-          "microcosm_bn": 2.4920577470409735,
-          "factor": 0.7608468884003033,
+          "microcosm_bn": 2.634944195571105,
+          "factor": 0.7513914244978493,
           "empty_band": false
         }
       ],
-      "scaled_total_bn": 22.054848918162556,
-      "scaled_taxpayers_bn": 21.098701843000004,
-      "baseline_dividend_tax_bn": 26.852831232,
-      "baseline_gov_balance_change_bn": -2.170748928
+      "scaled_total_bn": 21.937824465609364,
+      "scaled_taxpayers_bn": 21.098701843,
+      "baseline_dividend_tax_bn": 26.234363904,
+      "baseline_gov_balance_change_bn": -2.298445824
     }
   },
   "central": {
     "exchequer_cost_bn": {
-      "mean": 7.1784415232,
-      "sd": 2.039001375727327,
-      "min": 2.676260864,
-      "max": 10.213064704
+      "mean": 7.117731430400001,
+      "sd": 2.431341948812607,
+      "min": 3.559849984,
+      "max": 13.178830848
     },
     "poverty_change_bhc_pp": {
-      "mean": 2.37854399897247,
-      "sd": 0.19083789506988502,
-      "min": 1.9903142956669992,
-      "max": 2.7772006712584245
+      "mean": 2.3247529233739948,
+      "sd": 0.2431016933748832,
+      "min": 1.7247025007806782,
+      "max": 2.741409064977013
     },
     "poverty_change_ahc_pp": {
-      "mean": 2.5542744026488515,
-      "sd": 0.24288796533362236,
-      "min": 2.095070032554078,
-      "max": 2.932291531309214
+      "mean": 2.5607557244628643,
+      "sd": 0.3090792159858323,
+      "min": 2.0651874326132527,
+      "max": 3.0705705084592196
     },
     "gini_change_pp": {
-      "mean": 1.7311287186779918,
-      "sd": 0.10941527146530473,
-      "min": 1.496160367473931,
-      "max": 1.925257237813871
+      "mean": 1.764686530549779,
+      "sd": 0.11528565211848553,
+      "min": 1.554029023700687,
+      "max": 1.9859884551635898
     },
     "dividend_tax_change_bn": {
-      "mean": 13.197831167999999,
-      "sd": 0.13777614347480294,
-      "min": 13.008560128,
-      "max": 13.453258752
+      "mean": 13.0581424128,
+      "sd": 0.13018715828918853,
+      "min": 12.710752256,
+      "max": 13.222473728
     },
     "savings_tax_change_bn": {
-      "mean": 3.5121482239999997,
-      "sd": 0.04608069902126175,
-      "min": 3.404419072,
-      "max": 3.576035328
+      "mean": 3.491936256,
+      "sd": 0.06386407622744195,
+      "min": 3.30848256,
+      "max": 3.580585984
     },
     "displaced_weighted_m": {
-      "mean": 2.0205160988968442,
-      "sd": 0.07965962222964844,
-      "min": 1.852365275788784,
-      "max": 2.1459362254750496
+      "mean": 2.0363938737048968,
+      "sd": 0.12362406513836251,
+      "min": 1.8399436744832969,
+      "max": 2.281181016878487
     }
   },
   "channels": {
     "displacement": {
       "exchequer_cost_bn": {
-        "mean": 42.49487687680001,
-        "sd": 1.9635385885668408,
-        "min": 38.259949568,
-        "max": 45.558972416
+        "mean": 42.086606438400004,
+        "sd": 2.3209141158082485,
+        "min": 38.696812544,
+        "max": 47.8908416
       },
       "poverty_change_bhc_pp": {
-        "mean": 2.8844478569567684,
-        "sd": 0.19107399763036956,
-        "min": 2.463395406279119,
-        "max": 3.2465403279636833
+        "mean": 2.924365688413663,
+        "sd": 0.2520219196629147,
+        "min": 2.2270912703307193,
+        "max": 3.340605412847708
       },
       "poverty_change_ahc_pp": {
-        "mean": 3.422415042441621,
-        "sd": 0.27982601892583225,
-        "min": 2.8784637617880664,
-        "max": 4.01433645330791
+        "mean": 3.4203792655830902,
+        "sd": 0.3039856899169867,
+        "min": 2.9071469045316602,
+        "max": 3.8028168327550986
       },
       "gini_change_pp": {
-        "mean": 0.8705612218343178,
-        "sd": 0.1109189435360461,
-        "min": 0.6285717441666283,
-        "max": 1.0640222204908345
+        "mean": 0.8830421464629856,
+        "sd": 0.11828509833680677,
+        "min": 0.6656871653353713,
+        "max": 1.104918415266043
       },
       "dividend_tax_change_bn": {
-        "mean": -0.4055404544,
-        "sd": 0.10598258812886871,
-        "min": -0.58001408,
-        "max": -0.212750336
+        "mean": -0.35745413119999997,
+        "sd": 0.10125978852431985,
+        "min": -0.619894784,
+        "max": -0.235302912
       },
       "savings_tax_change_bn": {
-        "mean": -0.132073728,
-        "sd": 0.035699921310286056,
-        "min": -0.22304256,
-        "max": -0.086096896
+        "mean": -0.1643934208,
+        "sd": 0.04463215429946693,
+        "min": -0.29446144,
+        "max": -0.095492096
       },
       "displaced_weighted_m": {
-        "mean": 2.0205160988968442,
-        "sd": 0.07965962222964844,
-        "min": 1.852365275788784,
-        "max": 2.1459362254750496
+        "mean": 2.0363938737048968,
+        "sd": 0.12362406513836251,
+        "min": 1.8399436744832969,
+        "max": 2.281181016878487
       }
     },
     "wage": {
       "exchequer_cost_bn": {
-        "mean": -17.517182976,
-        "sd": 0.06394559218247783,
-        "min": -17.670701056,
-        "max": -17.432051712
+        "mean": -17.382503219199997,
+        "sd": 0.07540554189695231,
+        "min": -17.508040704,
+        "max": -17.196056576
       },
       "poverty_change_bhc_pp": {
-        "mean": -0.15207391843453014,
-        "sd": 0.005776887467848857,
-        "min": -0.1588905275193466,
-        "max": -0.1400609085985923
+        "mean": -0.257508734173563,
+        "sd": 0.01297599820192861,
+        "min": -0.2687069305392781,
+        "max": -0.2148739406243355
       },
       "poverty_change_ahc_pp": {
-        "mean": -0.45298471176200944,
-        "sd": 0.021620862645254837,
-        "min": -0.4693611943313303,
-        "max": -0.3732550327620265
+        "mean": -0.3885309882216154,
+        "sd": 0.031985109337909774,
+        "min": -0.41413422561599744,
+        "max": -0.2666725083293048
       },
       "gini_change_pp": {
-        "mean": 0.15569661856601466,
-        "sd": 0.0027697316542765376,
-        "min": 0.1492983393998947,
-        "max": 0.1594363824869549
+        "mean": 0.15372550673152963,
+        "sd": 0.002664403768572169,
+        "min": 0.14712302540746958,
+        "max": 0.15838146620559268
       },
       "dividend_tax_change_bn": {
-        "mean": 0.10597079040000001,
-        "sd": 0.0031145553345897233,
-        "min": 0.100767744,
-        "max": 0.111632384
+        "mean": 0.10281246720000001,
+        "sd": 0.002331527381074466,
+        "min": 0.096974848,
+        "max": 0.106539008
       },
       "savings_tax_change_bn": {
-        "mean": 0.034812569599999996,
-        "sd": 0.0012761315952115179,
-        "min": 0.032149504,
-        "max": 0.037008384
+        "mean": 0.025636352,
+        "sd": 0.0018196143950929473,
+        "min": 0.02128896,
+        "max": 0.02747392
       },
       "displaced_weighted_m": {
         "mean": 0.0,
@@ -519,27 +519,27 @@
     },
     "capital": {
       "exchequer_cost_bn": {
-        "mean": -17.910530048,
+        "mean": -17.672536064,
         "sd": 0.0
       },
       "poverty_change_bhc_pp": {
-        "mean": -0.2394132298032938,
+        "mean": -0.3009349181001139,
         "sd": 0.0
       },
       "poverty_change_ahc_pp": {
-        "mean": -0.2346435172281696,
+        "mean": -0.2813655015621169,
         "sd": 0.0
       },
       "gini_change_pp": {
-        "mean": 0.6968817083217504,
+        "mean": 0.7255622913814319,
         "sd": 0.0
       },
       "dividend_tax_change_bn": {
-        "mean": 13.595189248,
+        "mean": 13.37724928,
         "sd": 0.0
       },
       "savings_tax_change_bn": {
-        "mean": 3.648685056,
+        "mean": 3.68556032,
         "sd": 0.0
       },
       "displaced_weighted_m": {
@@ -549,133 +549,133 @@
     }
   },
   "channels_sum": {
-    "exchequer_cost_bn": 7.067163852800007,
-    "poverty_change_bhc_pp": 2.4929607087189445,
-    "poverty_change_ahc_pp": 2.734786813451442,
-    "gini_change_pp": 1.7231395487220829,
-    "dividend_tax_change_bn": 13.295619584,
-    "savings_tax_change_bn": 3.5514238976000003,
-    "displaced_weighted_m": 2.0205160988968442
+    "exchequer_cost_bn": 7.031567155200008,
+    "poverty_change_bhc_pp": 2.365922036139986,
+    "poverty_change_ahc_pp": 2.750482775799358,
+    "gini_change_pp": 1.762329944575947,
+    "dividend_tax_change_bn": 13.122607616,
+    "savings_tax_change_bn": 3.5468032512,
+    "displaced_weighted_m": 2.0363938737048968
   },
   "channels_interaction": {
-    "exchequer_cost_bn": 0.1112776703999927,
-    "poverty_change_bhc_pp": -0.11441670974647433,
-    "poverty_change_ahc_pp": -0.1805124108025904,
-    "gini_change_pp": 0.007989169955908926,
-    "dividend_tax_change_bn": -0.09778841600000199,
-    "savings_tax_change_bn": -0.039275673600000616,
+    "exchequer_cost_bn": 0.0861642751999927,
+    "poverty_change_bhc_pp": -0.04116911276599122,
+    "poverty_change_ahc_pp": -0.1897270513364937,
+    "gini_change_pp": 0.002356585973831926,
+    "dividend_tax_change_bn": -0.06446520319999927,
+    "savings_tax_change_bn": -0.05486699520000027,
     "displaced_weighted_m": 0.0
   },
   "channels_seed0": {
     "displacement": {
-      "exchequer_cost_bn": 42.73045504,
-      "poverty_change_bhc_pp": 2.463395406279119,
-      "poverty_change_ahc_pp": 3.0412574815833566,
-      "gini_change_pp": 0.6285717441666283,
-      "dividend_tax_change_bn": -0.212750336,
-      "savings_tax_change_bn": -0.112387072,
-      "displaced_weighted_m": 1.9620327368081716
+      "exchequer_cost_bn": 39.132495872,
+      "poverty_change_bhc_pp": 2.637289883257357,
+      "poverty_change_ahc_pp": 2.9942206314691964,
+      "gini_change_pp": 0.8445688439085441,
+      "dividend_tax_change_bn": -0.271040512,
+      "savings_tax_change_bn": -0.191778816,
+      "displaced_weighted_m": 1.8598082204334871
     },
     "wage": {
-      "exchequer_cost_bn": -17.514954752,
-      "poverty_change_bhc_pp": -0.150425688884763,
-      "poverty_change_ahc_pp": -0.4669309457696474,
-      "gini_change_pp": 0.1492983393998947,
-      "dividend_tax_change_bn": 0.111632384,
-      "savings_tax_change_bn": 0.03523584,
+      "exchequer_cost_bn": -17.46567168,
+      "poverty_change_bhc_pp": -0.25800072754471604,
+      "poverty_change_ahc_pp": -0.39396815021138787,
+      "gini_change_pp": 0.15528515882079486,
+      "dividend_tax_change_bn": 0.104452096,
+      "savings_tax_change_bn": 0.0232704,
       "displaced_weighted_m": 0.0
     },
     "capital": {
-      "exchequer_cost_bn": -17.910530048,
-      "poverty_change_bhc_pp": -0.2394132298032938,
-      "poverty_change_ahc_pp": -0.2346435172281696,
-      "gini_change_pp": 0.6968817083217504,
-      "dividend_tax_change_bn": 13.595189248,
-      "savings_tax_change_bn": 3.648685056,
+      "exchequer_cost_bn": -17.672536064,
+      "poverty_change_bhc_pp": -0.3009349181001139,
+      "poverty_change_ahc_pp": -0.2813655015621169,
+      "gini_change_pp": 0.7255622913814319,
+      "dividend_tax_change_bn": 13.37724928,
+      "savings_tax_change_bn": 3.68556032,
       "displaced_weighted_m": 0.0
     }
   },
-  "channels_seed0_sum_cost_bn": 7.304970240000003,
+  "channels_seed0_sum_cost_bn": 3.994288128000001,
   "div_uniform": {
     "exchequer_cost_bn": {
-      "mean": 9.343460966399999,
-      "sd": 2.0317440478733535,
-      "min": 4.896784384,
-      "max": 12.416221184
+      "mean": 9.1480088576,
+      "sd": 2.41953002084559,
+      "min": 5.612781568,
+      "max": 15.18780416
     },
     "poverty_change_bhc_pp": {
-      "mean": 2.4608340884358446,
-      "sd": 0.1856199089378944,
-      "min": 2.0903294158207784,
-      "max": 2.7914809441060435
+      "mean": 2.435446728024817,
+      "sd": 0.25113322049830555,
+      "min": 1.7706420722249678,
+      "max": 2.8555124294832424
     },
     "poverty_change_ahc_pp": {
-      "mean": 2.6564486460904946,
-      "sd": 0.24061335192299838,
-      "min": 2.218884924848996,
-      "max": 3.036902272673328
+      "mean": 2.5871060021797048,
+      "sd": 0.3072012700814159,
+      "min": 2.093209024709469,
+      "max": 3.0934603135990364
     },
     "gini_change_pp": {
-      "mean": 1.6201886488840795,
-      "sd": 0.11011875062905685,
-      "min": 1.3807899159501202,
-      "max": 1.815105989146082
+      "mean": 1.6640909983527183,
+      "sd": 0.116057326191729,
+      "min": 1.45132391073588,
+      "max": 1.885733031091974
     },
     "dividend_tax_change_bn": {
-      "mean": 11.1268798464,
-      "sd": 0.12257632545680652,
-      "min": 10.957770752,
-      "max": 11.362500608
+      "mean": 11.1245300736,
+      "sd": 0.12012450114454819,
+      "min": 10.80066048,
+      "max": 11.281997824
     },
     "savings_tax_change_bn": {
-      "mean": 3.5087322624,
-      "sd": 0.04593519426267747,
-      "min": 3.40106752,
-      "max": 3.572596736
+      "mean": 3.4878303744,
+      "sd": 0.06378076734942123,
+      "min": 3.304419328,
+      "max": 3.578160128
     },
     "displaced_weighted_m": {
-      "mean": 2.0205160988968442,
-      "sd": 0.07965962222964844,
-      "min": 1.852365275788784,
-      "max": 2.1459362254750496
+      "mean": 2.0363938737048968,
+      "sd": 0.12362406513836251,
+      "min": 1.8399436744832969,
+      "max": 2.281181016878487
     }
   },
   "paired_difference_div_uniform_minus_central": {
     "exchequer_cost_bn": {
-      "mean": 2.1650194431999994,
-      "sd": 0.030054532805887046,
-      "min": 2.11533824,
-      "max": 2.22052352
+      "mean": 2.0302774272,
+      "sd": 0.028158607846113234,
+      "min": 1.9699138559999998,
+      "max": 2.082635776000001
     },
     "poverty_change_bhc_pp": {
-      "mean": 0.0822900894633744,
-      "sd": 0.02842009432910002,
-      "min": 0.014280272847619013,
-      "max": 0.11388515572737523
+      "mean": 0.11069380465082237,
+      "sd": 0.020968059380116078,
+      "min": 0.04593957144428962,
+      "max": 0.1677105713852769
     },
     "poverty_change_ahc_pp": {
-      "mean": 0.10217424344164325,
-      "sd": 0.04063021049923549,
-      "min": -0.039421092600797625,
-      "max": 0.13231251760780527
+      "mean": 0.026350277716840752,
+      "sd": 0.008455843778541978,
+      "min": 0.011250298816045667,
+      "max": 0.04239470334331541
     },
     "gini_change_pp": {
-      "mean": -0.11094006979391222,
-      "sd": 0.0037783446752689626,
-      "min": -0.11965615759265114,
-      "max": -0.10485529313495334
+      "mean": -0.1005955321970603,
+      "sd": 0.0032561172564484478,
+      "min": -0.10768524217840136,
+      "max": -0.09399038784816405
     },
     "dividend_tax_change_bn": {
-      "mean": -2.0709513216,
-      "sd": 0.024954970376687657,
-      "min": -2.1124157439999998,
-      "max": -2.022451200000001
+      "mean": -1.9336123392000004,
+      "sd": 0.023926796757729196,
+      "min": -1.9772661760000005,
+      "max": -1.878654976
     },
     "savings_tax_change_bn": {
-      "mean": -0.003415961600000084,
-      "sd": 0.0003633732248685506,
-      "min": -0.004158464000000084,
-      "max": -0.002680832000000244
+      "mean": -0.004105881599999961,
+      "sd": 0.0008515591747850744,
+      "min": -0.005895167999999895,
+      "max": -0.0019793919999999687
     },
     "displaced_weighted_m": {
       "mean": 0.0,
@@ -685,94 +685,94 @@
     }
   },
   "div_uniform_channel_capital": {
-    "exchequer_cost_bn": -15.69570816,
-    "poverty_change_bhc_pp": -0.1623249341630953,
-    "poverty_change_ahc_pp": -0.1712872160292672,
-    "gini_change_pp": 0.5886963681153823,
-    "dividend_tax_change_bn": 11.482763264,
-    "savings_tax_change_bn": 3.64504576,
+    "exchequer_cost_bn": -15.613673472,
+    "poverty_change_bhc_pp": -0.19600748318210348,
+    "poverty_change_ahc_pp": -0.26681963029441536,
+    "gini_change_pp": 0.6261733844703188,
+    "dividend_tax_change_bn": 11.417104384,
+    "savings_tax_change_bn": 3.68185344,
     "displaced_weighted_m": 0.0
   },
   "div_banded": {
     "exchequer_cost_bn": {
-      "mean": 9.212864102400001,
-      "sd": 2.0313614174710595,
-      "min": 4.76184576,
-      "max": 12.277121024
+      "mean": 8.961835008,
+      "sd": 2.434000662732206,
+      "min": 5.39541504,
+      "max": 15.057731584
     },
     "poverty_change_bhc_pp": {
-      "mean": 2.4545481967080525,
-      "sd": 0.18052369131302626,
-      "min": 2.089745055903484,
-      "max": 2.783415139875632
+      "mean": 2.437857494526641,
+      "sd": 0.24865504166345115,
+      "min": 1.7765444878260983,
+      "max": 2.849828372709498
     },
     "poverty_change_ahc_pp": {
-      "mean": 2.6802396103692083,
-      "sd": 0.2435813761114679,
-      "min": 2.242376633781795,
-      "max": 3.081056419569736
+      "mean": 2.6130152780293754,
+      "sd": 0.303656611726063,
+      "min": 2.1256953488928616,
+      "max": 3.12167982137104
     },
     "gini_change_pp": {
-      "mean": 1.5770661185242396,
-      "sd": 0.10668453592698475,
-      "min": 1.3416006164663874,
-      "max": 1.7671907149930388
+      "mean": 1.630244499260462,
+      "sd": 0.11629740689123526,
+      "min": 1.426192260695558,
+      "max": 1.8551120737641869
     },
     "dividend_tax_change_bn": {
-      "mean": 11.269409484799999,
-      "sd": 0.1340374100239019,
-      "min": 11.056478208,
-      "max": 11.53773568
+      "mean": 11.275872768000001,
+      "sd": 0.1322588252442956,
+      "min": 10.918012928,
+      "max": 11.453423616
     },
     "savings_tax_change_bn": {
-      "mean": 3.5066043392000004,
-      "sd": 0.04585525807416894,
-      "min": 3.39874816,
-      "max": 3.570306048
+      "mean": 3.481558220800001,
+      "sd": 0.06398367101049052,
+      "min": 3.296090112,
+      "max": 3.572839424
     },
     "displaced_weighted_m": {
-      "mean": 2.0205160988968442,
-      "sd": 0.07965962222964844,
-      "min": 1.852365275788784,
-      "max": 2.1459362254750496
+      "mean": 2.0363938737048968,
+      "sd": 0.12362406513836251,
+      "min": 1.8399436744832969,
+      "max": 2.281181016878487
     }
   },
   "paired_difference_div_banded_minus_central": {
     "exchequer_cost_bn": {
-      "mean": 2.0344225792,
-      "sd": 0.04303130137726556,
-      "min": 1.9394396159999996,
-      "max": 2.107179008
+      "mean": 1.8441035776000003,
+      "sd": 0.04597222964647137,
+      "min": 1.7480253439999993,
+      "max": 1.953906688000001
     },
     "poverty_change_bhc_pp": {
-      "mean": 0.0760041977355824,
-      "sd": 0.04005051872605374,
-      "min": -0.040686044472868055,
-      "max": 0.10475547426251319
+      "mean": 0.11310457115264623,
+      "sd": 0.027427858354328545,
+      "min": 0.05184198704542009,
+      "max": 0.18425150529104428
     },
     "poverty_change_ahc_pp": {
-      "mean": 0.12596520772035702,
-      "sd": 0.049769195537100394,
-      "min": -0.004978622955812195,
-      "max": 0.1667160064990596
+      "mean": 0.052259553566510866,
+      "sd": 0.048744648236603925,
+      "min": -0.017793177614613853,
+      "max": 0.1845889382548953
     },
     "gini_change_pp": {
-      "mean": -0.15406260015375206,
-      "sd": 0.004800085356323139,
-      "min": -0.16045374947751823,
-      "max": -0.14062944064082727
+      "mean": -0.13444203128931687,
+      "sd": 0.006594769778487758,
+      "min": -0.14736014921483687,
+      "max": -0.12305542350863341
     },
     "dividend_tax_change_bn": {
-      "mean": -1.9284216831999998,
-      "sd": 0.03693581177232204,
-      "min": -1.998958592000001,
-      "max": -1.880610815999999
+      "mean": -1.7822696448,
+      "sd": 0.03507305967426623,
+      "min": -1.8756485119999997,
+      "max": -1.722937344
     },
     "savings_tax_change_bn": {
-      "mean": -0.005543884800000032,
-      "sd": 0.000471614972468154,
-      "min": -0.005891071999999831,
-      "max": -0.0037611520000000453
+      "mean": -0.010378035199999979,
+      "sd": 0.001721695196910928,
+      "min": -0.014144511999999665,
+      "max": -0.007232511999999858
     },
     "displaced_weighted_m": {
       "mean": 0.0,
@@ -782,94 +782,94 @@
     }
   },
   "div_banded_channel_capital": {
-    "exchequer_cost_bn": -15.828811776,
-    "poverty_change_bhc_pp": -0.1446161732632025,
-    "poverty_change_ahc_pp": -0.1633998220753191,
-    "gini_change_pp": 0.5520922570276032,
-    "dividend_tax_change_bn": 11.638966272,
-    "savings_tax_change_bn": 3.642990592,
+    "exchequer_cost_bn": -15.828631552,
+    "poverty_change_bhc_pp": -0.175339452861914,
+    "poverty_change_ahc_pp": -0.23356561791352537,
+    "gini_change_pp": 0.5948619498858831,
+    "dividend_tax_change_bn": 11.60024064,
+    "savings_tax_change_bn": 3.676587008,
     "displaced_weighted_m": 0.0
   },
   "savings_uniform": {
     "exchequer_cost_bn": {
-      "mean": 8.2392498176,
-      "sd": 2.0370906533154094,
-      "min": 3.75160832,
-      "max": 11.28464384
+      "mean": 8.2147557376,
+      "sd": 2.4286995354934935,
+      "min": 4.674617344,
+      "max": 14.289862656
     },
     "poverty_change_bhc_pp": {
-      "mean": 2.3619984718443163,
-      "sd": 0.19160818811522753,
-      "min": 1.9745798247246675,
-      "max": 2.7687715984124672
+      "mean": 2.2802755496522242,
+      "sd": 0.24194934562400805,
+      "min": 1.6836402266043633,
+      "max": 2.6957654168210388
     },
     "poverty_change_ahc_pp": {
-      "mean": 2.5538582825443252,
-      "sd": 0.24375738375878833,
-      "min": 2.086487382359387,
-      "max": 2.92228140617036
+      "mean": 2.5694846395270288,
+      "sd": 0.30969606965512714,
+      "min": 2.0689391491290983,
+      "max": 3.0559354226763977
     },
     "gini_change_pp": {
-      "mean": 1.704871153010958,
-      "sd": 0.11029249281737219,
-      "min": 1.467948552599041,
-      "max": 1.8984372723379828
+      "mean": 1.739625873021862,
+      "sd": 0.11649626261098078,
+      "min": 1.525501415401398,
+      "max": 1.96246529042019
     },
     "dividend_tax_change_bn": {
-      "mean": 13.149276364799999,
-      "sd": 0.13780657818769032,
-      "min": 12.95865856,
-      "max": 13.405171712
+      "mean": 13.011438796800002,
+      "sd": 0.1319446473305699,
+      "min": 12.657741824,
+      "max": 13.177196544
     },
     "savings_tax_change_bn": {
-      "mean": 2.5220250112,
-      "sd": 0.03831200901794282,
-      "min": 2.425222656,
-      "max": 2.572299776
+      "mean": 2.4920630271999995,
+      "sd": 0.04821024310759496,
+      "min": 2.350751744,
+      "max": 2.561726464
     },
     "displaced_weighted_m": {
-      "mean": 2.0205160988968442,
-      "sd": 0.07965962222964844,
-      "min": 1.852365275788784,
-      "max": 2.1459362254750496
+      "mean": 2.0363938737048968,
+      "sd": 0.12362406513836251,
+      "min": 1.8399436744832969,
+      "max": 2.281181016878487
     }
   },
   "paired_difference_savings_uniform_minus_central": {
     "exchequer_cost_bn": {
-      "mean": 1.0608082943999997,
-      "sd": 0.009757343909834815,
-      "min": 1.0466426879999995,
-      "max": 1.0759045120000001
+      "mean": 1.0970243071999997,
+      "sd": 0.018354997986381284,
+      "min": 1.0614702079999994,
+      "max": 1.1209768959999993
     },
     "poverty_change_bhc_pp": {
-      "mean": -0.016545527128154124,
-      "sd": 0.003818703183811076,
-      "min": -0.022297326105068294,
-      "max": -0.008429072845957286
+      "mean": -0.04447737372177061,
+      "sd": 0.0045027166681698184,
+      "min": -0.052696010662361736,
+      "max": -0.0340412525124405
     },
     "poverty_change_ahc_pp": {
-      "mean": -0.00041612010452591887,
-      "sd": 0.010642137343513738,
-      "min": -0.011497002047577976,
-      "max": 0.020874780816087846
+      "mean": 0.00872891506416502,
+      "sd": 0.03200805952791772,
+      "min": -0.0201765103189393,
+      "max": 0.09901114653932108
     },
     "gini_change_pp": {
-      "mean": -0.026257565667033834,
-      "sd": 0.0015591499406406616,
-      "min": -0.028975956567878214,
-      "max": -0.0232357939954686
+      "mean": -0.02506065752791664,
+      "sd": 0.002652107179929222,
+      "min": -0.030061062506570035,
+      "max": -0.018153473556670185
     },
     "dividend_tax_change_bn": {
-      "mean": -0.04855480320000005,
-      "sd": 0.0024779207515252376,
-      "min": -0.05126553600000072,
-      "max": -0.04237721600000022
+      "mean": -0.046703615999999656,
+      "sd": 0.003819776489878162,
+      "min": -0.05614796799999944,
+      "max": -0.04279500800000058
     },
     "savings_tax_change_bn": {
-      "mean": -0.9901232128,
-      "sd": 0.008677153569105497,
-      "min": -1.0037355520000002,
-      "max": -0.973280768
+      "mean": -0.9998732288,
+      "sd": 0.016194199535447568,
+      "min": -1.01885952,
+      "max": -0.9577308159999998
     },
     "displaced_weighted_m": {
       "mean": 0.0,
@@ -879,94 +879,94 @@
     }
   },
   "savings_uniform_channel_capital": {
-    "exchequer_cost_bn": -16.820731904,
-    "poverty_change_bhc_pp": -0.2695001025750612,
-    "poverty_change_ahc_pp": -0.2533824033701559,
-    "gini_change_pp": 0.669270400009847,
-    "dividend_tax_change_bn": 13.5474176,
-    "savings_tax_change_bn": 2.625643008,
+    "exchequer_cost_bn": -16.550887424,
+    "poverty_change_bhc_pp": -0.33621896729174316,
+    "poverty_change_ahc_pp": -0.30322135213729506,
+    "gini_change_pp": 0.69735429810589,
+    "dividend_tax_change_bn": 13.333561344,
+    "savings_tax_change_bn": 2.63806464,
     "displaced_weighted_m": 0.0
   },
   "spi_scaled": {
     "exchequer_cost_bn": {
-      "mean": 9.343460966399999,
-      "sd": 2.0317440478733535,
-      "min": 4.896784384,
-      "max": 12.416221184
+      "mean": 9.1480088576,
+      "sd": 2.41953002084559,
+      "min": 5.612781568,
+      "max": 15.18780416
     },
     "poverty_change_bhc_pp": {
-      "mean": 2.4608340884358446,
-      "sd": 0.1856199089378944,
-      "min": 2.0903294158207784,
-      "max": 2.7914809441060435
+      "mean": 2.435446728024817,
+      "sd": 0.25113322049830555,
+      "min": 1.7706420722249678,
+      "max": 2.8555124294832424
     },
     "poverty_change_ahc_pp": {
-      "mean": 2.6564486460904946,
-      "sd": 0.24061335192299838,
-      "min": 2.218884924848996,
-      "max": 3.036902272673328
+      "mean": 2.5871060021797048,
+      "sd": 0.3072012700814159,
+      "min": 2.093209024709469,
+      "max": 3.0934603135990364
     },
     "gini_change_pp": {
-      "mean": 1.6201886488840795,
-      "sd": 0.11011875062905685,
-      "min": 1.3807899159501202,
-      "max": 1.815105989146082
+      "mean": 1.6640909983527183,
+      "sd": 0.116057326191729,
+      "min": 1.45132391073588,
+      "max": 1.885733031091974
     },
     "dividend_tax_change_bn": {
-      "mean": 11.1268798464,
-      "sd": 0.12257632545680652,
-      "min": 10.957770752,
-      "max": 11.362500608
+      "mean": 11.1245300736,
+      "sd": 0.12012450114454819,
+      "min": 10.80066048,
+      "max": 11.281997824
     },
     "savings_tax_change_bn": {
-      "mean": 3.5087322624,
-      "sd": 0.04593519426267747,
-      "min": 3.40106752,
-      "max": 3.572596736
+      "mean": 3.4878303744,
+      "sd": 0.06378076734942123,
+      "min": 3.304419328,
+      "max": 3.578160128
     },
     "displaced_weighted_m": {
-      "mean": 2.0205160988968442,
-      "sd": 0.07965962222964844,
-      "min": 1.852365275788784,
-      "max": 2.1459362254750496
+      "mean": 2.0363938737048968,
+      "sd": 0.12362406513836251,
+      "min": 1.8399436744832969,
+      "max": 2.281181016878487
     }
   },
   "paired_difference_spi_minus_central": {
     "exchequer_cost_bn": {
-      "mean": 2.1650194431999994,
-      "sd": 0.030054532805887046,
-      "min": 2.11533824,
-      "max": 2.22052352
+      "mean": 2.0302774272,
+      "sd": 0.028158607846113234,
+      "min": 1.9699138559999998,
+      "max": 2.082635776000001
     },
     "poverty_change_bhc_pp": {
-      "mean": 0.0822900894633744,
-      "sd": 0.02842009432910002,
-      "min": 0.014280272847619013,
-      "max": 0.11388515572737523
+      "mean": 0.11069380465082237,
+      "sd": 0.020968059380116078,
+      "min": 0.04593957144428962,
+      "max": 0.1677105713852769
     },
     "poverty_change_ahc_pp": {
-      "mean": 0.10217424344164325,
-      "sd": 0.04063021049923549,
-      "min": -0.039421092600797625,
-      "max": 0.13231251760780527
+      "mean": 0.026350277716840752,
+      "sd": 0.008455843778541978,
+      "min": 0.011250298816045667,
+      "max": 0.04239470334331541
     },
     "gini_change_pp": {
-      "mean": -0.11094006979391222,
-      "sd": 0.0037783446752689626,
-      "min": -0.11965615759265114,
-      "max": -0.10485529313495334
+      "mean": -0.1005955321970603,
+      "sd": 0.0032561172564484478,
+      "min": -0.10768524217840136,
+      "max": -0.09399038784816405
     },
     "dividend_tax_change_bn": {
-      "mean": -2.0709513216,
-      "sd": 0.024954970376687657,
-      "min": -2.1124157439999998,
-      "max": -2.022451200000001
+      "mean": -1.9336123392000004,
+      "sd": 0.023926796757729196,
+      "min": -1.9772661760000005,
+      "max": -1.878654976
     },
     "savings_tax_change_bn": {
-      "mean": -0.003415961600000084,
-      "sd": 0.0003633732248685506,
-      "min": -0.004158464000000084,
-      "max": -0.002680832000000244
+      "mean": -0.004105881599999961,
+      "sd": 0.0008515591747850744,
+      "min": -0.005895167999999895,
+      "max": -0.0019793919999999687
     },
     "displaced_weighted_m": {
       "mean": 0.0,
@@ -976,12 +976,12 @@
     }
   },
   "capital_channel_seed0_spi_scaled": {
-    "exchequer_cost_bn": -15.69570816,
-    "poverty_change_bhc_pp": -0.1623249341630953,
-    "poverty_change_ahc_pp": -0.1712872160292672,
-    "gini_change_pp": 0.5886963681153823,
-    "dividend_tax_change_bn": 11.482763264,
-    "savings_tax_change_bn": 3.64504576,
+    "exchequer_cost_bn": -15.613673472,
+    "poverty_change_bhc_pp": -0.19600748318210348,
+    "poverty_change_ahc_pp": -0.26681963029441536,
+    "gini_change_pp": 0.6261733844703188,
+    "dividend_tax_change_bn": 11.417104384,
+    "savings_tax_change_bn": 3.68185344,
     "displaced_weighted_m": 0.0
   }
 }

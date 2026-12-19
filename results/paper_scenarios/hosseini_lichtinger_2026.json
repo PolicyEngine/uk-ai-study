@@ -1,40 +1,40 @@
 {
   "scenario": "hosseini_lichtinger_2026",
-  "displaced_weighted_total": 201288.640625,
-  "share_of_employed_displaced": 0.006933350581675768,
-  "exchequer_cost_bn": 1.728741376,
-  "poverty_change_bhc_pp": 0.2493080221835739,
-  "gini_change_pp": 0.08083986520890374,
+  "displaced_weighted_total": 77550.0390625,
+  "share_of_employed_displaced": 0.002639481332153082,
+  "exchequer_cost_bn": 0.635764736,
+  "poverty_change_bhc_pp": 0.0849993628948581,
+  "gini_change_pp": 0.02679923020937336,
   "age_bands": {
     "16-24": {
-      "displaced_weighted": 103746.5078125,
-      "displacement_rate_of_employed": 0.03269675001502037,
-      "mean_per_capita_income_change": -158.84761430662448
+      "displaced_weighted": 55907.34765625,
+      "displacement_rate_of_employed": 0.015081575140357018,
+      "mean_per_capita_income_change": -85.37753341366289
     },
     "25-34": {
-      "displaced_weighted": 97542.1015625,
-      "displacement_rate_of_employed": 0.014234492555260658,
-      "mean_per_capita_income_change": -215.98603348336277
+      "displaced_weighted": 21642.6953125,
+      "displacement_rate_of_employed": 0.0031820775475353003,
+      "mean_per_capita_income_change": -40.776152040157584
     },
     "35-44": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -13.93518764620788
+      "mean_per_capita_income_change": -3.8857806719535124
     },
     "45-54": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -45.238209045100426
+      "mean_per_capita_income_change": -40.42864398149202
     },
     "55-64": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -27.823434668622657
+      "mean_per_capita_income_change": -13.753904643597519
     },
     "65-+": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -8.766015892984878
+      "mean_per_capita_income_change": -8.075966745544076
     }
   }
 }

@@ -4,72 +4,72 @@
     "description": "Central scenario; displaced workers keep 50% of baseline annual earnings, in-model, while carrying full-year unemployed status/hours (documented 50%-earnings-retention hybrid, NOT a six-month unemployment spell).",
     "results": {
       "exchequer_cost_bn": {
-        "mean": -10.057429811199999,
-        "sd": 1.207130750357912,
-        "min": -12.617187328,
-        "max": -8.287551488
+        "mean": -9.902645247999999,
+        "sd": 1.4058924946265086,
+        "min": -11.914510336,
+        "max": -6.540689408
       },
       "poverty_change_bhc_pp": {
-        "mean": 0.1270296236804966,
-        "sd": 0.11619136630286382,
-        "min": -0.1519469748349058,
-        "max": 0.4205643805760189
+        "mean": 0.08190365639036537,
+        "sd": 0.10631235347081958,
+        "min": -0.07575053020896783,
+        "max": 0.25730480147386214
       },
       "gini_change_pp": {
-        "mean": 0.7658531918023431,
-        "sd": 0.05451519486210078,
-        "min": 0.6644397467914009,
-        "max": 0.8668544746443407
+        "mean": 0.8063842141573219,
+        "sd": 0.051849451291240835,
+        "min": 0.684795110337233,
+        "max": 0.8923275402059949
       },
       "uc_change_bn": {
-        "mean": 0.24032284986973376,
-        "sd": 0.1437528856616535,
-        "min": -0.046549250762311,
-        "max": 0.6980270275898448
+        "mean": 0.37328353348815,
+        "sd": 0.15195978073975988,
+        "min": 0.10746696223139907,
+        "max": 0.6147913008357193
       }
     },
     "convex_combination_comparator_0.5x_full_year": {
       "exchequer_cost_bn": {
-        "mean": 3.6710767001600004,
-        "sd": 0.9573361237727332
+        "mean": 3.7762899968000005,
+        "sd": 1.2071449220773152
       },
       "poverty_change_bhc_pp": {
-        "mean": 1.2008068794299216,
-        "sd": 0.10433363932239839
+        "mean": 1.1513470045837997,
+        "sd": 0.11328162502918578
       },
       "gini_change_pp": {
-        "mean": 0.8807435676509363,
-        "sd": 0.060759855757614646
+        "mean": 0.8786896069293967,
+        "sd": 0.05022437387843066
       }
     }
   },
   "takeup_70": {
     "description": "Central scenario under Bernoulli(0.70) UC take-up (would_claim_uc set identically in baseline and shocked simulations, redrawn per seed).",
-    "dataset_baseline_would_claim_uc_person_weighted_mean": 0.46104608346896603,
+    "dataset_baseline_would_claim_uc_person_weighted_mean": 0.4732032500413225,
     "results": {
       "exchequer_cost_bn": {
-        "mean": 8.322970419199999,
-        "sd": 2.096500743850901,
-        "min": 3.581313024,
-        "max": 11.562745856
+        "mean": 8.168644608,
+        "sd": 2.534543208140142,
+        "min": 4.496818176,
+        "max": 14.24556032
       },
       "poverty_change_bhc_pp": {
-        "mean": 2.253251592956216,
-        "sd": 0.17162605765545091,
-        "min": 1.900032855398204,
-        "max": 2.5567724762775024
+        "mean": 2.148646892029456,
+        "sd": 0.19567814107905296,
+        "min": 1.6663229961596637,
+        "max": 2.4717859168484457
       },
       "gini_change_pp": {
-        "mean": 1.6621893461519845,
-        "sd": 0.11044391773443227,
-        "min": 1.4441936746493966,
-        "max": 1.889996810529704
+        "mean": 1.6978058290008629,
+        "sd": 0.1270308577191448,
+        "min": 1.4246340625315934,
+        "max": 1.934992032820393
       },
       "uc_change_bn": {
-        "mean": 3.451315133439927,
-        "sd": 0.45077491324550223,
-        "min": 2.6058218631318937,
-        "max": 4.22572698287334
+        "mean": 3.3711206935002176,
+        "sd": 0.3519207489643907,
+        "min": 2.6170235745092185,
+        "max": 3.844582279463097
       }
     }
   }

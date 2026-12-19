@@ -5,12 +5,12 @@
   "transition_share_definition": "transition_share_decileN_pct = share of persons in baseline equivalised-income decile N who are displaced (weighted); it is NOT the share of households pushed down a decile.",
   "results": {
     "c_aioe": {
-      "exchequer_cost_bn": 7.329972224,
-      "poverty_change_bhc_pp": 1.9903142956669992,
-      "gini_change_pp": 1.496160367473931,
-      "transition_share_decile1_pct": 0.5047683715820312,
-      "transition_share_decile10_pct": 5.674472808837891,
-      "displaced_weighted_m": 1.9620327949523926,
+      "exchequer_cost_bn": 4.066295808,
+      "poverty_change_bhc_pp": 2.020540657356057,
+      "gini_change_pp": 1.7257189238717996,
+      "transition_share_decile1_pct": 0.5060415863990784,
+      "transition_share_decile10_pct": 4.631626129150391,
+      "displaced_weighted_m": 1.8598082065582275,
       "conclusions": {
         "gini_rises": true,
         "transition_gradient_rises_with_income": true,
@@ -19,12 +19,12 @@
       "all_three_survive": true
     },
     "felten_aioe": {
-      "exchequer_cost_bn": 9.34772736,
-      "poverty_change_bhc_pp": 2.9759022079439186,
-      "gini_change_pp": 1.9063446408077778,
-      "transition_share_decile1_pct": 0.6821914315223694,
-      "transition_share_decile10_pct": 6.18967866897583,
-      "displaced_weighted_m": 2.158261299133301,
+      "exchequer_cost_bn": 8.601141248,
+      "poverty_change_bhc_pp": 2.269386137147153,
+      "gini_change_pp": 1.8043121456041589,
+      "transition_share_decile1_pct": 0.8589776754379272,
+      "transition_share_decile10_pct": 5.804986953735352,
+      "displaced_weighted_m": 1.9919146299362183,
       "conclusions": {
         "gini_rises": true,
         "transition_gradient_rises_with_income": true,
@@ -33,12 +33,12 @@
       "all_three_survive": false
     },
     "eloundou_beta": {
-      "exchequer_cost_bn": 3.215261696,
-      "poverty_change_bhc_pp": 2.2038659827689338,
-      "gini_change_pp": 1.815549120869142,
-      "transition_share_decile1_pct": 0.8204939961433411,
-      "transition_share_decile10_pct": 4.962127685546875,
-      "displaced_weighted_m": 1.9514615535736084,
+      "exchequer_cost_bn": 8.644050944,
+      "poverty_change_bhc_pp": 2.252542531599971,
+      "gini_change_pp": 1.7695788929654843,
+      "transition_share_decile1_pct": 0.7534531354904175,
+      "transition_share_decile10_pct": 5.1422438621521,
+      "displaced_weighted_m": 1.9789717197418213,
       "conclusions": {
         "gini_rises": true,
         "transition_gradient_rises_with_income": true,
@@ -47,26 +47,26 @@
       "all_three_survive": false
     },
     "dsit_aioe": {
-      "exchequer_cost_bn": 5.865472,
-      "poverty_change_bhc_pp": 2.3043123713442206,
-      "gini_change_pp": 1.715681835085725,
-      "transition_share_decile1_pct": 0.8305290937423706,
-      "transition_share_decile10_pct": 4.994443416595459,
-      "displaced_weighted_m": 1.8940051794052124,
+      "exchequer_cost_bn": 6.627622912,
+      "poverty_change_bhc_pp": 1.7082018958771732,
+      "gini_change_pp": 1.450815726563237,
+      "transition_share_decile1_pct": 0.6529197692871094,
+      "transition_share_decile10_pct": 5.8985090255737305,
+      "displaced_weighted_m": 1.9586243629455566,
       "conclusions": {
         "gini_rises": true,
         "transition_gradient_rises_with_income": true,
-        "fiscal_cost_within_20pct_of_central": true
+        "fiscal_cost_within_20pct_of_central": false
       },
-      "all_three_survive": true
+      "all_three_survive": false
     },
     "dsit_llm": {
-      "exchequer_cost_bn": 4.977426432,
-      "poverty_change_bhc_pp": 2.1698350532372332,
-      "gini_change_pp": 1.6461589431627788,
-      "transition_share_decile1_pct": 0.6478556394577026,
-      "transition_share_decile10_pct": 6.261674880981445,
-      "displaced_weighted_m": 1.9922964572906494,
+      "exchequer_cost_bn": 9.204416512,
+      "poverty_change_bhc_pp": 2.5228797321218464,
+      "gini_change_pp": 1.8720747073693422,
+      "transition_share_decile1_pct": 1.1335117816925049,
+      "transition_share_decile10_pct": 5.678904056549072,
+      "displaced_weighted_m": 2.1930675506591797,
       "conclusions": {
         "gini_rises": true,
         "transition_gradient_rises_with_income": true,
