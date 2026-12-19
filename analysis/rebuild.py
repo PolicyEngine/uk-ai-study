@@ -490,6 +490,18 @@ MANIFEST = [
         "resumable": True,
     },
     {
+        "stage": "breakeven_wage",
+        "cmd": [PY, "analysis/breakeven_wage_draws.py"],
+        "outputs": ["robustness/breakeven_wage_draws.csv", "robustness/breakeven_wage_draws.json"],
+        "inputs": MICROCOSM_INPUTS,
+        # seeds 0-19 of the central preset at +2.6 and +5 per cent survivor
+        # wages; the +2.6 rows reproduce the exposure rows of
+        # incidence_draws_five.csv
+        "after": [],
+        "log": True,
+        "resumable": False,
+    },
+    {
         "stage": "evidence",
         # scores the per-state arrays written by `python -m statesim.evidence
         # run ...` (about 980 simulations; arrays outside the repo, see
@@ -511,7 +523,7 @@ MANIFEST = [
         "inputs": [],
         # every stage whose outputs the emitter reads
         "after": [
-            "presets", "jr16_figs", "jr16_grid", "incidence",
+            "presets", "breakeven_wage", "jr16_figs", "jr16_grid", "incidence",
             "measured_incidence", "appendix_fast", "appendix_decomp",
             "appendix_grids", "robustness", "monte_carlo",
             "index_sensitivity", "duration_takeup", "duration_reforms",

@@ -53,12 +53,12 @@
   ],
   "steps": {
     "round4_settings": {
-      "cost_bn": 2.908435783691015,
-      "pov_bhc_pp": 0.3955506220284326,
-      "pov_ahc_pp": 0.4783622525000177,
-      "gini_change_pp": 0.18162580826509567,
-      "household_side_bn": 9.110144876163384,
-      "cost_after_public_pay_saving_bn": 2.908435783691015,
+      "cost_bn": 2.6766547528950895,
+      "pov_bhc_pp": 0.42376240243195423,
+      "pov_ahc_pp": 0.5032237346161194,
+      "gini_change_pp": 0.19458907987323082,
+      "household_side_bn": 8.878363845367458,
+      "cost_after_public_pay_saving_bn": 2.6766547528950895,
       "account_bn": {
         "profit": 24.806836369889474,
         "corporation_tax": 6.201709092472369,
@@ -76,12 +76,12 @@
       "coverage_gap_m": 0.03463449299834238
     },
     "pay_flat0": {
-      "cost_bn": 7.30936482922565,
-      "pov_bhc_pp": 0.5775592536881434,
-      "pov_ahc_pp": 0.8355869254812939,
-      "gini_change_pp": 0.15705453443773942,
-      "household_side_bn": 20.550734010763446,
-      "cost_after_public_pay_saving_bn": 7.30936482922565,
+      "cost_bn": 7.074978715381501,
+      "pov_bhc_pp": 0.6060286536942346,
+      "pov_ahc_pp": 0.8618055544602701,
+      "gini_change_pp": 0.17024103828171544,
+      "household_side_bn": 20.316347896919297,
+      "cost_after_public_pay_saving_bn": 7.074978715381501,
       "account_bn": {
         "profit": 52.96547672615118,
         "corporation_tax": 13.241369181537795,
@@ -99,12 +99,12 @@
       "coverage_gap_m": 0.03463449299834238
     },
     "pay_by_occupation": {
-      "cost_bn": 7.263431049193388,
-      "pov_bhc_pp": 0.5866378788756178,
-      "pov_ahc_pp": 0.940355310609497,
-      "gini_change_pp": 0.17995158596193495,
-      "household_side_bn": 20.50591973575878,
-      "cost_after_public_pay_saving_bn": 7.263431049193388,
+      "cost_bn": 7.0261176562763,
+      "pov_bhc_pp": 0.6148412444574586,
+      "pov_ahc_pp": 0.9668136463584135,
+      "gini_change_pp": 0.19313605156147107,
+      "household_side_bn": 20.268606342841693,
+      "cost_after_public_pay_saving_bn": 7.0261176562763,
       "account_bn": {
         "profit": 52.96995474626157,
         "corporation_tax": 13.242488686565393,
@@ -122,12 +122,12 @@
       "coverage_gap_m": 0.007650731988455405
     },
     "public_same_rate": {
-      "cost_bn": 9.27871734819632,
-      "pov_bhc_pp": 0.6039046500091332,
-      "pov_ahc_pp": 0.9386625055595421,
-      "gini_change_pp": 0.15037727870883533,
-      "household_side_bn": 20.948679826800074,
-      "cost_after_public_pay_saving_bn": -0.12496223763482917,
+      "cost_bn": 9.044691283185191,
+      "pov_bhc_pp": 0.6329605168779033,
+      "pov_ahc_pp": 0.9650538952802101,
+      "gini_change_pp": 0.16389269320946642,
+      "household_side_bn": 20.714653761788945,
+      "cost_after_public_pay_saving_bn": -0.35898830264595816,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -145,12 +145,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "jsa_60pct": {
-      "cost_bn": 8.724204425363432,
-      "pov_bhc_pp": 0.628165645938538,
-      "pov_ahc_pp": 0.969408701676497,
-      "gini_change_pp": 0.16179285989335046,
-      "household_side_bn": 20.394166903967186,
-      "cost_after_public_pay_saving_bn": -0.6794751604677174,
+      "cost_bn": 8.442650958979034,
+      "pov_bhc_pp": 0.661322588734879,
+      "pov_ahc_pp": 1.0002126199081371,
+      "gini_change_pp": 0.1772888475662926,
+      "household_side_bn": 20.112613437582787,
+      "cost_after_public_pay_saving_bn": -0.9610286268521158,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -168,12 +168,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "ai_costs_70pct": {
-      "cost_bn": 17.87669315795582,
-      "pov_bhc_pp": 0.6308807023191989,
-      "pov_ahc_pp": 0.9823729831671738,
-      "gini_change_pp": 0.06871750954156042,
-      "household_side_bn": 22.329394120052502,
-      "cost_after_public_pay_saving_bn": 15.055589282206476,
+      "cost_bn": 17.595139692230727,
+      "pov_bhc_pp": 0.6640335635001863,
+      "pov_ahc_pp": 1.0132183434865714,
+      "gini_change_pp": 0.0842160765983313,
+      "household_side_bn": 22.04784065432741,
+      "cost_after_public_pay_saving_bn": 14.774035816481383,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -193,12 +193,12 @@
   },
   "ai_free": {
     "rule_exposure": {
-      "cost_bn": 8.724204425363432,
-      "pov_bhc_pp": 0.628165645938538,
-      "pov_ahc_pp": 0.969408701676497,
-      "gini_change_pp": 0.16179285989335046,
-      "household_side_bn": 20.394166903967186,
-      "cost_after_public_pay_saving_bn": -0.6794751604677174,
+      "cost_bn": 8.442650958979034,
+      "pov_bhc_pp": 0.661322588734879,
+      "pov_ahc_pp": 1.0002126199081371,
+      "gini_change_pp": 0.1772888475662926,
+      "household_side_bn": 20.112613437582787,
+      "cost_after_public_pay_saving_bn": -0.9610286268521158,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -216,12 +216,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "rule_junior": {
-      "cost_bn": 8.62982132302973,
-      "pov_bhc_pp": 0.6218862813517629,
-      "pov_ahc_pp": 0.9664744532807277,
-      "gini_change_pp": 0.16207513918827798,
-      "household_side_bn": 20.214717684039382,
-      "cost_after_public_pay_saving_bn": -0.6992830509214691,
+      "cost_bn": 8.349814862003218,
+      "pov_bhc_pp": 0.6545124903461368,
+      "pov_ahc_pp": 0.9969487187875589,
+      "gini_change_pp": 0.17737074886493565,
+      "household_side_bn": 19.93471122301287,
+      "cost_after_public_pay_saving_bn": -0.9792895119479823,
       "account_bn": {
         "profit": 40.952484659448125,
         "corporation_tax": 10.238121164862031,
@@ -239,12 +239,12 @@
       "coverage_gap_m": 0.0063404688791652225
     },
     "rule_compression": {
-      "cost_bn": 9.498968497155516,
-      "pov_bhc_pp": 0.6496633174418767,
-      "pov_ahc_pp": 0.9911921251523147,
-      "gini_change_pp": 0.14034772167954568,
-      "household_side_bn": 22.123246698751075,
-      "cost_after_public_pay_saving_bn": 0.03762922441480576,
+      "cost_bn": 9.191749107167205,
+      "pov_bhc_pp": 0.6866193751596543,
+      "pov_ahc_pp": 1.0239692551017128,
+      "gini_change_pp": 0.157347125704832,
+      "household_side_bn": 21.816027308762763,
+      "cost_after_public_pay_saving_bn": -0.269590165573506,
       "account_bn": {
         "profit": 45.01026490927176,
         "corporation_tax": 11.25256622731794,
@@ -262,12 +262,12 @@
       "coverage_gap_m": 0.0071260277962031816
     },
     "rule_uniform": {
-      "cost_bn": 7.480324889579785,
-      "pov_bhc_pp": 0.6463960860533112,
-      "pov_ahc_pp": 0.970992493471859,
-      "gini_change_pp": 0.2154895377852073,
-      "household_side_bn": 18.053423467537826,
-      "cost_after_public_pay_saving_bn": -0.19435611153033072,
+      "cost_bn": 7.1670999569931,
+      "pov_bhc_pp": 0.6850435876989712,
+      "pov_ahc_pp": 1.0059185021472814,
+      "gini_change_pp": 0.2330721528213675,
+      "household_side_bn": 17.74019853495114,
+      "cost_after_public_pay_saving_bn": -0.5075810441170159,
       "account_bn": {
         "profit": 37.88096913309805,
         "corporation_tax": 9.470242283274512,
@@ -285,12 +285,12 @@
       "coverage_gap_m": 0.008262453752834352
     },
     "rule_top_loaded": {
-      "cost_bn": 12.86369542136271,
-      "pov_bhc_pp": 0.6196565450332762,
-      "pov_ahc_pp": 1.064887991972647,
-      "gini_change_pp": 0.053204722398292326,
-      "household_side_bn": 29.211371404556594,
-      "cost_after_public_pay_saving_bn": -0.06038615636348865,
+      "cost_bn": 12.5613590741271,
+      "pov_bhc_pp": 0.6517533329011154,
+      "pov_ahc_pp": 1.0941957525816735,
+      "gini_change_pp": 0.06878770992456706,
+      "household_side_bn": 28.909035057320985,
+      "cost_after_public_pay_saving_bn": -0.3627225035990982,
       "account_bn": {
         "profit": 57.820857034500314,
         "corporation_tax": 14.455214258625078,
@@ -308,12 +308,12 @@
       "coverage_gap_m": 0.003679897939432193
     },
     "public_ratio_0": {
-      "cost_bn": 6.718038538537167,
-      "pov_bhc_pp": 0.6114017059663405,
-      "pov_ahc_pp": 0.970673467007695,
-      "gini_change_pp": 0.1913232937315601,
-      "household_side_bn": 19.96052722510256,
-      "cost_after_public_pay_saving_bn": 6.718038538537167,
+      "cost_bn": 6.432472942645598,
+      "pov_bhc_pp": 0.643785573058686,
+      "pov_ahc_pp": 1.0014927157255964,
+      "gini_change_pp": 0.20648089791071023,
+      "household_side_bn": 19.67496162921099,
+      "cost_after_public_pay_saving_bn": 6.432472942645598,
       "account_bn": {
         "profit": 52.96995474626157,
         "corporation_tax": 13.242488686565393,
@@ -331,12 +331,12 @@
       "coverage_gap_m": 0.007650731988455405
     },
     "public_ratio_0.5": {
-      "cost_bn": 7.8455390005852,
-      "pov_bhc_pp": 0.6335923650091477,
-      "pov_ahc_pp": 0.9710331700906284,
-      "gini_change_pp": 0.17453316337697755,
-      "household_side_bn": 20.203914767575146,
-      "cost_after_public_pay_saving_bn": 2.5585589990512396,
+      "cost_bn": 7.562252468086436,
+      "pov_bhc_pp": 0.6664232698652397,
+      "pov_ahc_pp": 1.0018478707457399,
+      "gini_change_pp": 0.1898767491025466,
+      "household_side_bn": 19.920628235076382,
+      "cost_after_public_pay_saving_bn": 2.275272466552476,
       "account_bn": {
         "profit": 46.37592579844154,
         "corporation_tax": 11.593981449610386,
@@ -354,12 +354,12 @@
       "coverage_gap_m": 0.006843971195026288
     },
     "jsa_takeup_0": {
-      "cost_bn": 7.892435041114101,
-      "pov_bhc_pp": 0.6645571398326372,
-      "pov_ahc_pp": 1.0155279958519356,
-      "gini_change_pp": 0.1788969834720433,
-      "household_side_bn": 19.562397519717855,
-      "cost_after_public_pay_saving_bn": -1.511244544717048,
+      "cost_bn": 7.5395904726697935,
+      "pov_bhc_pp": 0.7038656965203425,
+      "pov_ahc_pp": 1.052950706850032,
+      "gini_change_pp": 0.19736155044918213,
+      "household_side_bn": 19.209552951273547,
+      "cost_after_public_pay_saving_bn": -1.8640891131613557,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -377,12 +377,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "jsa_takeup_0.4": {
-      "cost_bn": 8.446947963946982,
-      "pov_bhc_pp": 0.6402961439032351,
-      "pov_ahc_pp": 0.9847817997349757,
-      "gini_change_pp": 0.16749680225339736,
-      "household_side_bn": 20.116910442550736,
-      "cost_after_public_pay_saving_bn": -0.9567316218841668,
+      "cost_bn": 8.141630796875944,
+      "pov_bhc_pp": 0.6755036246633668,
+      "pov_ahc_pp": 1.0177919822221022,
+      "gini_change_pp": 0.1839826207220452,
+      "household_side_bn": 19.811593275479698,
+      "cost_after_public_pay_saving_bn": -1.2620487889552052,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -400,12 +400,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "jsa_takeup_0.9": {
-      "cost_bn": 9.140089117488099,
-      "pov_bhc_pp": 0.6099698989914858,
-      "pov_ahc_pp": 0.9463490545887815,
-      "gini_change_pp": 0.1532321356152444,
-      "household_side_bn": 20.810051596091853,
-      "cost_after_public_pay_saving_bn": -0.26359046834305033,
+      "cost_bn": 8.894181202133659,
+      "pov_bhc_pp": 0.6400510348421447,
+      "pov_ahc_pp": 0.9738435764371927,
+      "gini_change_pp": 0.1672428072645893,
+      "household_side_bn": 20.564143680737413,
+      "cost_after_public_pay_saving_bn": -0.5094983836974905,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -423,12 +423,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "jsa_takeup_1": {
-      "cost_bn": 9.27871734819632,
-      "pov_bhc_pp": 0.6039046500091332,
-      "pov_ahc_pp": 0.9386625055595421,
-      "gini_change_pp": 0.15037727870883533,
-      "household_side_bn": 20.948679826800074,
-      "cost_after_public_pay_saving_bn": -0.12496223763482917,
+      "cost_bn": 9.044691283185191,
+      "pov_bhc_pp": 0.6329605168779033,
+      "pov_ahc_pp": 0.9650538952802101,
+      "gini_change_pp": 0.16389269320946642,
+      "household_side_bn": 20.714653761788945,
+      "cost_after_public_pay_saving_bn": -0.35898830264595816,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -515,12 +515,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "stress_12m": {
-      "cost_bn": 13.5741557210612,
-      "pov_bhc_pp": 2.5345015260562307,
-      "pov_ahc_pp": 3.188683267721995,
-      "gini_change_pp": 1.0083756577805025,
-      "household_side_bn": 40.1186856607128,
-      "cost_after_public_pay_saving_bn": -7.99772148808681,
+      "cost_bn": 12.922535887758318,
+      "pov_bhc_pp": 2.596690494960176,
+      "pov_ahc_pp": 3.237485951327329,
+      "gini_change_pp": 1.0508272577956723,
+      "household_side_bn": 39.46706582740992,
+      "cost_after_public_pay_saving_bn": -8.649341321389691,
       "account_bn": {
         "profit": 94.60726990618397,
         "corporation_tax": 23.651817476545993,
@@ -538,12 +538,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "rule_exposure_K3": {
-      "cost_bn": 8.554511701268492,
-      "pov_bhc_pp": 0.6280574742575649,
-      "pov_ahc_pp": 0.9688526195537916,
-      "gini_change_pp": 0.166301683827208,
-      "household_side_bn": 20.224474179872246,
-      "cost_after_public_pay_saving_bn": -0.8491678845626573,
+      "cost_bn": 8.275992354070357,
+      "pov_bhc_pp": 0.6611224809814183,
+      "pov_ahc_pp": 0.9996318777141915,
+      "gini_change_pp": 0.1818290657476629,
+      "household_side_bn": 19.94595483267411,
+      "cost_after_public_pay_saving_bn": -1.1276872317607918,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -561,12 +561,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_flat0": {
-      "cost_bn": 8.806932211513555,
-      "pov_bhc_pp": 0.618958418327087,
-      "pov_ahc_pp": 0.8612508921249584,
-      "gini_change_pp": 0.13737268286482252,
-      "household_side_bn": 20.47689469011731,
-      "cost_after_public_pay_saving_bn": -0.5967473743175944,
+      "cost_bn": 8.528676294130197,
+      "pov_bhc_pp": 0.6522625683512772,
+      "pov_ahc_pp": 0.8918815515009854,
+      "gini_change_pp": 0.15287801779139132,
+      "household_side_bn": 20.19863877273395,
+      "cost_after_public_pay_saving_bn": -0.8750032917009527,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -584,12 +584,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_up26": {
-      "cost_bn": 4.294349162476278,
-      "pov_bhc_pp": 0.40684448806456697,
-      "pov_ahc_pp": 0.5044625869810477,
-      "gini_change_pp": 0.1654811016934321,
-      "household_side_bn": 8.756342238326242,
-      "cost_after_public_pay_saving_bn": -5.109330423354871,
+      "cost_bn": 4.019136687021922,
+      "pov_bhc_pp": 0.4399473175954641,
+      "pov_ahc_pp": 0.533722671735759,
+      "gini_change_pp": 0.18072994741414883,
+      "household_side_bn": 8.481129762871886,
+      "cost_after_public_pay_saving_bn": -5.384542898809228,
       "account_bn": {
         "profit": 12.409616769025261,
         "corporation_tax": 3.1024041922563153,
@@ -607,12 +607,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_down26": {
-      "cost_bn": 13.222874447763825,
-      "pov_bhc_pp": 0.7288073823525936,
-      "pov_ahc_pp": 1.36223854995441,
-      "gini_change_pp": 0.11344723761209652,
-      "household_side_bn": 32.10080632912137,
-      "cost_after_public_pay_saving_bn": 3.819194861932676,
+      "cost_bn": 12.94144595631317,
+      "pov_bhc_pp": 0.762989757926045,
+      "pov_ahc_pp": 1.3933457012389032,
+      "gini_change_pp": 0.12922085108569847,
+      "household_side_bn": 31.819377837670714,
+      "cost_after_public_pay_saving_bn": 3.5377663704820215,
       "account_bn": {
         "profit": 70.07337199105557,
         "corporation_tax": 17.51834299776389,
@@ -630,12 +630,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_down5": {
-      "cost_bn": 17.160663312479073,
-      "pov_bhc_pp": 0.9196447016840065,
-      "pov_ahc_pp": 1.5747758001942604,
-      "gini_change_pp": 0.11171040813986455,
-      "household_side_bn": 42.6921054117632,
-      "cost_after_public_pay_saving_bn": 7.756983726647924,
+      "cost_bn": 16.87617405796066,
+      "pov_bhc_pp": 0.9543081683450356,
+      "pov_ahc_pp": 1.6056916047981176,
+      "gini_change_pp": 0.12773871682849602,
+      "household_side_bn": 42.40761615724479,
+      "cost_after_public_pay_saving_bn": 7.472494472129512,
       "account_bn": {
         "profit": 96.6874128627619,
         "corporation_tax": 24.171853215690476,
@@ -653,12 +653,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_selfemp": {
-      "cost_bn": 9.776988602925421,
-      "pov_bhc_pp": 0.6863838299232073,
-      "pov_ahc_pp": 1.0781283417823224,
-      "gini_change_pp": 0.157736302089595,
-      "household_side_bn": 21.446951081529175,
-      "cost_after_public_pay_saving_bn": 0.37330901709427167,
+      "cost_bn": 9.498196075269131,
+      "pov_bhc_pp": 0.7192996672796069,
+      "pov_ahc_pp": 1.1090150478025864,
+      "gini_change_pp": 0.1732951205029587,
+      "household_side_bn": 21.168158553872885,
+      "cost_after_public_pay_saving_bn": 0.09451648943798219,
       "account_bn": {
         "profit": 41.24149438004042,
         "corporation_tax": 10.310373595010105,
@@ -681,12 +681,12 @@
   },
   "ai_costs_70pct": {
     "rule_exposure": {
-      "cost_bn": 17.87669315795582,
-      "pov_bhc_pp": 0.6308807023191989,
-      "pov_ahc_pp": 0.9823729831671738,
-      "gini_change_pp": 0.06871750954156042,
-      "household_side_bn": 22.329394120052502,
-      "cost_after_public_pay_saving_bn": 15.055589282206476,
+      "cost_bn": 17.595139692230727,
+      "pov_bhc_pp": 0.6640335635001863,
+      "pov_ahc_pp": 1.0132183434865714,
+      "gini_change_pp": 0.0842160765983313,
+      "household_side_bn": 22.04784065432741,
+      "cost_after_public_pay_saving_bn": 14.774035816481383,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -704,12 +704,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "rule_junior": {
-      "cost_bn": 17.71811890172169,
-      "pov_bhc_pp": 0.6245765496628389,
-      "pov_ahc_pp": 0.9784313507618241,
-      "gini_change_pp": 0.06966519862694476,
-      "household_side_bn": 22.13648754589022,
-      "cost_after_public_pay_saving_bn": 14.919387589536331,
+      "cost_bn": 17.438112441349336,
+      "pov_bhc_pp": 0.6571981221127421,
+      "pov_ahc_pp": 1.0089460881924601,
+      "gini_change_pp": 0.08496307543306436,
+      "household_side_bn": 21.856481085517864,
+      "cost_after_public_pay_saving_bn": 14.639381129163976,
       "account_bn": {
         "profit": 12.286373792083634,
         "corporation_tax": 3.0715934480209084,
@@ -727,12 +727,12 @@
       "coverage_gap_m": 0.0063404688791652225
     },
     "rule_compression": {
-      "cost_bn": 19.47197609282715,
-      "pov_bhc_pp": 0.6520575410215529,
-      "pov_ahc_pp": 1.0037469844005567,
-      "gini_change_pp": 0.03840066894664762,
-      "household_side_bn": 24.23353145137647,
-      "cost_after_public_pay_saving_bn": 16.633574311004935,
+      "cost_bn": 19.164756703260355,
+      "pov_bhc_pp": 0.6890106941490117,
+      "pov_ahc_pp": 1.0365614449770901,
+      "gini_change_pp": 0.0554032415782002,
+      "household_side_bn": 23.92631206180968,
+      "cost_after_public_pay_saving_bn": 16.326354921438142,
       "account_bn": {
         "profit": 13.55937353708681,
         "corporation_tax": 3.3898433842717024,
@@ -750,12 +750,12 @@
       "coverage_gap_m": 0.0071260277962031816
     },
     "rule_uniform": {
-      "cost_bn": 15.891465753089195,
-      "pov_bhc_pp": 0.649885235144387,
-      "pov_ahc_pp": 0.9809876059715626,
-      "gini_change_pp": 0.13039067402256244,
-      "household_side_bn": 19.83283103823809,
-      "cost_after_public_pay_saving_bn": 13.58906145275616,
+      "cost_bn": 15.578240820931446,
+      "pov_bhc_pp": 0.6885264976901001,
+      "pov_ahc_pp": 1.0159280423430608,
+      "gini_change_pp": 0.14797699940733988,
+      "household_side_bn": 19.519606106080342,
+      "cost_after_public_pay_saving_bn": 13.275836520598412,
       "account_bn": {
         "profit": 11.354035961861467,
         "corporation_tax": 2.8385089904653666,
@@ -773,12 +773,12 @@
       "coverage_gap_m": 0.008262453752834352
     },
     "rule_top_loaded": {
-      "cost_bn": 25.66505390806045,
-      "pov_bhc_pp": 0.6509338247133599,
-      "pov_ahc_pp": 1.0797671877120074,
-      "gini_change_pp": -0.08007564448520021,
-      "household_side_bn": 31.92266983919508,
-      "cost_after_public_pay_saving_bn": 21.78782943474259,
+      "cost_bn": 25.362717560940844,
+      "pov_bhc_pp": 0.6830283994656271,
+      "pov_ahc_pp": 1.1091127113077084,
+      "gini_change_pp": -0.06449432402777511,
+      "household_side_bn": 31.620333492075474,
+      "cost_after_public_pay_saving_bn": 21.485493087622984,
       "account_bn": {
         "profit": 17.46061682626329,
         "corporation_tax": 4.365154206565823,
@@ -796,12 +796,12 @@
       "coverage_gap_m": 0.003679897939432193
     },
     "public_ratio_0": {
-      "cost_bn": 18.472020248203354,
-      "pov_bhc_pp": 0.644076267591055,
-      "pov_ahc_pp": 0.984177131481012,
-      "gini_change_pp": 0.07109207146132057,
-      "household_side_bn": 22.44555050769229,
-      "cost_after_public_pay_saving_bn": 18.472020248203354,
+      "cost_bn": 18.186454653358258,
+      "pov_bhc_pp": 0.6764485316421444,
+      "pov_ahc_pp": 1.0150373258017387,
+      "gini_change_pp": 0.08625168547452544,
+      "household_side_bn": 22.159984912847193,
+      "cost_after_public_pay_saving_bn": 18.186454653358258,
       "account_bn": {
         "profit": 15.894121037955745,
         "corporation_tax": 3.9735302594889363,
@@ -819,12 +819,12 @@
       "coverage_gap_m": 0.007650731988455405
     },
     "public_ratio_0.5": {
-      "cost_bn": 18.136916162169026,
-      "pov_bhc_pp": 0.6364543377682047,
-      "pov_ahc_pp": 0.9833599633022031,
-      "gini_change_pp": 0.06960456234255119,
-      "household_side_bn": 22.37984797866393,
-      "cost_after_public_pay_saving_bn": 16.550822161708837,
+      "cost_bn": 17.85362963049022,
+      "pov_bhc_pp": 0.6692801604447508,
+      "pov_ahc_pp": 1.0142209413700476,
+      "gini_change_pp": 0.08495054566768356,
+      "household_side_bn": 22.096561446985124,
+      "cost_after_public_pay_saving_bn": 16.267535630030032,
       "account_bn": {
         "profit": 13.914149996461369,
         "corporation_tax": 3.478537499115342,
@@ -842,12 +842,12 @@
       "coverage_gap_m": 0.006843971195026288
     },
     "jsa_takeup_0": {
-      "cost_bn": 17.04492377370648,
-      "pov_bhc_pp": 0.6674657292440483,
-      "pov_ahc_pp": 1.0275547693993319,
-      "gini_change_pp": 0.08590670802892664,
-      "household_side_bn": 21.49762473580316,
-      "cost_after_public_pay_saving_bn": 14.223819897957135,
+      "cost_bn": 16.69207920592148,
+      "pov_bhc_pp": 0.7067671953978324,
+      "pov_ahc_pp": 1.0650077933952675,
+      "gini_change_pp": 0.10437238057494636,
+      "household_side_bn": 21.144780168018162,
+      "cost_after_public_pay_saving_bn": 13.870975330172136,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -865,12 +865,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "jsa_takeup_0.4": {
-      "cost_bn": 17.599436696539367,
-      "pov_bhc_pp": 0.6430757112941479,
-      "pov_ahc_pp": 0.9974335785778967,
-      "gini_change_pp": 0.07444982194240168,
-      "household_side_bn": 22.05213765863605,
-      "cost_after_public_pay_saving_bn": 14.778332820790023,
+      "cost_bn": 17.294119530127638,
+      "pov_bhc_pp": 0.6782781074660655,
+      "pov_ahc_pp": 1.0304814934561368,
+      "gini_change_pp": 0.09093773126299665,
+      "household_side_bn": 21.74682049222432,
+      "cost_after_public_pay_saving_bn": 14.473015654378294,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -888,12 +888,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "jsa_takeup_0.9": {
-      "cost_bn": 18.29257785008048,
-      "pov_bhc_pp": 0.6125881888567728,
-      "pov_ahc_pp": 0.9597820900511013,
-      "gini_change_pp": 0.06011420820497548,
-      "household_side_bn": 22.745278812177162,
-      "cost_after_public_pay_saving_bn": 15.471473974331136,
+      "cost_bn": 18.046669935385346,
+      "pov_bhc_pp": 0.6426667475513604,
+      "pov_ahc_pp": 0.9873236185322178,
+      "gini_change_pp": 0.07412818692992262,
+      "household_side_bn": 22.499370897482027,
+      "cost_after_public_pay_saving_bn": 15.225566059636002,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -911,12 +911,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "jsa_takeup_1": {
-      "cost_bn": 18.431206080788705,
-      "pov_bhc_pp": 0.6064906843692983,
-      "pov_ahc_pp": 0.9522517923457465,
-      "gini_change_pp": 0.05724515308527245,
-      "household_side_bn": 22.883907042885387,
-      "cost_after_public_pay_saving_bn": 15.610102205039361,
+      "cost_bn": 18.19718001643689,
+      "pov_bhc_pp": 0.6355444755684194,
+      "pov_ahc_pp": 0.9786920435474351,
+      "gini_change_pp": 0.07076411586230957,
+      "household_side_bn": 22.64988097853357,
+      "cost_after_public_pay_saving_bn": 15.376076140687545,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -1003,12 +1003,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "stress_12m": {
-      "cost_bn": 34.54391812825401,
-      "pov_bhc_pp": 2.572466353340895,
-      "pov_ahc_pp": 3.220626819078049,
-      "gini_change_pp": 0.7888342546964133,
-      "household_side_bn": 44.53217583432342,
-      "cost_after_public_pay_saving_bn": 28.07235496550961,
+      "cost_bn": 33.89229829484906,
+      "pov_bhc_pp": 2.6346877391466874,
+      "pov_ahc_pp": 3.2694778529939805,
+      "gini_change_pp": 0.8313556850061521,
+      "household_side_bn": 43.88055600091847,
+      "cost_after_public_pay_saving_bn": 27.42073513210466,
       "account_bn": {
         "profit": 28.382180971855192,
         "corporation_tax": 7.095545242963798,
@@ -1026,12 +1026,12 @@
       "coverage_gap_m": 0.006215788031486174
     },
     "rule_exposure_K3": {
-      "cost_bn": 17.70700404290837,
-      "pov_bhc_pp": 0.630772474796043,
-      "pov_ahc_pp": 0.9818167588330812,
-      "gini_change_pp": 0.07326862872018003,
-      "household_side_bn": 22.15970500500505,
-      "cost_after_public_pay_saving_bn": 14.885900167159026,
+      "cost_bn": 17.428484696367907,
+      "pov_bhc_pp": 0.6638333478019811,
+      "pov_ahc_pp": 1.012637457930167,
+      "gini_change_pp": 0.08879914796170452,
+      "household_side_bn": 21.881185658464588,
+      "cost_after_public_pay_saving_bn": 14.607380820618562,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -1049,12 +1049,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_flat0": {
-      "cost_bn": 17.959424553153426,
-      "pov_bhc_pp": 0.6216530597684087,
-      "pov_ahc_pp": 0.8732839576483689,
-      "gini_change_pp": 0.0442647574192323,
-      "household_side_bn": 22.412125515250107,
-      "cost_after_public_pay_saving_bn": 15.138320677404081,
+      "cost_bn": 17.68116863642775,
+      "pov_bhc_pp": 0.6549581684479413,
+      "pov_ahc_pp": 0.9039471277219017,
+      "gini_change_pp": 0.05977319614780541,
+      "household_side_bn": 22.13386959852443,
+      "cost_after_public_pay_saving_bn": 14.860064760678405,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -1072,12 +1072,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_up26": {
-      "cost_bn": 13.446841504116147,
-      "pov_bhc_pp": 0.40987381813806684,
-      "pov_ahc_pp": 0.5088105657389732,
-      "gini_change_pp": 0.07615462607635237,
-      "household_side_bn": 10.691573063459037,
-      "cost_after_public_pay_saving_bn": 10.625737628366803,
+      "cost_bn": 13.171629029319476,
+      "pov_bhc_pp": 0.44296670435428925,
+      "pov_ahc_pp": 0.5380560266483507,
+      "gini_change_pp": 0.09140660360167363,
+      "household_side_bn": 10.416360588662366,
+      "cost_after_public_pay_saving_bn": 10.350525153570132,
       "account_bn": {
         "profit": -16.459429297003034,
         "corporation_tax": -4.1148573242507585,
@@ -1095,12 +1095,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_down26": {
-      "cost_bn": 22.375366789403714,
-      "pov_bhc_pp": 0.7372203752664798,
-      "pov_ahc_pp": 1.3703191312503593,
-      "gini_change_pp": 0.0168113107840151,
-      "household_side_bn": 34.03603715425418,
-      "cost_after_public_pay_saving_bn": 19.55426291365437,
+      "cost_bn": 22.093938298610723,
+      "pov_bhc_pp": 0.7713955621645311,
+      "pov_ahc_pp": 1.4014423910790375,
+      "gini_change_pp": 0.03258787266878782,
+      "household_side_bn": 33.75460866346119,
+      "cost_after_public_pay_saving_bn": 19.27283442286138,
       "account_bn": {
         "profit": 41.204325925027284,
         "corporation_tax": 10.301081481256821,
@@ -1118,12 +1118,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_down5": {
-      "cost_bn": 26.31315565411895,
-      "pov_bhc_pp": 0.9247036451440832,
-      "pov_ahc_pp": 1.5828592988141916,
-      "gini_change_pp": 0.011949408334499534,
-      "household_side_bn": 44.627336236896,
-      "cost_after_public_pay_saving_bn": 23.492051778369607,
+      "cost_bn": 26.02866640025821,
+      "pov_bhc_pp": 0.9593531745314733,
+      "pov_ahc_pp": 1.6137889070856146,
+      "gini_change_pp": 0.027980578332031936,
+      "household_side_bn": 44.34284698303526,
+      "cost_after_public_pay_saving_bn": 23.207562524508866,
       "account_bn": {
         "profit": 67.8183667967336,
         "corporation_tax": 16.9545916991834,
@@ -1141,12 +1141,12 @@
       "coverage_gap_m": 0.03016598333001711
     },
     "ev_selfemp": {
-      "cost_bn": 18.9294809445653,
-      "pov_bhc_pp": 0.6889572105368387,
-      "pov_ahc_pp": 1.0910005315564582,
-      "gini_change_pp": 0.06448946171538905,
-      "household_side_bn": 23.38218190666198,
-      "cost_after_public_pay_saving_bn": 16.108377068815955,
+      "cost_bn": 18.650688417566684,
+      "pov_bhc_pp": 0.7218777148757933,
+      "pov_ahc_pp": 1.121907583533508,
+      "gini_change_pp": 0.080051417990612,
+      "household_side_bn": 23.103389379663366,
+      "cost_after_public_pay_saving_bn": 15.82958454181734,
       "account_bn": {
         "profit": 12.372448314012125,
         "corporation_tax": 3.0931120785030313,
@@ -1169,7 +1169,7 @@
   },
   "_metadata": {
     "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
-    "code_fingerprint": "c08447d0225f1f8ac",
+    "code_fingerprint": "cb0b4dadd7bf4eb4c",
     "settings": {
       "ev_occ_f100": {
         "spells": [

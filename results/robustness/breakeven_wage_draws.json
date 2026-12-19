@@ -1,0 +1,15 @@
+{
+  "description": "Survivor-wage break-even of the central exposure-proportional scenario over seeds 0-19, 2027",
+  "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
+  "seeds": 20,
+  "mean_cost_bn": {
+    "+2.6": 7.117731430400001,
+    "+5.0": -9.233534156800001
+  },
+  "breakeven_wage_pct": 3.644723745807937,
+  "per_seed_breakeven_pct": {
+    "min": 3.1195804795032394,
+    "max": 4.555721608752913,
+    "sd": 0.3622840078677286
+  }
+}

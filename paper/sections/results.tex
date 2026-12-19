@@ -8,7 +8,7 @@ I first report the evidence-based main case of Section~\ref{sec:evidence} and ho
 
 In the main case \genEvDisplacedM~million employees lose their jobs in expectation, \genEvPublicDisplacedM~million of them in the public sector. If AI is free to firms, the Exchequer cost is \pounds\genEvCostBn~billion a year; if AI absorbs 70 per cent of the labour cost saved, it is \pounds\genEvCostAiBn~billion. Absolute poverty rises by \genEvPovBhcPp~points before housing costs and \genEvPovAhcPp~points after (\genEvPovBhcAiPp~and \genEvPovAhcAiPp~if AI is costly), and the Gini by \genEvGiniPp~points (\genEvGiniAiPp). The cost of AI to firms barely moves poverty but doubles the cost, because it decides how much of the saved labour cost returns as taxable profit: corporation tax offsets \pounds\genEvCorpTaxBn~billion of the \pounds\genEvHouseholdSideBn~billion fall in the household-side balance when AI is free and \pounds\genEvCorpTaxAiBn~billion when it is costly. Outside the headline, public employers save \pounds\genEvPublicPayBn~billion of pay and \pounds\genEvPublicPensionBn~billion of pension contributions (\pounds\genEvPublicPayAiBn~billion and \pounds\genEvPublicPensionAiBn~billion if the same AI cost applies); whether that is a saving depends on whether the services continue.
 
-Table~\ref{tab:evsteps} moves from the round-4 settings to the main case one assumption at a time. Removing the 2.6 per cent pay rise for survivors raises the cost most, from \pounds\genEvRoundFourCostBn~billion to \pounds\genEvStepPayFlatCostBn~billion, because the tax on that rise disappears. Redistributing pay across occupations leaves the cost almost unchanged (\pounds\genEvStepPayOccCostBn~billion). Displacing public-sector employees at the private rate raises it to \pounds\genEvStepPublicCostBn~billion: at a fixed total, fewer private jobs go, so less labour cost turns into taxable profit. JSA take-up of 60 rather than 100 per cent lowers it to \pounds\genEvStepJsaCostBn~billion.
+Table~\ref{tab:evsteps} moves from the round-4 settings to the main case one assumption at a time. Of the steps to the AI-free main case, removing the 2.6 per cent pay rise for survivors raises the cost most, from \pounds\genEvRoundFourCostBn~billion to \pounds\genEvStepPayFlatCostBn~billion, because the tax on that rise disappears. Redistributing pay across occupations leaves the cost almost unchanged (\pounds\genEvStepPayOccCostBn~billion). Displacing public-sector employees at the private rate raises it to \pounds\genEvStepPublicCostBn~billion: at a fixed total, fewer private jobs go, so less labour cost turns into taxable profit. JSA take-up of 60 rather than 100 per cent lowers it to \pounds\genEvStepJsaCostBn~billion.
 
 \begin{table}[htbp]
 \centering
@@ -26,7 +26,7 @@ Change & Exchequer cost & \multicolumn{2}{c}{$\Delta$ Poverty (pp)} & $\Delta$ G
 \end{tabular}
 
 \vspace{0.4em}
-\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row adds one change to the row above. Round-4 settings: ONS spells, 10 per cent re-employment penalty, private employees only, every eligible displaced worker claims new-style JSA (2027--28 rates), UC take-up 88 per cent, closed profit account with AI free. Rows up to the second use up to three employees per household, the rest up to four.}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row adds one change to the row above. Round-4 settings: ONS spells, 10 per cent re-employment penalty, private employees only, every eligible displaced worker claims new-style JSA (2027--28 rates), UC take-up \genTkUnempFlagEntitledPct~per cent, closed profit account with AI free. Rows up to the second use up to three employees per household, the rest up to four.}
 \end{table}
 
 \begin{table}[htbp]
@@ -276,7 +276,7 @@ The central cost is the difference between flows several times its size, and thr
 \toprule
 Assumption & Central & Break-even & Basis and method \\
 \midrule
-Mean survivor-wage effect & $+2.6\%$ & $+\genBeWagePct\%$ & Seed~0; linear interpolation between the $+2.6$ and $+5$ per cent rows of Table~\ref{tab:mixedwage} \\
+Mean survivor-wage effect & $+2.6\%$ & $+\genBeWagePct\%$ & 20 draws; linear between the mean costs at $+2.6$ and $+5$ per cent (seed~0 alone: $+\genBeWageSeedZeroPct\%$) \\
 Capital-income uplift & $+\genCapitalScalePct\%$ ($+0.40$pp) & $+\genBeCapInterpUpliftPct\%$ ($+\genBeCapInterpPp$pp) & 20 paired draws; linear between the central run and a simulated $+60$ per cent uplift of interest and dividends \\
 Months out of work & 12 & \genBeDurMonths & 20 draws; linear between full-year loss and the 50 per cent earnings-retention run, read as six months \\
 \bottomrule

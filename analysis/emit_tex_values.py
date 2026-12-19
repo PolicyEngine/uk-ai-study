@@ -1290,7 +1290,9 @@ def emit_revision() -> None:
     emit("genCentralMcDrawSdCostBn", lambda: jload(mc)["exchequer_cost_bn"]["sd"], "{:.1f}", mc)
 
     # --- B9 break-even values ------------------------------------------------
-    emit("genBeWagePct", lambda: ra.breakeven_survivor_wage(csv(sw)), "{:.1f}", sw)
+    bw = "robustness/breakeven_wage_draws.json"
+    emit("genBeWagePct", lambda: jload(bw)["breakeven_wage_pct"], "{:.1f}", bw)
+    emit("genBeWageSeedZeroPct", lambda: ra.breakeven_survivor_wage(csv(sw)), "{:.1f}", sw)
 
     def be_cap():
         d = jload(dv)

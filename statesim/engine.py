@@ -20,8 +20,10 @@ SPELL_WEIGHTS = {0: 0.254087, 3: 0.343849, 6: 0.181202, 9: 0.096705, 12: 0.12415
 #: re-employment pay penalty (Upward and Wright 2019)
 REEMPLOYMENT_PENALTY = 0.10
 #: UC take-up mixing weight for households with a displaced benefit unit:
-#: (0.88 - 0.53) / (1 - 0.53), docs/referee/phase2-calibration.md
-TAKEUP_Q = 0.75
+#: (0.765 - 0.517) / (1 - 0.517) on the uk-frs-calibration-attempt-20261211T015746Z
+#: build (results/takeup/takeup_runs.json; 0.75 on the previous build),
+#: docs/referee/phase2-calibration.md
+TAKEUP_Q = 0.51
 
 
 def within_household_rank(hh_index: np.ndarray, eligible: np.ndarray) -> np.ndarray:
