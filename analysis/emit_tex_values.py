@@ -365,7 +365,7 @@ DIRECTIONS = {
     # duration hybrid: a net gain
     "genDurSixMoCostMeanBn": -1,
     # index sensitivity, grid, tax composition, dividend coverage
-    "genIndexDsitDiffBn": -1, "genIndexEloundouDiffBn": -1,
+    # genIndexDsitDiffBn / genIndexEloundouDiffBn: single-draw differences, not quoted in the text; sign not fixed
     "genGridRevSevenZeroBn": -1, "genGridRevSevenZeroPct": -1, "genGridRevSevenThreeBn": 1,
     "genCompPhiZeroSignedBn": -1, "genCompPhiHalfSignedBn": -1, "genCompPhiOneSignedBn": -1,
     "genCompPhiOneGapSignedBn": -1, "genCompPhiZeroGovSignedBn": -1,
