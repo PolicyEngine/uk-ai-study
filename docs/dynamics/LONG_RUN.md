@@ -146,7 +146,7 @@ main2026` sets everything in this table. Numbers shared with the static model ar
 | What firms save | Both: the pay lost in the year (`net`), and the full cost of every job displaced to date (`displaced`) | Two assumptions, not estimates | | No |
 | Corporation tax | 25% | UK main rate since April 2023 | | No |
 | Payout of profit after tax | 0.5 | Our choice, within the 0.36-0.82 we build from ONS sector accounts (`closure.md`) | | No |
-| Dividends reaching UK households | 0.25 | ONS, Ownership of UK quoted shares 2024, table 8 | 0.1 and 0.5 | No |
+| Dividends reaching UK households | 0.25 | ONS, Ownership of UK quoted shares 2024, table 8 | 0.12 (held directly by individuals) and 0.35 (household share of household plus overseas receipts, 2023-25) | No |
 | Price pass-through | 0 | Assumption | 15% in every year: an analogy with the OBR's split of the rise in employer NICs, which we have only second-hand, from an IFS slide | No |
 | Re-employed at once (j) | 0.244 | Solved so that 38.8% are back in work within three months: ONS RED02, Q2 2014 to Q1 2018 (`spells.md`) | 0.145 and 0.306 | No |
 | Exits that leave the labour force | 0.253 | ONS X02 and UNEM01, 2025 (`spells.md`) | 0 (j 0.180) and 0.412 (j 0.279) | No |
