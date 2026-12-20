@@ -820,22 +820,24 @@ def benefit_mix(months_out: int, jsa_months: int, b_out_jsa, b_out, b_re):
     return (j / 12) * b_out_jsa + ((months_out - j) / 12) * b_out + ((12 - months_out) / 12) * b_re
 
 
-def run_type(state: YearState | None) -> str:
+def run_type(state: YearState | None, nojsa_runs: bool = False) -> str:
     """The simulation run whose taxes represent a year state.
 
     "re" for no months out; "tax{s}" for s months out then re-employed (and
     "tax12" for a whole year without pay with JSA; "out" without JSA). The
     tax{s} runs carry min(s, 6) JSA months in taxable income, a small bias for
-    states with fewer JSA months (docs/dynamics/engine.md).
+    states with fewer JSA months (docs/dynamics/engine.md). With
+    ``nojsa_runs`` (the 2026 main case, which made them) a state without any
+    JSA month reads "taxnj{s}", whose taxable income has no JSA in it.
     """
     if state is None or state.months_out == 0:
         return "re"
     if state.months_out == 12 and state.jsa_months == 0:
         return "out"  # a whole year without pay or JSA (lag >= 1): no JSA in taxable income
-    return f"tax{state.months_out}"
+    return f"tax{'nj' if nojsa_runs and state.jsa_months == 0 else ''}{state.months_out}"
 
 
-def household_outcome(get: Callable[[str], Mapping], state: YearState | None) -> dict:
+def household_outcome(get: Callable[[str], Mapping], state: YearState | None, nojsa_runs: bool = False) -> dict:
     """gov, equivalised BHC/AHC income and thresholds for one key.
 
     ``get(run)`` returns the saved arrays of a run ("out_jsa", "out", "re",
@@ -846,8 +848,10 @@ def household_outcome(get: Callable[[str], Mapping], state: YearState | None) ->
         t = get("re")
         gov, hbai = t["gov_balance"], t["hbai_household_net_income"]
     else:
-        t = get(run_type(state))
-        bmix = benefit_mix(state.months_out, state.jsa_months, get("out_jsa")["household_benefits"],
+        t = get(run_type(state, nojsa_runs))
+        # without a JSA month the "out_jsa" run has no weight, and may not exist
+        jsa_run = "out" if nojsa_runs and state.jsa_months == 0 else "out_jsa"
+        bmix = benefit_mix(state.months_out, state.jsa_months, get(jsa_run)["household_benefits"],
                            get("out")["household_benefits"], get("re")["household_benefits"])
         gov = t["gov_balance"] + t["household_benefits"] - bmix
         hbai = np.maximum(0, t["hbai_household_net_income"] - t["household_benefits"] + bmix)

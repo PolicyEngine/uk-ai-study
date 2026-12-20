@@ -151,3 +151,53 @@ def test_only_static_public_ratios_zero_and_one():
     assert mc.at_risk(emp, sec)[0].tolist() == [True, True, False]
     with pytest.raises(ValueError):
         mc.at_risk(emp, sec, .5)
+
+
+# ------------------------------------------------------------------ JSA take-up and runs
+def test_jsa_takeup_splits_states_and_keeps_everything_else():
+    base = de.HazardDynamics(de.spells_state_probabilities(inactive_share=None), immediate_share=.244)
+    dyn = mc.JSATakeup(base, .6)
+    for lag in range(5):
+        a, b = base.year_states("25-49", lag), dyn.year_states("25-49", lag)
+        assert sum(b.values()) == pytest.approx(1, abs=1e-12)
+        for f, x in ((lambda s: s.lost_pay_share, 1), (lambda s: s.jsa_months, .6)):
+            assert sum(p * f(s) for s, p in b.items()) == pytest.approx(x * sum(p * f(s) for s, p in a.items()))
+        if lag:
+            assert a == b  # 26 weeks: no JSA after the year of the job loss
+    assert dyn.unemployed_share("25-49", 0) == base.unemployed_share("25-49", 0)
+    with pytest.raises(ValueError):
+        mc.JSATakeup(base, 1.1)
+
+
+def test_run_inputs_by_kind():
+    mask, e, surv = np.array([True, False]), np.array([1200.0, 1200.0]), np.array([1224.0, 1224.0])
+    wk, old = np.array([100.0, 100.0]), np.array([7.0, 9.0])
+    f = lambda k: mc.run_inputs(k, mask, e, surv, .1, wk, old)  # noqa: E731
+    assert [f(k)["pay"][0] for k in ("re", "tax3", "taxnj9", "tax12", "out")] == pytest.approx([1080, 810, 270, 0, 0])
+    assert all(f(k)["pay"][1] == 1224 for k in mc.RUNS)
+    jsa = {k: None if f(k)["jsa"] is None else f(k)["jsa"].tolist() for k in mc.RUNS}
+    assert jsa == {"re": None, "out": None, "out_jsa": [5200, 9], "tax3": [1300, 9], "tax6": [2600, 9],
+                   "tax9": [2600, 9], "tax12": [2600, 9], "taxnj3": None, "taxnj6": None, "taxnj9": None}
+    with pytest.raises(ValueError):
+        f("taxnj12")
+
+
+def test_saved_runs_cover_every_state_the_weights_can_ask_for():
+    dyn = mc.JSATakeup(de.HazardDynamics(de.spells_state_probabilities(), immediate_share=.244))
+    states = {s for lag in range(5) for s in dyn.year_states("all", lag)} | set(
+        mc.JSATakeup(de.SpellWeightsDynamics()).year_states("all", 0)) | {None}
+    asked = {"lo": set(), "hi": set()}
+
+    def get(which):
+        def g(run):
+            asked[which].add(run)
+            x = np.ones(1)
+            return dict.fromkeys(("gov_balance", "household_benefits", "hbai_household_net_income",
+                                  "hbai_household_net_income_ahc", "equiv_hbai_household_net_income",
+                                  "equiv_hbai_household_net_income_ahc", "poverty_threshold_bhc",
+                                  "poverty_threshold_ahc"), x)
+        return g
+    for s in states:
+        mc.outcome(get("lo"), get("hi"), s, .3)
+    assert asked["lo"] == set(mc.RUNS) and asked["hi"] == set(mc.RESPONSE_RUNS)
+    assert len(mc.runs(de.pair_masks(4))) == 101 and len(mc.runs(de.pair_masks(4), response=True)) == 51

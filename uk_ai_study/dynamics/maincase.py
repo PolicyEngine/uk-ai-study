@@ -13,6 +13,9 @@ a separate line and never enters profit.
 from __future__ import annotations
 
 
+from dataclasses import replace
+from typing import Mapping
+
 import numpy as np
 
 from statesim import engine as se
@@ -104,3 +107,71 @@ def account(eng: de.CohortEngine, t: int, *, earnings, employer_ni, employer_pen
                baseline_dividends=baseline_dividends,
                dividend_factor=1 + acc["uk_household_payout"] / baseline_dividends)
     return acc
+
+
+# ---------------------------------------------------------------- new-style JSA take-up
+class JSATakeup:
+    """A ``Dynamics`` in which only a share of those entitled claim new-style JSA.
+
+    Each state with JSA months splits into a claim and a no-claim state, as in
+    ``statesim.evidence.combos``: poverty then counts the people who do and do
+    not claim, not an average of the two.
+    """
+
+    def __init__(self, dynamics, share: float = ev.JSA_TAKEUP):
+        if not 0 <= share <= 1:
+            raise ValueError("JSA take-up must lie in [0, 1]")
+        self.dynamics, self.share = dynamics, share
+
+    def year_states(self, band, lag) -> Mapping[de.YearState, float]:
+        out: dict = {}
+        for st, pr in self.dynamics.year_states(band, lag).items():
+            for key, x in ((st, self.share), (replace(st, jsa_months=0), 1 - self.share)):
+                de._add(out, key, pr * x)
+        return out
+
+    def __getattr__(self, name):  # unemployed_share, months_in, check, ...
+        if name == "dynamics":  # not set yet (copying)
+            raise AttributeError(name)
+        return getattr(self.dynamics, name)
+
+
+# ---------------------------------------------------------------- the simulation runs
+#: runs at the first dividend factor, for each displaced mask and UC claim mode
+RUNS = ("re", "out", "out_jsa", "tax3", "tax6", "tax9", "tax12", "taxnj3", "taxnj6", "taxnj9")
+#: runs at the second factor: the response to dividends is taken without a JSA
+#: claim, as in the static model (``ev_occ_f115``)
+RESPONSE_RUNS = ("re", "out", "taxnj3", "taxnj6", "taxnj9")
+
+
+def runs(masks, response: bool = False) -> list[tuple[int, str, str]]:
+    """Every (mask, UC claim mode, run type) made at one dividend factor."""
+    kinds = RESPONSE_RUNS if response else RUNS
+    return [(0, "flag", "re")] + [(b, m, k) for b in sorted(masks) if b for m in de.MODES for k in kinds]
+
+
+def run_inputs(kind: str, mask, earnings, survivor_pay, penalty: float, jsa_weekly, jsa_reported) -> dict:
+    """Pay, share of the year worked and new-style JSA of one run (as ``evidence.run_setting``)."""
+    if kind not in RUNS:
+        raise ValueError(f"unknown run {kind!r}")
+    months = int(kind.lstrip("taxnj")) if kind.startswith("tax") else 0 if kind == "re" else 12
+    work = (12 - months) / 12
+    jsa = 12 if kind == "out_jsa" else min(months, de.JSA_MAX_MONTHS) if kind.startswith("tax") \
+        and not kind.startswith("taxnj") else 0
+    return {"pay": np.where(mask, work * (1 - penalty) * earnings, survivor_pay), "work": work,
+            "jsa": np.where(mask, jsa_weekly * 52 * jsa / 12, jsa_reported) if jsa else None}
+
+
+def outcome(lo, hi, state, alpha: float) -> dict:
+    """Household outcome at the account's dividend factor.
+
+    ``lo`` and ``hi`` read a run at the two factors. The level comes from
+    ``lo``; ``alpha`` times the dividend response of the same state without a
+    JSA claim is added, as ``statesim.evidence.combos`` does.
+    """
+    o = de.household_outcome(lo, state, nojsa_runs=True)
+    if not alpha:
+        return o
+    nj = state if state is None else replace(state, jsa_months=0)
+    a, b = (de.household_outcome(x, nj, nojsa_runs=True) for x in (lo, hi))
+    return {k: o[k] + alpha * (b[k] - a[k]) for k in o}
