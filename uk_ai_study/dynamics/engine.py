@@ -492,6 +492,13 @@ def pair_masks(K: int) -> tuple[int, ...]:
     return single_masks(K) + ((0b11,) if K >= 2 else ())
 
 
+def top3_pair_masks(K: int) -> tuple[int, ...]:
+    """Single displacement plus every pair among ranks 0, 1 and 2. With public
+    employees at risk and young people not hired, ``pair_masks`` leaves more
+    than 1% of job losses unrepresented by 2031-32 (gate G2); this does not."""
+    return tuple(sorted({*single_masks(K), *(b for b in (0b011, 0b101, 0b110) if b < 2 ** K)}))
+
+
 def full_masks(K: int) -> tuple[int, ...]:
     return tuple(range(2 ** K))
 

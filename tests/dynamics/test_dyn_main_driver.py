@@ -219,10 +219,10 @@ def test_every_row_is_scored_from_one_array_set(world):
 def test_plan_reports_account_and_coverage_without_simulations(world):
     args = args_of(world)
     p = rp.main_plan_year(rp.load_year(2027), rp.dp.linear_path(), 0, args)
-    assert p["n_runs"] == 152 and not world.made and set(p["accounts"]) == {"k1_net", "k1_displaced", "k0.3_net",
+    assert p["n_runs"] == 212 and not world.made and set(p["accounts"]) == {"k1_net", "k1_displaced", "k0.3_net",
                                                                             "k0.3_displaced"}
     text = rp.main_families_text(args)
-    assert "152" in text and all(f in text for f, _ in rp.MAIN_FAMILIES) and all(r in text for r in rp.MAIN_ROWS)
+    assert "212" in text and all(f in text for f, _ in rp.MAIN_FAMILIES) and all(r in text for r in rp.MAIN_ROWS)
 
 
 def test_preset_settings_and_flags_it_does_not_read():

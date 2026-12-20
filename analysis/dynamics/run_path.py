@@ -102,7 +102,7 @@ from uk_ai_study.dynamics import paths as dp  # noqa: E402
 ARRAY_ROOT = Path.home() / "uk-ai-study-rescue" / "dynamics-arrays"
 SUMMARY_ROOT = ROOT / "dynamics_results" / "run_path"
 RUN_TYPES = ("out_jsa", "out", "re", "tax3", "tax6", "tax9", "tax12")
-MASKS = {"single": de.single_masks, "pair": de.pair_masks, "full": de.full_masks}
+MASKS = {"single": de.single_masks, "pair": de.pair_masks, "pairs3": de.top3_pair_masks, "full": de.full_masks}
 CLOSURES = ("round4", "a", "b", "c")
 #: the three closures pre-registered with Fable 5.2 (GATES.md); (c) is not
 PRE_REGISTERED = ("round4", "a", "b")
@@ -119,7 +119,7 @@ TAKEUP = ("constant", "f")
 #: row, UK-household share 0.5 on the front-loaded path (about 1.15 in 2031-32)
 MAIN_FACTORS = (1.00, 1.20)
 MAIN_YEARS = (2027, 2028, 2029, 2030, 2031)
-PRESETS = {"main2026": dict(path="linear", years=list(MAIN_YEARS), K=4, masks="pair", rank="risk", rule="exposure",
+PRESETS = {"main2026": dict(path="linear", years=list(MAIN_YEARS), K=4, masks="pairs3", rank="risk", rule="exposure",
                             dynamics="hazard", factors=list(MAIN_FACTORS))}
 
 

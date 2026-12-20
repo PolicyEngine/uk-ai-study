@@ -201,3 +201,15 @@ def test_saved_runs_cover_every_state_the_weights_can_ask_for():
         mc.outcome(get("lo"), get("hi"), s, .3)
     assert asked["lo"] == set(mc.RUNS) and asked["hi"] == set(mc.RESPONSE_RUNS)
     assert len(mc.runs(de.pair_masks(4))) == 101 and len(mc.runs(de.pair_masks(4), response=True)) == 51
+
+
+def test_top_three_pairs_lower_the_gap():
+    assert de.top3_pair_masks(4) == (0, 1, 2, 3, 4, 5, 6, 8) and de.top3_pair_masks(2) == (0, 1, 2, 3)
+    rng = np.random.default_rng(1)
+    hh = np.repeat(np.arange(100), 4)
+    p = rng.uniform(.02, .2, (1, 400))
+    people = de.People(hh, np.ones(400), np.ones(400, bool), np.full(400, 40.0), 100)
+    gap = [de.CohortEngine(people, p, de.rank_by_probability(hh, people.eligible, p[0]), 4, de.SpellWeightsDynamics(),
+                           masks=m(4)).coverage(0)["gap_share"]
+           for m in (de.pair_masks, de.top3_pair_masks, de.full_masks)]
+    assert gap[0] > gap[1] > gap[2] == 0
