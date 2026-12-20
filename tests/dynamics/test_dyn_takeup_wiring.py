@@ -147,7 +147,10 @@ def test_weights_sum_to_one_and_probabilities_bounded(tmp_path, setting, eps):
     if eps > 0:
         if 0 < F(setting, eps)["q"] < 1:
             assert diag["realised_mean_q"] == pytest.approx(F(setting, eps)["q"], abs=1e-9)
-        assert diag["e_ref"] > 0 and diag["expenditure_takeup_proxy"] >= diag["caseload_takeup_proxy"]
+        # Expenditure >= caseload take-up is gate F1, an empirical property judged on the
+        # real arrays; on these random fake households it held at q' 0.75 by chance and
+        # does not hold at the new-build q' 0.51, so only e_ref is checked here.
+        assert diag["e_ref"] > 0
     # the whole summary also re-checks U1 (it raises otherwise)
     rp.summarise_year(tmp_path, dyn=DYN, takeup=F(setting, eps))
 

@@ -10,14 +10,14 @@ ENT = np.array([0.0, 500.0, 2000.0, 6000.0, 12000.0])
 
 def test_round4_q_reproduced_from_measured_rates():
     q = tk.q_from_rates(tk.R_EXISTING_UNEMPLOYED, tk.R0_DISPLACED_FLAGS)
-    assert q == pytest.approx(0.746, abs=1e-3)
+    assert q == pytest.approx(0.514, abs=1e-3)
     assert round(q, 2) == engine.TAKEUP_Q == tk.SETTINGS["round4"]
     assert tk.takeup_rate(q) == pytest.approx(tk.R_EXISTING_UNEMPLOYED)
 
 
 def test_dwp_lower_sensitivity_below_round4():
     q = tk.SETTINGS["dwp_caseload_fye2025"]
-    assert q == pytest.approx((0.72 - 0.53) / 0.47)
+    assert q == pytest.approx((0.72 - tk.R0_DISPLACED_FLAGS) / (1 - tk.R0_DISPLACED_FLAGS))
     assert 0 < q < engine.TAKEUP_Q
     assert tk.SETTINGS["flags_only"] == 0.0 and tk.SETTINGS["full"] == 1.0
 

@@ -5,9 +5,9 @@ sanity checks are in docs/dynamics/takeup.md.
 
 Round-4 take-up (statesim): a displaced benefit unit whose survey flag
 ``would_claim_uc`` is True keeps claiming; one whose flag is False claims with
-probability q' = (r - r0) / (1 - r0), where r = 0.88 is the measured share of
+probability q' = (r - r0) / (1 - r0), where r = 0.765 is the measured share of
 entitled benefit units with an existing unemployed adult that carry the flag
-and r0 = 0.53 the share of entitled displaced units carrying it under the
+and r0 = 0.517 the share of entitled displaced units carrying it under the
 survey flags (docs/referee/phase2-calibration.md). statesim rounds q' to 0.75
 (``statesim.engine.TAKEUP_Q``).
 
@@ -24,9 +24,9 @@ This module extends that to many years:
 The flag itself is not behaviour: the data build seeds ``would_claim_uc`` at
 0.55 for every benefit unit and then anchors it on reported receipt (see
 docs/dynamics/takeup.md). A logistic fitted on baseline flags would recover
-that seed, so none is fitted here. r = 0.88 is usable because for existing
+that seed, so none is fitted here. r = 0.765 is usable because for existing
 unemployed units the flag is anchored on reported receipt (survey information);
-for the newly displaced it sits near the seed (r0 = 0.53).
+for the newly displaced it sits near the seed (r0 = 0.517).
 """
 from __future__ import annotations
 
@@ -34,13 +34,15 @@ import numpy as np
 
 from statesim.engine import TAKEUP_Q
 
-#: measured take-up among entitled existing unemployed benefit units (round 4,
-#: results/takeup/takeup_runs.json, existing_unemployed.flag_true_share_entitled)
-R_EXISTING_UNEMPLOYED = 0.8808308589204434
-#: survey-flag take-up among entitled displaced benefit units, round 4
-#: (takeup_runs.json diagnostics.obr.flag_true_share_entitled_after = 0.5303;
-#: central run 0.5290); rounded as in docs/referee/phase2-calibration.md
-R0_DISPLACED_FLAGS = 0.53
+#: measured take-up among entitled existing unemployed benefit units on the
+#: certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8
+#: (results/takeup/takeup_runs.json, existing_unemployed.flag_true_share_entitled;
+#: 0.881 on the old build used in round 4)
+R_EXISTING_UNEMPLOYED = 0.7653013090635556
+#: survey-flag take-up among entitled displaced benefit units on the same build
+#: (takeup_runs.json diagnostics.obr.flag_true_share_entitled_after = 0.5169;
+#: 0.530 on the old build); rounded as in docs/referee/phase2-calibration.md
+R0_DISPLACED_FLAGS = 0.517
 #: DWP caseload take-up of UC (or equivalent), FYE 2025, Table UC1 (lower sensitivity)
 R_DWP_CASELOAD_FYE2025 = 0.72
 #: DWP expenditure take-up of UC (or equivalent), FYE 2025, Table UC2 (external check)
