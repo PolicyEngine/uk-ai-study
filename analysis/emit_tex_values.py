@@ -2002,13 +2002,13 @@ def emit_evidence() -> None:
     emit("genEvLabourFullYearBn",
          lambda: r()["account_bn"]["labour_cost_saved"] / r()["account_bn"]["lost_pay_share"], "{:.1f}", ev)
     emit("genEvAiBillFullYearPct", lambda: 70 * r()["account_bn"]["lost_pay_share"], "{:.0f}", ev)
-    # counting public pay saved turns the AI-free cost into a gain; emitted as a positive gain
-    def _gain_after_public():
+    # the AI-free cost if the public pay saved is counted in the balance (positive = cost)
+    def _after_public():
         v = r()["cost_after_public_pay_saving_bn"]
-        if v >= 0:
-            raise ValueError("expected a net gain after the public pay saving")
-        return -v
-    emit("genEvGainAfterPublicPayBn", _gain_after_public, "{:.1f}", ev)
+        if v <= 0:
+            raise ValueError("text says the cost stays positive after the public pay saving")
+        return v
+    emit("genEvCostAfterPublicPayBn", _after_public, "{:.1f}", ev)
     emit("genEvDisplacedM", lambda: r()["expected_displaced_m"], "{:.2f}", ev)
     emit("genEvPublicDisplacedM", lambda: r()["account_bn"]["public_displaced_m"], "{:.2f}", ev)
     emit("genEvCoverageGapPct", lambda: 100 * r()["coverage_gap_m"] / r()["expected_displaced_m"], "{:.1f}", ev)
@@ -2032,7 +2032,7 @@ def emit_evidence() -> None:
     emit("genEvRoundFourCostBn", lambda: jload(ev)["steps"]["round4_settings"]["cost_bn"], "{:.1f}", ev)
     emit("genEvRoundFourPovBhcPp", lambda: jload(ev)["steps"]["round4_settings"]["pov_bhc_pp"], "{:.2f}", ev)
     for k, N in [("pay_flat0", "PayFlat"), ("pay_by_occupation", "PayOcc"), ("public_same_rate", "Public"),
-                 ("jsa_60pct", "Jsa"), ("ai_costs_70pct", "AiCost")]:
+                 ("jsa_60pct", "Jsa"), ("uk_share_025", "UkShare"), ("ai_costs_70pct", "AiCost")]:
         emit(f"genEvStep{N}CostBn", lambda k=k: jload(ev)["steps"][k]["cost_bn"], "{:.1f}", ev)
 
     def step_rows():
@@ -2040,13 +2040,17 @@ def emit_evidence() -> None:
                   ("pay_flat0", "Survivors' pay 0\\%"),
                   ("pay_by_occupation", "Survivors' pay by occupation (net zero)"),
                   ("public_same_rate", "Public-sector employees displaced at the private rate"),
-                  ("jsa_60pct", "New-style JSA take-up 60\\% (main case, AI free)"),
+                  ("jsa_60pct", "New-style JSA take-up 60\\%"),
+                  ("uk_share_025", "A quarter of paid-out profit reaches UK households (main case, AI free)"),
                   ("ai_costs_70pct", "AI costs 70\\% of the labour cost saved")]
         st = jload(ev)["steps"]
         return "\n".join(row_tex([lab, m(st[k]["cost_bn"], "{:.1f}"), m(st[k]["pov_bhc_pp"], "{:+.2f}"),
                                    m(st[k]["pov_ahc_pp"], "{:+.2f}"), m(st[k]["gini_change_pp"], "{:+.2f}")])
                           for k, lab in labels)
     emit("genEvStepRows", step_rows, "{}", ev)
+    for x, N in [(0.1, "Low"), (0.5, "High")]:
+        emit(f"genEvUkShare{N}CostBn", lambda x=x: r(row=f"uk_share_{x:g}")["cost_bn"], "{:.1f}", ev)
+        emit(f"genEvUkShare{N}CostAiBn", lambda x=x: r("ai_costs_70pct", f"uk_share_{x:g}")["cost_bn"], "{:.1f}", ev)
 
     def sens_rows():
         d = jload(ev)

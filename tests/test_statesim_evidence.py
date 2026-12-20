@@ -107,7 +107,7 @@ def test_jsa_and_uc_claims_are_states_not_averages():
 
 
 def test_round4_defaults_are_untouched():
-    assert (engine.TAKEUP_Q, engine.UK_SHARE, engine.CT_RATE, engine.PAYOUT) == (.51, .5, .25, .5)
+    assert (engine.TAKEUP_Q, engine.UK_SHARE, engine.CT_RATE, engine.PAYOUT) == (.51, .25, .25, .5)
 
 
 def test_score_runs_end_to_end_on_synthetic_runs(tmp_path):
@@ -141,7 +141,7 @@ def test_score_runs_end_to_end_on_synthetic_runs(tmp_path):
                     np.savez(d / f"s{b:02d}_{m}_{k}.npz", **out(5, 0))
     ev.score(str(tmp_path / "r.json"), tmp_path)
     r = json.loads((tmp_path / "r.json").read_text())
-    assert list(r["steps"]) == ["round4_settings", "pay_flat0", "pay_by_occupation", "public_same_rate", "jsa_60pct",
+    assert list(r["steps"]) == ["round4_settings", "pay_flat0", "pay_by_occupation", "public_same_rate", "jsa_60pct", "uk_share_025",
                                 "ai_costs_70pct"]
     w = toy(n).pp["weight"]
     for lab in ev.KEPT:
