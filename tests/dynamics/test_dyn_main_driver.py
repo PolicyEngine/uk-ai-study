@@ -250,3 +250,21 @@ def test_old_mode_refuses_arrays_without_a_data_build(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="another data build"):
         rp.check_provenance({"args": {}}, tmp_path)
     rp.check_provenance({"provenance": dict(PROV)}, tmp_path)
+
+
+def test_command_line_runs_plans_stops_resumes_and_scores(world, monkeypatch, capsys):
+    monkeypatch.setitem(sys.modules, "run_path", rp)
+    monkeypatch.setattr(ms, "OUT", world.tmp / "res")
+    argv = ["--preset", "main2026", "--out", str(world.tmp / "arrays"), "--K", "2", "--years", "2027", "2028"]
+    rp.main([*argv, "--plan"])
+    assert not world.made and len(json.loads(next((world.tmp / "res").glob("*_plan.json")).read_text())["years"]) == 2
+    n = rp.main_run_count(rp.parse(argv))
+    rp.main([*argv, "--max-runs", str(n + 3)])  # stops inside the second year
+    target = world.tmp / "res" / f"{rp.main_family(rp.parse(argv))}.json"
+    assert len(world.made) == n + 3 and set(json.loads(target.read_text())["years"]) == {"2027"}
+    rp.main(argv)
+    assert len(world.made) == 2 * n and set(json.loads(target.read_text())["years"]) == {"2027", "2028"}
+    rp.main(argv)
+    rp.main([*argv, "--summarise"])
+    assert len(world.made) == 2 * n and "already done" in capsys.readouterr().out
+    assert "| 2028-29 | nothing |" in target.with_suffix(".md").read_text()
