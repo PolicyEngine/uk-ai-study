@@ -148,7 +148,7 @@ def jsa_weekly(age, qualifies, pension_income) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- public accounts
-def account(st, p, spells=None, kept: float = 1.0) -> dict:
+def account(st, p, spells=None, kept: float = 1.0, uk_share: float = engine.UK_SHARE) -> dict:
     """Closed account for private employers; public pay saved, separately (£)."""
     spells = spells or engine.SPELL_WEIGHTS
     pp, w, e = st.pp, st.pp["weight"], st.pp["earnings"]
@@ -158,7 +158,7 @@ def account(st, p, spells=None, kept: float = 1.0) -> dict:
     lost = engine.lost_pay_share(spells, pen)
     saved = float((w * p * lost * (e + pp["employer_ni"] + pp["employer_pension"]))[private].sum())
     paid = float((w * (1 - p) * pp["pay_change"] * e * (1 + engine.EMPLOYER_NI_MARGINAL))[private].sum())
-    acc = engine.closed_account(kept * saved, paid)
+    acc = engine.closed_account(kept * saved, paid, uk_share=uk_share)
     # employer NI is charged above a threshold, so it falls faster than pay
     ni = sum(ws * np.minimum(pp["employer_ni"], engine.EMPLOYER_NI_MARGINAL * e * engine.lost_pay_share({s: 1.0}, pen))
              for s, ws in spells.items())
@@ -226,12 +226,12 @@ def combos(st, p, spells, q, jsa_q, pair=None, alpha=0.0):
 
 
 def evaluate(st, pair, rule="exposure", public_ratio=PUBLIC_RATIO, spells=None, q=engine.TAKEUP_Q,
-             jsa_q=JSA_TAKEUP, kept=1.0, mult=None) -> dict:
+             jsa_q=JSA_TAKEUP, kept=1.0, mult=None, uk_share=engine.UK_SHARE) -> dict:
     """Headline cost = taxes and benefits, less corporation tax on profit, less
     employer NI government pays itself. Saved public pay is a separate line."""
     spells = spells or engine.SPELL_WEIGHTS
     p = probabilities(st, rule, public_ratio)
-    acc = account(st, p, spells, kept)
+    acc = account(st, p, spells, kept, uk_share)
     alpha = (acc["dividend_factor"] - 1) / (pair[1].cfg["dividend_factor"] - 1)
     res = results.summarise(st, combos(st, p, spells, q, jsa_q, pair, alpha), mult)
     res["household_side_bn"] = res["cost_bn"]
@@ -368,9 +368,11 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
     have = {n: Setting(n, root) for n in SETTINGS if n.startswith(("ev_flat0", "ev_up", "ev_down", "ev_selfemp"))
             and (root / n / "DONE").exists()}
     # one change at a time, from the round-4 central case to the new main case
-    old = dict(public_ratio=0.0, jsa_q=1.0)
+    r4 = engine.ROUND4_UK_SHARE
+    old = dict(public_ratio=0.0, jsa_q=1.0, uk_share=r4)
     steps = [("round4_settings", "ev_up26", old), ("pay_flat0", "ev_flat0", old), ("pay_by_occupation", None, old),
-             ("public_same_rate", None, dict(jsa_q=1.0)), ("jsa_60pct", None, {}), ("ai_costs_70pct", None, dict(kept=0.3))]
+             ("public_same_rate", None, dict(jsa_q=1.0, uk_share=r4)), ("jsa_60pct", None, dict(uk_share=r4)),
+             ("uk_share_025", None, {}), ("ai_costs_70pct", None, dict(kept=0.3))]
     res["steps"] = {k: evaluate(have[n] if n else occ, pair, **kw) for k, n, kw in steps if n is None or n in have}
     for label, kept in KEPT.items():
         r = res[label] = {}
@@ -381,6 +383,8 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
             r[f"public_ratio_{x:g}"] = ev(public_ratio=x)
         for x in (0.0, 0.4, 0.9, 1.0):
             r[f"jsa_takeup_{x:g}"] = ev(jsa_q=x)
+        for x in (0.1, 0.5):
+            r[f"uk_share_{x:g}"] = ev(uk_share=x)
         for lab, x in (("flags", 0.0), ("official_72pct", UC_Q_OFFICIAL), ("full", 1.0)):
             r[f"uc_{lab}"] = ev(q=x)
         r["stress_12m"] = ev(spells={12: 1.0})

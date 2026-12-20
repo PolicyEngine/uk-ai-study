@@ -86,7 +86,8 @@ def test_closed_account_arithmetic():
     acc = engine.closed_account(100.0, 40.0)
     assert acc["profit"] == 60.0
     assert acc["corporation_tax"] == pytest.approx(15.0)
-    assert acc["uk_household_payout"] == pytest.approx(60 * 0.75 * 0.25)
+    assert acc["uk_household_payout"] == pytest.approx(60 * 0.75 * 0.5 * 0.25)
+    assert engine.closed_account(100.0, 40.0, uk_share=0.5)["uk_household_payout"] == pytest.approx(60 * 0.75 * 0.25)
 
 
 def test_interpolate():

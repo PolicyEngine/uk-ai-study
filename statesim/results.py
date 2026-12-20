@@ -117,7 +117,7 @@ def closed_account(st: Setting, p: np.ndarray, spells: dict, penalty: float) -> 
     th_bar = float((th * w)[el].sum() / w[el].sum())
     upl = st.cfg["wage_uplift"] * th / th_bar * e
     paid = float((w * (1 - p) * upl * (1 + engine.EMPLOYER_NI_MARGINAL))[el].sum())
-    acc = engine.closed_account(saved, paid)
+    acc = engine.closed_account(saved, paid, uk_share=engine.ROUND4_UK_SHARE)  # round-4 reproduction
     base_div = float((w * pp["dividends"]).sum())
     acc.update(labour_cost_saved=saved, survivor_uplift_paid=paid, lost_pay_share=lost,
                baseline_dividends=base_div, dividend_factor=1 + acc["uk_household_payout"] / base_div)
