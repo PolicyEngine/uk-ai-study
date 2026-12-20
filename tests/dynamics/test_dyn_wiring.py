@@ -142,7 +142,7 @@ def fake_people(n=40, seed=4):
 
 def test_e_reference_account_equals_round4():
     for saved, paid in ((5e9, 3e9), (2e9, 3e9)):
-        a, b = ec.account(saved, paid), se.closed_account(saved, paid)
+        a, b = ec.account(saved, paid), se.closed_account(saved, paid, uk_share=se.ROUND4_UK_SHARE)
         for k in ("profit", "corporation_tax", "uk_household_payout"):
             assert a[k] == pytest.approx(b[k])
 

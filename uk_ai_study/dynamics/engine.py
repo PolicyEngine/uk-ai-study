@@ -75,7 +75,7 @@ class ClaimProbability(Protocol):
 
 def statesim_account(labour_cost_saved: float, survivor_cost: float, params: Mapping | None = None) -> dict:
     """Round-4 closed account (stub for item E): statesim.engine.closed_account."""
-    return se.closed_account(labour_cost_saved, survivor_cost)
+    return se.closed_account(labour_cost_saved, survivor_cost, uk_share=se.ROUND4_UK_SHARE)
 
 
 def constant_claim_probability(q: float = se.TAKEUP_Q) -> ClaimProbability:

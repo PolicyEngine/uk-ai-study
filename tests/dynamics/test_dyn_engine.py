@@ -231,7 +231,7 @@ def test_account_dynamics_off_matches_statesim_closed_account():
     saved = float((w * p * se.lost_pay_share() * (e + ni + pen))[el].sum())
     th_bar = float((th * w)[el].sum() / w[el].sum())
     paid = float((w * (1 - p) * 0.026 * th / th_bar * e * 1.15)[el].sum())
-    ref = se.closed_account(saved, paid)
+    ref = se.closed_account(saved, paid, uk_share=se.ROUND4_UK_SHARE)
     assert acc["labour_cost_saved"] == pytest.approx(saved)
     assert acc["survivor_uplift_paid"] == pytest.approx(paid)
     assert acc["corporation_tax"] == pytest.approx(ref["corporation_tax"])

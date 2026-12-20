@@ -35,14 +35,14 @@ def test_reproduces_round4_central_case():
 
 @pytest.mark.parametrize("saved,survivor", [(SAVED, SURVIVOR), (100.0, 40.0), (10.0, 0.0)])
 def test_matches_statesim_engine_at_defaults(saved, survivor):
-    acc, ref = account(saved, survivor), engine.closed_account(saved, survivor)
+    acc, ref = account(saved, survivor), engine.closed_account(saved, survivor, uk_share=engine.ROUND4_UK_SHARE)
     for k in ("profit", "corporation_tax", "uk_household_payout"):
         assert acc[k] == pytest.approx(ref[k])
 
 
 def test_defaults_match_statesim_constants():
     p = ClosureParams()
-    assert (p.ct_rate, p.payout, p.uk_share) == (engine.CT_RATE, engine.PAYOUT, engine.UK_SHARE)
+    assert (p.ct_rate, p.payout, p.uk_share) == (engine.CT_RATE, engine.PAYOUT, engine.ROUND4_UK_SHARE)
     assert (p.phi, p.pi, p.wage_shift) == (1.0, 0.0, 0.0)
 
 
