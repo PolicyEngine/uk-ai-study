@@ -1,0 +1,75 @@
+"""Score the 2026 main case: every row of ``run_path.MAIN_ROWS`` for each finished year.
+
+Reads saved arrays only. Every row is shown at both ends of the AI cost (kappa 1
+and 0.3) and on both saving bases. Writes aggregates only (the microdata are
+licensed) to ``dynamics_results/run_path/main2026/``. ``run_path.py --preset
+main2026`` calls it after each year; ``--summarise`` calls it alone.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(ROOT / "analysis" / "dynamics"), str(ROOT / "analysis")]
+
+import run_path as rp  # noqa: E402
+import year_diagnostics as yd  # noqa: E402
+
+OUT = rp.SUMMARY_ROOT / "main2026"
+BASES = {"net": "pay lost in the year", "displaced": "every job displaced to date"}
+
+
+def score_year(d: Path, kappas, boot: int = 500) -> dict:
+    """{row: {end: result}} of one finished year."""
+    cache: dict = {}
+    res: dict = {}
+    for row, changes in rp.MAIN_ROWS.items():
+        for k in kappas:
+            for base in rp.mc.SAVING_BASES:
+                kw = {"main": {**changes, "kappa": k, "saving_base": base}, "cache": cache}
+                r = rp.summarise_year(d, **kw)
+                r["g2_ok"] = r["coverage"]["gap_share"] < 0.01
+                if row == "main":
+                    r["diagnostics"] = yd.public(yd.year_diagnostics(d, boot=boot, **kw))
+                res.setdefault(row, {})[f"k{k:g}_{base}"] = r
+        print(d.name, row, {e: round(r["cost_bn"], 2) for e, r in res[row].items()}, flush=True)
+    return res
+
+
+def table(years: dict) -> str:
+    out = ["| Year | AI costs | Firms save | Net cost, £bn (s.e.) | After public pay saved | BHC, pt (s.e.) | AHC, pt (s.e.) "
+           "| Unemployed, 000s | Inactive, 000s |", "|---|---|---|---|---|---|---|---|---|"]
+    for y, rows in sorted(years.items()):
+        for end, r in rows["main"].items():
+            k, base = end[1:].split("_")
+            se, f = r["diagnostics"]["bootstrap_se"], r["real_terms_factor"]
+            out.append("| " + " | ".join([
+                f"{y}-{(int(y) + 1) % 100}", "nothing" if float(k) == 1 else f"{100 * (1 - float(k)):.0f}% of the saving",
+                BASES[base], f"{r['cost_bn_2027_prices']:.2f} ({se['cost_bn'] * f:.2f})",
+                f"{r['cost_after_public_pay_saving_bn_2027_prices']:.2f}",
+                f"{r['pov_bhc_pp']:+.2f} ({se['pov_bhc_pp']:.2f})", f"{r['pov_ahc_pp']:+.2f} ({se['pov_ahc_pp']:.2f})",
+                *(f"{r['stocks'][s] / 1e3:.0f}" for s in ("unemployed", "inactive"))]) + " |")
+    return "\n".join(out) + "\n"
+
+
+def score(root: Path, args, out: Path | None = None, boot: int = 500) -> dict:
+    """Score the finished years not scored yet. ``--summarise`` scores them all again."""
+    out = OUT if out is None else out
+    name = rp.main_family(args)
+    target = out / f"{name}.json"
+    old = json.loads(target.read_text()) if target.exists() and not args.summarise else {}
+    years = old.get("years", {}) if old.get("provenance") == rp.provenance() else {}
+    kappas = rp.ec.MAIN_KAPPAS if args.survivor_pay != "rho" else (1.0 if args.kappa is None else args.kappa,)
+    path = rp.dp.PATHS[args.path]()
+    for t, y in enumerate(path.years):
+        if y in args.years and str(y) not in years and rp.main_finished(root / str(y), args, path, t):
+            years[str(y)] = score_year(root / str(y), kappas, boot)
+            out.mkdir(parents=True, exist_ok=True)
+            rp.save_text(target, json.dumps({"provenance": rp.provenance(), "family": name, "years": years}, indent=2,
+                                            default=float) + "\n")
+            rp.save_text(out / f"{name}.md", f"# {name}\n\nWritten by `analysis/dynamics/main_score.py`. 2027-28 prices; a "
+                         "minus sign is a gain to the government. Poverty levels are not validated "
+                         "(docs/dynamics/LONG_RUN.md).\n\n" + table(years))
+    return years

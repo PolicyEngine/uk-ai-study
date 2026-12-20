@@ -1,5 +1,12 @@
 """Remote driver for the multi-year cohort engine (item B).
 
+MAIN CASE (20 December 2026): ``--preset main2026`` sets everything to match the
+static model (docs/dynamics/LONG_RUN.md, "Main case aligned with the static
+model"). ``--preset main2026 --families`` lists the array sets and run counts
+without loading data; ``--plan`` adds the account and coverage on the data; with
+neither, it runs the requested years and scores each one when it is done. The
+rest of this text describes the earlier modes, which are unchanged.
+
 Builds, for each year of a scenario path, the household state simulations the
 engine's weights read, through the shared constructor
 ``uk_ai_study.shocks.build_shocked_simulation`` (as statesim/run.py does), and
@@ -89,6 +96,7 @@ sys.path.insert(0, str(ROOT / "analysis"))
 from statesim import engine as se  # noqa: E402
 from uk_ai_study.dynamics import closure as ec  # noqa: E402
 from uk_ai_study.dynamics import engine as de  # noqa: E402
+from uk_ai_study.dynamics import maincase as mc  # noqa: E402
 from uk_ai_study.dynamics import paths as dp  # noqa: E402
 
 ARRAY_ROOT = Path.home() / "uk-ai-study-rescue" / "dynamics-arrays"
@@ -105,6 +113,14 @@ PARAM_FLAGS = (("payout", "payout", "payout"), ("uk_share", "uk_share", "s"), ("
 FACTORS = (0.95, 1.20)
 NAMES = ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp")
 TAKEUP = ("constant", "f")
+#: dividend factors of the main case. The lower one is the baseline itself, so
+#: the response is measured from where no dividend changes (profit is never
+#: negative when survivor pay nets to zero); the upper one covers the largest
+#: row, UK-household share 0.5 on the front-loaded path (about 1.15 in 2031-32)
+MAIN_FACTORS = (1.00, 1.20)
+MAIN_YEARS = (2027, 2028, 2029, 2030, 2031)
+PRESETS = {"main2026": dict(path="linear", years=list(MAIN_YEARS), K=4, masks="pair", rank="risk", rule="exposure",
+                            dynamics="hazard", factors=list(MAIN_FACTORS))}
 
 
 # ------------------------------------------------------------------ settings
@@ -287,6 +303,7 @@ def load_year(period: int):  # pragma: no cover - needs Microcosm
              person_bu=c("person_benunit_id", "person"), bu_id=c("benunit_id", "benunit"),
              base_flags=np.asarray(c("would_claim_uc", "benunit"), bool),
              base_jsa=np.asarray(c("jsa_contrib_reported", "person"), float),
+             sector=sector, pension_income=np.asarray(c("private_pension_income", "person"), float),
              arrays={v: c(v, "person") for v in list(shocks.TRANSITION_ZEROED_VARIABLES) + ["employment_status"]})
     return d
 
@@ -392,6 +409,33 @@ def save_npz(path: Path, **arrays) -> None:
     os.replace(part, path)
 
 
+def save_text(path: Path, text: str) -> None:
+    """Write a text file in one step, as ``save_npz`` does."""
+    part = path.with_name(path.name + ".part")
+    with open(part, "w") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(part, path)
+
+
+def provenance() -> dict:
+    """The data build and model version that arrays are made with."""
+    import importlib.metadata as md
+
+    from uk_ai_study.checkpoint import certified_data_build_id
+
+    return {"data_build": certified_data_build_id(), "policyengine_uk": md.version("policyengine-uk")}
+
+
+def check_provenance(plan: dict, out: Path) -> None:
+    """Refuse to add to, or skip, arrays made on another data build or model version.
+    Arrays from before 20 December 2026 carry no record and are on the old build."""
+    if plan.get("provenance") != provenance():
+        raise RuntimeError(f"{out} holds arrays from another data build or model version "
+                           f"({plan.get('provenance')}); use another --out")
+
+
 def saved_ok(path: Path) -> bool:
     """True if a saved run exists and every array in it can be read and is
     finite. A damaged file is removed, so that the run is made again."""
@@ -434,8 +478,12 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
     prev = out / "plan.json"
     if prev.exists() and json.loads(prev.read_text()).get("args") != run_args(args, t):
         raise RuntimeError(f"{out} holds arrays from other settings; use another --out")
-    plan["args"] = run_args(args, t)
-    prev.write_text(json.dumps({**plan, "runs": [list(r) for r in plan["runs"]]}, indent=2, default=float))
+    if prev.exists():
+        check_provenance(json.loads(prev.read_text()), out)
+    elif any(out.rglob("*.npz")):
+        raise RuntimeError(f"{out} holds arrays without a plan.json, so their settings are unknown; use another --out")
+    plan["args"], plan["provenance"] = run_args(args, t), provenance()
+    save_text(prev, json.dumps({**plan, "runs": [list(r) for r in plan["runs"]]}, indent=2, default=float))
     hh_index, n_hh, K = d["hh_index"], d["n_hh"], eng.K
     save_npz(out / "engine.npz", cohorts=eng.cohorts, rank=rank, hh_index=hh_index,
              weight=d["weight"], eligible=d["eligible"], age=d["age"], earnings=d["earnings"],
@@ -492,7 +540,7 @@ def run_year(d: dict, eng: de.CohortEngine, rank, path, t: int, out: Path, args,
             del sim, tab
             gc.collect()
             print(f"[{path.years[t]}] f{fac:.2f} {key} {time.time() - t0:.1f}s", flush=True)
-    (out / "DONE").write_text(time.strftime("%F %T"))
+    save_text(out / "DONE", time.strftime("%F %T"))
 
 
 # ------------------------------------------------------------------ summaries
@@ -563,7 +611,7 @@ def price_deflator(acc: dict, base: dict, household_share: float = 0.0) -> float
 def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None, dyn=None,
                    takeup: dict | None = None, params=None, rho: float | None = None,
                    price_household_share: float = 0.0, real_terms: int = 0, engine=None,
-                   saving_base: str = "displaced", path=None) -> dict:
+                   saving_base: str = "displaced", path=None, main: dict | None = None, cache: dict | None = None) -> dict:
     """Expected outcomes of one year from its saved runs (no simulations).
 
     ``dyn``: dynamics settings to score with (default: those saved with the
@@ -595,10 +643,18 @@ def summarise_year(out: Path, q: float = se.TAKEUP_Q, closure: str | None = None
     ``saving_base`` (closure c): ``"net"`` credits firms only with the labour
     cost lost in the year (``CohortEngine.account``). Like ``engine``, it lets a
     floated rho be scored on the runs' uplift rate.
+
+    Arrays of the 2026 main case are scored by ``summarise_main_year`` with
+    ``main`` (changes to ``MAIN_SCORE``) and ``cache``; the other arguments do
+    not apply to them.
     """
     from statesim import results as sr
 
     plan = json.loads((out / "plan.json").read_text())
+    if "preset" in plan.get("args", {}):
+        return summarise_main_year(out, main, cache)
+    if main is not None:
+        raise ValueError("main-case settings need main-case arrays")
     z = dict(np.load(out / "engine.npz"))
     base = dict(np.load(out / "baseline_flag.npz"))
     n_hh = len(base["hh_w"])
@@ -922,9 +978,407 @@ def compare_smoke(out: Path, tol=None) -> dict:  # pragma: no cover - needs both
     return {"pass": ok, "max_abs_diff_by_run": worst, "dividend_factor": f}
 
 
+# ------------------------------------------------------------------ the 2026 main case
+#: settings chosen when scoring: none of them needs new simulations
+MAIN_SCORE = {"kappa": 1.0, "saving_base": "net", "uk_share": ec.MAIN_PARAMS.uk_share, "payout": ec.MAIN_PARAMS.payout,
+              "price_share": 0.0, "price_phase_years": 0, "uc_q": se.TAKEUP_Q, "jsa_takeup": mc.ev.JSA_TAKEUP,
+              "dynamics": "hazard", "immediate_share": 0.244, "inactive_share": "default", "hazard_scale": 1.0,
+              "youth_share": 0.25}
+#: rows shown beside the main case, one change at a time (analysis/dynamics/main_score.py)
+MAIN_ROWS = {
+    "main": {},
+    "price_pass_through_30pct": {"price_share": 0.3, "price_phase_years": 4},
+    "uk_share_0.1": {"uk_share": 0.1}, "uk_share_0.5": {"uk_share": 0.5},
+    "uc_flags": {"uc_q": 0.0}, "uc_official_72pct": {"uc_q": mc.ev.UC_Q_OFFICIAL}, "uc_full": {"uc_q": 1.0},
+    "jsa_takeup_0": {"jsa_takeup": 0.0}, "jsa_takeup_0.4": {"jsa_takeup": 0.4},
+    "jsa_takeup_0.9": {"jsa_takeup": 0.9}, "jsa_takeup_1": {"jsa_takeup": 1.0},
+    "rehired_at_once_0.145": {"immediate_share": 0.145}, "rehired_at_once_0.306": {"immediate_share": 0.306},
+    # j is solved again for each inactive share (LONG_RUN.md, "Main case")
+    "inactive_0": {"inactive_share": "0", "immediate_share": 0.180},
+    "inactive_x02": {"inactive_share": "x02", "immediate_share": 0.279},
+    "youth_0": {"youth_share": 0.0}, "youth_0.5": {"youth_share": 0.5},
+    # statesim's spells in the year of the job loss, everyone back at work after it
+    "static_spells": {"dynamics": "off", "immediate_share": 0.0, "youth_share": 0.0},
+}
+#: array sets: (flags, what it is). Each needs its own simulations
+MAIN_FAMILIES = (
+    ("", "main case: survivor pay net zero by occupation, even path"),
+    ("--path logistic", "front-loaded path (sensitivity)"),
+    ("--survivor-pay rho --kappa 1", "scenario: survivors get rho = 0.15 of the saving, AI free"),
+    ("--survivor-pay rho --kappa 0.3", "scenario: survivors get rho = 0.15 of the saving, AI costs 70% of it"),
+    ("--public-ratio 0", "scenario: no public-sector job losses"),
+    ("--penalty 0", "scenario: no pay penalty on re-employment"),
+    ("--penalty 0.2", "scenario: 20% pay penalty on re-employment"),
+    ("--pay-cap-path cumulative", "variant: the 2% pay cap is reached only at 7% displaced"),
+)
+#: the output arrays that scoring reads
+OUTCOMES = ("gov_balance", "household_benefits", "hbai_household_net_income", "hbai_household_net_income_ahc",
+            "equiv_hbai_household_net_income", "equiv_hbai_household_net_income_ahc", "poverty_threshold_bhc",
+            "poverty_threshold_ahc")
+
+
+def main_penalty(args) -> float:
+    return se.REEMPLOYMENT_PENALTY if args.penalty is None else float(args.penalty)
+
+
+def main_pay(args) -> dict:
+    """The survivor-pay rule of an array set."""
+    if args.survivor_pay == "rho":
+        return {"rule": "rho", "rho_kappa": rho_kappa(1.0 if args.kappa is None else args.kappa, rho_of(args))}
+    return {"rule": "occupation", "cap": mc.ev.PAY_CAP, "cap_path": args.pay_cap_path}
+
+
+def main_family(args) -> str:
+    """Directory name of an array set; only settings that change the simulations appear."""
+    pay = main_pay(args)
+    name = f"rho{pay['rho_kappa']:g}" if pay["rule"] == "rho" else "occ"
+    name += "_cumcap" if pay.get("cap_path") == "cumulative" else ""
+    name += "" if args.public_ratio == mc.ev.PUBLIC_RATIO else f"_pub{args.public_ratio:g}"
+    name += "" if main_penalty(args) == se.REEMPLOYMENT_PENALTY else f"_pen{main_penalty(args):g}"
+    return f"{args.path}_{args.rule}_{args.masks}K{args.K}_{args.rank}_{name}"
+
+
+def main_root(args) -> Path:
+    """Arrays of one set; the data build is part of the path, so a new build starts afresh."""
+    return args.out / f"{args.preset}_{provenance()['data_build'].rsplit('-', 1)[-1]}" / main_family(args)
+
+
+def main_run_args(args, path, t: int) -> dict:
+    """Everything the saved arrays of year ``t`` depend on (checked on resume and when skipping)."""
+    out = {"preset": args.preset, "path": args.path, "cumulative": path.cumulative[:t + 1], "t": t,
+           "period": path.simulation_period(t), "rule": args.rule, "K": args.K, "masks": args.masks, "rank": args.rank,
+           "public_ratio": args.public_ratio, "survivor_pay": main_pay(args), "penalty": main_penalty(args),
+           "factors": list(args.factors), "runs": [list(mc.RUNS), list(mc.RESPONSE_RUNS)],
+           "jsa_weekly": mc.ev.JSA_WEEKLY, "jsa_pension_disregard": mc.ev.JSA_PENSION_DISREGARD}
+    return json.loads(json.dumps(out))
+
+
+def main_state(d: dict, path, t: int, args) -> dict:
+    """Who can be displaced, in which year and order, and what survivors are paid in year ``t``."""
+    risk, private = mc.at_risk(d["employed"], d["sector"], args.public_ratio)
+    cohorts, rank = cohorts_and_rank({**d, "eligible": risk}, path, args)
+    pay = main_pay(args)
+    change = mc.survivor_pay_change(
+        pay["rule"], weight=d["weight"], earnings=d["earnings"], p_t=cohorts[: t + 1].sum(axis=0),
+        exposure=d["exposure"], employed=d["employed"], complementarity=d["complementarity"], group=d["group"],
+        private=private, phase=path.phase(t), cap_path=pay.get("cap_path", "constant"), rho_kappa=pay.get("rho_kappa"),
+        labour_cost=d["earnings"] + d["employer_ni"] + d["employer_pension"])
+    return dict(cohorts=cohorts, rank=rank, hh_index=d["hh_index"], weight=d["weight"], eligible=risk, private=private,
+                age=d["age"], earnings=d["earnings"], employer_ni=d["employer_ni"],
+                employer_pension=d["employer_pension"], dividends=d["dividends"], pay_change=change)
+
+
+def main_dynamics(s: dict, penalty: float):
+    dyn = {"dynamics": "off"} if s["dynamics"] == "off" else {
+        "dynamics": "hazard", "inactive_share": s["inactive_share"], "age_bands": "all", "jsa": "unemployed",
+        "immediate_share": s["immediate_share"], "hazard_scale": s["hazard_scale"], "penalty": penalty}
+    inner = de.SpellWeightsDynamics(pay_factor=1 - penalty) if s["dynamics"] == "off" else dynamics(dyn)
+    return mc.JSATakeup(inner, s["jsa_takeup"])
+
+
+def main_engine(z: dict, run: dict, n_hh: int, s: dict) -> de.CohortEngine:
+    """Scoring engine on the saved person arrays, with the youth non-hiring channel if it is on."""
+    from uk_ai_study.dynamics import youth as yh
+
+    risk = z["eligible"].astype(bool)
+    people = de.People(z["hh_index"], z["weight"], risk, z["age"], n_hh)
+    dyn, masks = main_dynamics(s, run["penalty"]), MASKS[run["masks"]](run["K"])
+    if not s["youth_share"]:
+        return de.CohortEngine(people, z["cohorts"], z["rank"], run["K"], dyn, masks=masks, q=s["uc_q"])
+    r = yh.reallocate(z["cohorts"], z["weight"], risk, yh.is_young(z["age"]) & risk, s["youth_share"])
+    return yh.TwoChannelEngine(people, r.layoff, r.nonhire, z["rank"], run["K"], dyn, yh.NoJSA(dyn), masks=masks,
+                               q=s["uc_q"])
+
+
+def main_account(eng, z: dict, t: int, s: dict) -> dict:
+    params = ec.MAIN_PARAMS.with_(kappa=s["kappa"], uk_share=s["uk_share"], payout=s["payout"], pi=s["price_share"],
+                                  pi_phase_years=s["price_phase_years"])
+    return mc.account(eng, t, earnings=z["earnings"], employer_ni=z["employer_ni"],
+                      employer_pension=z["employer_pension"], private=z["private"], pay_change=z["pay_change"],
+                      baseline_dividends=float((z["weight"] * z["dividends"]).sum()), saving_base=s["saving_base"],
+                      params=params)
+
+
+def main_score(changes: dict | None) -> dict:
+    unknown = set(changes or {}) - set(MAIN_SCORE)
+    if unknown:
+        raise ValueError(f"not scoring settings (they may need their own arrays): {sorted(unknown)}")
+    return {**MAIN_SCORE, **(changes or {})}
+
+
+def main_check_kappa(run: dict, s: dict) -> None:
+    """Under the rho rule survivor pay was set by rho x kappa, so kappa is fixed by the arrays."""
+    if run["survivor_pay"]["rule"] == "rho" and abs(run["survivor_pay"]["rho_kappa"] - ec.RHO_C * s["kappa"]) > 1e-9:
+        raise RuntimeError("these arrays pay survivors for another kappa")
+
+
+def summarise_main_year(out: Path, changes: dict | None = None, cache: dict | None = None) -> dict:
+    """Expected outcomes of one year of the main case from its saved runs.
+
+    ``changes`` to ``MAIN_SCORE`` need no new simulations. ``cost_bn`` follows
+    ``statesim.evidence.evaluate``: taxes and benefits, less corporation tax on
+    the extra profit, less employer NI that government pays itself; public pay
+    saved is a separate line. ``cache`` keeps the loaded runs between calls.
+    """
+    from statesim import results as sr
+
+    s = main_score(changes)
+    plan = json.loads((out / "plan.json").read_text())
+    run, t, cache = plan["args"], int(plan["args"]["t"]), {} if cache is None else cache
+    main_check_kappa(run, s)
+
+    def load(name):
+        if (out, name) not in cache:
+            z = np.load(out / name)
+            cache[(out, name)] = {k: z[k] for k in z.files if k in OUTCOMES or name in ("engine.npz", "baseline_flag.npz")}
+        return cache[(out, name)]
+
+    z, base = load("engine.npz"), load("baseline_flag.npz")
+    n_hh = len(base["hh_w"])
+    eng = main_engine(z, run, n_hh, s)
+    acc = main_account(eng, z, t, s)
+    alpha = interpolation_weight(acc["dividend_factor"], run["factors"])  # G6: never extrapolates
+    total = np.zeros(n_hh)
+
+    def stream():
+        for (b, m, st), w in eng.weights(t):
+            total[:] += w
+            lo, hi = (lambda k, f=f: load(f"f{f:.2f}/s{b:02d}_{m}_{k}.npz") for f in run["factors"])  # noqa: B023
+            yield w, mc.outcome(lo, hi, st, alpha)
+
+    res = sr.summarise(type("S", (), {"base": base, "n_hh": n_hh})(), stream())
+    tol = 1e-12 + (abs(1 - sum(se.SPELL_WEIGHTS.values())) if s["dynamics"] == "off" else 0.0)
+    if np.abs(total - 1).max() > tol:  # gate U1
+        raise RuntimeError(f"household weights do not sum to one (max error {np.abs(total - 1).max():.2e})")
+    res["household_side_bn"] = res["cost_bn"]
+    res["cost_bn"] -= (acc["corporation_tax"] + acc["public_employer_ni"]) / 1e9
+    res["cost_after_public_pay_saving_bn"] = res["cost_bn"] - acc["public_pay_saved"] / 1e9
+    f = dp.real_terms_factor(plan["year"], MAIN_YEARS[0])
+    plain = ("dividend_factor", "public_displaced_m")
+    lines = (*ec.LINES, "labour_cost_saved", "labour_cost_lost_in_year", "labour_cost_displaced_to_date", "net_saving",
+             "profit", "survivor_pay_change", "public_employer_ni", "public_pay_saved", "public_pension_saved")
+    res.update(year=plan["year"], projection=plan["projection"], closure="main", settings=s, coverage=eng.coverage(t),
+               alpha=alpha, real_terms_factor=f, dividend_factor=acc["dividend_factor"],
+               account_bn={**{k: acc[k] / 1e9 for k in lines}, **{k: acc[k] for k in plain}},
+               displaced_to_date=float((z["weight"] * eng.displaced_by(t)).sum()),
+               stocks={"unemployed": eng.unemployed(t),
+                       "inactive": 0.0 if s["dynamics"] == "off" else eng.stock(t, "inactive")})
+    for k in ("cost_bn", "cost_after_public_pay_saving_bn"):
+        res[f"{k}_{MAIN_YEARS[0]}_prices"] = res[k] * f
+    return res
+
+
+def main_plan_year(d: dict, path, t: int, args) -> dict:
+    """Account, stocks and coverage of one year from the person arrays (no simulations)."""
+    z, run = main_state(d, path, t, args), main_run_args(args, path, t)
+    eng = main_engine(z, run, d["n_hh"], main_score(None))
+    kappas = ec.MAIN_KAPPAS if args.survivor_pay != "rho" else (1.0 if args.kappa is None else args.kappa,)
+    accounts = {f"k{k:g}_{b}": main_account(eng, z, t, main_score({"kappa": k, "saving_base": b}))
+                for k in kappas for b in mc.SAVING_BASES}
+    lo, hi = run["factors"]
+    widest = main_account(eng, z, t, main_score({"kappa": max(kappas), "saving_base": "displaced", "uk_share": 0.5}))
+    return {"year": path.years[t], "projection": path.is_projection(t), "cumulative": path.cumulative[t],
+            "coverage": eng.coverage(t), "unemployed": eng.unemployed(t), "inactive": eng.stock(t, "inactive"),
+            "accounts": accounts, "largest_dividend_factor": widest["dividend_factor"],
+            "g6_ok": all(lo - 1e-12 <= a["dividend_factor"] <= hi for a in (*accounts.values(), widest)),
+            "n_runs": main_run_count(args)}
+
+
+def main_run_count(args) -> int:
+    """New simulations a year: both dividend factors (the unshocked baseline is read, not rerun)."""
+    masks = MASKS[args.masks](args.K)
+    return len(mc.runs(masks)) + len(mc.runs(masks, response=True))
+
+
+def main_families_text(args) -> str:
+    n, years = main_run_count(args), len(args.years)
+    rows = [f"Runs a year: {n} ({len(mc.runs(MASKS[args.masks](args.K)))} at dividend factor {args.factors[0]:.2f}, "
+            f"the rest at {args.factors[1]:.2f}); {n * years} for {years} years", "",
+            "Array sets (each needs its own runs; add the flags to --preset main2026):"]
+    rows += [f"  {flags or '(none)':34s} {what}" for flags, what in MAIN_FAMILIES]
+    rows += ["", "Scored from any set with no new runs, at both ends of the AI cost (kappa 1 and 0.3) and on both",
+             "saving bases (net: pay lost in the year; displaced: full cost of every job displaced to date):"]
+    rows += [f"  {k:34s} {v or 'all main settings'}" for k, v in MAIN_ROWS.items()]
+    return "\n".join(rows)
+
+
+def main_prepare(out: Path, plan: dict, state: dict) -> None:
+    """Write or check the record of a year's settings. Nothing is added to, or
+    skipped in, a directory made with other settings, data or person arrays."""
+    out.mkdir(parents=True, exist_ok=True)
+    prev = out / "plan.json"
+    if prev.exists():
+        old = json.loads(prev.read_text())
+        if old.get("args") != plan["args"]:
+            raise RuntimeError(f"{out} holds arrays from other settings; use another --out")
+        check_provenance(old, out)
+    elif any(out.rglob("*.npz")):
+        raise RuntimeError(f"{out} holds arrays without a plan.json, so their settings are unknown; use another --out")
+    else:
+        save_text(prev, json.dumps(plan, indent=2, default=float))
+    if saved_ok(out / "engine.npz"):
+        old = np.load(out / "engine.npz")
+        bad = [k for k, v in state.items() if k not in old.files or not np.array_equal(old[k], v)]
+        if bad:
+            raise RuntimeError(f"{out}: {bad} differ from those the saved runs were made with; use another --out")
+    else:
+        save_npz(out / "engine.npz", **state)
+
+
+def main_missing(out: Path, args) -> list[tuple]:
+    """Runs of a year that are not on disk yet, as (factor, response, (mask, mode, kind))."""
+    masks = MASKS[args.masks](args.K)
+    return [(f, r, key) for f, r in zip(args.factors, (False, True)) for key in mc.runs(masks, response=r)
+            if not saved_ok(out / f"f{f:.2f}" / "s{:02d}_{}_{}.npz".format(*key))]
+
+
+def run_main_year(d: dict, path, t: int, out: Path, args, max_runs: int | None = None) -> tuple[bool, int]:
+    """Make the missing runs of one year. Safe to stop at any moment: every file
+    is written in one step, and a restart makes only what is missing. Returns
+    (finished, runs made)."""
+    import displaced_takeup_runs as tk
+    from policyengine_uk import CountryTaxBenefitSystem
+    from statesim.run import outcomes
+    from uk_ai_study import shocks
+
+    period, label = path.simulation_period(t), path.years[t]
+    state = main_state(d, path, t, args)
+    plan = {"args": main_run_args(args, path, t), "provenance": provenance(), **main_plan_year(d, path, t, args)}
+    main_prepare(out, plan, state)
+    hh_index, n_hh, base = d["hh_index"], d["n_hh"], d["sim"]
+    if not saved_ok(out / "baseline_flag.npz"):
+        c = lambda v: base.calculate(v, period=period, map_to="household").values  # noqa: E731
+        save_npz(out / "baseline_flag.npz", hh_w=c("household_weight"), hh_n=c("household_count_people"),
+                 **outcomes(base, hh_index, n_hh, period))
+    # new-style JSA as in statesim.evidence: 2027-28 rates every year, less occupational pension
+    lel = float(CountryTaxBenefitSystem().parameters(f"{period}-06-01").gov.hmrc.national_insurance.class_1
+                .thresholds.lower_earnings_limit)
+    earnings, risk = d["earnings"], state["eligible"]
+    weekly = mc.ev.jsa_weekly(d["age"], tk.jsa_eligible(d["age"], earnings, risk, lel), d["pension_income"])
+    survivor, penalty = earnings * (1 + state["pay_change"]), main_penalty(args)
+    todo = main_missing(out, args)
+    print(f"[{label}] {len(todo)} of {main_run_count(args)} runs to do", flush=True)
+    made = 0
+    for fac, _, (b, m, kind) in todo:
+        if max_runs is not None and made >= max_runs:
+            return False, made
+        t0 = time.time()
+        mask = se.state_mask(state["rank"], b, args.K)
+        x = mc.run_inputs(kind, mask, earnings, survivor, penalty, weekly, d["base_jsa"])
+        tab = d["persons"].copy()
+        tab["employment_income"], tab["dividend_income"] = x["pay"], d["dividends"] * fac
+        tab["displaced"] = mask & (x["work"] == 0)
+        sim = shocks.build_shocked_simulation(None, tab, period, base_arrays=d["arrays"])
+        if 0 < x["work"] < 1:
+            for v in shocks.TRANSITION_ZEROED_VARIABLES:
+                vals = np.asarray(d["arrays"][v], float).copy()
+                vals[mask] *= x["work"]
+                sim.set_input(v, period, vals)
+        if m == "claim":
+            _set_checked(sim, "would_claim_uc", d["base_flags"] | np.isin(d["bu_id"], np.unique(d["person_bu"][mask])),
+                         period)
+        if x["jsa"] is not None:
+            sim.set_input("jsa_contrib_reported", period, x["jsa"])
+        fdir = out / f"f{fac:.2f}"
+        fdir.mkdir(exist_ok=True)
+        key = f"s{b:02d}_{m}_{kind}"
+        save_npz(fdir / f"{key}.npz", **outcomes(sim, hh_index, n_hh, period))
+        del sim, tab
+        gc.collect()
+        made += 1
+        print(f"[{label}] f{fac:.2f} {key} {time.time() - t0:.1f}s", flush=True)
+    save_text(out / "DONE", time.strftime("%F %T"))
+    return True, made
+
+
+def main_finished(out: Path, args, path, t: int) -> bool:
+    """True if a year is complete under these very settings and data (an error under others)."""
+    if not (out / "DONE").exists():
+        return False
+    plan = json.loads((out / "plan.json").read_text())
+    if plan.get("args") != main_run_args(args, path, t):
+        raise RuntimeError(f"{out} is done under other settings; use another --out")
+    check_provenance(plan, out)
+    if not all(saved_ok(out / x) for x in ("engine.npz", "baseline_flag.npz")) or main_missing(out, args):
+        (out / "DONE").unlink()  # a file was lost or damaged after the year ended: make it again
+        return False
+    return True
+
+
+def compare_static(out: Path, static: Path) -> dict:
+    """Runs of ``--path single_cohort --rank person`` against ``statesim.evidence``'s
+    own arrays (``ev_occ_f100``): the same inputs, so the same households, run by run."""
+    worst = {}
+    for p in sorted((out / "f1.00").glob("s*.npz")):
+        ref = static / ("s00_all.npz" if p.name.startswith("s00") else p.name)
+        if ref.exists():
+            a, b = np.load(p), np.load(ref)
+            worst[p.stem] = max(float(np.abs(a[k] - b[k]).max()) for k in OUTCOMES)
+    return {"runs_compared": len(worst), "max_abs_diff_gbp": worst, "pass": bool(worst) and max(worst.values()) <= 1.0}
+
+
+def run_main(args) -> None:  # pragma: no cover - needs Microcosm
+    path = dp.PATHS[args.path]()
+    if args.families:
+        print(main_families_text(args))
+        return
+    root = main_root(args)
+    ts = [t for t, y in enumerate(path.years) if y in args.years]
+    if args.compare_static:
+        print(json.dumps(compare_static(root / "2027", args.compare_static), indent=2))
+        return
+    import main_score as ms  # reads this module as ``run_path``
+
+    if args.summarise:
+        ms.score(root, args)
+        return
+    if args.plan:
+        print(main_families_text(args), "\n", flush=True)
+    d, loaded, plans, left = None, None, [], args.max_runs
+    for t in ts:
+        out, period = root / str(path.years[t]), path.simulation_period(t)
+        if not args.plan and main_finished(out, args, path, t):
+            print(f"[{path.years[t]}] already done", flush=True)
+            continue
+        if loaded != period:
+            d = None
+            gc.collect()
+            d, loaded = load_year(period), period
+        if args.plan:
+            p = main_plan_year(d, path, t, args)
+            plans.append(p)
+            print(json.dumps({"year": p["year"], "runs": p["n_runs"], "gap_share": p["coverage"]["gap_share"],
+                              "g6_ok": p["g6_ok"], "largest_dividend_factor": p["largest_dividend_factor"],
+                              "unemployed": p["unemployed"], "inactive": p["inactive"],
+                              "profit_bn": {k: a["profit"] / 1e9 for k, a in p["accounts"].items()}},
+                             default=float), flush=True)
+            continue
+        done, made = run_main_year(d, path, t, out, args, left)
+        left = None if left is None else left - made
+        if not done:
+            print(f"stopped after --max-runs; {root} can be resumed", flush=True)
+            return
+        ms.score(root, args)  # results of every finished year, so nothing waits for the last one
+    if args.plan:
+        ms.OUT.mkdir(parents=True, exist_ok=True)
+        save_text(ms.OUT / f"{main_family(args)}_plan.json",
+                  json.dumps({"provenance": provenance(), "years": plans}, indent=2, default=float) + "\n")
+
+
 # ------------------------------------------------------------------ CLI
 def parse(argv):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--preset", choices=sorted(PRESETS), help="main2026: the main case aligned with the static model")
+    a.add_argument("--families", action="store_true", help="preset: list array sets, run counts and scoring rows; no data")
+    a.add_argument("--survivor-pay", default="occupation", choices=mc.PAY_RULES,
+                   help="preset: net zero by occupation (main), or the share rho of the saving (scenario, own arrays)")
+    a.add_argument("--pay-cap-path", default="constant", choices=mc.CAP_PATHS,
+                   help="preset: 2%% cap every year (the static rule), or growing with displacement (own arrays)")
+    a.add_argument("--public-ratio", type=float, default=mc.ev.PUBLIC_RATIO, choices=[0.0, 1.0],
+                   help="preset: public employees' odds of job loss relative to private ones (own arrays)")
+    a.add_argument("--max-runs", type=int, help="preset: stop after this many new runs (a quick check; resumable)")
+    a.add_argument("--compare-static", type=Path, metavar="EV_OCC_F100",
+                   help="preset, with --path single_cohort --rank person: compare saved runs with the static ones")
     a.add_argument("--path", default="linear", choices=sorted(dp.PATHS))
     a.add_argument("--years", type=int, nargs="*", help="calendar years to run (default: all in the path)")
     a.add_argument("--K", type=int, default=4)
@@ -977,7 +1431,16 @@ def parse(argv):
                    help="override: run at this one factor only (the smoke uses 1.00)")
     for flag in ("--plan", "--smoke", "--summarise", "--gate-statesim", "--gate-spells", "--compare-smoke"):
         a.add_argument(flag, action="store_true")
+    preset = a.parse_known_args(argv)[0].preset
+    if preset:
+        a.set_defaults(**PRESETS[preset])
     args = a.parse_args(argv)
+    if preset:
+        check_preset_args(a, args)
+        return args
+    for name in ("families", "survivor_pay", "pay_cap_path", "public_ratio", "max_runs", "compare_static"):
+        if getattr(args, name) != a.get_default(name):
+            a.error(f"--{name.replace('_', '-')} needs --preset")
     if args.smoke or args.compare_smoke:
         args.path, args.years, args.dynamics, args.rank, args.K = "single_cohort", [2027], "off", "person", 4
         args.masks, args.dividend_factor, args.closure = "single", 1.0, "round4"
@@ -1018,8 +1481,33 @@ def parse(argv):
     return args
 
 
+def check_preset_args(a, args) -> None:
+    """Flags that a preset does not read are an error, never silently ignored."""
+    read = {"preset", "families", "survivor_pay", "pay_cap_path", "public_ratio", "max_runs", "compare_static", "path",
+            "years", "K", "masks", "rank", "rule", "factors", "penalty", "rho", "kappa", "out", "plan", "summarise"}
+    ignored = [k for k, v in vars(args).items() if k not in read and v != a.get_default(k)]
+    if ignored:
+        a.error(f"--preset does not read {ignored}: scoring settings are the rows of MAIN_ROWS")
+    if args.survivor_pay != "rho" and (args.rho is not None or args.kappa is not None):
+        a.error("--rho and --kappa need --survivor-pay rho: otherwise both ends of kappa are scored from the same runs")
+    if args.rho not in (None, ec.RHO_C):
+        a.error("--rho is fixed at 0.15 in the preset")
+    if args.kappa not in (None, *ec.MAIN_KAPPAS):
+        a.error("--kappa must be 1 or 0.3 in the preset")
+    if args.penalty is not None and not 0 <= args.penalty < 1:
+        a.error("--penalty must lie in [0, 1)")
+    if not 1.0 <= args.factors[0] < args.factors[1]:
+        a.error("--factors must start at 1 or above and increase")
+    args.years = args.years or list(MAIN_YEARS)
+    if args.path == "single_cohort":
+        args.years = [MAIN_YEARS[0]]
+
+
 def main(argv=None) -> None:  # pragma: no cover - remote
     args = parse(sys.argv[1:] if argv is None else argv)
+    if args.preset:
+        run_main(args)
+        return
     path = dp.PATHS[args.path]()
     SUMMARY_ROOT.mkdir(parents=True, exist_ok=True)
     if args.gate_statesim:
@@ -1091,6 +1579,7 @@ def main(argv=None) -> None:  # pragma: no cover - remote
             if (out / "DONE").exists():
                 if json.loads((out / "plan.json").read_text()).get("args") != run_args(args, t):
                     raise RuntimeError(f"{out} is done under other settings; use another --out")
+                check_provenance(json.loads((out / "plan.json").read_text()), out)
                 print(f"[{path.years[t]}] already done", flush=True)
                 continue
             run_year(d, eng, rank, path, t, out, args, lam=lam.get(v))

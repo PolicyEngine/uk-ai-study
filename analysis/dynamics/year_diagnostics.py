@@ -75,6 +75,7 @@ def year_diagnostics(out: Path, boot: int = 500, seed: int = 20261211, top: int 
         if abs(move[k].sum() / pw.sum() - res[f"pov_{k}_pp"]) > 1e-9:
             raise RuntimeError(f"captured {k} poverty does not match the summary")
     ct = cost.sum() - res["cost_bn"]
+    public_ni = res.get("account_bn", {}).get("public_employer_ni", 0.0)
 
     rng = np.random.default_rng(seed)
     n = len(w)
@@ -109,7 +110,9 @@ def year_diagnostics(out: Path, boot: int = 500, seed: int = 20261211, top: int 
             "displacement": float((w * (own - got["gov"])).sum() / 1e9),
             "survivor_uplift": float((w * (b["gov_balance"] - one)).sum() / 1e9),
             "dividends": float((w * (one - own)).sum() / 1e9),
-            "corporation_tax": float(-ct), "net_cost": res["cost_bn"]}
+            "corporation_tax": float(-(ct - public_ni)), "net_cost": res["cost_bn"]}
+        if public_ni:  # main case: employer NI on public pay, which government pays to itself
+            res_out["cost_components_bn"]["public_employer_ni"] = -public_ni
         res_out["interpolation_error_no_eligible_bn"] = float((w * (one - b["gov_balance"]))[no_el].sum() / 1e9)
     return res_out
 
