@@ -172,10 +172,10 @@ def test_emitter_placeholders_and_twins(monkeypatch):
 
     def pending():
         raise etv.Pending("incomplete")
-    etv.emit("genPresetRows", pending, "{}", "x")
+    etv.emit("genPresetMcRows", pending, "{}", "x")
     etv.emit("genAppGridHarshDOnePct", lambda: 1.25, "{:.1f}", "x")  # a loss of 1.25
     etv.emit("genGridGiniMinPp", lambda: -0.31, "{:.2f}", "x")
     text = "\n".join(etv.lines)
-    assert "\\newcommand{\\genPresetRows}{\\GENPENDINGROW}" in text
+    assert "\\newcommand{\\genPresetMcRows}{\\GENPENDINGROW}" in text
     assert "\\newcommand{\\genAppGridHarshDOneSignedPct}{-1.2}" in text
     assert "\\newcommand{\\genGridGiniMinSignedPp}{-0.31}" in text

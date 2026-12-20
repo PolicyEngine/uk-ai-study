@@ -31,13 +31,12 @@ itself: negative is a loss.
 
 Macros emitted (grouped by source):
 
-  central/low/high presets (results/{central,low,high}.json,
-      results/wage_margin_{central,pss}.json, results/central_ripple.json):
+  central preset, seed 0 (results/central.json,
+      results/wage_margin_{central,pss}.json):
     \\genCentralCostBn \\genCentralPovBhcPp \\genCentralPovAhcPp
     \\genCentralGiniChangePp \\genBaselineGini \\genCentralDisplacedM
-    \\genLowCostBn \\genHighCostBn \\genHighPovBhcPp
     \\genWageMarginCentralCostBn \\genWageMarginPssCostBn
-    \\genWageMarginPssGiniChangePp \\genCentralRippleCostBn
+    \\genWageMarginPssGiniChangePp
 
   central 50-draw Monte Carlo (results/robustness/central_monte_carlo.json):
     \\genCentralMcCostMeanBn \\genCentralMcCostSdBn \\genCentralMcCostMinBn
@@ -47,20 +46,18 @@ Macros emitted (grouped by source):
   incidence-family Monte Carlo (results/robustness/incidence_monte_carlo.json):
     \\genInc<Family>CostMeanBn \\genInc<Family>CostSdBn
     \\genInc<Family>PovBhcMeanPp \\genInc<Family>GiniMeanPp
-    for <Family> in Exposure, Junior, Compression, Uniform, Klein; plus
+    for <Family> in Exposure, Junior, Uniform; plus
     \\genIncFamilyCostMeanMinBn \\genIncFamilyCostMeanMaxBn
     \\genIncFamilyPovBhcMeanMinPp \\genIncFamilyPovBhcMeanMaxPp
     \\genIncFamilyGiniMeanMinPp \\genIncFamilyGiniMeanMaxPp
 
   seed-0 incidence families (results/incidence/summary_five.csv):
     \\genSeedZero<Family>CostBn \\genSeedZero<Family>PovBhcPp
-    \\genSeedZero<Family>GiniPp   (same five families)
+    \\genSeedZero<Family>GiniPp   (same three families)
 
-  duration / take-up sensitivities
+  second point of the duration break-even
       (results/robustness/duration_takeup_sensitivity.json):
-    \\genDurSixMoCostMeanBn \\genDurSixMoCostSdBn \\genDurSixMoPovBhcMeanPp
-    \\genDurSixMoPovBhcSdPp \\genTakeupCostMeanBn \\genTakeupCostSdBn
-    \\genTakeupPovBhcMeanPp \\genTakeupPovBhcSdPp
+    \\genDurSixMoCostMeanBn
 
   policy reforms, seed 0 (results/policy/summary.csv and R1 exposure JSON):
     \\genRoneCostBn \\genRoneCostPerPpAhcBn \\genRtwoCostBn
@@ -109,12 +106,13 @@ ROOT = Path(__file__).resolve().parents[1]
 R = ROOT / "results"
 OUT = ROOT / "paper" / "values_generated.tex"
 
+#: the displacement rules the paper reports. results/ also holds the
+#: "compression" and "klein_top_loaded" rules, whose multipliers have no
+#: source; they stay on file as a record and are not emitted.
 FAMILY_MACRO = {
     "exposure": "Exposure",
     "junior": "Junior",
-    "compression": "Compression",
     "uniform": "Uniform",
-    "klein_top_loaded": "Klein",
 }
 REFORM_MACRO = {
     "R1_wage_insurance": "Rone",
@@ -259,7 +257,7 @@ SIGNED_TWINS = {
     "genIndexPovBhcMaxPp": 1, "genCentralMcPovBhcMeanPp": 1, "genCentralMcGiniMeanPp": 1,
     "genCentralMcPovAhcMeanPp": 1, "genCentralMcRelPovBhcMeanPp": 1,
     "genDivCentralGiniMeanPp": 1, "genDivSpiGiniMeanPp": 1, "genDivCentralPovBhcMeanPp": 1,
-    "genDivSpiPovBhcMeanPp": 1, "genDurSixMoPovBhcMeanPp": 1, "genTakeupPovBhcMeanPp": 1,
+    "genDivSpiPovBhcMeanPp": 1, 
     "genGridGiniMinPp": 1, "genGridGiniMaxPp": 1, "genIncFamilyGiniMeanMinPp": 1,
     "genIncFamilyGiniMeanMaxPp": 1, "genIncFamilyPovBhcMeanMinPp": 1,
     "genIncFamilyPovBhcMeanMaxPp": 1, "genRecyclingGiniChangePp": 1,
@@ -269,16 +267,15 @@ SIGNED_TWINS = {
     "genWageGainMinPct": 1, "genWageGainMaxPct": 1,
     # costs that can turn into gains
     "genCentralMcCostMeanBn": 1, "genIncFamilyCostMeanMinBn": 1, "genIncFamilyCostMeanMaxBn": 1,
-    "genCompPhiHalfBn": -1, "genCompPhiOneBn": -1, "genCompPhiZeroBn": -1, "genCompPhiOneGapBn": -1,
+    "genCompPhiOneBn": -1, "genCompPhiZeroBn": -1, "genCompPhiOneGapBn": -1,
     # loss-framed (negated) macros: twin = the signed change
     "genDecompCiMaxLossPct": -1, "genGridRevLossBn": -1, "genGridRevLossPct": -1,
     "genGridSevenZeroLossBn": -1, "genGridSevenZeroLossPct": -1, "genGridSevenThreeLossBn": -1,
     "genAppGridHarshDOnePct": -1, "genAppGridHarshDTenPct": -1,
     "genBSevenAiDTenPct": -1, "genBSevenUniDTenPct": -1,
     "genMixedNetEmpZeroPct": -1, "genMixedNetEmpOnePct": -1, "genRoneMcPovBhcAvertedPp": -1,
-    "genLowGainBn": -1,
 }
-for _fam in ("Exposure", "Junior", "Compression", "Uniform", "Klein"):
+for _fam in FAMILY_MACRO.values():
     for _k in ("CostMeanBn", "PovBhcMeanPp", "PovAhcMeanPp", "GiniMeanPp"):
         SIGNED_TWINS[f"genInc{_fam}{_k}"] = 1
 for _ref in ("Rone", "Rtwo", "Rthree"):
@@ -300,8 +297,8 @@ def signed_fmt(fmt: str) -> str:
 
 #: macros that stand for whole table rows (placeholder must end the row)
 TABLE_ROW_MACROS = {
-    "genPresetRows", "genIndexRows", "genIncidenceRows", "genWageMarginRows",
-    "genMixedRows", "genSurvivorRows", "genJobLossRows", "genPolicyRows", "genRippleRows",
+    "genIndexRows", "genIncidenceRows", "genWageMarginRows",
+    "genMixedRows", "genSurvivorRows", "genJobLossRows", "genPolicyRows",
     "genFactorRows", "genIndexAdjRows", "genPresetMcRows", "genPolicyMcRows", "genCapVariantRows",
     "genObrLineRows", "genObrDecileRows", "genWcMarginRows", "genIndexDrawsRows",
     "genEvStepRows", "genEvSensRows", "genEvOccRows", "genBaselineValidationRows",
@@ -360,19 +357,20 @@ DIRECTIONS = {
     "genCostChildcareSignedBn": -1, "genCostExclEmployerNiSignedBn": -1,
     "genCostNarrowCashSignedBn": -1, "genCostBasisGapSignedBn": 1,
     # paired incidence differences
-    "genPairKleinExpCostMean": 1, "genPairCompExpCostMean": 1, "genPairUniExpCostMean": -1,
+    "genPairUniExpCostMean": -1,
     "genPairJunExpCostMean": -1,
-    # duration hybrid: a net gain
+    # second point of the duration break-even: a net gain
     "genDurSixMoCostMeanBn": -1,
     # index sensitivity, grid, tax composition, dividend coverage
     # genIndexDsitDiffBn / genIndexEloundouDiffBn: single-draw differences, not quoted in the text; sign not fixed
     "genGridRevSevenZeroBn": -1, "genGridRevSevenZeroPct": -1, "genGridRevSevenThreeBn": 1,
-    "genCompPhiZeroSignedBn": -1, "genCompPhiHalfSignedBn": -1, "genCompPhiOneSignedBn": -1,
+    "genCompPhiZeroSignedBn": -1, "genCompPhiOneSignedBn": -1,
     "genCompPhiOneGapSignedBn": -1, "genCompPhiZeroGovSignedBn": -1,
     "genDivDiffCostBn": 1, "genCovDivUniformDiffCostSignedBn": 1,
     "genCovDivBandedDiffCostSignedBn": 1, "genCovSavUniformDiffCostSignedBn": 1,
-    # closed factor-income account: gain at phi=1, s=1; cost at phi=s=0.5
-    "genFaClosedPhiOneShareOneSignedBn": -1, "genFaClosedPhiHalfShareHalfSignedBn": 1,
+    # closed factor-income account: gain at phi=1, s=1; cost at phi=0 and at phi=1, s=0
+    "genFaClosedPhiOneShareOneSignedBn": -1, "genFaClosedPhiZeroSignedBn": 1,
+    "genFaClosedPhiOneShareZeroSignedBn": 1,
     "genBeCapitalPp": 1,
     # wage cuts alone lower the Gini (the cuts are graded to exposure)
     "genWcCutOnlyGiniMeanSignedPp": -1,
@@ -493,30 +491,14 @@ def m(x: float, fmt: str) -> str:
 
 
 def emit_extended() -> None:
-    # --- presets table and preset prose -----------------------------------
-    for rel, P in [("low.json", "Low"), ("central.json", "Central"), ("high.json", "High")]:
+    # --- central preset, seed 0 ---------------------------------------------
+    for rel, P in [("central.json", "Central")]:
         emit(f"gen{P}DisplacedTwoM", lambda rel=rel: jload(rel)["displaced_weighted"] / 1e6, "{:.2f}", rel)
         emit(f"gen{P}PovBhcSignedPp", lambda rel=rel: jload(rel)["poverty_rate_change_bhc"] * 100, SIGNED2, rel)
         emit(f"gen{P}PovAhcSignedPp", lambda rel=rel: jload(rel)["poverty_rate_change_ahc"] * 100, SIGNED2, rel)
         emit(f"gen{P}GiniSignedPp",
              lambda rel=rel: (jload(rel)["gini_shocked"] - jload(rel)["gini_baseline"]) * 100, SIGNED2, rel)
         emit(f"gen{P}CostSignedBn", lambda rel=rel: jload(rel)["exchequer_cost"] / 1e9, SIGNED1, rel)
-    emit("genLowGainBn", lambda: -jload("low.json")["exchequer_cost"] / 1e9, "{:.1f}", "low.json")
-
-    def preset_rows():
-        out = []
-        for rel, label in [("low.json", "Low"), ("central.json", "Central"), ("high.json", "High")]:
-            d = jload(rel)
-            out.append(row_tex([
-                label, f"{d['displaced_weighted'] / 1e6:.2f}",
-                m(d["exchequer_cost"] / 1e9, "{:.1f}"),
-                m(d["poverty_rate_change_bhc"] * 100, SIGNED2),
-                m(d["poverty_rate_change_ahc"] * 100, SIGNED2),
-                m((d["gini_shocked"] - d["gini_baseline"]) * 100, SIGNED2),
-            ]))
-        return "\n".join(out)
-    emit("genPresetRows", preset_rows, "{}", "presets")
-
     # --- age bands ---------------------------------------------------------
     for rel, P in [("central.json", "Central"), ("central_youth_tilted.json", "Youth")]:
         for band, B in [("16-24", "Young"), ("35-44", "Prime"), ("55-64", "Older")]:
@@ -691,8 +673,7 @@ def emit_extended() -> None:
     imc = "robustness/incidence_monte_carlo.json"
     s5 = "incidence/summary_five.csv"
     fam_labels = [("exposure", "Exposure-proportional"), ("junior", "Junior-concentrated"),
-                  ("compression", "Expertise-compression"), ("uniform", "Uniform"),
-                  ("klein_top_loaded", "Top-loaded stress test")]
+                  ("uniform", "Uniform")]
     for fam, Fam in FAMILY_MACRO.items():
         emit(f"genInc{Fam}PovBhcSdPp", lambda fam=fam: jload(imc)[fam]["poverty_change_bhc_pp"]["sd"], "{:.2f}", imc)
         emit(f"genInc{Fam}PovAhcMeanPp", lambda fam=fam: jload(imc)[fam]["poverty_change_ahc_pp"]["mean"], "{:.2f}", imc)
@@ -714,10 +695,10 @@ def emit_extended() -> None:
         return "\n".join(out)
     emit("genIncidenceRows", incidence_rows, "{}", imc)
 
-    # four stylised families (the Klein stress test excluded), 50-draw means
+    # spans across the three rules, 50-draw means
     def stylised(key, agg):
         d = jload(imc)
-        return agg(d[f][key]["mean"] for f in ("exposure", "junior", "compression", "uniform"))
+        return agg(d[f][key]["mean"] for f in FAMILY_MACRO)
     emit("genIncStylisedPovBhcMeanMinSignedPp", lambda: stylised("poverty_change_bhc_pp", min), SIGNED2, imc)
     emit("genIncStylisedPovBhcMeanMaxSignedPp", lambda: stylised("poverty_change_bhc_pp", max), SIGNED2, imc)
     # mean weighted number displaced per family over the 50 paired draws
@@ -728,16 +709,9 @@ def emit_extended() -> None:
 
     def stylised_span():
         d = jload(imc)
-        means = [d[f]["exchequer_cost_bn"]["mean"] for f in ("exposure", "junior", "compression", "uniform")]
+        means = [d[f]["exchequer_cost_bn"]["mean"] for f in FAMILY_MACRO]
         return max(means) - min(means)
     emit("genIncStylisedCostSpanBn", stylised_span, "{:.1f}", imc)
-    emit("genIncKleinTransDOnePct",
-         lambda: jload("incidence/klein_top_loaded.json")["decile_transition_share_pct"]["1"], "{:.2f}",
-         "incidence/klein_top_loaded.json")
-    emit("genIncKleinTransDTenPct",
-         lambda: jload("incidence/klein_top_loaded.json")["decile_transition_share_pct"]["10"], "{:.2f}",
-         "incidence/klein_top_loaded.json")
-
     # paired draw-level differences (shared seeds), normal 95% interval
     dr = "robustness/incidence_draws_five.csv"
 
@@ -751,15 +725,11 @@ def emit_extended() -> None:
         return mean, mean - half, mean + half
 
     for name, a, b, col in [
-        ("CompExpPov", "compression", "exposure", "poverty_change_bhc_pp"),
         ("UniExpPov", "uniform", "exposure", "poverty_change_bhc_pp"),
         ("UniExpCost", "uniform", "exposure", "exchequer_cost_bn"),
         ("JunExpCost", "junior", "exposure", "exchequer_cost_bn"),
         ("JunExpPov", "junior", "exposure", "poverty_change_bhc_pp"),
-        ("CompExpCost", "compression", "exposure", "exchequer_cost_bn"),
         ("UniExpGini", "uniform", "exposure", "gini_change_pp"),
-        ("KleinCompGini", "klein_top_loaded", "compression", "gini_change_pp"),
-        ("KleinExpCost", "klein_top_loaded", "exposure", "exchequer_cost_bn"),
     ]:
         for i, S in enumerate(("Mean", "Lo", "Hi")):
             emit(f"genPair{name}{S}", lambda a=a, b=b, col=col, i=i: paired(a, b, col)[i], SIGNED2, dr)
@@ -941,7 +911,7 @@ def emit_extended() -> None:
     emit("genCaseloadHousingBn", lambda: jload("caseloads/central.json")["uc_housing_element_gross_entitlement_change_bn"],
          "{:.1f}", "caseloads/central.json")
     emit("genCaseloadSharePct", lambda: 100 * cl("central", "uc_spend_change_bn") / 334.0, "{:.1f}", cs)
-    for scn, N in [("high", "High"), ("low", "Low"), ("incidence_junior", "Junior"), ("incidence_uniform", "Uniform")]:
+    for scn, N in [("incidence_junior", "Junior"), ("incidence_uniform", "Uniform")]:
         emit(f"genCaseload{N}NetK", lambda scn=scn: cl(scn, "net_new_uc_benunits_thousands"), "{:,.0f}", cs)
         emit(f"genCaseload{N}SpendBn", lambda scn=scn: cl(scn, "uc_spend_change_bn"), "{:.1f}", cs)
 
@@ -998,19 +968,8 @@ def emit_extended() -> None:
          "{:.2f}", pmc)
     emit("genRoneMcPovBhcAvertedSdPp", lambda: jload(pmc)["R1_wage_insurance_exposure"]["poverty_change_bhc_pp"]["sd"],
          "{:.2f}", pmc)
-    dr_ = "robustness/duration_reform_ranking.json"
-    emit("genDurRoneCostPerPpBn", lambda: jload(dr_)["r1_cost_per_pp_bn"]["mean"], "{:.0f}", dr_)
-    emit("genDurRoneCostPerPpSdBn", lambda: jload(dr_)["r1_cost_per_pp_bn"]["sd"], "{:.0f}", dr_)
-    emit("genDurRtwoCostPerPpBn", lambda: jload(dr_)["r2_cost_per_pp_bn"]["mean"], "{:.1f}", dr_)
-    emit("genDurRtwoCostPerPpSdBn", lambda: jload(dr_)["r2_cost_per_pp_bn"]["sd"], "{:.1f}", dr_)
-    emit("genDurReformDraws", lambda: jload(dr_)["n_draws"], "{:d}", dr_)
     dt = "robustness/duration_takeup_sensitivity.json"
     emit("genDurTakeupDraws", lambda: jload(dt)["n_draws"], "{:d}", dt)
-    emit("genTakeupBaselinePropensityPct",
-         lambda: 100 * jload(dt)["takeup_70"]["dataset_baseline_would_claim_uc_person_weighted_mean"], "{:.0f}", dt)
-    emit("genDurSixMoCostCutPct", lambda: 100 * (1 - jload(dt)["half_earnings_retention"]["results"]["exchequer_cost_bn"]["mean"]
-                                                 / jload("robustness/central_monte_carlo.json")["exchequer_cost_bn"]["mean"]),
-         "{:.0f}", dt)
 
     # --- tax composition ---------------------------------------------------
     tc = "tax_composition/composition_grid.csv"
@@ -1022,31 +981,11 @@ def emit_extended() -> None:
     emit("genCompEffRatePct", lambda: 100 * comp(0.5, "effective_labour_tax_rate"), "{:.1f}", tc)
     emit("genCompLabourTaxBn", lambda: comp(0.5, "labour_tax_lost_bn"), "{:.1f}", tc)
     emit("genCompPhiZeroBn", lambda: -comp(0.5, "microsim_net_revenue_change_bn"), "{:.1f}", tc)
-    emit("genCompPhiHalfBn", lambda: -comp(0.5, "net_revenue_change_with_ct_bn"), "{:.1f}", tc)
     emit("genCompPhiOneBn", lambda: -comp(1.0, "net_revenue_change_with_ct_bn"), "{:.1f}", tc)
     emit("genCompPhiOneGapBn", lambda: -comp(1.0, "delta_vs_full_labour_taxation_bn"), "{:.1f}", tc)
     rc = "tax_composition/recycling_case.json"
     emit("genRecyclingPovBhcPp", lambda: jload(rc)["recycling_minus_central"]["poverty_bhc_pp"], SIGNED2, rc)
     emit("genRecyclingPovAhcPp", lambda: jload(rc)["recycling_minus_central"]["poverty_ahc_pp"], SIGNED2, rc)
-
-    # --- ripple ------------------------------------------------------------
-    def ripple_rows():
-        out = []
-        for rel, lab in [("central.json", "0 (central)"), ("central_ripple_low.json", "0.15"),
-                         ("central_ripple.json", "0.30"), ("central_ripple_high.json", "0.50")]:
-            d = jload(rel)
-            out.append(row_tex([lab, m(d["exchequer_cost"] / 1e9, "{:.1f}"),
-                                m(d["poverty_rate_change_bhc"] * 100, SIGNED2),
-                                m(d["poverty_rate_change_ahc"] * 100, SIGNED2),
-                                m((d["gini_shocked"] - d["gini_baseline"]) * 100, SIGNED2)]))
-        return "\n".join(out)
-    emit("genRippleRows", ripple_rows, "{}", "ripple")
-    emit("genRipplePovExtraPp", lambda: (jload("central_ripple.json")["poverty_rate_change_bhc"]
-                                         - jload("central.json")["poverty_rate_change_bhc"]) * 100, "{:.2f}", "ripple")
-    emit("genRippleCostRiseBn", lambda: (jload("central_ripple.json")["exchequer_cost"]
-                                         - jload("central.json")["exchequer_cost"]) / 1e9, "{:.1f}", "ripple")
-    emit("genRippleCostRisePct", lambda: 100 * (jload("central_ripple.json")["exchequer_cost"]
-                                                / jload("central.json")["exchequer_cost"] - 1), "{:.0f}", "ripple")
 
     # --- recession backcast ------------------------------------------------
     rb = "robustness/recession_backcast.json"
@@ -1093,8 +1032,7 @@ def emit_extended() -> None:
     emit("genChannelSumCostBn", lambda: jload(dv)["channels_seed0_sum_cost_bn"], "{:.1f}", dv)
 
     # --- quota realisation (seed-0 figures carry their realised rate) ------
-    for rel, P in [("central.json", "Central"), ("low.json", "Low"), ("high.json", "High"),
-                   ("central_youth_tilted.json", "Youth")]:
+    for rel, P in [("central.json", "Central"), ("central_youth_tilted.json", "Youth")]:
         emit(f"gen{P}RealisedRatePct", lambda rel=rel: 100 * jload(rel)["realised_displacement_rate"],
              "{:.2f}", rel)
         emit(f"gen{P}PrescribedRatePct", lambda rel=rel: 100 * jload(rel)["displacement_rate"],
@@ -1248,8 +1186,12 @@ def emit_extended() -> None:
 # ---------------------------------------------------------------------------
 import revision_accounting as ra  # noqa: E402
 
-#: (phi, UK-household share) cells of the factor-income account table
-FACTOR_CELLS = [(0.5, 0.5), (0.5, 1.0), (1.0, 0.5), (1.0, 1.0)]
+#: (phi, UK-household share) cells of the factor-income account table: the
+#: limits only, because no source fixes a value in between. At phi = 0 there
+#: is no profit, so the share does not matter.
+FACTOR_CELLS = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0)]
+FACTOR_TAGS = {(0.0, 0.0): "PhiZero", (1.0, 0.0): "PhiOneShareZero", (1.0, 1.0): "PhiOneShareOne"}
+#: the main case's choice for the paid-out share of post-tax profit (no source)
 FACTOR_PAYOUT = 0.5
 
 
@@ -1326,7 +1268,7 @@ def emit_revision() -> None:
     emit("genFaPayoutPct", lambda: 100 * FACTOR_PAYOUT, "{:.0f}", "emit_tex_values.py")
     emit("genFaHeadlineSeedZeroBn", lambda: one("headline_cost_bn"), "{:.1f}", dv)
     for phi, share in FACTOR_CELLS:
-        tag = f"Phi{'Half' if phi == 0.5 else 'One'}Share{'Half' if share == 0.5 else 'One'}"
+        tag = FACTOR_TAGS[(phi, share)]
         emit(f"genFaClosed{tag}SignedBn", lambda phi=phi, share=share: _factor(phi, share)["closed_cost_bn"],
              SIGNED1, dv)
     emit("genFaProfitsPhiOneBn", lambda: _factor(1.0, 1.0)["profits_bn"], "{:.1f}", dv)
@@ -1339,7 +1281,6 @@ def emit_revision() -> None:
         c0, c1 = _factor(0.0, share)["closed_cost_bn"], _factor(1.0, share)["closed_cost_bn"]
         return (c0 - target) / (c0 - c1)
     emit("genFaPhiCentralShareOne", lambda: phi_at(one("headline_cost_bn"), 1.0), "{:.2f}", dv)
-    emit("genFaPhiCentralShareHalf", lambda: phi_at(one("headline_cost_bn"), 0.5), "{:.2f}", dv)
     emit("genFaPhiZeroShareOne", lambda: phi_at(0.0, 1.0), "{:.2f}", dv)
     # dividend uplift of the central scenario beyond the closed account's maximum
     emit("genFaDivUnfinancedBn", lambda: one("dividend_uplift_assumed_bn") - _factor(1.0, 1.0)["household_dividends_bn"],
@@ -1350,7 +1291,7 @@ def emit_revision() -> None:
         for phi, share in FACTOR_CELLS:
             a = _factor(phi, share)
             out.append(row_tex([
-                f"{phi:.1f}", f"{share:.1f}", f"{a['profits_bn']:.1f}", f"{a['corporation_tax_bn']:.1f}",
+                f"{phi:.0f}", f"{share:.0f}" if phi else "--", f"{a['profits_bn']:.1f}", f"{a['corporation_tax_bn']:.1f}",
                 f"{a['household_dividends_bn']:.1f}", f"{a['household_dividend_tax_bn']:.1f}",
                 m(a["closed_cost_bn"], "{:.1f}")]))
         return "\n".join(out)
@@ -1490,27 +1431,19 @@ def emit_revision() -> None:
     # --- B13 50-draw tables --------------------------------------------------
     def preset_rows_mc():
         c = jload(mc)
-        out = []
-        for rel, label in [("low.json", "Low (seed 0)"), (None, "Central (50-draw mean)"),
-                           ("high.json", "High (seed 0)")]:
-            if rel is None:
-                out.append(row_tex([
-                    label, f"{c['displaced_weighted_m']['mean']:.2f}",
-                    m(c["exchequer_cost_bn"]["mean"], "{:.1f}"),
-                    m(c["poverty_change_bhc_pp"]["mean"], SIGNED2),
-                    m(c["poverty_change_ahc_pp"]["mean"], SIGNED2),
-                    m(c["relative_poverty_change_bhc_pp"]["mean"], SIGNED2),
-                    m(c["gini_change_pp"]["mean"], SIGNED2),
-                    # public-sector pay bill of the displaced, seeds 0-19
-                    # (beside the balance, not netted from it)
-                    f"{_central_paybill()['mean']:.1f}"]))
-            else:
-                d = jload(rel)
-                out.append(row_tex([
-                    label, f"{d['displaced_weighted'] / 1e6:.2f}", m(d["exchequer_cost"] / 1e9, "{:.1f}"),
-                    m(d["poverty_rate_change_bhc"] * 100, SIGNED2), m(d["poverty_rate_change_ahc"] * 100, SIGNED2),
-                    "--", m((d["gini_shocked"] - d["gini_baseline"]) * 100, SIGNED2), "--"]))
-        return "\n".join(out)
+
+        def pm(key, fmt, sd_fmt):
+            return m(c[key]["mean"], fmt) + " $\\pm$ " + sd_fmt.format(c[key]["sd"])
+        return row_tex([
+            f"{c['displaced_weighted_m']['mean']:.2f}",
+            pm("exchequer_cost_bn", "{:.1f}", "{:.1f}"),
+            pm("poverty_change_bhc_pp", SIGNED2, "{:.2f}"),
+            pm("poverty_change_ahc_pp", SIGNED2, "{:.2f}"),
+            pm("relative_poverty_change_bhc_pp", SIGNED2, "{:.2f}"),
+            pm("gini_change_pp", SIGNED2, "{:.2f}"),
+            # public-sector pay bill of the displaced, seeds 0-19
+            # (beside the balance, not netted from it)
+            f"{_central_paybill()['mean']:.1f}"])
     emit("genPresetMcRows", preset_rows_mc, "{}", mc)
 
     pdr = "robustness/policy_draws.csv"
@@ -1547,15 +1480,13 @@ def emit_revision() -> None:
 # Runs 15 and 16 (run 13 Nov 2026; results/next_runs/, stages obr_benchmark
 # and capital_variants of rebuild.py).
 # ---------------------------------------------------------------------------
+#: Reported variants. Run 16 also holds uplifts of 10, 20 and 60 per cent and
+#: phi of 0.5 and 0.25, which have no source and are not reported.
 CAPITAL_VARIANT_LABELS = [
-    ("cap10", r"Interest and dividends $+10\%$"), ("cap20", r"Interest and dividends $+20\%$"),
-    ("cap60", r"Interest and dividends $+60\%$"), ("div_only", r"Dividends only, $+39.8\%$"),
-    ("closed_k0375", r"Closed, $\phi=1$, payout 50\%"), ("closed_k01875", r"Closed, $\phi=0.5$, payout 50\%"),
-    ("closed_k009375", r"Closed, $\phi=0.25$, payout 50\%"), ("closed_k075", r"Closed, $\phi=1$, full payout"),
+    ("div_only", r"Dividends only, $+39.8\%$"),
+    ("closed_k0375", r"Closed, $\phi=1$, payout 50\%"), ("closed_k075", r"Closed, $\phi=1$, full payout"),
 ]
-CAPITAL_VARIANT_MACRO = {"cap10": "CapTen", "cap20": "CapTwenty", "cap60": "CapSixty", "div_only": "DivOnly",
-                         "closed_k0375": "ClosedOne", "closed_k01875": "ClosedHalf",
-                         "closed_k009375": "ClosedQuarter", "closed_k075": "ClosedFullPayout"}
+CAPITAL_VARIANT_MACRO = {"div_only": "DivOnly", "closed_k0375": "ClosedOne", "closed_k075": "ClosedFullPayout"}
 
 
 def emit_next_runs() -> None:
@@ -1730,17 +1661,6 @@ def emit_post() -> None:
     emit("genCentralPaybillMeanBn", lambda: paybill()["mean"], "{:.1f}", _CV_DRAWS)
     emit("genCentralPaybillSdBn", lambda: paybill()["sd"], "{:.1f}", _CV_DRAWS)
     emit("genCentralPaybillDraws", lambda: paybill()["draws"], "{:d}", _CV_DRAWS)
-
-    # capital break-even interpolated between +39.8% (central) and +60% (cap60)
-    dcd = "robustness/dividend_coverage_draws.csv"
-
-    def be():
-        c = csv(dcd)
-        return pn.capital_breakeven(c[c.run == "central"], _variant("cap60"))
-    emit("genBeCapInterpUpliftPct", lambda: be()["uplift_pct"], "{:.0f}", _CV_DRAWS)
-    emit("genBeCapInterpPp", lambda: be()["pp"], "{:.2f}", _CV_DRAWS)
-    emit("genCapSixtyDrawCostMeanBn", lambda: be()["cost_at_x1_bn"], SIGNED1, _CV_DRAWS)
-    emit("genCapCentralTwentyCostMeanBn", lambda: be()["cost_at_x0_bn"], "{:.1f}", dcd)
 
     # UK rules a displaced worker meets (policyengine-uk parameters, 2026-27)
     src = "policyengine-uk parameters"
@@ -1973,6 +1893,23 @@ def _evidence_settings():
     return evidence
 
 
+#: groups and rows of Table tab:evsens
+EVIDENCE_SENS_GROUPS = [
+    ("Main case", [("rule_exposure", "Exposure-proportional, all settings as above")]),
+    ("Who loses the job", [("rule_junior", "Junior-concentrated"), ("rule_uniform", "Uniform")]),
+    ("Public sector", [("public_ratio_1", "Same odds as private"), ("public_ratio_0", "Not displaced")]),
+    ("New-style JSA take-up", [(f"jsa_takeup_{x}", f"{y}\\%") for x, y in (("0", 0), ("0.56", 56), ("1", 100))]),
+    ("UC take-up of the displaced", [("uc_flags", "Survey flags only"), ("uc_survey_77pct", "77\\% (survey data)"),
+                                     ("uc_full", "All entitled claim")]),
+    ("Survivors' pay", [("src_occ", "By occupation, net zero, up to 2\\%"),
+                        ("src_up2", "$+2$\\% for all"), ("src_down2", "$-2$\\% for all")]),
+    ("Pay on return to work", [("src_pen145", "14.5\\% lower"), ("src_pen0", "Unchanged")]),
+    ("UK households' share of dividends", [("uk_share_0.12", "12\\%"), ("uk_share_0.35", "35\\%")]),
+    ("Out-of-work spell", [("stress_12m", "12 months for every displaced worker")]),
+    ("Self-employed", [("src_selfemp", "Self-employment income also cut")]),
+]
+
+
 def emit_evidence() -> None:
     """The evidence-based central case (statesim/evidence.py, author's choices
     of 18 and 20 December 2026): state enumeration over households, ONS spells, JSA
@@ -1997,12 +1934,10 @@ def emit_evidence() -> None:
              "{:.1f}", ev)
         emit(f"genEvStressCost{K}Bn", lambda kept=kept: r(kept, "stress_12m")["cost_bn"], "{:.1f}", ev)
         emit(f"genEvStressPovBhc{K}Pp", lambda kept=kept: r(kept, "stress_12m")["pov_bhc_pp"], "{:.2f}", ev)
-        emit(f"genEvRuleCostMin{K}Bn", lambda kept=kept: min(r(kept, f"rule_{x}")["cost_bn"] for x in
-                                                            ("exposure", "junior", "compression", "uniform",
-                                                             "top_loaded")), "{:.1f}", ev)
-        emit(f"genEvRuleCostMax{K}Bn", lambda kept=kept: max(r(kept, f"rule_{x}")["cost_bn"] for x in
-                                                            ("exposure", "junior", "compression", "uniform",
-                                                             "top_loaded")), "{:.1f}", ev)
+        emit(f"genEvRuleCostMin{K}Bn", lambda kept=kept: min(r(kept, f"rule_{x}")["cost_bn"]
+                                                             for x in FAMILY_MACRO), "{:.1f}", ev)
+        emit(f"genEvRuleCostMax{K}Bn", lambda kept=kept: max(r(kept, f"rule_{x}")["cost_bn"]
+                                                             for x in FAMILY_MACRO), "{:.1f}", ev)
     emit("genEvLostPayPct", lambda: 100 * r()["account_bn"]["lost_pay_share"], "{:.1f}", ev)
     # saving base: part-year lost labour cost; AI bill relative to the full-year cost of the jobs replaced
     emit("genEvLabourFullYearBn",
@@ -2035,10 +1970,14 @@ def emit_evidence() -> None:
     emit("genEvSelfEmpCutPct", lambda: 100 * r(row="src_selfemp")["self_employment_cut_share"], "{:.1f}", ev)
     emit("genEvSelfEmpCutM", lambda: r(row="src_selfemp")["self_employed_cut_m"], "{:.1f}", ev)
     emit("genEvKThreePovBhcPp", lambda: r(row="rule_exposure_K3")["pov_bhc_pp"], "{:.2f}", ev)
-    emit("genEvPovBhcMinPp", lambda: min(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
-                                         if not k.startswith(("src_", "stress"))), "{:.2f}", ev)
-    emit("genEvPovBhcMaxPp", lambda: max(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
-                                         if not k.startswith(("src_", "stress"))), "{:.2f}", ev)
+    # over the rows Table tab:evsens shows, except survivors' pay, pay on
+    # return, the self-employed (src_) and the spell-length stress
+    def sens_pov():
+        d = jload(ev)["ai_free"]
+        return [d[k]["pov_bhc_pp"] for _, rows in EVIDENCE_SENS_GROUPS for k, _ in rows
+                if not k.startswith(("src_", "stress"))]
+    emit("genEvPovBhcMinPp", lambda: min(sens_pov()), "{:.2f}", ev)
+    emit("genEvPovBhcMaxPp", lambda: max(sens_pov()), "{:.2f}", ev)
     emit("genEvRoundFourCostBn", lambda: jload(ev)["steps"]["round4_settings"]["cost_bn"], "{:.1f}", ev)
     emit("genEvRoundFourPovBhcPp", lambda: jload(ev)["steps"]["round4_settings"]["pov_bhc_pp"], "{:.2f}", ev)
     for k, N in [("pay_flat0", "PayFlat"), ("pay_by_occupation", "PayOcc"), ("public_same_rate", "Public"),
@@ -2069,25 +2008,8 @@ def emit_evidence() -> None:
 
     def sens_rows():
         d = jload(ev)
-        groups = [("Main case", [("rule_exposure", "Exposure-proportional, all settings as above")]),
-                  ("Who loses the job", [("rule_junior", "Junior-concentrated"),
-                                         ("rule_compression", "High-earner tilt"),
-                                         ("rule_uniform", "Uniform"), ("rule_top_loaded", "Top-loaded stress test")]),
-                  ("Public sector", [("public_ratio_1", "Same odds as private"),
-                                     ("public_ratio_0", "Not displaced")]),
-                  ("New-style JSA take-up", [(f"jsa_takeup_{x}", f"{y}\\%") for x, y in
-                                             (("0", 0), ("0.56", 56), ("1", 100))]),
-                  ("UC take-up of the displaced", [("uc_flags", "Survey flags only"),
-                                                   ("uc_survey_77pct", "77\\% (survey data)"),
-                                                   ("uc_full", "All entitled claim")]),
-                  ("Survivors' pay", [("src_occ", "By occupation, net zero, up to 2\\%"),
-                                      ("src_up2", "$+2$\\% for all"), ("src_down2", "$-2$\\% for all")]),
-                  ("Pay on return to work", [("src_pen145", "14.5\\% lower"), ("src_pen0", "Unchanged")]),
-                  ("UK households' share of dividends", [("uk_share_0.12", "12\\%"), ("uk_share_0.35", "35\\%")]),
-                  ("Out-of-work spell", [("stress_12m", "12 months for every displaced worker")]),
-                  ("Self-employed", [("src_selfemp", "Self-employment income also cut")])]
         out = []
-        for head, rows in groups:
+        for head, rows in EVIDENCE_SENS_GROUPS:
             out.append(f"\\multicolumn{{5}}{{l}}{{\\emph{{{head}}}}} \\\\")
             for key, lab in rows:
                 if key not in d["ai_free"]:
@@ -2223,8 +2145,7 @@ def emit_baseline_validation() -> None:
 
 def main() -> None:
     # --- presets -----------------------------------------------------------
-    for rel, prefix in [("central.json", "Central"), ("low.json", "Low"),
-                        ("high.json", "High")]:
+    for rel, prefix in [("central.json", "Central")]:
         emit(f"gen{prefix}CostBn",
              lambda rel=rel: jload(rel)["exchequer_cost"] / 1e9, source=rel)
     c = "central.json"
@@ -2238,12 +2159,8 @@ def main() -> None:
     emit("genBaselineGini", lambda: jload(c)["gini_baseline"], "{:.3f}", c)
     emit("genCentralDisplacedM",
          lambda: jload(c)["displaced_weighted"] / 1e6, "{:.1f}", c)
-    emit("genHighPovBhcPp",
-         lambda: jload("high.json")["poverty_rate_change_bhc"] * 100,
-         "{:.2f}", "high.json")
     for rel, name in [("wage_margin_central.json", "genWageMarginCentralCostBn"),
-                      ("wage_margin_pss.json", "genWageMarginPssCostBn"),
-                      ("central_ripple.json", "genCentralRippleCostBn")]:
+                      ("wage_margin_pss.json", "genWageMarginPssCostBn")]:
         emit(name, lambda rel=rel: jload(rel)["exchequer_cost"] / 1e9, source=rel)
     emit("genWageMarginPssGiniChangePp",
          lambda: (jload("wage_margin_pss.json")["gini_shocked"]
@@ -2309,25 +2226,10 @@ def main() -> None:
              lambda fam=fam: float(five().loc[fam, "gini_change_pp"]),
              "{:.2f}", s5)
 
-    # --- duration / take-up sensitivities ---------------------------------
+    # --- second point of the duration break-even --------------------------
     dt = "robustness/duration_takeup_sensitivity.json"
-    # "genDurSixMo" macro names kept for TeX stability; the variant was
-    # renamed half_earnings_retention (R2-10) and duration_6m is accepted
-    # only as a legacy fallback.
-    for variant, pref in [("half_earnings_retention", "genDurSixMo"), ("takeup_70", "genTakeup")]:
-        def res(variant=variant):
-            d = jload(dt)
-            key = variant if variant in d else next(
-                k for k in d if k.startswith(variant.split("_")[0]))
-            return d[key]["results"]
-        emit(f"{pref}CostMeanBn",
-             lambda res=res: res()["exchequer_cost_bn"]["mean"], "{:.1f}", dt)
-        emit(f"{pref}CostSdBn",
-             lambda res=res: res()["exchequer_cost_bn"]["sd"], "{:.1f}", dt)
-        emit(f"{pref}PovBhcMeanPp",
-             lambda res=res: res()["poverty_change_bhc_pp"]["mean"], "{:.2f}", dt)
-        emit(f"{pref}PovBhcSdPp",
-             lambda res=res: res()["poverty_change_bhc_pp"]["sd"], "{:.2f}", dt)
+    emit("genDurSixMoCostMeanBn",
+         lambda: jload(dt)["half_earnings_retention"]["results"]["exchequer_cost_bn"]["mean"], "{:.1f}", dt)
 
     # --- policy reforms, seed 0 -------------------------------------------
     ps = "policy/summary.csv"

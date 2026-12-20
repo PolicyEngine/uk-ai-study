@@ -151,11 +151,10 @@ def test_closed_account_crossovers_on_committed_results(monkeypatch):
     monkeypatch.setattr(etv, "values", {})
     etv.emit_revision()
     vals = dict(re.findall(r"\\newcommand\{\\(\w+)\}\{([^}]*)\}", "\n".join(etv.lines)))
-    new = ["genFaPhiCentralShareOne", "genFaPhiCentralShareHalf", "genFaPhiZeroShareOne", "genFaDivUnfinancedBn",
+    new = ["genFaPhiCentralShareOne", "genFaPhiZeroShareOne", "genFaDivUnfinancedBn",
            "genIndexSlopeResidSdBn", "genAbsJobRestPct"]
     assert not [m for m in etv.missing if any(n in m for n in new)], etv.missing
-    assert 0 < float(vals["genFaPhiCentralShareOne"]) < float(vals["genFaPhiCentralShareHalf"]) < 1
-    assert float(vals["genFaPhiCentralShareOne"]) < float(vals["genFaPhiZeroShareOne"]) < 1
+    assert 0 < float(vals["genFaPhiCentralShareOne"]) < float(vals["genFaPhiZeroShareOne"]) < 1
     c0 = etv._factor(0.0, 1.0)["closed_cost_bn"]
     c1 = etv._factor(1.0, 1.0)["closed_cost_bn"]
     mid = etv._factor(0.5, 1.0)["closed_cost_bn"]
