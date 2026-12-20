@@ -268,3 +268,25 @@ def test_command_line_runs_plans_stops_resumes_and_scores(world, monkeypatch, ca
     rp.main([*argv, "--summarise"])
     assert len(world.made) == 2 * n and "already done" in capsys.readouterr().out
     assert "| 2028-29 | nothing |" in target.with_suffix(".md").read_text()
+
+
+def test_a_scoring_error_does_not_stop_the_runs(world, monkeypatch):
+    monkeypatch.setitem(sys.modules, "main_score", SimpleNamespace(score=lambda *a: 1 / 0, OUT=world.tmp))
+    argv = ["--preset", "main2026", "--out", str(world.tmp / "arrays"), "--K", "2", "--years", "2027", "2028"]
+    with pytest.raises(SystemExit, match="scoring failed"):
+        rp.main(argv)
+    assert len(world.made) == 2 * rp.main_run_count(rp.parse(argv))
+
+
+def test_a_failed_gate_is_reported_in_its_row_only(world, monkeypatch):
+    args = args_of(world, "--K", "2")
+    *_, out, _ = run(world, args)
+    real = rp.summarise_main_year
+
+    def gate(d, changes=None, cache=None):
+        if (changes or {}).get("uk_share") == 0.5:
+            raise RuntimeError("G6: outside the run factors")
+        return real(d, changes, cache)
+    monkeypatch.setattr(ms.rp, "summarise_main_year", gate)
+    res = ms.score_year(out, (1.0,), boot=5)
+    assert res["uk_share_0.5"]["k1_net"]["failed"].startswith("G6") and "cost_bn" in res["youth_0.5"]["k1_net"]

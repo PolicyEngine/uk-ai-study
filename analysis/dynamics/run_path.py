@@ -85,6 +85,7 @@ import json
 import os
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import numpy as np
@@ -1086,8 +1087,11 @@ def main_engine(z: dict, run: dict, n_hh: int, s: dict) -> de.CohortEngine:
     if not s["youth_share"]:
         return de.CohortEngine(people, z["cohorts"], z["rank"], run["K"], dyn, masks=masks, q=s["uc_q"])
     r = yh.reallocate(z["cohorts"], z["weight"], risk, yh.is_young(z["age"]) & risk, s["youth_share"])
-    return yh.TwoChannelEngine(people, r.layoff, r.nonhire, z["rank"], run["K"], dyn, yh.NoJSA(dyn), masks=masks,
-                               q=s["uc_q"])
+    eng = yh.TwoChannelEngine(people, r.layoff, r.nonhire, z["rank"], run["K"], dyn, yh.NoJSA(dyn), masks=masks,
+                              q=s["uc_q"])
+    # below the share asked for if too few young people are left to carry it
+    eng.realised_youth_share = [r.realised_share(z["weight"], c) for c in range(run["t"] + 1)]
+    return eng
 
 
 def main_account(eng, z: dict, t: int, s: dict) -> dict:
@@ -1160,6 +1164,7 @@ def summarise_main_year(out: Path, changes: dict | None = None, cache: dict | No
     res.update(year=plan["year"], projection=plan["projection"], closure="main", settings=s, coverage=eng.coverage(t),
                alpha=alpha, real_terms_factor=f, dividend_factor=acc["dividend_factor"],
                account_bn={**{k: acc[k] / 1e9 for k in lines}, **{k: acc[k] for k in plain}},
+               realised_youth_share=getattr(eng, "realised_youth_share", [0.0]),
                displaced_to_date=float((z["weight"] * eng.displaced_by(t)).sum()),
                stocks={"unemployed": eng.unemployed(t),
                        "inactive": 0.0 if s["dynamics"] == "off" else eng.stock(t, "inactive")})
@@ -1334,7 +1339,7 @@ def run_main(args) -> None:  # pragma: no cover - needs Microcosm
         return
     if args.plan:
         print(main_families_text(args), "\n", flush=True)
-    d, loaded, plans, left = None, None, [], args.max_runs
+    d, loaded, plans, left, failed = None, None, [], args.max_runs, False
     for t in ts:
         out, period = root / str(path.years[t]), path.simulation_period(t)
         if not args.plan and main_finished(out, args, path, t):
@@ -1358,11 +1363,20 @@ def run_main(args) -> None:  # pragma: no cover - needs Microcosm
         if not done:
             print(f"stopped after --max-runs; {root} can be resumed", flush=True)
             return
-        ms.score(root, args)  # results of every finished year, so nothing waits for the last one
+        if not main_finished(out, args, path, t):
+            raise RuntimeError(f"{out}: the year ended but files are missing or damaged; start again to remake them")
+        try:  # results of every finished year, so nothing waits for the last one
+            ms.score(root, args)
+        except Exception:  # the arrays are safe: keep simulating, score again later with --summarise
+            traceback.print_exc()
+            print(f"[{path.years[t]}] scoring failed; the runs go on", flush=True)
+            failed = True
     if args.plan:
         ms.OUT.mkdir(parents=True, exist_ok=True)
         save_text(ms.OUT / f"{main_family(args)}_plan.json",
                   json.dumps({"provenance": provenance(), "years": plans}, indent=2, default=float) + "\n")
+    if failed:
+        raise SystemExit("all runs are done, but scoring failed: see above, then use --summarise")
 
 
 # ------------------------------------------------------------------ CLI

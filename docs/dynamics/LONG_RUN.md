@@ -158,15 +158,19 @@ pays to itself). Public pay saved is a separate line, as in the static model.
 
 **Checks against the static model.** With one 7% cohort, the static spells, j = 0, nobody inactive and no youth share, the
 driver makes the same runs and gives the same cost, poverty, Gini and account as `statesim.evidence`
-(`tests/dynamics/test_dyn_main_driver.py`, on a made-up population). On the saved person arrays of `ev_occ_f100`, every
-account line equals the published one to £1 or better, and survivor pay is identical person by person.
+(`tests/dynamics/test_dyn_main_driver.py`, on a made-up population). On the static model's own saved runs (`ev_occ_f100`
+and `ev_occ_f115`), the scoring code gives the published static results (£9.82bn and £18.01bn, with poverty and the Gini) to
+rounding error, and survivor pay is identical person by person. No new simulation has been run yet.
 
 **Runs.** 212 a year: 141 at dividend factor 1.00 and 71 at 1.20. A path is 1,060 runs; both paths are 2,120. The logs show 26 seconds
 a run on the current build with one process, and 42 seconds with two at a time: about 1.5 to 2.5 hours a year, 8 to 12
-hours a path, and 15 to 25 hours for both. Arrays take about 3 GB a path.
+hours a path, and 15 to 25 hours for both. Scoring adds about four minutes a year. Arrays take about 3 GB a path.
 
 ```
 python analysis/dynamics/run_path.py --preset main2026 --families       # array sets, run counts, scoring rows; loads no data
+# quick check on real data, 21 runs, about 10 minutes: the same runs as the static model, compared one by one
+python analysis/dynamics/run_path.py --preset main2026 --path single_cohort --rank person --max-runs 21
+python analysis/dynamics/run_path.py --preset main2026 --path single_cohort --rank person --compare-static ~/uk-ai-study-rescue/state-arrays-new/ev_occ_f100
 python analysis/dynamics/run_path.py --preset main2026 --years 2027     # first year of the main case
 python analysis/dynamics/run_path.py --preset main2026                  # all five years, even path
 python analysis/dynamics/run_path.py --preset main2026 --path logistic  # all five years, front-loaded path
@@ -176,8 +180,10 @@ python analysis/dynamics/run_path.py --preset main2026 --path logistic  # all fi
 
 - **Dividend factors 1.00 and 1.20, with no extra run.** The error noted in PR #47 comes from bracketing at 0.95. With
   survivor pay netting to zero, profit is never negative, so 1.00 can be the lower end: it is one of the two
-  factors, not a third. What is left grows with the distance from 1.00; the main rows lie between 1.00 and 1.07. The
-  static model uses 1.15 as the upper end; the largest row here (UK share 0.5, front-loaded, 2031-32) reaches 1.13.
+  factors, not a third. This makes the error smaller but does not remove it: it grows with the distance from 1.00, and the
+  main rows lie between 1.00 and 1.07. The diagnostic `interpolation_error_no_eligible_bn` is now zero by construction, so it
+  does not measure what is left. The static model uses 1.15 as the upper end; the largest row here (UK share 0.5,
+  front-loaded, 2031-32) reaches 1.13.
 - **All pairs of a household's three highest-risk members** (`pairs3`), not one pair. With public employees at risk and the
   youth share, one pair leaves 1.1% (even path) and 1.7% (front-loaded) of job losses out by 2031-32, above the 1% limit of gate
   G2. `pairs3` leaves 0.4% and 0.6%, and 0.97% in the widest row (youth 0.5, front-loaded). It adds 60 runs a year.

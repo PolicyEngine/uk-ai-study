@@ -29,12 +29,18 @@ def score_year(d: Path, kappas, boot: int = 500) -> dict:
         for k in kappas:
             for base in rp.mc.SAVING_BASES:
                 kw = {"main": {**changes, "kappa": k, "saving_base": base}, "cache": cache}
-                r = rp.summarise_year(d, **kw)
+                try:
+                    r = rp.summarise_year(d, **kw)
+                except RuntimeError as exc:  # a failed gate (G6, U1) is reported in its own row
+                    if row == "main":
+                        raise
+                    res.setdefault(row, {})[f"k{k:g}_{base}"] = {"failed": str(exc)}
+                    continue
                 r["g2_ok"] = r["coverage"]["gap_share"] < 0.01
                 if row == "main":
                     r["diagnostics"] = yd.public(yd.year_diagnostics(d, boot=boot, **kw))
                 res.setdefault(row, {})[f"k{k:g}_{base}"] = r
-        print(d.name, row, {e: round(r["cost_bn"], 2) for e, r in res[row].items()}, flush=True)
+        print(d.name, row, {e: r.get("failed") or round(r["cost_bn"], 2) for e, r in res[row].items()}, flush=True)
     return res
 
 
