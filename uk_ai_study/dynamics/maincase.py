@@ -50,6 +50,31 @@ def inclusion(rule: str, rate: float, *, public_ratio: float, weight, employed, 
                                  odds=np.where(private, 1.0, public_ratio))
 
 
+#: share of AI job cuts that UK firms expecting cuts plan to make by hiring fewer
+#: people: about two-thirds (Yotzov et al. 2026, PDF p. 17; all ages, the firm's
+#: own cuts, half of the sample). Scenario only.
+NONHIRE_SHARE = 2 / 3
+
+
+def nonhire_engine(people: de.People, cohorts, rank, K: int, dynamics, share: float, masks=None, q=se.TAKEUP_Q):
+    """Scoring engine in which ``share`` of all job losses are people not hired.
+
+    The source does not say who they are, so the rule is neutral [assumption]:
+    everyone's probability of job loss is split in the same proportion, in every
+    occupation and at every age. A person not hired is represented by an
+    employee like the one who keeps no job, and differs in one thing only: no
+    new-style JSA (``youth.NoJSA``).
+    """
+    from uk_ai_study.dynamics import youth as yh
+
+    if not 0 <= share <= 1:
+        raise ValueError("non-hiring share must lie in [0, 1]")
+    if share == 0:
+        return de.CohortEngine(people, cohorts, rank, K, dynamics, masks=masks, q=q)
+    return yh.TwoChannelEngine(people, (1 - share) * cohorts, share * cohorts, rank, K, dynamics, yh.NoJSA(dynamics),
+                               masks=masks, q=q)
+
+
 # ---------------------------------------------------------------- survivors' pay
 def survivor_pay_change(rule: str, *, weight, earnings, p_t, exposure, employed, complementarity, group, private,
                         rho_kappa: float | None = None, labour_cost=None) -> np.ndarray:

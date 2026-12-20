@@ -127,13 +127,29 @@ def test_rho_scenario_is_closure_c_when_only_private_jobs_go():
         assert got[k] == pytest.approx(want[k])
 
 
-def test_price_pass_through_phases_in_as_a_scenario():
+def test_price_pass_through_applies_in_full_every_year():
     st, eng, private, path = setup(dp.linear_path())
-    prm = ec.MAIN_PARAMS.with_(pi=.3, pi_phase_years=4)
-    for t, pi in ((0, 0), (2, .15), (4, .3)):
+    for t in (0, 4):
         a = acc_of(st, eng, private, np.zeros(len(private)), t)
-        b = acc_of(st, eng, private, np.zeros(len(private)), t, params=prm)
-        assert b["profit"] == pytest.approx((1 - pi) * a["profit"])
+        b = acc_of(st, eng, private, np.zeros(len(private)), t, params=ec.MAIN_PARAMS.with_(pi=.15))
+        assert b["profit"] == pytest.approx(.85 * a["profit"])
+
+
+def test_people_not_hired_differ_from_people_laid_off_in_jsa_only():
+    """Two-thirds not hired is the main case with JSA take-up cut to a third, and nothing else."""
+    dyn = mc.JSATakeup(de.HazardDynamics(de.spells_state_probabilities(), immediate_share=.244), .21)
+    _, base, *_ = setup(dp.linear_path(), dyn)
+    low = setup(dp.linear_path(), mc.JSATakeup(dyn.dynamics, .07))[1]
+    eng = mc.nonhire_engine(base.pp, base.cohorts, base.rank, base.K, dyn, mc.NONHIRE_SHARE, masks=base.masks, q=base.q)
+    assert type(mc.nonhire_engine(base.pp, base.cohorts, base.rank, base.K, dyn, 0.0)) is de.CohortEngine
+    for t in (0, 3):
+        assert eng.displaced_by(t) == pytest.approx(base.displaced_by(t)) and eng.coverage(t) == pytest.approx(base.coverage(t))
+        assert eng.lost_pay_share(t) == pytest.approx(base.lost_pay_share(t))
+        assert eng.unemployed(t) == pytest.approx(base.unemployed(t))
+        a, b = dict(eng.weights(t)), dict(low.weights(t))
+        assert a.keys() == b.keys() and all(a[k] == pytest.approx(b[k]) for k in a)
+    with pytest.raises(ValueError):
+        mc.nonhire_engine(base.pp, base.cohorts, base.rank, base.K, dyn, 1.5)
 
 
 def test_negative_survivor_cost_only_on_request():

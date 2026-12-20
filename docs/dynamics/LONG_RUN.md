@@ -140,23 +140,23 @@ main2026` sets everything in this table. Numbers shared with the static model ar
 |---|---|---|---|---|
 | Path | 0.7% of baseline employees a year, 2027-28 to 2031-32 (3.5% by the end) | 7% in total: Briggs and Kodnani (Goldman Sachs, 2023), a US illustration. Spreading it evenly over ten years is our choice | Survey path: 1.36% after three years, then the same pace (2.3% by 2031-32; years 4-5 are our extrapolation). Yotzov et al. (2026), table 4, firms in the Bank of England's Decision Maker Panel. **Being confirmed** | No |
 | Public employees' odds of job loss | Half those of private employees in the same occupation | Fontaine et al. (2019), IZA DP 12579, section 5.1 and figure 5 (LFS 2003-2018). Ordinary job loss, not AI | 0 and 1 | No |
-| Survivors' pay | No change | No source supports a size | Moves by up to 2% between occupations, netting to zero (no direct source). Survivors get ρ = 0.15 of the saving (choice, from the literature review) | Yes |
-| Pay on re-employment | 10.6% lower | Upward and Wright (2019), table 7, year 1 (UK, 1991-2007). Applied in every year. **Being confirmed** | 14.5% (same table, years 1-3); 0 and 20% (range) | Yes, 154 of 212 a year |
+| Survivors' pay | No change | No source supports a size | Moves by up to 2% between occupations, netting to zero. The size is the bound in Humlum and Vestergaard (2025); the spread across occupations is our illustration | Yes |
+| Pay on re-employment | 10.6% lower | Upward and Wright (2019), table 7, year 1 (UK, 1991-2007). Applied in every year. **Being confirmed** | 14.5% (same table, years 1-3); 0 as a limit | Yes, 154 of 212 a year |
 | AI cost | Both ends: free (κ 1) and 70% of the labour cost saved (κ 0.3) | κ 0.3 is an analogy with robots (Acemoglu 2025, citing Acemoglu and Restrepo 2020); κ 1 is a bound | | No |
 | What firms save | Both: the pay lost in the year (`net`), and the full cost of every job displaced to date (`displaced`) | Two assumptions, not estimates | | No |
 | Corporation tax | 25% | UK main rate since April 2023 | | No |
 | Payout of profit after tax | 0.5 | Our choice, within the 0.36-0.82 we build from ONS sector accounts (`closure.md`) | | No |
 | Dividends reaching UK households | 0.25 | ONS, Ownership of UK quoted shares 2024, table 8 | 0.1 and 0.5 | No |
-| Price pass-through | 0 | Assumption | 15%, an analogy with the OBR's split of the rise in employer NICs. The four-year phase-in is our choice | No |
+| Price pass-through | 0 | Assumption | 15% in every year: an analogy with the OBR's split of the rise in employer NICs, which we have only second-hand, from an IFS slide | No |
 | Re-employed at once (j) | 0.244 | Solved so that 38.8% are back in work within three months: ONS RED02, Q2 2014 to Q1 2018 (`spells.md`) | 0.145 and 0.306 | No |
 | Exits that leave the labour force | 0.253 | ONS X02 and UNEM01, 2025 (`spells.md`) | 0 (j 0.180) and 0.412 (j 0.279) | No |
 | Unemployment spells | Exit rates fitted to ONS UNEM01, 2025 | | The static model's spells | No |
 | Universal Credit take-up | 72% of those entitled (q' 0.420); a claim carries on while entitled | DWP, income-related benefits take-up, FYE 2025 | Survey flags only, 77% in our data (q' 0.51), 100% | No |
-| New-style JSA take-up | 21% | IFS Green Budget 2025, chapter 8, table 8.4; the IFS expects the true rate to be higher. No official estimate exists | 0, 40%, 60%, 100% | No |
+| New-style JSA take-up | 21% | IFS Green Budget 2025, chapter 8, table 8.4; the IFS expects the true rate to be higher. No official estimate exists | 56%: income-based JSA, an analogue (DWP, income-related benefits take-up 2015/16, PDF p. 9); 0 and 100% as limits | No |
 | New-style JSA amount | £98.90 and £78.30 a week in 2027-28, 26 weeks a spell | DWP proposed rates, 11 November 2026 | | Yes |
 | JSA in later years | CPI, rounded to 5p: £107.25 and £84.95 in 2031-32 | The model's OBR CPI index, as used for real terms; the law uses September CPI | | Yes |
 | JSA pension disregard | £50 a week, not raised | JSA Regulations 1996, reg. 81(1), as cited in the static model; not checked again here | | Yes |
-| Job losses that are young people not hired | 0 | No study gives a size | 0.25 and 0.5 | No |
+| Job losses that are people not hired | 0 | Assumption | Two-thirds: UK firms that expect AI job cuts expect about two-thirds to come from hiring fewer people (Yotzov et al. 2026, PDF p. 17; all ages, the firm's own cuts, half of the sample) | No |
 | Data | `uk-frs-calibration-attempt-20261211T015746Z-e735f9c8` | | | |
 
 Net cost is taxes and benefits, less corporation tax on the extra profit, less employer NI on public pay (which government
@@ -170,6 +170,19 @@ widen the coverage gap, which every row reports. Tests compare the arrays of the
 and 1 with results from runs made for those ratios. The pay-rule scenarios do depend on both, so the driver
 refuses to score them on another path or ratio.
 
+**People not hired.** The source does not say who they are. We split everyone's probability of job loss in the same
+proportion, two-thirds not hired and one-third laid off, in every occupation and at every age. Nobody enters the
+cross-section, so an employee in the same position stands in for the person not hired. The only difference from a layoff is that the
+person not hired gets no new-style JSA, so the row equals the main case with JSA take-up cut to a third. These parts have no
+source of their own:
+
+- no JSA: someone who worked recently could have the contributions for it;
+- the pay lost is the stand-in's whole pay, although someone not hired may have had another job, or none, before;
+- the same time out of work, share re-employed at once, share leaving the labour force, pay cut on re-employment and Universal
+  Credit take-up as people laid off; these are measured for the unemployed or the displaced, not for people not hired.
+
+`youth_hiring.md` records the earlier version for 16-24s, which the main case no longer uses.
+
 **Other pay cuts on re-employment** change nothing in runs where displaced people have no pay all year. A penalty set copies
 those 58 runs a year from a finished set if the settings, data build, model version and person arrays all agree, and lists them in
 `reused.json`.
@@ -180,17 +193,16 @@ arrays the account equals the static one to a fraction of a penny at public rati
 under the earlier settings matched the static arrays exactly; the real check for these settings waits for `src_f100`.
 
 **Coverage (gate G2, limit 1%),** 2031-32, from `--plan` on the real data
-(`dynamics_results/run_path/main2026/*_plan.json`):
+(saved in commit ad71ad3):
 
 | Job losses left out | Even path, one pair | Even path, all three pairs | Survey path, one pair | Survey path, all three pairs |
 |---|---|---|---|---|
 | Main | 0.54% | 0.17% | 0.38% | 0.13% |
 | Public ratio 0 | 0.52% | 0.16% | 0.36% | 0.12% |
 | Public ratio 1 | 0.56% | 0.18% | 0.39% | 0.14% |
-| Youth 0.25 | 1.00% (0.995) | 0.35% | 0.69% | 0.26% |
-| Youth 0.5 | 1.53% | 0.62% | 1.06% | 0.46% |
 
-All three pairs (`pairs3`) is the author's choice. One pair would pass for the main case and fail only for youth 0.5.
+The not-hired row displaces the same people as the main case, so its gap is the main one. One pair would now pass in every row;
+all three pairs (`pairs3`) is the author's choice and leaves out a third as much.
 
 **Dividend factors** are 1.00 and 1.15, as in the static model. Profit is never negative when survivors' pay does not
 change, so no factor is below 1.00; the largest in any row is 1.10 (UK share 0.5, even path, 2031-32). Interpolating between
@@ -202,8 +214,8 @@ and does not measure it.
 | Array set | Runs a year | Five years | Hours |
 |---|---|---|---|
 | Main case, both paths | 212 | 1,060 | 12.4 |
-| Each other pay cut on re-employment, both paths | 154 | 770 | 9.0 |
-| Each pay-rule scenario, one path | 212 | 1,060 | 12.4 |
+| Each other pay cut on re-employment (14.5%, 0), both paths | 154 | 770 | 9.0 |
+| Pay moves between occupations, for each path | 212 | 1,060 | 12.4 |
 
 Scoring adds several minutes a year. Arrays take about 3 GB a set.
 
@@ -213,9 +225,9 @@ python analysis/dynamics/run_path.py --preset main2026 --years 2031 --plan   # c
 # quick check on real data once the static src_f100 arrays exist: 21 runs, compared one by one
 python analysis/dynamics/run_path.py --preset main2026 --rank person --years 2027 --max-runs 21
 python analysis/dynamics/run_path.py --preset main2026 --rank person --years 2027 --compare-static ~/uk-ai-study-rescue/state-arrays-new/src_f100
-python analysis/dynamics/run_path.py --preset main2026 --years 2027          # first year, both paths
-python analysis/dynamics/run_path.py --preset main2026                       # all five years, both paths
-python analysis/dynamics/run_path.py --preset main2026 --penalty 0.145       # scenario set; run after the main one
+# all five years, both paths; commits and pushes the results after each year (--dry-run first shows the commands)
+bash analysis/dynamics/main_runs.sh HEAVY_WRAPPER PYTHON BRANCH
+bash analysis/dynamics/main_runs.sh HEAVY_WRAPPER PYTHON BRANCH --penalty 0.145   # scenario set; run after the main one
 ```
 
 **Safe to stop at any moment.** Every file is written in one step, and a restart makes only what is missing or damaged.
@@ -223,5 +235,6 @@ The directory name carries the data build, the pay rule and the penalty. `plan.j
 setting the arrays depend on, and the driver stops if any of them, or the person arrays, differ. If a sourced number changes
 before the runs end, a new penalty goes to a new directory, and a new JSA rate, disregard or public ratio is refused in the old one.
 A new survey number only needs scoring again. Each finished year is scored at once into
-`dynamics_results/run_path/main2026/`, one file a path (aggregates only), ready to commit; files scored under other settings
+`dynamics_results/run_path/main2026/`, one file a path (aggregates only), and `main_runs.sh` commits and pushes that folder alone. It does not push if unpushed commits change
+any other file, and a failed push or a scoring error does not stop the runs; files scored under other settings
 are replaced. The earlier modes of `run_path.py` refuse to continue arrays without a matching build record.

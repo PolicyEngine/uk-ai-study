@@ -212,9 +212,9 @@ def test_every_row_is_scored_from_one_array_set(world):
     parts = dict(m["k1_net"]["diagnostics"]["cost_components_bn"])
     assert parts.pop("net_cost") == pytest.approx(sum(parts.values()))
     price = rows["price_pass_through_15pct"]["k1_net"]["account_bn"]
-    assert price["profit"] == pytest.approx(a["profit"] * (1 - .15 / 4))
+    assert price["profit"] == pytest.approx(a["profit"] * (1 - .15))
     saved = json.loads((world.tmp / "res" / f"{rp.main_family(args)}__linear.json").read_text())
-    assert saved["years"]["2028"].keys() == rows.keys() and "weight" not in json.dumps(saved["years"]["2028"]["youth_0.25"])
+    assert saved["years"]["2028"].keys() == rows.keys() and "weight" not in json.dumps(saved["years"]["2028"]["not_hired_two_thirds"])
     assert ms.score(rp.main_root(args), args, out=world.tmp / "res", boot=5)["survey"].keys() == {"2028"}
 
 
@@ -223,7 +223,7 @@ def test_plan_reports_account_and_coverage_without_simulations(world):
     p = rp.main_plan_year(rp.load_year(2027), rp.dp.linear_path(), 0, args)
     assert p["n_runs"] == 212 and not world.made and set(p["paths"]) == {"linear", "survey"}
     x = p["paths"]["linear"]
-    assert set(x["gap_share"]["youth_0.5"]) == {"pair", "pairs3"} and x["g6_ok"] and set(x["accounts"]) == {"k1_net", "k1_displaced", "k0.3_net",
+    assert set(x["gap_share"]["not_hired_two_thirds"]) == {"pair", "pairs3"} and x["g6_ok"] and set(x["accounts"]) == {"k1_net", "k1_displaced", "k0.3_net",
                                                                             "k0.3_displaced"}
     text = rp.main_families_text(args)
     assert "212" in text and all(f in text for f, _ in rp.MAIN_FAMILIES) and all(r in text for r in rp.MAIN_ROWS)
@@ -236,7 +236,7 @@ def test_preset_settings_and_flags_it_does_not_read():
     assert rp.main_penalty(a) == ev.PENALTY
     s = rp.MAIN_SCORE
     assert (s["uk_share"], s["payout"], s["price_share"], s["uc_q"], s["jsa_takeup"], s["immediate_share"],
-            s["youth_share"], s["public_ratio"]) == (.25, .5, 0.0, ev.UC_Q, ev.JSA_TAKEUP, .244, 0.0, ev.PUBLIC_RATIO)
+            s["nonhire_share"], s["public_ratio"]) == (.25, .5, 0.0, ev.UC_Q, ev.JSA_TAKEUP, .244, 0.0, ev.PUBLIC_RATIO)
     st = rp.main_dynamics(s, rp.main_penalty(a)).year_states("all", 1)
     assert {x.pay_factor for x in st if x.end == "re" and x.months_out < 12} == {1 - ev.PENALTY}
     from uk_ai_study.dynamics import spells
@@ -279,8 +279,9 @@ def test_command_line_runs_plans_stops_resumes_and_scores(world, monkeypatch, ca
 def test_a_scoring_error_does_not_stop_the_runs(world, monkeypatch):
     monkeypatch.setitem(sys.modules, "main_score", SimpleNamespace(score=lambda *a: 1 / 0, OUT=world.tmp))
     argv = ["--preset", "main2026", "--out", str(world.tmp / "arrays"), "--K", "2", "--years", "2027", "2028"]
-    with pytest.raises(SystemExit, match="scoring failed"):
+    with pytest.raises(SystemExit) as e:
         rp.main(argv)
+    assert e.value.code == 3
     assert len(world.made) == 2 * rp.main_run_count(rp.parse(argv))
 
 
@@ -295,7 +296,7 @@ def test_a_failed_gate_is_reported_in_its_row_only(world, monkeypatch):
         return real(d, changes, cache)
     monkeypatch.setattr(ms.rp, "summarise_main_year", gate)
     res = ms.score_year(out, (1.0,), boot=5)
-    assert res["uk_share_0.5"]["k1_net"]["failed"].startswith("G6") and "cost_bn" in res["youth_0.5"]["k1_net"]
+    assert res["uk_share_0.5"]["k1_net"]["failed"].startswith("G6") and "cost_bn" in res["not_hired_two_thirds"]["k1_net"]
 
 
 # ------------------------------------------------------------------ what can share runs
@@ -399,3 +400,30 @@ def test_results_are_scored_again_when_a_scoring_setting_changes(world, monkeypa
     monkeypatch.setitem(rp.MAIN_SCORE, "jsa_takeup", 0.3)
     ms.score(root, args, out=res)
     assert len(calls) == 4
+
+
+def test_a_year_stopped_before_scoring_is_scored_on_restart(world, monkeypatch):
+    monkeypatch.setitem(sys.modules, "run_path", rp)
+    monkeypatch.setattr(ms, "OUT", world.tmp / "res")
+    args = args_of(world, "--K", "2", "--years", "2027")
+    run(world, args)
+    made = len(world.made)
+    rp.main(["--preset", "main2026", "--out", str(world.tmp / "arrays"), "--K", "2", "--years", "2027"])
+    assert len(world.made) == made and len(list((world.tmp / "res").glob("*.json"))) == 2
+
+
+def test_run_script_syntax_and_dry_run():
+    import subprocess
+
+    script = str(ROOT / "analysis" / "dynamics" / "main_runs.sh")
+    assert subprocess.run(["bash", "-n", script]).returncode == 0
+    go = lambda *a: subprocess.run(["bash", script, "--dry-run", *a], capture_output=True, text=True)  # noqa: E731
+    r = go("heavy.sh", "python", "some-branch", "--penalty", "0.145")
+    runs = [x for x in r.stdout.splitlines() if "run_path.py" in x and not x.startswith("would")]
+    assert r.returncode == 0 and len(runs) == 5 and r.stdout.count("would commit and push") == 5
+    for y, line in zip(rp.MAIN_YEARS, runs):
+        flags = line.split("run_path.py ")[1].split()
+        a = rp.parse(flags)
+        assert (a.preset, a.years, a.penalty) == ("main2026", [y], 0.145)
+    assert len(go("heavy.sh", "python", "b").stdout.splitlines()) == 11
+    assert go("heavy.sh", "python", "b", "--years", "2027").returncode == 2 and go("heavy.sh").returncode == 2

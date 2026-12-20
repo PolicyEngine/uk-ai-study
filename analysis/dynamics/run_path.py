@@ -987,23 +987,23 @@ def compare_smoke(out: Path, tol=None) -> dict:  # pragma: no cover - needs both
 #: likely that is. Arrays with another pay rule fix both (``main_score``).
 MAIN_SCORE = {"path": "linear", "public_ratio": mc.ev.PUBLIC_RATIO,
               "kappa": 1.0, "saving_base": "net", "uk_share": ec.MAIN_PARAMS.uk_share, "payout": ec.MAIN_PARAMS.payout,
-              "price_share": 0.0, "price_phase_years": 0, "uc_q": mc.ev.UC_Q, "jsa_takeup": mc.ev.JSA_TAKEUP,
+              "price_share": 0.0, "uc_q": mc.ev.UC_Q, "jsa_takeup": mc.ev.JSA_TAKEUP,
               "dynamics": "hazard", "immediate_share": 0.244, "inactive_share": "default", "hazard_scale": 1.0,
-              "youth_share": 0.0}
+              "nonhire_share": 0.0}
 #: rows shown beside the main case, one change at a time (analysis/dynamics/main_score.py)
 MAIN_ROWS = {
     "main": {},
-    "price_pass_through_15pct": {"price_share": 0.15, "price_phase_years": 4},
+    "price_pass_through_15pct": {"price_share": 0.15},  # an analogy: the OBR's split of the employer NICs rise
     "uk_share_0.1": {"uk_share": 0.1}, "uk_share_0.5": {"uk_share": 0.5},
     "uc_flags": {"uc_q": 0.0}, "uc_survey_77pct": {"uc_q": se.TAKEUP_Q}, "uc_full": {"uc_q": 1.0},
-    "jsa_takeup_0": {"jsa_takeup": 0.0}, "jsa_takeup_0.4": {"jsa_takeup": 0.4},
-    "jsa_takeup_0.6": {"jsa_takeup": 0.6}, "jsa_takeup_1": {"jsa_takeup": 1.0},
+    # 0 and 1 are limits; 56%: income-based JSA, an analogue (DWP, income-related benefits take-up 2015/16, PDF p. 9)
+    "jsa_takeup_0": {"jsa_takeup": 0.0}, "jsa_takeup_0.56": {"jsa_takeup": 0.56}, "jsa_takeup_1": {"jsa_takeup": 1.0},
     "rehired_at_once_0.145": {"immediate_share": 0.145}, "rehired_at_once_0.306": {"immediate_share": 0.306},
     # j is solved again for each inactive share (LONG_RUN.md, "Main case")
     "inactive_0": {"inactive_share": "0", "immediate_share": 0.180},
     "inactive_x02": {"inactive_share": "x02", "immediate_share": 0.279},
     "public_ratio_0": {"public_ratio": 0.0}, "public_ratio_1": {"public_ratio": 1.0},
-    "youth_0.25": {"youth_share": 0.25}, "youth_0.5": {"youth_share": 0.5},
+    "not_hired_two_thirds": {"nonhire_share": mc.NONHIRE_SHARE},
     # statesim's spells in the year of the job loss, everyone back at work after it
     "static_spells": {"dynamics": "off", "immediate_share": 0.0},
 }
@@ -1011,12 +1011,9 @@ MAIN_ROWS = {
 MAIN_FAMILIES = (
     ("", "main case, both paths: survivors' pay does not change"),
     ("--penalty 0.145", "scenario: 14.5% pay cut on re-employment, both paths"),
-    ("--penalty 0", "scenario: no pay cut on re-employment, both paths"),
-    ("--penalty 0.2", "scenario: 20% pay cut on re-employment, both paths"),
+    ("--penalty 0", "limit: no pay cut on re-employment, both paths"),
     ("--survivor-pay occupation", "scenario: pay moves by up to 2% between occupations, even path"),
     ("--survivor-pay occupation --path survey", "the same, survey path"),
-    ("--survivor-pay rho --kappa 1", "scenario: survivors get rho = 0.15 of the saving, AI free, even path"),
-    ("--survivor-pay rho --kappa 0.3", "scenario: the same, AI costs 70% of the saving"),
 )
 #: the output arrays that scoring reads
 OUTCOMES = ("gov_balance", "household_benefits", "hbai_household_net_income", "hbai_household_net_income_ahc",
@@ -1110,26 +1107,16 @@ def main_dynamics(s: dict, penalty: float):
 
 def main_engine(z: dict, run: dict, n_hh: int, s: dict) -> de.CohortEngine:
     """Scoring engine on the saved person arrays, for the path and public ratio
-    being scored, with the youth non-hiring channel if it is on."""
-    from uk_ai_study.dynamics import youth as yh
-
+    being scored, with the non-hiring channel if it is on."""
     risk = z["eligible"].astype(bool)
     cohorts = main_cohorts(z, run["rule"], dp.PATHS[s["path"]](), run["t"], s["public_ratio"])
     people = de.People(z["hh_index"], z["weight"], risk, z["age"], n_hh)
     dyn, masks = main_dynamics(s, run["penalty"]), MASKS[run["masks"]](run["K"])
-    if not s["youth_share"]:
-        return de.CohortEngine(people, cohorts, z["rank"], run["K"], dyn, masks=masks, q=s["uc_q"])
-    r = yh.reallocate(cohorts, z["weight"], risk, yh.is_young(z["age"]) & risk, s["youth_share"])
-    eng = yh.TwoChannelEngine(people, r.layoff, r.nonhire, z["rank"], run["K"], dyn, yh.NoJSA(dyn), masks=masks,
-                              q=s["uc_q"])
-    # below the share asked for if too few young people are left to carry it
-    eng.realised_youth_share = [r.realised_share(z["weight"], c) for c in range(run["t"] + 1)]
-    return eng
+    return mc.nonhire_engine(people, cohorts, z["rank"], run["K"], dyn, s["nonhire_share"], masks=masks, q=s["uc_q"])
 
 
 def main_account(eng, z: dict, t: int, s: dict) -> dict:
-    params = ec.MAIN_PARAMS.with_(kappa=s["kappa"], uk_share=s["uk_share"], payout=s["payout"], pi=s["price_share"],
-                                  pi_phase_years=s["price_phase_years"])
+    params = ec.MAIN_PARAMS.with_(kappa=s["kappa"], uk_share=s["uk_share"], payout=s["payout"], pi=s["price_share"])
     return mc.account(eng, t, earnings=z["earnings"], employer_ni=z["employer_ni"],
                       employer_pension=z["employer_pension"], private=z["private"], pay_change=z["pay_change"],
                       baseline_dividends=float((z["weight"] * z["dividends"]).sum()), saving_base=s["saving_base"],
@@ -1202,7 +1189,6 @@ def summarise_main_year(out: Path, changes: dict | None = None, cache: dict | No
     res.update(year=plan["year"], projection=plan["projection"], closure="main", settings=s, coverage=eng.coverage(t),
                alpha=alpha, real_terms_factor=f, dividend_factor=acc["dividend_factor"],
                account_bn={**{k: acc[k] / 1e9 for k in lines}, **{k: acc[k] for k in plain}},
-               realised_youth_share=getattr(eng, "realised_youth_share", [0.0]),
                displaced_to_date=float((z["weight"] * eng.displaced_by(t)).sum()),
                stocks={"unemployed": eng.unemployed(t),
                        "inactive": 0.0 if s["dynamics"] == "off" else eng.stock(t, "inactive")})
@@ -1238,7 +1224,7 @@ def main_plan_year(d: dict, path, t: int, args) -> dict:
                 stocks = {"unemployed": eng.unemployed(t), "inactive": eng.stock(t, "inactive")}
                 accounts = {f"k{k:g}_{b}": main_account(eng, z, t, {**s, "kappa": k, "saving_base": b})
                             for k in kappas for b in mc.SAVING_BASES}
-            if row == "main" or {"public_ratio", "youth_share"} & set(MAIN_ROWS[row]):  # who is displaced
+            if row == "main" or {"public_ratio", "nonhire_share"} & set(MAIN_ROWS[row]):  # who is displaced
                 gaps[row] = {}
                 for m in dict.fromkeys(("pair", args.masks)):
                     eng.masks = MASKS[m](args.K)
@@ -1422,6 +1408,17 @@ def compare_static(out: Path, static: Path) -> dict:
     return {"runs_compared": len(worst), "max_abs_diff_gbp": worst, "pass": bool(worst) and max(worst.values()) <= 1.0}
 
 
+def main_try_score(ms, root: Path, args, year: int) -> bool:
+    """Score what is not scored yet. The arrays are safe, so an error is shown and the runs go on."""
+    try:
+        ms.score(root, args)
+        return True
+    except Exception:
+        traceback.print_exc()
+        print(f"[{year}] scoring failed; the runs go on", flush=True)
+        return False
+
+
 def run_main(args) -> None:  # pragma: no cover - needs Microcosm
     path = dp.PATHS[args.path]()
     if args.families:
@@ -1444,6 +1441,7 @@ def run_main(args) -> None:  # pragma: no cover - needs Microcosm
         out, period = root / str(path.years[t]), path.simulation_period(t)
         if not args.plan and main_finished(out, args, path, t):
             print(f"[{path.years[t]}] already done", flush=True)
+            failed |= not main_try_score(ms, root, args, path.years[t])  # in case it was stopped before scoring
             continue
         if loaded != period:
             d = None
@@ -1465,18 +1463,14 @@ def run_main(args) -> None:  # pragma: no cover - needs Microcosm
             return
         if not main_finished(out, args, path, t):
             raise RuntimeError(f"{out}: the year ended but files are missing or damaged; start again to remake them")
-        try:  # results of every finished year, so nothing waits for the last one
-            ms.score(root, args)
-        except Exception:  # the arrays are safe: keep simulating, score again later with --summarise
-            traceback.print_exc()
-            print(f"[{path.years[t]}] scoring failed; the runs go on", flush=True)
-            failed = True
+        failed |= not main_try_score(ms, root, args, path.years[t])  # nothing waits for the last year
     if args.plan:
         ms.OUT.mkdir(parents=True, exist_ok=True)
         save_text(ms.OUT / f"{main_family(args)}_plan.json",
                   json.dumps({"provenance": provenance(), "years": plans}, indent=2, default=float) + "\n")
     if failed:
-        raise SystemExit("all runs are done, but scoring failed: see above, then use --summarise")
+        print("the runs are done, but scoring failed: see above, then start again or use --summarise", flush=True)
+        raise SystemExit(3)  # main_runs.sh goes on to the next year on this code
 
 
 # ------------------------------------------------------------------ CLI
