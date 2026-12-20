@@ -106,6 +106,14 @@ def test_jsa_and_uc_claims_are_states_not_averages():
     assert r["pov_bhc_pp"] == pytest.approx(100 * .5 * (1 - .6 * .75))
 
 
+def test_main_case_uses_the_sourced_values():
+    """JSA: IFS 2025; UC: DWP FYE 2025; public: Fontaine et al. 2019; penalty: Upward and Wright 2019."""
+    assert (ev.JSA_TAKEUP, ev.PUBLIC_RATIO, ev.PENALTY, engine.REEMPLOYMENT_PENALTY) == (.21, .5, .106, .10)
+    assert .517 + (1 - .517) * ev.UC_Q == pytest.approx(.72)
+    for n in ("src_f100", "src_f115"):
+        assert ev.SETTINGS[n]["pay"] == {"kind": "flat", "rate": 0.0} and ev.SETTINGS[n]["penalty"] == .106
+
+
 def test_round4_defaults_are_untouched():
     assert (engine.TAKEUP_Q, engine.UK_SHARE, engine.CT_RATE, engine.PAYOUT) == (.51, .25, .25, .5)
 
@@ -142,10 +150,10 @@ def test_score_runs_end_to_end_on_synthetic_runs(tmp_path):
     ev.score(str(tmp_path / "r.json"), tmp_path)
     r = json.loads((tmp_path / "r.json").read_text())
     assert list(r["steps"]) == ["round4_settings", "pay_flat0", "pay_by_occupation", "public_same_rate", "jsa_60pct", "uk_share_025",
-                                "ai_costs_70pct"]
+                                "jsa_21pct", "uc_72pct", "public_half_rate", "pay_and_penalty", "ai_costs_70pct"]
     w = toy(n).pp["weight"]
     for lab in ev.KEPT:
-        assert {"ev_down5", "ev_flat0", "stress_12m", "uc_official_72pct", "rule_exposure_K3"} <= set(r[lab])
+        assert {"src_occ", "src_pen145", "stress_12m", "uc_survey_77pct", "rule_exposure_K3"} <= set(r[lab])
         main = r[lab]["rule_exposure"]
         # the spell weights sum to 0.999999, hence the tolerance
         assert main["pov_bhc_pp"] == pytest.approx(7.0, rel=1e-5)
@@ -155,9 +163,9 @@ def test_score_runs_end_to_end_on_synthetic_runs(tmp_path):
     assert r["steps"]["ai_costs_70pct"]["cost_bn"] == pytest.approx(r["ai_costs_70pct"]["rule_exposure"]["cost_bn"])
 
 
-def test_default_treats_public_and_private_alike():
+def test_ratio_one_treats_public_and_private_alike():
     st = toy()
-    p = ev.probabilities(st)
+    p = ev.probabilities(st, public_ratio=1.0)
     for k in (1, 2, 3):
         assert np.ptp(p[st.pp["group"] == k]) == pytest.approx(0, abs=1e-12)
 
