@@ -1,10 +1,10 @@
 {
-  "git_commit": "fb7c7992e180d739a67bbe6d176f73de423009a9",
+  "git_commit": "83c58fa5b32e3a47df211cbf050f9ef3563d017f",
   "git_dirty_at_build": false,
   "invoking_checkout_dirty_at_start": false,
   "started_utc": null,
-  "finished_utc": "2026-12-19T21:11:22Z",
-  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room.",
+  "finished_utc": "2026-12-20T13:12:22Z",
+  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros).",
   "outside_clean_room": {
     "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026; arrays outside the repository, STATESIM_OUT); rescored 19 December 2026 with TAKEUP_Q = 0.51 re-derived on this build.",
     "breakeven_wage": "Run on 19 December 2026 with python analysis/breakeven_wage_draws.py in the paper/final-fixes worktree, after the clean-room build; its +2.6 rows reproduce the exposure rows of robustness/incidence_draws_five.csv exactly.",
@@ -288,7 +288,7 @@
     "analysis/caseloads.py": "d088c32671bce59202f3a2778c1bb7e7eb29d48bfb5024c223d4b86d151fd101",
     "analysis/displaced_takeup_runs.py": "1aedb52b6ee3176471d85548b55568c37aea7ee8b9f349e54e14b7960cffdc7a",
     "analysis/download_data.py": "efc08ad770a0beadeb97ca9ee9f4fec95474d02f7565255ec5cf93ca539ee050",
-    "analysis/emit_tex_values.py": "b2054ef8351483ecc0daa4e5ead3a5410cf21654e77e6f87867485a9164618d8",
+    "analysis/emit_tex_values.py": "4c4e6e46d07510a7b8fc0c0b7541d6cc5cef9629f50ef146e433fd82120118d2",
     "analysis/export_site_data.py": "d623a09b84b9878c99a14b9ae280565629d9fa4a181b89e0e0669cf5b819af27",
     "analysis/figstyle.py": "2993ad5510b9573c9d8661d6dddf1359b1ae996c5d76b5cad17712674294dccc",
     "analysis/figures.py": "051c7ad97dcb33536c1b45322cfeb1cb8302d568a92bc4f000914849c820d3cd",
@@ -348,8 +348,8 @@
     "data/releases/microcosm-uk-2024-25-national/uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7"
   },
   "presentation_files": {
-    "paper/values_generated.tex": "91f0292ecbfdb21b2777049efa05069be784385aae8e053ec29a7ca177844b9a",
-    "paper/main.pdf": "912285ac0d94e0e31d5dd1ced178404edc398d05ca2a1a920813696773370e25"
+    "paper/values_generated.tex": "ec4dca92f4ffffff20d51198299b89824868b418d0218339f6c599b68845035d",
+    "paper/main.pdf": "9c88c21a55e0764253452ffff38fecad52dce1c1d37eac914eb6c73ae75cd2dd"
   },
   "seed_policy": "headline single-draw results use seed 0; incidence and policy Monte Carlo use paired seeds 0..49; other sensitivities declare their own fixed draw budgets",
   "non_generated": [
