@@ -1,10 +1,10 @@
 {
-  "git_commit": "83c58fa5b32e3a47df211cbf050f9ef3563d017f",
+  "git_commit": "02dee70b3bac807172ee8dd40144e5907b0dbac9",
   "git_dirty_at_build": false,
   "invoking_checkout_dirty_at_start": false,
   "started_utc": null,
-  "finished_utc": "2026-12-20T13:12:22Z",
-  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros).",
+  "finished_utc": "2026-12-20T13:27:48Z",
+  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros). Re-attested 20 December 2026 after adding the exposure-index code (no result changes).",
   "outside_clean_room": {
     "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026; arrays outside the repository, STATESIM_OUT); rescored 19 December 2026 with TAKEUP_Q = 0.51 re-derived on this build.",
     "breakeven_wage": "Run on 19 December 2026 with python analysis/breakeven_wage_draws.py in the paper/final-fixes worktree, after the clean-room build; its +2.6 rows reproduce the exposure rows of robustness/incidence_draws_five.csv exactly.",
@@ -304,7 +304,7 @@
     "analysis/post_takeup_runs.py": "0d10f408e30b41123d238cfa2a00dfebb26fd0fb567d724ba7d9cdadd71a25d0",
     "analysis/post_wage_cut.py": "1a3a57e6468d203fec934ae7c6dc7c9fca0a702564b9c0b7bd9cac0ac1d848e2",
     "analysis/poverty_decomposition.py": "774e1d3ab27ebf4149be89d5d94d09b0098b42462215187749b74650260f4e98",
-    "analysis/rebuild.py": "46d749e69dc8955b9593a33cf70957c929782631642069347c448d3626da34d6",
+    "analysis/rebuild.py": "9a98e8c8f03b5ccf9141d206eef57a44a953c41c3c48473618b905252fb59b2e",
     "analysis/recession_backcast.py": "93d6f7baedaa6454cbd0d63d75560e5d825344dc9650bc3822269c78ede88b9b",
     "analysis/replicate_gov_spending_5yr.py": "ee3385327ff12d42665067dcdc56b4fcc5252db4104251c0a02511becc4396d4",
     "analysis/replicate_jr16.py": "7835eb6de2afd98376a64ca3a7d6a3cdb270dcb4edc6b466bd60b94da9acb70c",
