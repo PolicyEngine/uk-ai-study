@@ -1,0 +1,153 @@
+"""The dynamics main case against the static one (statesim.evidence). Fakes only."""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from statesim import engine as se
+from statesim import evidence as ev
+from uk_ai_study.dynamics import closure as ec
+from uk_ai_study.dynamics import engine as de
+from uk_ai_study.dynamics import maincase as mc
+from uk_ai_study.dynamics import paths as dp
+
+
+def toy(n=400, seed=0):
+    """As tests/test_statesim_evidence.py, with a few people who are not employees."""
+    rng = np.random.default_rng(seed)
+    group = rng.integers(1, 5, n).astype(float)
+    expo = np.array([0, .6, .7, -.3, -.7])[group.astype(int)]
+    theta = np.array([0, .67, .54, .62, .55])[group.astype(int)]
+    employed = rng.random(n) < .9
+    earn = np.where(employed, rng.lognormal(10.3, .5, n), 0.0)
+    pp = dict(weight=rng.uniform(50, 500, n), group=group, age=rng.uniform(18, 66, n), earnings=earn,
+              eligible=employed, sector=np.where(rng.random(n) < .25, "PUBLIC", "PRIVATE"),
+              complementarity=theta, dividends=np.full(n, 1e4), employer_ni=.15 * np.clip(earn - 5000, 0, None),
+              employer_pension=.05 * earn, pay_change=np.zeros(n))
+    return SimpleNamespace(pp=pp, exposure=expo, employed=employed, cfg={"penalty": .1})
+
+
+def setup(path=None, dyn=None, K=2):
+    st = toy()
+    pp, path = st.pp, path or dp.single_cohort_path()
+    risk, private = mc.at_risk(st.employed, pp["sector"])
+    n = len(risk)
+    incl = lambda c: de.rule_probabilities("exposure", c, weight=pp["weight"], eligible=risk,  # noqa: E731
+                                           employed=st.employed, group=pp["group"], exposure=st.exposure,
+                                           age=pp["age"], earnings=pp["earnings"])
+    cohorts = de.cohort_probabilities(incl, path.cumulative)
+    hh = np.arange(n) // 2
+    eng = de.CohortEngine(de.People(hh, pp["weight"], risk, pp["age"], n // 2), cohorts,
+                          de.rank_by_probability(hh, risk, cohorts.sum(axis=0)), K, dyn or de.SpellWeightsDynamics())
+    return st, eng, private, path
+
+
+def change(st, eng, private, path, t=0, rule="occupation", **kw):
+    pp = st.pp
+    return mc.survivor_pay_change(rule, weight=pp["weight"], earnings=pp["earnings"], p_t=eng.displaced_by(t),
+                                  exposure=st.exposure, employed=st.employed, complementarity=pp["complementarity"],
+                                  group=pp["group"], private=private, phase=path.phase(t), **kw)
+
+
+def acc_of(st, eng, private, chg, t=0, **kw):
+    pp = st.pp
+    return mc.account(eng, t, earnings=pp["earnings"], employer_ni=pp["employer_ni"],
+                      employer_pension=pp["employer_pension"], private=private, pay_change=chg,
+                      baseline_dividends=float((pp["weight"] * pp["dividends"]).sum()), **kw)
+
+
+def test_one_cohort_reproduces_static_probabilities_and_survivor_pay():
+    st, eng, private, path = setup()
+    p = ev.probabilities(st)
+    assert eng.displaced_by(0) == pytest.approx(p, abs=1e-14)
+    s = st.exposure - st.exposure[st.employed].min()
+    want = ev.pay_pattern(st.pp["weight"], st.pp["earnings"], p, s, st.pp["complementarity"], st.pp["group"], private)
+    for cap_path in mc.CAP_PATHS:  # the same at 7% displaced
+        assert change(st, eng, private, path, cap_path=cap_path) == pytest.approx(want, abs=1e-14)
+    assert np.abs(want).max() == pytest.approx(ev.PAY_CAP)
+
+
+@pytest.mark.parametrize("kappa", ec.MAIN_KAPPAS)
+def test_one_cohort_with_dynamics_off_reproduces_every_line_of_the_static_account(kappa):
+    st, eng, private, path = setup()
+    chg = change(st, eng, private, path)
+    for c in (chg, chg + np.where(private, 0.01, 0.0)):  # also with a survivor cost that is not zero
+        st.pp["pay_change"] = c
+        want = ev.account(st, ev.probabilities(st), kept=kappa)
+        got = acc_of(st, eng, private, c, params=ec.MAIN_PARAMS.with_(kappa=kappa))
+        assert want.pop("lost_pay_share") == se.lost_pay_share()  # an input, not a line
+        for k, v in want.items():
+            assert got[k] == pytest.approx(v, rel=1e-11, abs=1e-5), k
+
+
+def test_public_pay_never_becomes_profit():
+    st, eng, private, path = setup()
+    st.pp["sector"] = np.full(len(private), "PUBLIC")
+    a = acc_of(st, eng, np.zeros_like(private), np.zeros(len(private)))
+    assert a["profit"] == a["corporation_tax"] == 0 and a["dividend_factor"] == 1
+    assert a["public_pay_saved"] > 0 and a["public_employer_ni"] > 0
+
+
+def test_bases_differ_in_saving_but_not_in_public_employer_ni():
+    st, eng, private, path = setup(dp.linear_path())
+    chg = change(st, eng, private, path, 4)
+    a, b = (acc_of(st, eng, private, chg, 4, saving_base=s) for s in mc.SAVING_BASES)
+    assert a["labour_cost_saved"] == a["labour_cost_lost_in_year"] < b["labour_cost_saved"]
+    assert b["labour_cost_saved"] == b["labour_cost_displaced_to_date"] == a["labour_cost_displaced_to_date"]
+    assert a["public_employer_ni"] == b["public_employer_ni"] and a["public_pay_saved"] < b["public_pay_saved"]
+    assert sum(b[k] for k in ec.LINES) == pytest.approx(b["labour_cost_saved"])
+
+
+@pytest.mark.parametrize("path", [dp.linear_path(), dp.logistic_path()])
+def test_survivor_pay_nets_to_zero_every_year(path):
+    st, eng, private, _ = setup(path)
+    for t in range(5):
+        for cap_path, cap in (("constant", .02), ("cumulative", .02 * path.phase(t))):
+            chg = change(st, eng, private, path, t, cap_path=cap_path)
+            assert np.abs(chg).max() == pytest.approx(cap) and not chg[~private].any()
+            assert abs(acc_of(st, eng, private, chg, t)["survivor_pay_change"]) < 1e-4
+
+
+def test_rho_scenario_is_closure_c_when_only_private_jobs_go():
+    st, _, private, path = setup(dp.linear_path())
+    pp = st.pp
+    coh = np.tile(np.where(private, .01, 0.0), (len(path), 1))
+    hh = np.arange(len(private)) // 2
+    eng = de.CohortEngine(de.People(hh, pp["weight"], private, pp["age"], len(hh) // 2), coh,
+                          se.within_household_rank(hh, private), 2, de.SpellWeightsDynamics())
+    cost = pp["earnings"] + pp["employer_ni"] + pp["employer_pension"]
+    chg = change(st, eng, private, path, 3, rule="rho", rho_kappa=.15, labour_cost=cost)
+    arr = dict(earnings=pp["earnings"], employer_ni=pp["employer_ni"], employer_pension=pp["employer_pension"],
+               complementarity=pp["complementarity"], baseline_dividends=1e9)
+    prm = ec.MAIN_PARAMS
+    want = eng.account(3, path, closure="c", params=prm, rho=.15, **arr)
+    got = acc_of(st, eng, private, chg, 3, saving_base="displaced", params=prm)
+    for k in ("profit", "corporation_tax", "labour_cost_saved", "survivor_uplift"):
+        assert got[k] == pytest.approx(want[k])
+
+
+def test_price_pass_through_phases_in_as_a_scenario():
+    st, eng, private, path = setup(dp.linear_path())
+    prm = ec.MAIN_PARAMS.with_(pi=.3, pi_phase_years=4)
+    for t, pi in ((0, 0), (2, .15), (4, .3)):
+        a = acc_of(st, eng, private, np.zeros(len(private)), t)
+        b = acc_of(st, eng, private, np.zeros(len(private)), t, params=prm)
+        assert b["profit"] == pytest.approx((1 - pi) * a["profit"])
+
+
+def test_negative_survivor_cost_only_on_request():
+    with pytest.raises(ValueError):
+        ec.account(10.0, -1.0)
+    assert ec.account(10.0, -1.0, signed_survivor_cost=True)["profit"] == 11.0
+    with pytest.raises(ValueError):
+        ec.account(-10.0, 0.0, signed_survivor_cost=True)
+
+
+def test_only_static_public_ratios_zero_and_one():
+    emp, sec = np.array([True, True, False]), np.array(["PUBLIC", "PRIVATE", "PRIVATE"])
+    assert mc.at_risk(emp, sec, 0.0)[0].tolist() == [False, True, False]
+    assert mc.at_risk(emp, sec)[0].tolist() == [True, True, False]
+    with pytest.raises(ValueError):
+        mc.at_risk(emp, sec, .5)

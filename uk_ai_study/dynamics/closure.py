@@ -149,6 +149,13 @@ C_RANGES = {"kappa": (0.15, 1.0), "rho": (0.05, 0.30), "pi": (0.0, 0.75), "uk_sh
             "payout": (0.36, 0.82)}
 
 
+#: main case of 20 December 2026, the same as the static model: UK-household share
+#: 0.25, payout 0.5, corporation tax 25%, no price pass-through. kappa 1 (AI is
+#: free) and 0.3 (AI costs 70% of the labour cost saved) are both shown.
+MAIN_PARAMS = ClosureParams(uk_share=0.25)
+MAIN_KAPPAS = (1.0, 0.3)
+
+
 def price_share(params: ClosureParams, t: int) -> float:
     """Price pass-through share in year ``t`` (0 = first path year).
 
@@ -172,7 +179,7 @@ def params_for_year(params: ClosureParams, t: int) -> ClosureParams:
 
 
 def account(labour_cost_saved: float, survivor_cost: float,
-            params: ClosureParams | None = None) -> dict:
+            params: ClosureParams | None = None, signed_survivor_cost: bool = False) -> dict:
     """Accounting split of the labour cost saved by private employers.
 
     Returns a dict with the seven ``LINES`` (same unit as the inputs), their
@@ -186,7 +193,9 @@ def account(labour_cost_saved: float, survivor_cost: float,
     labour_cost_saved - survivor_cost``. ``params.pi_phase_years`` must be 0
     here (use ``params_for_year``).
 
-    Inputs are finite non-negative scalars. If survivors cost more than the
+    Inputs are finite non-negative scalars, except that ``signed_survivor_cost``
+    allows a negative survivor cost (pay that nets to zero across occupations
+    can fall slightly on balance). If survivors cost more than the
     (net-of-input-cost) saving, the net saving is negative and every line except the survivor
     uplift turns negative in proportion: price pass-through becomes a price
     rise, leakage and profit turn negative, corporation tax falls (no
@@ -197,7 +206,8 @@ def account(labour_cost_saved: float, survivor_cost: float,
     if p.pi_phase_years:
         raise ValueError("pi phases in over the path: pass params_for_year(params, t)")
     for name, value in (("labour_cost_saved", labour_cost_saved), ("survivor_cost", survivor_cost)):
-        if not isinstance(value, numbers.Real) or not math.isfinite(value) or value < 0:
+        if not isinstance(value, numbers.Real) or not math.isfinite(value) \
+                or (value < 0 and not (signed_survivor_cost and name == "survivor_cost")):
             raise ValueError(f"{name} must be a finite non-negative scalar, got {value!r}")
     # kappa = 1 keeps the round-4 arithmetic exactly (no extra float operation)
     gross = labour_cost_saved if p.kappa == 1.0 else p.kappa * labour_cost_saved
