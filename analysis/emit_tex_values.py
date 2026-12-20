@@ -1998,6 +1998,17 @@ def emit_evidence() -> None:
                                                             ("exposure", "junior", "compression", "uniform",
                                                              "top_loaded")), "{:.1f}", ev)
     emit("genEvLostPayPct", lambda: 100 * r()["account_bn"]["lost_pay_share"], "{:.1f}", ev)
+    # saving base: part-year lost labour cost; AI bill relative to the full-year cost of the jobs replaced
+    emit("genEvLabourFullYearBn",
+         lambda: r()["account_bn"]["labour_cost_saved"] / r()["account_bn"]["lost_pay_share"], "{:.1f}", ev)
+    emit("genEvAiBillFullYearPct", lambda: 70 * r()["account_bn"]["lost_pay_share"], "{:.0f}", ev)
+    # counting public pay saved turns the AI-free cost into a gain; emitted as a positive gain
+    def _gain_after_public():
+        v = r()["cost_after_public_pay_saving_bn"]
+        if v >= 0:
+            raise ValueError("expected a net gain after the public pay saving")
+        return -v
+    emit("genEvGainAfterPublicPayBn", _gain_after_public, "{:.1f}", ev)
     emit("genEvDisplacedM", lambda: r()["expected_displaced_m"], "{:.2f}", ev)
     emit("genEvPublicDisplacedM", lambda: r()["account_bn"]["public_displaced_m"], "{:.2f}", ev)
     emit("genEvCoverageGapPct", lambda: 100 * r()["coverage_gap_m"] / r()["expected_displaced_m"], "{:.1f}", ev)
