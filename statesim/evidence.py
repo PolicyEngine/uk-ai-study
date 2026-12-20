@@ -58,6 +58,10 @@ PENALTY = 0.106
 PAY_CAP = 0.02
 #: the main case of 18 December 2026, kept for the step table
 DEC18 = {"public_ratio": 1.0, "jsa_q": 0.60, "q": engine.TAKEUP_Q}
+#: UK households' share of dividends paid: 0.12 is what individuals hold directly
+#: of UK quoted shares (ONS, Ownership of UK quoted shares 2024); 0.35 is household
+#: over household plus overseas dividend receipts, 2023-25 (ONS QYNH, C3ZT)
+UK_SHARE_RANGE = (0.12, 0.35)
 KEPT = {"ai_free": 1.0, "ai_costs_70pct": 0.3}
 JSA_WEEKLY = {"25plus": 98.90, "under25": 78.30}
 JSA_PENSION_DISREGARD = 50.0  # a week; JSA Regulations 2013 (SI 2013/378), reg. 51
@@ -421,7 +425,7 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
             r[f"public_ratio_{x:g}"] = ev(public_ratio=x)
         for x in (0.0, JSA_TAKEUP_HIGH, 1.0):
             r[f"jsa_takeup_{x:g}"] = ev(jsa_q=x)
-        for x in (0.1, 0.5):
+        for x in UK_SHARE_RANGE:
             r[f"uk_share_{x:g}"] = ev(uk_share=x)
         for lab, x in (("flags", 0.0), ("survey_77pct", engine.TAKEUP_Q), ("full", 1.0)):
             r[f"uc_{lab}"] = ev(q=x)

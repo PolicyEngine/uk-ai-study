@@ -2048,7 +2048,7 @@ def emit_evidence() -> None:
                                    m(st[k]["pov_ahc_pp"], "{:+.2f}"), m(st[k]["gini_change_pp"], "{:+.2f}")])
                           for k, lab in labels)
     emit("genEvStepRows", step_rows, "{}", ev)
-    for x, N in [(0.1, "Low"), (0.5, "High")]:
+    for x, N in [(0.12, "Low"), (0.35, "High")]:
         emit(f"genEvUkShare{N}CostBn", lambda x=x: r(row=f"uk_share_{x:g}")["cost_bn"], "{:.1f}", ev)
         emit(f"genEvUkShare{N}CostAiBn", lambda x=x: r("ai_costs_70pct", f"uk_share_{x:g}")["cost_bn"], "{:.1f}", ev)
 
