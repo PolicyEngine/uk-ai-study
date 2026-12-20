@@ -8,7 +8,7 @@ I first report the evidence-based main case of Section~\ref{sec:evidence} and ho
 
 In the main case \genEvDisplacedM~million employees lose their jobs in expectation, \genEvPublicDisplacedM~million of them in the public sector. If AI is free to firms, the Exchequer cost is \pounds\genEvCostBn~billion a year; if AI absorbs 70 per cent of the labour cost saved, it is \pounds\genEvCostAiBn~billion. Absolute poverty rises by \genEvPovBhcPp~points before housing costs and \genEvPovAhcPp~points after (\genEvPovBhcAiPp~and \genEvPovAhcAiPp~if AI is costly), and the Gini by \genEvGiniPp~points (\genEvGiniAiPp). The cost of AI to firms barely moves poverty but nearly doubles the cost, because it decides how much of the saved labour cost returns as taxable profit: corporation tax offsets \pounds\genEvCorpTaxBn~billion of the \pounds\genEvHouseholdSideBn~billion fall in the household-side balance when AI is free and \pounds\genEvCorpTaxAiBn~billion when it is costly. Outside the headline, public employers save \pounds\genEvPublicPayBn~billion of pay and \pounds\genEvPublicPensionBn~billion of pension contributions (\pounds\genEvPublicPayAiBn~billion and \pounds\genEvPublicPensionAiBn~billion if the same AI cost applies); whether that is a saving depends on whether the services continue. Counting it in the balance would cut the AI-free cost from \pounds\genEvCostBn~billion to \pounds\genEvCostAfterPublicPayBn~billion.
 
-Table~\ref{tab:evsteps} moves from the round-4 settings to the main case one assumption at a time. Of the steps to the AI-free main case, removing the 2.6 per cent pay rise for survivors raises the cost most, from \pounds\genEvRoundFourCostBn~billion to \pounds\genEvStepPayFlatCostBn~billion, because the tax on that rise disappears. Redistributing pay across occupations leaves the cost almost unchanged (\pounds\genEvStepPayOccCostBn~billion). Displacing public-sector employees at the private rate raises it to \pounds\genEvStepPublicCostBn~billion: at a fixed total, fewer private jobs go, so less labour cost turns into taxable profit. JSA take-up of 60 rather than 100 per cent lowers it to \pounds\genEvStepJsaCostBn~billion. Letting a quarter rather than half of paid-out profit reach UK households raises it to \pounds\genEvStepUkShareCostBn~billion, because less of the extra profit returns as taxable dividends; with a tenth it would be \pounds\genEvUkShareLowCostBn~billion.
+Table~\ref{tab:evsteps} moves from the round-4 settings to the main case one assumption at a time. Of the steps to the AI-free main case, removing the 2.6 per cent pay rise for survivors raises the cost most, from \pounds\genEvRoundFourCostBn~billion to \pounds\genEvStepPayFlatCostBn~billion, because the tax on that rise disappears. Redistributing pay across occupations leaves the cost almost unchanged (\pounds\genEvStepPayOccCostBn~billion). Displacing public-sector employees at the private rate raises it to \pounds\genEvStepPublicCostBn~billion: at a fixed total, fewer private jobs go, so less labour cost turns into taxable profit. The remaining steps replace values that lacked a source. JSA take-up of 60 rather than 100 per cent lowers it to \pounds\genEvStepJsaCostBn~billion. Letting a quarter rather than half of paid-out profit reach UK households raises it to \pounds\genEvStepUkShareCostBn~billion, because less of the extra profit returns as taxable dividends. Using the IFS-based JSA take-up of \genEvJsaTakeupPct~per cent gives \pounds\genEvStepJsaSourcedCostBn~billion, DWP's UC take-up \pounds\genEvStepUcSourcedCostBn~billion and half the private odds for public employees \pounds\genEvStepPublicHalfCostBn~billion. Holding survivors' pay constant and using the estimated pay gap on return gives the main case, \pounds\genEvStepPayPenaltyCostBn~billion.
 
 \begin{table}[htbp]
 \centering
@@ -26,7 +26,7 @@ Change & Exchequer cost & \multicolumn{2}{c}{$\Delta$ Poverty (pp)} & $\Delta$ G
 \end{tabular}
 
 \vspace{0.4em}
-\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row adds one change to the row above. Round-4 settings: ONS spells, 10 per cent re-employment penalty, private employees only, every eligible displaced worker claims new-style JSA (2027--28 rates), UC take-up \genTkUnempFlagEntitledPct~per cent, closed profit account with AI free. Rows up to the second use up to three employees per household, the rest up to four.}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row adds one change to the row above. Round-4 settings: ONS spells, 10 per cent re-employment penalty, private employees only, every eligible displaced worker claims new-style JSA (2027--28 rates), UC take-up \genTkUnempFlagEntitledPct~per cent, half of paid-out profit to UK households, closed profit account with AI free. The first two rows use up to three employees per household, the rest up to four.}
 \end{table}
 
 \begin{table}[htbp]
@@ -45,18 +45,17 @@ Change & Exchequer cost & \multicolumn{2}{c}{$\Delta$ Poverty (pp)} & $\Delta$ G
 \end{tabular}
 
 \vspace{0.4em}
-\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row changes one assumption of the main case. The survivors'-pay and self-employed rows use up to three employees per household; the main case on that basis costs \pounds\genEvKThreeCostBn~billion and raises BHC poverty by \genEvKThreePovBhcPp~points. The survivors'-pay rows replace the occupation pattern. The self-employed row keeps the main case and also cuts the self-employment income of the \genEvSelfEmpCutM~million people with no employee pay by \genEvSelfEmpCutPct~per cent on average (\pounds\genEvSelfEmpRemovedBn~billion), in proportion to the exposure of their occupation: the same share of income the main case removes from private employees. No job is removed and no profit offset is assumed.}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row changes one assumption of the main case. The survivors'-pay, pay-on-return and self-employed rows use up to three employees per household; the main case on that basis costs \pounds\genEvKThreeCostBn~billion and raises BHC poverty by \genEvKThreePovBhcPp~points. The 0 and 100 per cent rows are limits, not estimates. The self-employed row keeps the main case and also cuts the self-employment income of the \genEvSelfEmpCutM~million people with no employee pay by \genEvSelfEmpCutPct~per cent on average (\pounds\genEvSelfEmpRemovedBn~billion), in proportion to the exposure of their occupation: the same share of income the main case removes from private employees. No job is removed and no profit offset is assumed.}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{Job loss and survivors' pay by SOC2020 major group, main case}
+\caption{Job loss by SOC2020 major group, main case}
 \label{tab:evocc}
 \small
-\begin{tabular}{lrr}
+\begin{tabular}{lr}
 \toprule
-Major group & Job-loss & Pay change of \\
- & rate (\%) & private survivors (\%) \\
+Major group & Job-loss rate (\%) \\
 \midrule
 \genEvOccRows
 % source: results/evidence/evidence_results.json (statesim/evidence.py)
@@ -64,10 +63,10 @@ Major group & Job-loss & Pay change of \\
 \end{tabular}
 
 \vspace{0.4em}
-\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Job-loss rates cover all employees. Pay changes follow Equation~\eqref{eq:occpay}, weighted by the expected wage bill of private survivors; they sum to zero over all groups.}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Job-loss rates cover all employees.}
 \end{table}
 
-Poverty is far less sensitive than cost (Table~\ref{tab:evsens}). Across the rules for who loses the job, the cost runs from \pounds\genEvRuleCostMinBn~billion to \pounds\genEvRuleCostMaxBn~billion if AI is free (\pounds\genEvRuleCostMinAiBn--\genEvRuleCostMaxAiBn~billion if it is costly), but the rise in absolute BHC poverty stays between \genEvPovBhcMinPp~and \genEvPovBhcMaxPp~points across every row except those that change survivors' pay or spell length. Pay matters in both directions: a flat 2.6 per cent rise for survivors cuts the cost to \pounds\genEvUpCostBn~billion and the poverty rise to \genEvUpPovBhcPp~points, a 2.6 per cent cut raises them to \pounds\genEvDownCostBn~billion and \genEvDownPovBhcPp~points. Spells matter most for poverty: if every displaced worker stays out of work for the full year, poverty rises by \genEvStressPovBhcPp~points, close to the \genCentralMcPovBhcMeanPp~points of the central scenario below, which makes the same assumption; the cost, \pounds\genEvStressCostBn~billion, is higher than there because survivors get no pay rise.
+Poverty is far less sensitive than cost (Table~\ref{tab:evsens}). Across the rules for who loses the job, the cost runs from \pounds\genEvRuleCostMinBn~billion to \pounds\genEvRuleCostMaxBn~billion if AI is free (\pounds\genEvRuleCostMinAiBn--\genEvRuleCostMaxAiBn~billion if it is costly), but the rise in absolute BHC poverty stays between \genEvPovBhcMinPp~and \genEvPovBhcMaxPp~points across every row except those that change survivors' pay or spell length. Pay matters in both directions: a flat 2 per cent rise for private survivors cuts the cost to \pounds\genEvUpCostBn~billion and the poverty rise to \genEvUpPovBhcPp~points, a 2 per cent cut raises them to \pounds\genEvDownCostBn~billion and \genEvDownPovBhcPp~points. Shifting pay between occupations with no change on average leaves the cost at \pounds\genEvPayOccCostBn~billion, and the larger pay gap on return, 14.5 per cent, gives \pounds\genEvPenaltyCostBn~billion. Spells matter most for poverty: if every displaced worker stays out of work for the full year, poverty rises by \genEvStressPovBhcPp~points, close to the \genCentralMcPovBhcMeanPp~points of the central scenario below, which makes the same assumption; the cost, \pounds\genEvStressCostBn~billion, is higher than there because survivors get no pay rise.
 
 \subsection{The central scenario (Irish conventions) and its three channels}
 \label{sec:results-channels}

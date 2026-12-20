@@ -2,6 +2,44 @@
 \section{Appendix}
 \label{sec:appendix}
 
+\subsection{Assumptions of the main case and their sources}
+\label{app:sources}
+
+Table~\ref{tab:sources} lists the assumptions behind the main case. ``Choice'' marks a value that no source fixes for the United Kingdom.
+
+\begin{table}[htbp]
+\centering
+\caption{Assumptions of the main case and their sources}
+\label{tab:sources}
+\footnotesize
+\begin{tabular}{@{}p{4.0cm}p{3.1cm}p{5.6cm}p{1.8cm}@{}}
+\toprule
+Assumption & Value & Source & Basis \\
+\midrule
+Share of employees displaced & 7\% & \citet{briggs2023}, United States & Choice \\
+Who is displaced & C-AIOE exposure & \citet{felten2021}; \citet{pizzinelli2023} & Research \\
+Public-sector odds of displacement & 0.5 of private & \citet{fontaine2020}, section 5.1 & Research \\
+Time out of work & Mean 4.5 months & ONS UNEM01 \citep{ons2026unem01}; fit is mine & Official data \\
+Pay gap on return to work & \genEvPenaltyPct\% & \citet{upward2019}, Table~7 & Research \\
+Pay of those who keep their jobs & No change & \citet{humlum2025}: effects above 2\% ruled out & Research \\
+New-style JSA rates & \pounds 98.90, \pounds 78.30 & \citet{dwp2026rates} & Official \\
+New-style JSA limit & 26 weeks & Jobseekers Act 1995, s.~5 & Law \\
+New-style JSA pension disregard & \pounds 50 a week & JSA Regulations 2013, reg.~51 & Law \\
+New-style JSA take-up & \genEvJsaTakeupPct\% & \citet{miklos2025}, Table~8.4 & Research \\
+Universal Credit take-up & 72\% & \citet{dwp2026takeup} & Official \\
+Employer NI & 15\% above \pounds 5{,}000 & National Insurance Contributions (Secondary Class 1 Contributions) Act 2025 & Law \\
+Corporation tax & 25\% & Statutory main rate & Law \\
+Firms save & Pay lost in the year & No direct source; assumes re-employment adds no output & Choice \\
+Cost of AI to firms & 0 or 70\% of saving & 0 is a limit; 70\% from \citet{acemoglu2025}, industrial robots & Choice \\
+Profit paid out as dividends & 50\% of post-tax & No direct source & Choice \\
+Dividends reaching UK households & 25\% & Between 12\% \citep{ons2026shares} and 35\% \citep{ons2026dividends} & Choice \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Official: published by a UK government body. Official data: my calculation from official figures. Research: published study or working paper. Law: UK legislation. Three structural assumptions have no source: members of a household lose their jobs independently of one another, everyone who leaves unemployment returns to work, and employment does not otherwise grow.}
+\end{table}
+
 \subsection{Seed and draw conventions}
 \label{app:seeds}
 

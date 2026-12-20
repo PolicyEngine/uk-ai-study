@@ -45,7 +45,7 @@ PUBLIC_RATIO = 0.5
 #: or ESA among 440,000 people eligible on contributions. IFS expects the true
 #: rate to be higher. No official estimate exists. 0 and 1 are shown as limits.
 JSA_TAKEUP = 0.21
-#: scenario: DWP's last take-up estimate for income-based JSA (2015/16), an analogue
+#: scenario: DWP's 2015/16 take-up estimate for income-based JSA, an analogue
 JSA_TAKEUP_HIGH = 0.56
 #: share of displaced people's newly entitled families claiming UC beyond those the
 #: survey already flags (0.517), so that 72 per cent claim (DWP take-up, FYE 2025)

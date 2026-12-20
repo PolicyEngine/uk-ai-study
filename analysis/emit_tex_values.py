@@ -1967,11 +1967,17 @@ SOC_TITLES = {1: "Managers, directors and senior officials", 2: "Professional oc
               9: "Elementary occupations", -1: "No recorded group"}
 
 
+def _evidence_settings():
+    sys.path.insert(0, str(ROOT))
+    from statesim import evidence
+    return evidence
+
+
 def emit_evidence() -> None:
     """The evidence-based central case (statesim/evidence.py, author's choices
-    of 18 December 2026): state enumeration over households, ONS spells, JSA and
-    UC take-up as states, pay by occupation, public sector at the private rate,
-    and a closed account with AI free or costing 70 per cent of the labour cost
+    of 18 and 20 December 2026): state enumeration over households, ONS spells, JSA
+    and UC take-up as states, no change in survivors' pay, public sector at half the
+    private odds, and a closed account with AI free or costing 70 per cent of the labour cost
     saved."""
     ev = EVIDENCE
 
@@ -2013,26 +2019,31 @@ def emit_evidence() -> None:
     emit("genEvPublicDisplacedM", lambda: r()["account_bn"]["public_displaced_m"], "{:.2f}", ev)
     emit("genEvCoverageGapPct", lambda: 100 * r()["coverage_gap_m"] / r()["expected_displaced_m"], "{:.1f}", ev)
     emit("genEvKThreeCostBn", lambda: r(row="rule_exposure_K3")["cost_bn"], "{:.1f}", ev)
-    emit("genEvFlatZeroCostBn", lambda: r(row="ev_flat0")["cost_bn"], "{:.1f}", ev)
-    emit("genEvFlatZeroPovBhcPp", lambda: r(row="ev_flat0")["pov_bhc_pp"], "{:.2f}", ev)
-    emit("genEvUpCostBn", lambda: r(row="ev_up26")["cost_bn"], "{:.1f}", ev)
-    emit("genEvUpPovBhcPp", lambda: r(row="ev_up26")["pov_bhc_pp"], "{:.2f}", ev)
-    emit("genEvDownCostBn", lambda: r(row="ev_down26")["cost_bn"], "{:.1f}", ev)
-    emit("genEvDownPovBhcPp", lambda: r(row="ev_down26")["pov_bhc_pp"], "{:.2f}", ev)
-    emit("genEvSelfEmpCostBn", lambda: r(row="ev_selfemp")["cost_bn"], "{:.1f}", ev)
-    emit("genEvSelfEmpPovBhcPp", lambda: r(row="ev_selfemp")["pov_bhc_pp"], "{:.2f}", ev)
-    emit("genEvSelfEmpRemovedBn", lambda: r(row="ev_selfemp")["self_employment_removed_bn"], "{:.1f}", ev)
-    emit("genEvSelfEmpCutPct", lambda: 100 * r(row="ev_selfemp")["self_employment_cut_share"], "{:.1f}", ev)
-    emit("genEvSelfEmpCutM", lambda: r(row="ev_selfemp")["self_employed_cut_m"], "{:.1f}", ev)
+    for row, N in [("src_occ", "PayOcc"), ("src_pen145", "Penalty"), ("uc_survey_77pct", "UcSurvey"),
+                   ("jsa_takeup_0.56", "JsaHigh"), ("public_ratio_1", "PublicSame"), ("public_ratio_0", "PublicNone")]:
+        emit(f"genEv{N}CostBn", lambda row=row: r(row=row)["cost_bn"], "{:.1f}", ev)
+        emit(f"genEv{N}PovBhcPp", lambda row=row: r(row=row)["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvJsaTakeupPct", lambda: 100 * _evidence_settings().JSA_TAKEUP, "{:.0f}", ev)
+    emit("genEvPenaltyPct", lambda: 100 * _evidence_settings().PENALTY, "{:.1f}", ev)
+    emit("genEvUpCostBn", lambda: r(row="src_up2")["cost_bn"], "{:.1f}", ev)
+    emit("genEvUpPovBhcPp", lambda: r(row="src_up2")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvDownCostBn", lambda: r(row="src_down2")["cost_bn"], "{:.1f}", ev)
+    emit("genEvDownPovBhcPp", lambda: r(row="src_down2")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvSelfEmpCostBn", lambda: r(row="src_selfemp")["cost_bn"], "{:.1f}", ev)
+    emit("genEvSelfEmpPovBhcPp", lambda: r(row="src_selfemp")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvSelfEmpRemovedBn", lambda: r(row="src_selfemp")["self_employment_removed_bn"], "{:.1f}", ev)
+    emit("genEvSelfEmpCutPct", lambda: 100 * r(row="src_selfemp")["self_employment_cut_share"], "{:.1f}", ev)
+    emit("genEvSelfEmpCutM", lambda: r(row="src_selfemp")["self_employed_cut_m"], "{:.1f}", ev)
     emit("genEvKThreePovBhcPp", lambda: r(row="rule_exposure_K3")["pov_bhc_pp"], "{:.2f}", ev)
     emit("genEvPovBhcMinPp", lambda: min(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
-                                         if not k.startswith(("ev_", "stress"))), "{:.2f}", ev)
+                                         if not k.startswith(("src_", "stress"))), "{:.2f}", ev)
     emit("genEvPovBhcMaxPp", lambda: max(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
-                                         if not k.startswith(("ev_", "stress"))), "{:.2f}", ev)
+                                         if not k.startswith(("src_", "stress"))), "{:.2f}", ev)
     emit("genEvRoundFourCostBn", lambda: jload(ev)["steps"]["round4_settings"]["cost_bn"], "{:.1f}", ev)
     emit("genEvRoundFourPovBhcPp", lambda: jload(ev)["steps"]["round4_settings"]["pov_bhc_pp"], "{:.2f}", ev)
     for k, N in [("pay_flat0", "PayFlat"), ("pay_by_occupation", "PayOcc"), ("public_same_rate", "Public"),
-                 ("jsa_60pct", "Jsa"), ("uk_share_025", "UkShare"), ("ai_costs_70pct", "AiCost")]:
+                 ("jsa_60pct", "Jsa"), ("uk_share_025", "UkShare"), ("jsa_21pct", "JsaSourced"),
+                 ("uc_72pct", "UcSourced"), ("public_half_rate", "PublicHalf"), ("pay_and_penalty", "PayPenalty"), ("ai_costs_70pct", "AiCost")]:
         emit(f"genEvStep{N}CostBn", lambda k=k: jload(ev)["steps"][k]["cost_bn"], "{:.1f}", ev)
 
     def step_rows():
@@ -2041,7 +2052,11 @@ def emit_evidence() -> None:
                   ("pay_by_occupation", "Survivors' pay by occupation (net zero)"),
                   ("public_same_rate", "Public-sector employees displaced at the private rate"),
                   ("jsa_60pct", "New-style JSA take-up 60\\%"),
-                  ("uk_share_025", "A quarter of paid-out profit reaches UK households (main case, AI free)"),
+                  ("uk_share_025", "A quarter of paid-out profit reaches UK households"),
+                  ("jsa_21pct", "New-style JSA take-up 21\\%"),
+                  ("uc_72pct", "UC take-up 72\\%"),
+                  ("public_half_rate", "Public-sector employees at half the private odds"),
+                  ("pay_and_penalty", "Survivors' pay unchanged; pay 10.6\\% lower on return (main case, AI free)"),
                   ("ai_costs_70pct", "AI costs 70\\% of the labour cost saved")]
         st = jload(ev)["steps"]
         return "\n".join(row_tex([lab, m(st[k]["cost_bn"], "{:.1f}"), m(st[k]["pov_bhc_pp"], "{:+.2f}"),
@@ -2058,17 +2073,19 @@ def emit_evidence() -> None:
                   ("Who loses the job", [("rule_junior", "Junior-concentrated"),
                                          ("rule_compression", "High-earner tilt"),
                                          ("rule_uniform", "Uniform"), ("rule_top_loaded", "Top-loaded stress test")]),
-                  ("Public sector", [("public_ratio_0.5", "Half the private rate"),
+                  ("Public sector", [("public_ratio_1", "Same odds as private"),
                                      ("public_ratio_0", "Not displaced")]),
                   ("New-style JSA take-up", [(f"jsa_takeup_{x}", f"{y}\\%") for x, y in
-                                             (("0", 0), ("0.4", 40), ("0.9", 90), ("1", 100))]),
+                                             (("0", 0), ("0.56", 56), ("1", 100))]),
                   ("UC take-up of the displaced", [("uc_flags", "Survey flags only"),
-                                                   ("uc_official_72pct", "72\\% (DWP, families)"),
+                                                   ("uc_survey_77pct", "77\\% (survey data)"),
                                                    ("uc_full", "All entitled claim")]),
-                  ("Survivors' pay", [("ev_flat0", "0\\% for all"), ("ev_up26", "$+2.6$\\% for all"),
-                                      ("ev_down26", "$-2.6$\\% for all"), ("ev_down5", "$-5$\\% for all")]),
+                  ("Survivors' pay", [("src_occ", "By occupation, net zero, up to 2\\%"),
+                                      ("src_up2", "$+2$\\% for all"), ("src_down2", "$-2$\\% for all")]),
+                  ("Pay on return to work", [("src_pen145", "14.5\\% lower"), ("src_pen0", "Unchanged")]),
+                  ("UK households' share of dividends", [("uk_share_0.12", "12\\%"), ("uk_share_0.35", "35\\%")]),
                   ("Out-of-work spell", [("stress_12m", "12 months for every displaced worker")]),
-                  ("Self-employed", [("ev_selfemp", "Self-employment income also cut")])]
+                  ("Self-employed", [("src_selfemp", "Self-employment income also cut")])]
         out = []
         for head, rows in groups:
             out.append(f"\\multicolumn{{5}}{{l}}{{\\emph{{{head}}}}} \\\\")
@@ -2083,7 +2100,7 @@ def emit_evidence() -> None:
 
     def occ_rows():
         return "\n".join(row_tex([(f"{g['group']} " if g["group"] > 0 else "") + SOC_TITLES[g["group"]],
-                                   m(g["job_loss_pct"], "{:.1f}"), m(g["private_survivor_pay_pct"], "{:+.2f}")])
+                                   m(g["job_loss_pct"], "{:.1f}")])
                           for g in sorted(jload(ev)["occupations"], key=lambda g: (g["group"] < 0, g["group"])))
     emit("genEvOccRows", occ_rows, "{}", ev)
 
