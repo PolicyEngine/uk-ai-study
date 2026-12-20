@@ -1,0 +1,187 @@
+{
+  "question": "GATES.md open question (o): re-estimate j from ONS RED02",
+  "source": {
+    "dataset": "ONS RED02",
+    "page": "https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/redundancies/datasets/redundanciesbyindustryagesexandreemploymentratesred02",
+    "url": "https://www.ons.gov.uk/file?uri=/employmentandlabourmarket/peoplenotinwork/redundancies/datasets/redundanciesbyindustryagesexandreemploymentratesred02/current/red02nov2026.xlsx",
+    "file_name": "red02nov2026.xlsx",
+    "bytes": 222432,
+    "sha256": "c1516c7409fd52bd985b1f7d7bc832516c42c2efe1e0a86540836c3a07fdb78f",
+    "release_date": "2026-11-17",
+    "next_release": "2026-12-15",
+    "page_title_2026_12_09": "RED02: Redundancies by age, industry and region"
+  },
+  "reemployment_rate_present": false,
+  "j": null,
+  "finding": "This RED02 edition contains no re-employment rate. Its sheets are redundancy levels (people made redundant in the 3 months before interview; headed 'thousands' but the cells are persons, e.g. 300,056 in Jan-Mar 2009) and redundancy rates (level / employees in the previous quarter x 1,000) by age, industry and region, LFS, not seasonally adjusted, Jan-Mar 2009 onwards, reweighted from Jan-Mar 2019; small-sample cells are shaded and ONS warns of volatility in mid-2023 and 2024. No new j can be estimated from it. The last edition found with the series is May 2018 (uk_ai_study/dynamics/data/red02_reemployment_rates.csv).",
+  "workbook": {
+    "Note": {
+      "title": "IMPORTANT NOTE:",
+      "units": null,
+      "first_period": null,
+      "last_period": null,
+      "n_periods": 0,
+      "footnotes": [],
+      "reemployment_cells": []
+    },
+    "Age - levels": {
+      "title": "Table RED02: Redundancy levels1 by age for those aged 16 and over",
+      "units": "United Kingdom (thousands) not seasonally adjusted",
+      "first_period": "Jan-Mar 2009",
+      "last_period": "Jul-Sep 2026",
+      "n_periods": 210,
+      "footnotes": [
+        "Jan-Mar 20192",
+        "Note: When comparing not seasonally adjusted data over time it is best practice to compare the same 3-month period for different years (eg, compare Apr-Jun 2010 with Apr-Jun 2018 but do not compare Jan-Mar 2010 with Apr-Jun 2018).",
+        "1. The redundancy level is the number of people who were made redundant in the three months prior to interview.",
+        "2. Data from January to March 2019 onward has been reweighted, causing a step change discontinuity.",
+        "Quality indicator",
+        "Shaded estimates are based on a small sample size. This may result in less precise estimates, which should be used with caution.",
+        "Unshaded estimates are based on a larger sample size. This is likely to result in estimates of higher precision, although they will still be subject to some sampling variability.",
+        "* Estimate has been suppressed on disclosure grounds."
+      ],
+      "reemployment_cells": []
+    },
+    "Age - rates": {
+      "title": "Table RED02: Redundancy rates1 by age for those aged 16 and over",
+      "units": "United Kingdom (rate per thousand) not seasonally adjusted",
+      "first_period": "Jan-Mar 2009",
+      "last_period": "Jul-Sep 2026",
+      "n_periods": 210,
+      "footnotes": [
+        "Jan-Mar 20192",
+        "Note: When comparing not seasonally adjusted data over time it is best practice to compare the same 3-month period for different years (eg, compare Apr-Jun 2010 with Apr-Jun 2018 but do not compare Jan-Mar 2010 with Apr-Jun 2018).",
+        "1. The redundancy rate is the ratio of the redundancy level for the given quarter to the number of employees in the previous quarter, multiplied by 1,000. ",
+        "2. Data from January to March 2019 onward has been reweighted, causing a step change discontinuity.",
+        "Quality indicator",
+        "Shaded estimates are based on a small sample size. This may result in less precise estimates, which should be used with caution.",
+        "Unshaded estimates are based on a larger sample size. This is likely to result in estimates of higher precision, although they will still be subject to some sampling variability.",
+        "* Estimate has been suppressed on disclosure grounds."
+      ],
+      "reemployment_cells": []
+    },
+    "Industry - levels": {
+      "title": "Table RED02:  Redundancy levels1 by industry for those aged 16 and over",
+      "units": "United Kingdom (thousands) not seasonally adjusted",
+      "first_period": "Jan-Mar 2009",
+      "last_period": "Jul-Sep 2026",
+      "n_periods": 210,
+      "footnotes": [
+        "Jan-Mar 20193",
+        "Note: When comparing not seasonally adjusted data over time it is best practice to compare the same 3-month period for different years (eg, compare Apr-Jun 2010 with Apr-Jun 2018 but do not compare Jan-Mar 2010 with Apr-Jun 2018).",
+        "1. The redundancy level is the number of people who were made redundant in the three months prior to interview.",
+        "2. Includes people whose workplace was outside the UK and those who did not state the industry they were made redundant from.  Therefore, sum of components may not be equal to total.",
+        "3. Data from January to March 2019 onward has been reweighted, causing a step change discontinuity.",
+        "Quality indicator",
+        "Shaded estimates are based on a small sample size. This may result in less precise estimates, which should be used with caution.",
+        "Unshaded estimates are based on a larger sample size. This is likely to result in estimates of higher precision, although they will still be subject to some sampling variability.",
+        "* Estimate has been suppressed on disclosure grounds."
+      ],
+      "reemployment_cells": []
+    },
+    "Industry - rates": {
+      "title": "Table RED02:  Redundancy rates1 by industry for those aged 16 and over",
+      "units": "United Kingdom (rate per thousand) not seasonally adjusted",
+      "first_period": "Jan-Mar 2009",
+      "last_period": "Jul-Sep 2026",
+      "n_periods": 210,
+      "footnotes": [
+        "Jan-Mar 20193",
+        "Note: When comparing not seasonally adjusted data over time it is best practice to compare the same 3-month period for different years (eg, compare Apr-Jun 2010 with Apr-Jun 2018 but do not compare Jan-Mar 2010 with Apr-Jun 2018).",
+        "1. The redundancy rate is the ratio of the redundancy level for the given quarter to the number of employees in the previous quarter, multiplied by 1,000.",
+        "2. Includes people whose workplace was outside the UK and those who did not state the industry they were made redundant from.",
+        "3. Data from January to March 2019 onward has been reweighted, causing a step change discontinuity.",
+        "Quality indicator",
+        "Shaded estimates are based on a small sample size. This may result in less precise estimates, which should be used with caution.",
+        "Unshaded estimates are based on a larger sample size. This is likely to result in estimates of higher precision, although they will still be subject to some sampling variability.",
+        "* Estimate has been suppressed on disclosure grounds."
+      ],
+      "reemployment_cells": []
+    },
+    "Regional - levels": {
+      "title": "Table RED02:  Redundancy levels1 by region of residence for those aged 16 and over",
+      "units": "United Kingdom (thousands) not seasonally adjusted",
+      "first_period": "Jan-Mar 2009",
+      "last_period": "Jul-Sep 2026",
+      "n_periods": 210,
+      "footnotes": [
+        "Jan-Mar 20192",
+        "Note: When comparing not seasonally adjusted data over time it is best practice to compare the same 3-month period for different years (eg, compare Apr-Jun 2010 with Apr-Jun 2018 but do not compare Jan-Mar 2010 with Apr-Jun 2018).",
+        "1. The redundancy level is the number of people who were made redundant in the three months prior to interview.",
+        "2. Data from January to March 2019 onward has been reweighted, causing a step change discontinuity.",
+        "Quality indicator",
+        "Shaded estimates are based on a small sample size. This may result in less precise estimates, which should be used with caution.",
+        "Unshaded estimates are based on a larger sample size. This is likely to result in estimates of higher precision, although they will still be subject to some sampling variability.",
+        "* Estimate has been suppressed on disclosure grounds."
+      ],
+      "reemployment_cells": []
+    },
+    "Regional - rates": {
+      "title": "Table RED02:  Redundancy rates1 by region of residence for those aged 16 and over",
+      "units": "United Kingdom (rate per thousand) not seasonally adjusted",
+      "first_period": "Jan-Mar 2009",
+      "last_period": "Jul-Sep 2026",
+      "n_periods": 210,
+      "footnotes": [
+        "Jan-Mar 20192",
+        "Note: When comparing not seasonally adjusted data over time it is best practice to compare the same 3-month period for different years (eg, compare Apr-Jun 2010 with Apr-Jun 2018 but do not compare Jan-Mar 2010 with Apr-Jun 2018).",
+        "1. The redundancy rate is the ratio of the redundancy level for the given quarter to the number of employees in the previous quarter, multiplied by 1,000.",
+        "2. Data from January to March 2019 onward has been reweighted, causing a step change discontinuity.",
+        "Quality indicator",
+        "Shaded estimates are based on a small sample size. This may result in less precise estimates, which should be used with caution.",
+        "Unshaded estimates are based on a larger sample size. This is likely to result in estimates of higher precision, although they will still be subject to some sampling variability.",
+        "* Estimate has been suppressed on disclosure grounds."
+      ],
+      "reemployment_cells": []
+    }
+  },
+  "model": {
+    "lfs_reemployment_rate_all_ages": {
+      "uw": 0.43895668181818176,
+      "latest": 0.38804393749999994
+    },
+    "windows": {
+      "uw": [
+        [
+          1997,
+          1
+        ],
+        [
+          2007,
+          4
+        ]
+      ],
+      "latest": [
+        [
+          2014,
+          2
+        ],
+        [
+          2018,
+          1
+        ]
+      ]
+    },
+    "formula": "j = (rate - R0) / (1 - R0); rate = LFS share of people made redundant in the 3 months before interview who are employed at interview",
+    "by_inactive_share": {
+      "0": {
+        "inactive_share": 0.0,
+        "R0_mean_reemployed_0_3m_at_j0": 0.25371428786905575,
+        "j_uw_window_1997_2007": 0.24821913502830553,
+        "j_latest_2014q2_2018q1": 0.17999761679394785
+      },
+      "default": {
+        "inactive_share": 0.25337657028439553,
+        "R0_mean_reemployed_0_3m_at_j0": 0.19102570719398537,
+        "j_uw_window_1997_2007": 0.30647571477731517,
+        "j_latest_2014q2_2018q1": 0.24354078004461127
+      },
+      "x02": {
+        "inactive_share": 0.41195676152658284,
+        "R0_mean_reemployed_0_3m_at_j0": 0.15174812218269043,
+        "j_uw_window_1997_2007": 0.33858876961702195,
+        "j_latest_2014q2_2018q1": 0.2785679837518747
+      }
+    }
+  }
+}

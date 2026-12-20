@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{flafter}          % no float above the point where it is defined
+\usepackage[section]{placeins} % floats stay inside their own section
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\usepackage{xcolor}
+% Paper chrome uses the firm-microsim template blue (YGTemplate MyBlue);
+% figures use the PolicyEngine palette separately.
+\definecolor{paperblue}{rgb}{0,0,0.7}   % MyBlue, matching the sister paper
+\definecolor{peteal}{HTML}{39C6C0}      % PolicyEngine teal accent
+\usepackage{sectsty}
+\allsectionsfont{\color{paperblue}}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true, citecolor=paperblue, linkcolor=paperblue, urlcolor=paperblue]{hyperref}
+\usepackage[hang,flushmargin]{footmisc}
+\usepackage{natbib}
+\bibliographystyle{apalike}
+\usepackage{tikz}
+\usetikzlibrary{fit,arrows.meta,calc}
+\input{../values_generated} % gen-prefixed macros of the one-year analysis (generated from results/)
+\input{values_generated}    % dyn-prefixed macros of the dynamics (analysis/dynamics/paper_build.py)
+% A figure whose PNG has not been generated yet prints a visible placeholder
+% instead of stopping the build (the rerun fills results/ stage by stage).
+\let\GENincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{\IfFileExists{#2}{\GENincludegraphics[#1]{#2}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending figure}}\\\footnotesize\detokenize{#2}}}}}
+
+% The same for a generated table that does not exist yet.
+\newcommand{\dyninput}[1]{\IfFileExists{#1.tex}{\input{#1}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending table}}\\\footnotesize\detokenize{#1.tex}}}}}
+% Absolute value of a signed number macro: \dynabs{\dynCostMainHi} prints 5.50 for -5.50.
+\makeatletter
+\newcommand{\dynabs}[1]{\expandafter\dyn@abs#1\@nil}
+\def\dyn@abs#1#2\@nil{\if-#1#2\else#1#2\fi}
+% Signed money: \dynmoney{\dynCostMainHi} prints a minus sign and \pounds5.50.
+\newcommand{\dynmoney}[1]{\expandafter\dyn@money#1\@nil}
+\def\dyn@money#1#2\@nil{\if-#1$-$\pounds#2\else\pounds#1#2\fi}
+\makeatother
+% A sentence that waits for a result that has not been scored yet.
+\newcommand{\pendingtext}[1]{\textcolor{red}{[#1]}}
+
+
+\title{\bfseries Who bears the AI shock?\\[0.15cm] The distributional and fiscal incidence in the UK\thanks{\textbf{Acknowledgements:} I thank Max Ghenis, Seyed Mahdi Hosseini and colleagues at PolicyEngine for valuable comments and helpful discussions.}\\[0.7cm]}
+\author{Vahid Ahmadi\thanks{Research Associate at PolicyEngine. Email: \href{mailto:vahid@policyengine.org}{vahid@policyengine.org}.}}
+\date{\small Version 2, December 2026: adds labour-market dynamics}
+%\date{\small \ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\ \the\year}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I estimate how much of an AI-driven labour-market shock the UK tax-benefit system absorbs and who bears the rest, using occupation-level AI exposure and PolicyEngine UK on the 2024--25 Family Resources Survey. Displacing 7 per cent of employees in one year costs the Exchequer \pounds\genIncUniformCostMeanBn--\genIncCompressionCostMeanBn~billion across four incidence rules. The same earnings loss through wage cuts costs \pounds\genWcPairCostDiffAbsBn~billion more but raises absolute poverty before housing costs by \genWcWagePovBhcMeanOneDpPp~rather than \genWcJobPovBhcMeanOneDpPp~points, because job loss concentrates losses on fewer households. A three-year path instead displaces 0.7 per cent of employees a year (2.1 per cent by 2029--30, not 7), with re-employment at lower pay and an account of firms' savings. As AI's cost falls from 70 per cent of wages saved to zero, the 2029--30 result runs from a cost of \pounds\dynCostMainLo~billion to a gain of \pounds\dynabs{\dynCostMainHi}~billion if re-filled jobs add output; if output is unchanged, the government balance falls even when AI costs firms nothing, by \pounds\dynCostNeutralHi--\dynCostNeutralLowRhoHi~billion. Absolute poverty before housing costs rises by \dynPovMainHi--\dynPovMainLo~points in 2029--30; a backcast overstates poverty rises, so differences between scenarios are more reliable than levels.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} artificial intelligence, labour market, job displacement, microsimulation, poverty, inequality, public finances
+
+\noindent\textbf{JEL classification:} H22, H24, H53, I32, J23, J63, O33
+
+\newpage
+\input{sections/intro}
+\input{sections/literature}
+\input{sections/methodology}
+\input{sections/results}
+\input{sections/dynamics_model}
+\input{sections/dynamics_results}
+\input{sections/dynamics_robustness}
+\input{sections/policy}
+\input{sections/discussion}
+\label{pg:mainend}% last page of the main text
+
+\clearpage
+\input{sections/references}
+\clearpage
+\input{sections/appendix}
+\input{sections/appendix_dynamics}
+
+\end{document}
