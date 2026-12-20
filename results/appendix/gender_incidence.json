@@ -1,10 +1,10 @@
 {
-  "female_mean_exposure": 0.3328414181846693,
-  "male_mean_exposure": 0.22000103758343473,
-  "female_share_of_displaced_mean": 0.5337038040161133,
-  "female_displacement_rate_mean": 0.07563716918230057,
-  "male_displacement_rate_mean": 0.06376378238201141,
-  "female_share_of_employment": 0.491226464509964,
-  "female_income_change_pct": -1.5299957990646362,
-  "male_income_change_pct": -1.4853272438049316
+  "female_mean_exposure": 0.33014677897552175,
+  "male_mean_exposure": 0.22615200549881673,
+  "female_share_of_displaced_mean": 0.5173807740211487,
+  "female_displacement_rate_mean": 0.07310637086629868,
+  "male_displacement_rate_mean": 0.06565727293491364,
+  "female_share_of_employment": 0.49041152000427246,
+  "female_income_change_pct": -1.1111427545547485,
+  "male_income_change_pct": -0.6243425607681274
 }

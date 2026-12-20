@@ -304,6 +304,7 @@ TABLE_ROW_MACROS = {
     "genMixedRows", "genSurvivorRows", "genJobLossRows", "genPolicyRows", "genRippleRows",
     "genFactorRows", "genIndexAdjRows", "genPresetMcRows", "genPolicyMcRows", "genCapVariantRows",
     "genObrLineRows", "genObrDecileRows", "genWcMarginRows", "genIndexDrawsRows",
+    "genEvStepRows", "genEvSensRows", "genEvOccRows", "genBaselineValidationRows",
 }
 
 
@@ -364,7 +365,7 @@ DIRECTIONS = {
     # duration hybrid: a net gain
     "genDurSixMoCostMeanBn": -1,
     # index sensitivity, grid, tax composition, dividend coverage
-    "genIndexDsitDiffBn": -1, "genIndexEloundouDiffBn": -1,
+    # genIndexDsitDiffBn / genIndexEloundouDiffBn: single-draw differences, not quoted in the text; sign not fixed
     "genGridRevSevenZeroBn": -1, "genGridRevSevenZeroPct": -1, "genGridRevSevenThreeBn": 1,
     "genCompPhiZeroSignedBn": -1, "genCompPhiHalfSignedBn": -1, "genCompPhiOneSignedBn": -1,
     "genCompPhiOneGapSignedBn": -1, "genCompPhiZeroGovSignedBn": -1,
@@ -1289,7 +1290,9 @@ def emit_revision() -> None:
     emit("genCentralMcDrawSdCostBn", lambda: jload(mc)["exchequer_cost_bn"]["sd"], "{:.1f}", mc)
 
     # --- B9 break-even values ------------------------------------------------
-    emit("genBeWagePct", lambda: ra.breakeven_survivor_wage(csv(sw)), "{:.1f}", sw)
+    bw = "robustness/breakeven_wage_draws.json"
+    emit("genBeWagePct", lambda: jload(bw)["breakeven_wage_pct"], "{:.1f}", bw)
+    emit("genBeWageSeedZeroPct", lambda: ra.breakeven_survivor_wage(csv(sw)), "{:.1f}", sw)
 
     def be_cap():
         d = jload(dv)
@@ -1956,6 +1959,236 @@ def emit_wage_cut() -> None:
     emit("genAbsJobGovDrawsMaxPct", lambda: 100 * job()["gov_balance_max"], "{:.0f}", dcd)
 
 
+EVIDENCE = "evidence/evidence_results.json"
+SOC_TITLES = {1: "Managers, directors and senior officials", 2: "Professional occupations",
+              3: "Associate professional occupations", 4: "Administrative and secretarial occupations",
+              5: "Skilled trades occupations", 6: "Caring, leisure and other service occupations",
+              7: "Sales and customer service occupations", 8: "Process, plant and machine operatives",
+              9: "Elementary occupations", -1: "No recorded group"}
+
+
+def emit_evidence() -> None:
+    """The evidence-based central case (statesim/evidence.py, author's choices
+    of 18 December 2026): state enumeration over households, ONS spells, JSA and
+    UC take-up as states, pay by occupation, public sector at the private rate,
+    and a closed account with AI free or costing 70 per cent of the labour cost
+    saved."""
+    ev = EVIDENCE
+
+    def r(kept="ai_free", row="rule_exposure"):
+        return jload(ev)[kept][row]
+
+    for kept, K in [("ai_free", ""), ("ai_costs_70pct", "Ai")]:
+        emit(f"genEvCost{K}Bn", lambda kept=kept: r(kept)["cost_bn"], "{:.1f}", ev)
+        emit(f"genEvHouseholdSide{K}Bn", lambda kept=kept: r(kept)["household_side_bn"], "{:.1f}", ev)
+        for key, N in [("pov_bhc_pp", "PovBhc"), ("pov_ahc_pp", "PovAhc"), ("gini_change_pp", "Gini")]:
+            emit(f"genEv{N}{K}Pp", lambda kept=kept, key=key: r(kept)[key], "{:.2f}", ev)
+        for key, N in [("corporation_tax", "CorpTax"), ("public_employer_ni", "PublicNi"),
+                       ("public_pay_saved", "PublicPay"), ("public_pension_saved", "PublicPension"),
+                       ("labour_cost_saved", "LabourSaved"), ("uk_household_payout", "Payout")]:
+            emit(f"genEv{N}{K}Bn", lambda kept=kept, key=key: r(kept)["account_bn"][key], "{:.1f}", ev)
+        emit(f"genEvDividendRise{K}Pct", lambda kept=kept: 100 * (r(kept)["account_bn"]["dividend_factor"] - 1),
+             "{:.1f}", ev)
+        emit(f"genEvStressCost{K}Bn", lambda kept=kept: r(kept, "stress_12m")["cost_bn"], "{:.1f}", ev)
+        emit(f"genEvStressPovBhc{K}Pp", lambda kept=kept: r(kept, "stress_12m")["pov_bhc_pp"], "{:.2f}", ev)
+        emit(f"genEvRuleCostMin{K}Bn", lambda kept=kept: min(r(kept, f"rule_{x}")["cost_bn"] for x in
+                                                            ("exposure", "junior", "compression", "uniform",
+                                                             "top_loaded")), "{:.1f}", ev)
+        emit(f"genEvRuleCostMax{K}Bn", lambda kept=kept: max(r(kept, f"rule_{x}")["cost_bn"] for x in
+                                                            ("exposure", "junior", "compression", "uniform",
+                                                             "top_loaded")), "{:.1f}", ev)
+    emit("genEvLostPayPct", lambda: 100 * r()["account_bn"]["lost_pay_share"], "{:.1f}", ev)
+    emit("genEvDisplacedM", lambda: r()["expected_displaced_m"], "{:.2f}", ev)
+    emit("genEvPublicDisplacedM", lambda: r()["account_bn"]["public_displaced_m"], "{:.2f}", ev)
+    emit("genEvCoverageGapPct", lambda: 100 * r()["coverage_gap_m"] / r()["expected_displaced_m"], "{:.1f}", ev)
+    emit("genEvKThreeCostBn", lambda: r(row="rule_exposure_K3")["cost_bn"], "{:.1f}", ev)
+    emit("genEvFlatZeroCostBn", lambda: r(row="ev_flat0")["cost_bn"], "{:.1f}", ev)
+    emit("genEvFlatZeroPovBhcPp", lambda: r(row="ev_flat0")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvUpCostBn", lambda: r(row="ev_up26")["cost_bn"], "{:.1f}", ev)
+    emit("genEvUpPovBhcPp", lambda: r(row="ev_up26")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvDownCostBn", lambda: r(row="ev_down26")["cost_bn"], "{:.1f}", ev)
+    emit("genEvDownPovBhcPp", lambda: r(row="ev_down26")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvSelfEmpCostBn", lambda: r(row="ev_selfemp")["cost_bn"], "{:.1f}", ev)
+    emit("genEvSelfEmpPovBhcPp", lambda: r(row="ev_selfemp")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvSelfEmpRemovedBn", lambda: r(row="ev_selfemp")["self_employment_removed_bn"], "{:.1f}", ev)
+    emit("genEvSelfEmpCutPct", lambda: 100 * r(row="ev_selfemp")["self_employment_cut_share"], "{:.1f}", ev)
+    emit("genEvSelfEmpCutM", lambda: r(row="ev_selfemp")["self_employed_cut_m"], "{:.1f}", ev)
+    emit("genEvKThreePovBhcPp", lambda: r(row="rule_exposure_K3")["pov_bhc_pp"], "{:.2f}", ev)
+    emit("genEvPovBhcMinPp", lambda: min(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
+                                         if not k.startswith(("ev_", "stress"))), "{:.2f}", ev)
+    emit("genEvPovBhcMaxPp", lambda: max(v["pov_bhc_pp"] for k, v in jload(ev)["ai_free"].items()
+                                         if not k.startswith(("ev_", "stress"))), "{:.2f}", ev)
+    emit("genEvRoundFourCostBn", lambda: jload(ev)["steps"]["round4_settings"]["cost_bn"], "{:.1f}", ev)
+    emit("genEvRoundFourPovBhcPp", lambda: jload(ev)["steps"]["round4_settings"]["pov_bhc_pp"], "{:.2f}", ev)
+    for k, N in [("pay_flat0", "PayFlat"), ("pay_by_occupation", "PayOcc"), ("public_same_rate", "Public"),
+                 ("jsa_60pct", "Jsa"), ("ai_costs_70pct", "AiCost")]:
+        emit(f"genEvStep{N}CostBn", lambda k=k: jload(ev)["steps"][k]["cost_bn"], "{:.1f}", ev)
+
+    def step_rows():
+        labels = [("round4_settings", "Round-4 settings: survivors' pay $+2.6$\\%, private sector only, all eligible claim JSA"),
+                  ("pay_flat0", "Survivors' pay 0\\%"),
+                  ("pay_by_occupation", "Survivors' pay by occupation (net zero)"),
+                  ("public_same_rate", "Public-sector employees displaced at the private rate"),
+                  ("jsa_60pct", "New-style JSA take-up 60\\% (main case, AI free)"),
+                  ("ai_costs_70pct", "AI costs 70\\% of the labour cost saved")]
+        st = jload(ev)["steps"]
+        return "\n".join(row_tex([lab, m(st[k]["cost_bn"], "{:.1f}"), m(st[k]["pov_bhc_pp"], "{:+.2f}"),
+                                   m(st[k]["pov_ahc_pp"], "{:+.2f}"), m(st[k]["gini_change_pp"], "{:+.2f}")])
+                          for k, lab in labels)
+    emit("genEvStepRows", step_rows, "{}", ev)
+
+    def sens_rows():
+        d = jload(ev)
+        groups = [("Main case", [("rule_exposure", "Exposure-proportional, all settings as above")]),
+                  ("Who loses the job", [("rule_junior", "Junior-concentrated"),
+                                         ("rule_compression", "High-earner tilt"),
+                                         ("rule_uniform", "Uniform"), ("rule_top_loaded", "Top-loaded stress test")]),
+                  ("Public sector", [("public_ratio_0.5", "Half the private rate"),
+                                     ("public_ratio_0", "Not displaced")]),
+                  ("New-style JSA take-up", [(f"jsa_takeup_{x}", f"{y}\\%") for x, y in
+                                             (("0", 0), ("0.4", 40), ("0.9", 90), ("1", 100))]),
+                  ("UC take-up of the displaced", [("uc_flags", "Survey flags only"),
+                                                   ("uc_official_72pct", "72\\% (DWP, families)"),
+                                                   ("uc_full", "All entitled claim")]),
+                  ("Survivors' pay", [("ev_flat0", "0\\% for all"), ("ev_up26", "$+2.6$\\% for all"),
+                                      ("ev_down26", "$-2.6$\\% for all"), ("ev_down5", "$-5$\\% for all")]),
+                  ("Out-of-work spell", [("stress_12m", "12 months for every displaced worker")]),
+                  ("Self-employed", [("ev_selfemp", "Self-employment income also cut")])]
+        out = []
+        for head, rows in groups:
+            out.append(f"\\multicolumn{{5}}{{l}}{{\\emph{{{head}}}}} \\\\")
+            for key, lab in rows:
+                if key not in d["ai_free"]:
+                    raise Pending(f"{ev} has no row {key}")
+                a, b = d["ai_free"][key], d["ai_costs_70pct"][key]
+                out.append(row_tex(["\\quad " + lab, m(a["cost_bn"], "{:.1f}"), m(b["cost_bn"], "{:.1f}"),
+                                    m(a["pov_bhc_pp"], "{:+.2f}"), m(a["pov_ahc_pp"], "{:+.2f}")]))
+        return "\n".join(out)
+    emit("genEvSensRows", sens_rows, "{}", ev)
+
+    def occ_rows():
+        return "\n".join(row_tex([(f"{g['group']} " if g["group"] > 0 else "") + SOC_TITLES[g["group"]],
+                                   m(g["job_loss_pct"], "{:.1f}"), m(g["private_survivor_pay_pct"], "{:+.2f}")])
+                          for g in sorted(jload(ev)["occupations"], key=lambda g: (g["group"] < 0, g["group"])))
+    emit("genEvOccRows", occ_rows, "{}", ev)
+
+
+# ---------------------------------------------------------------------------
+# Baseline validation (appendix): model aggregates from
+# analysis/baseline_validation.py beside the official benchmarks in
+# uk_ai_study/data/baseline_benchmarks.csv.
+# ---------------------------------------------------------------------------
+BV_JSON = "appendix/baseline_validation.json"
+BV_CSV = ROOT / "uk_ai_study" / "data" / "baseline_benchmarks.csv"
+
+#: benchmark URL -> (short source label, bibliography key)
+BV_SOURCES = {
+    "tablea11principalprojectionuksummary": ("projection", "ons2026npp"),
+    "annualmidyearpopulationestimates": ("mid-year estimate", "ons2026pop"),
+    "timeseries/mgrn": ("LFS", "ons2026lms"),
+    "realtimeinformationstatistics": ("PAYE RTI", "ons2026rti"),
+    "economic-and-fiscal-outlook-march-2026": ("EFO", "obr2026"),
+    "benefit-expenditure-and-caseload-tables-2026": ("GB", "dwp2026bect"),
+    "households-below-average-income": ("HBAI", "dwp2026hbai"),
+}
+
+#: table layout: (model key, label, model scale, format, has benchmark)
+BV_LINES = [
+    ("population_m", "Population (million)", 1, "{:.2f}", True),
+    ("employees_m", "Employees (million)", 1, "{:.2f}", True),
+    ("employees_with_soc_m", r"\quad with a recorded SOC major group", 1, "{:.2f}", False),
+    ("employment_income_bn", r"Employment income (\pounds bn)", 1, "{:,.1f}", True),
+    ("income_tax_bn", r"Income tax (\pounds bn)", 1, "{:.1f}", True),
+    ("ni_total_bn", r"National Insurance contributions (\pounds bn)", 1, "{:.1f}", True),
+    ("ni_employee_bn", r"\quad employee", 1, "{:.1f}", False),
+    ("ni_employer_bn", r"\quad employer", 1, "{:.1f}", False),
+    ("ni_self_employed_bn", r"\quad self-employed", 1, "{:.1f}", False),
+    ("cash_benefits_bn", r"Cash benefits (\pounds bn)", 1, "{:.1f}", True),
+    ("universal_credit_bn", r"\quad Universal Credit", 1, "{:.1f}", True),
+    ("state_pension_bn", r"\quad State Pension", 1, "{:.1f}", True),
+    ("child_benefit_bn", r"\quad Child Benefit", 1, "{:.1f}", True),
+    ("housing_benefit_bn", r"\quad Housing Benefit", 1, "{:.1f}", True),
+    ("pension_credit_bn", r"\quad Pension Credit", 1, "{:.1f}", True),
+    ("absolute_poverty_bhc_rate", r"Absolute poverty, BHC (\% of persons)", 100, "{:.1f}", True),
+    ("relative_poverty_bhc_rate", r"Relative poverty, BHC (\% of persons)", 100, "{:.1f}", True),
+    ("gini_bhc", r"Gini, equivalised net income BHC (\%)", 100, "{:.1f}", True),
+]
+
+
+def bv_benchmarks(path: Path = BV_CSV) -> pd.DataFrame:
+    """The benchmark CSV, checked for its columns and known sources."""
+    d = pd.read_csv(path)
+    want = ["line", "value", "unit", "year", "source", "url", "note"]
+    if list(d.columns) != want:
+        raise Pending(f"{path.name}: columns {list(d.columns)}, expected {want}")
+    for url in d["url"]:
+        bv_source(url)
+    return d
+
+
+def bv_source(url: str) -> tuple[str, str]:
+    hits = [v for k, v in BV_SOURCES.items() if k in url]
+    if len(hits) != 1:
+        raise Pending(f"baseline benchmark URL without one known source: {url}")
+    return hits[0]
+
+
+def bv_year(year: str) -> str:
+    """En dash for ranges (2025--26, Jan--Mar), not for "mid-2027"."""
+    return re.sub(r"(?<=[0-9n])-(?=[0-9M])", "--", str(year)).replace(" (forecast)", " (f)")
+
+
+def baseline_validation_rows(model: dict, bench: pd.DataFrame) -> str:
+    """Table rows: line, model value, benchmark value, benchmark year/source.
+
+    A line with several benchmarks gets one row per benchmark, the model
+    value on the first only; a model-only line prints "--" as benchmark.
+    """
+    keys = {k for k, *_ in BV_LINES}
+    stray = set(bench["line"]) - keys
+    if stray:
+        raise Pending(f"benchmarks for lines the table does not show: {sorted(stray)}")
+    rows = []
+    for key, label, scale, fmt, has_bench in BV_LINES:
+        val = m(scale * float(model[key]), fmt).replace(",", "{,}")
+        b = bench[bench["line"] == key]
+        if has_bench and b.empty:
+            raise Pending(f"no benchmark for {key}")
+        if b.empty:
+            rows.append(row_tex([label, val, "--", ""]))
+            continue
+        for i, (_, r) in enumerate(b.iterrows()):
+            src, cite = bv_source(r["url"])
+            rows.append(row_tex([label if i == 0 else "", val if i == 0 else "",
+                                 m(float(r["value"]), fmt).replace(",", "{,}"),
+                                 f"\\citet{{{cite}}}, {src}, {bv_year(r['year'])}"]))
+    return "\n".join(rows)
+
+
+def emit_baseline_validation() -> None:
+    bv = BV_JSON
+    src = f"{bv} + uk_ai_study/data/baseline_benchmarks.csv"
+    emit("genBaselineValidationRows", lambda: baseline_validation_rows(jload(bv), bv_benchmarks()), "{}", src)
+
+    def bench(line, year_prefix):
+        d = bv_benchmarks()
+        hit = d[(d["line"] == line) & d["year"].astype(str).str.startswith(year_prefix)]
+        if len(hit) != 1:
+            raise Pending(f"baseline_benchmarks.csv: no single {line} row for {year_prefix}")
+        return float(hit["value"].iloc[0])
+    emit("genBvEmployeesM", lambda: jload(bv)["employees_m"], "{:.2f}", bv)
+    emit("genBvPopulationM", lambda: jload(bv)["population_m"], "{:.2f}", bv)
+    emit("genBvLfsEmployeesM", lambda: bench("employees_m", "Jan"), "{:.2f}", src)
+    emit("genBvRtiEmployeesM", lambda: bench("employees_m", "March"), "{:.2f}", src)
+    emit("genBvProjPopulationM", lambda: bench("population_m", "mid-2027"), "{:.2f}", src)
+    emit("genBvEmployeeGapPct",
+         lambda: 100 * (1 - jload(bv)["employees_m"] / bench("employees_m", "Jan")), "{:.1f}", src)
+    emit("genBvCashBenefitsBn", lambda: jload(bv)["cash_benefits_bn"], "{:.1f}", bv)
+    emit("genBvHouseholdBenefitsBn", lambda: jload(bv)["household_benefits_bn"], "{:.0f}", bv)
+    emit("genBvRelPovBhcPct", lambda: 100 * jload(bv)["relative_poverty_bhc_rate"], "{:.1f}", bv)
+    emit("genBvGiniPct", lambda: 100 * jload(bv)["gini_bhc"], "{:.1f}", bv)
+
+
 def main() -> None:
     # --- presets -----------------------------------------------------------
     for rel, prefix in [("central.json", "Central"), ("low.json", "Low"),
@@ -2175,7 +2408,9 @@ def main() -> None:
     emit_post()
     emit_takeup()
     emit_wage_cut()
+    emit_evidence()
     emit_review()
+    emit_baseline_validation()
     check_directions()
     define_used_but_missing()
 

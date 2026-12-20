@@ -14,72 +14,72 @@
     ]
   },
   "baseline_levels_pct": {
-    "poverty_bhc": 12.030797746142422,
-    "poverty_ahc": 17.655917037238417,
-    "relative_poverty_bhc": 13.441054507543445,
-    "gini": 30.267000157362347
+    "poverty_bhc": 12.744031776284217,
+    "poverty_ahc": 18.233049995957444,
+    "relative_poverty_bhc": 13.709952184671206,
+    "gini": 30.357582905415214
   },
   "draws": [
     {
       "seed": 0,
-      "displaced_weighted_m": 0.7550898194313049,
-      "poverty_change_bhc_pp": 0.9782712868561902,
-      "poverty_change_ahc_pp": 1.194304761796311,
-      "relative_poverty_change_bhc_pp": -0.21620890504918389,
-      "gini_change_pp": 0.34679026001857016
+      "displaced_weighted_m": 0.7930254340171814,
+      "poverty_change_bhc_pp": 1.2429074668576734,
+      "poverty_change_ahc_pp": 1.4006232986549683,
+      "relative_poverty_change_bhc_pp": 0.5954647147743741,
+      "gini_change_pp": 0.3526560183119143
     },
     {
       "seed": 1,
-      "displaced_weighted_m": 0.7687205672264099,
-      "poverty_change_bhc_pp": 0.8809377601839266,
-      "poverty_change_ahc_pp": 0.9712193320060902,
-      "relative_poverty_change_bhc_pp": -0.15879431219165685,
-      "gini_change_pp": 0.26183405438449103
+      "displaced_weighted_m": 0.8537076711654663,
+      "poverty_change_bhc_pp": 1.0595700753644048,
+      "poverty_change_ahc_pp": 1.3748273080664952,
+      "relative_poverty_change_bhc_pp": 0.46652909359033434,
+      "gini_change_pp": 0.36186012904699805
     },
     {
       "seed": 2,
-      "displaced_weighted_m": 0.7541853785514832,
-      "poverty_change_bhc_pp": 0.9634076643896081,
-      "poverty_change_ahc_pp": 1.2484011779891029,
-      "relative_poverty_change_bhc_pp": -0.0673130777784331,
-      "gini_change_pp": 0.3287574688395023
+      "displaced_weighted_m": 0.7543380856513977,
+      "poverty_change_bhc_pp": 1.0647922151066607,
+      "poverty_change_ahc_pp": 1.1240114449099363,
+      "relative_poverty_change_bhc_pp": 0.5138551524951851,
+      "gini_change_pp": 0.34425316293480446
     },
     {
       "seed": 3,
-      "displaced_weighted_m": 0.6866344213485718,
-      "poverty_change_bhc_pp": 1.0346760629752192,
-      "poverty_change_ahc_pp": 1.4357263211950022,
-      "relative_poverty_change_bhc_pp": -0.15475084596105193,
-      "gini_change_pp": 0.31541821562887096
+      "displaced_weighted_m": 0.8100875616073608,
+      "poverty_change_bhc_pp": 1.161090026530337,
+      "poverty_change_ahc_pp": 1.2079610926820084,
+      "relative_poverty_change_bhc_pp": 0.6442208314357573,
+      "gini_change_pp": 0.3747180726168642
     },
     {
       "seed": 4,
-      "displaced_weighted_m": 0.7650175094604492,
-      "poverty_change_bhc_pp": 1.11770593931695,
-      "poverty_change_ahc_pp": 1.161204100106103,
-      "relative_poverty_change_bhc_pp": 0.0824341503751519,
-      "gini_change_pp": 0.4082219395142861
+      "displaced_weighted_m": 0.7470867037773132,
+      "poverty_change_bhc_pp": 1.0901706399582545,
+      "poverty_change_ahc_pp": 1.345660728494552,
+      "relative_poverty_change_bhc_pp": 0.5015246057963746,
+      "gini_change_pp": 0.3819129140061439
     }
   ],
   "mean": {
-    "displaced_weighted_m": 0.7459295392036438,
-    "poverty_change_bhc_pp": 0.9949997427443786,
-    "poverty_change_ahc_pp": 1.2021711386185217,
-    "relative_poverty_change_bhc_pp": -0.10292659812103477,
-    "gini_change_pp": 0.3322043876771441
+    "displaced_weighted_m": 0.7916490912437439,
+    "poverty_change_bhc_pp": 1.1237060847634663,
+    "poverty_change_ahc_pp": 1.2906167745615922,
+    "relative_poverty_change_bhc_pp": 0.5443188796184051,
+    "gini_change_pp": 0.363080059383345
   },
   "sd_across_seeds": {
-    "displaced_weighted_m": 0.03373337436980138,
-    "poverty_change_bhc_pp": 0.08791907867630981,
-    "poverty_change_ahc_pp": 0.16715573199480147,
-    "relative_poverty_change_bhc_pp": 0.11647614038600691,
-    "gini_change_pp": 0.05300249165958979
+    "displaced_weighted_m": 0.04350590869554723,
+    "poverty_change_bhc_pp": 0.07796702250480156,
+    "poverty_change_ahc_pp": 0.11917632291711368,
+    "relative_poverty_change_bhc_pp": 0.0731555462408765,
+    "gini_change_pp": 0.01544927714680794
   },
   "per_pp_of_displacement": {
-    "poverty_change_bhc_pp": 0.38269220874783794,
-    "poverty_change_ahc_pp": 0.46237351485327755,
-    "relative_poverty_change_bhc_pp": -0.03958715312347491,
-    "gini_change_pp": 0.12777091833736312
+    "poverty_change_bhc_pp": 0.4321946479859486,
+    "poverty_change_ahc_pp": 0.4963910671390739,
+    "relative_poverty_change_bhc_pp": 0.2093534152378481,
+    "gini_change_pp": 0.1396461766859019
   },
   "observed_hbai_2007_08_to_2010_11": {
     "absolute_poverty_bhc_pp": -1.0,

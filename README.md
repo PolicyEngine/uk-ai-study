@@ -13,8 +13,8 @@ The pipeline is `C-AIOE exposure → employment/wage/capital shocks (JR16 eqs
 
 | JR16 (Ireland) | This study (UK) |
 |---|---|
-| SILC microdata | **Microcosm UK 2024-25** (PolicyEngine's calibrated FRS-based dataset, pinned by `policyengine[uk]==6.16.1`) |
-| SWITCH microsimulation | **PolicyEngine UK** 2.174.1, via `policyengine.uk.managed_microsimulation()` |
+| SILC microdata | **Microcosm UK 2024-25** (PolicyEngine's calibrated FRS-based dataset, pinned by `policyengine[uk]==6.28.3`) |
+| SWITCH microsimulation | **PolicyEngine UK** 3.0.1, via `policyengine.uk.managed_microsimulation()` |
 | ISCO occupations | SOC2020 major groups from Microcosm's `soc2020_major_group` |
 | C-AIOE (Pizzinelli et al. 2023) | Same measure, via the microcosm PR #325 UK crosswalk |
 
@@ -99,11 +99,11 @@ so every run uses the certified Microcosm build and records its provenance; the 
 ## Data
 
 All simulations run on **Microcosm UK 2024-25**, build
-`microcosm-uk-2024-25-national-20261107T020434Z-eeb6093e` (sha256
-`0a9b77db…1f25`), the default dataset of the `policyengine[uk]==6.16.1`
+`uk-frs-calibration-attempt-20261211T015746Z-e735f9c8` (sha256
+`01714012…7ae7`), the default dataset of the `policyengine[uk]==6.28.3`
 release bundle. Microcosm starts from the FRS 2024-25, adds SPI-drawn
 top-income records, imputes variables the survey lacks and calibrates
-household weights to about 1,500 administrative targets (HMRC SPI, ONS, DWP,
+household weights to 1,540 administrative targets (99.0 per cent within 10 per cent) (HMRC SPI, ONS, DWP,
 OBR and others). It lives in a private Hugging Face repository
 (`policyengine/populace-uk-private`), so you need a token with access.
 
@@ -117,8 +117,10 @@ the earlier file is superseded; PR #18 records the change.
 
 ## Reproduce
 
+Prerequisites: [uv](https://docs.astral.sh/uv/), read access to the private Microcosm repository on Hugging Face, and [tectonic](https://tectonic-typesetting.github.io/) (or `latexmk`) to build the PDF.
+
 ```bash
-uv sync                                   # Python 3.13, policyengine[uk]==6.16.1 (uv.lock)
+uv sync                                   # Python 3.13, policyengine[uk]==6.28.3 (uv.lock)
 huggingface-cli login                     # or export HUGGING_FACE_TOKEN=hf_... (read access to policyengine/populace-uk-private)
 uv run python analysis/download_data.py   # optional: fetch the Microcosm h5 into data/ (sha256-checked)
 uv run python analysis/run_all.py         # presets -> results/*.json

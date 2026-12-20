@@ -1,40 +1,40 @@
 {
   "scenario": "klein_teeselink_2025",
-  "displaced_weighted_total": 1214103.0,
-  "share_of_employed_displaced": 0.041819557547569275,
-  "exchequer_cost_bn": 27.402960896,
-  "poverty_change_bhc_pp": 1.6850128070686157,
-  "gini_change_pp": 0.5714802773394312,
+  "displaced_weighted_total": 1356533.125,
+  "share_of_employed_displaced": 0.04617075249552727,
+  "exchequer_cost_bn": 26.343473152,
+  "poverty_change_bhc_pp": 1.5371146147582033,
+  "gini_change_pp": 0.5297303297523537,
   "age_bands": {
     "16-24": {
-      "displaced_weighted": 111920.1171875,
-      "displacement_rate_of_employed": 0.0352727435529232,
-      "mean_per_capita_income_change": -637.536441072982
+      "displaced_weighted": 204561.15625,
+      "displacement_rate_of_employed": 0.055182453244924545,
+      "mean_per_capita_income_change": -721.389895080592
     },
     "25-34": {
-      "displaced_weighted": 370317.0,
-      "displacement_rate_of_employed": 0.054041020572185516,
-      "mean_per_capita_income_change": -1135.9522839212777
+      "displaced_weighted": 285544.59375,
+      "displacement_rate_of_employed": 0.0419829897582531,
+      "mean_per_capita_income_change": -803.995127217822
     },
     "35-44": {
-      "displaced_weighted": 253109.171875,
-      "displacement_rate_of_employed": 0.03613658249378204,
-      "mean_per_capita_income_change": -813.498821232738
+      "displaced_weighted": 357053.78125,
+      "displacement_rate_of_employed": 0.05101042985916138,
+      "mean_per_capita_income_change": -933.3928104694049
     },
     "45-54": {
-      "displaced_weighted": 254639.59375,
-      "displacement_rate_of_employed": 0.041348014026880264,
-      "mean_per_capita_income_change": -819.3543446127388
+      "displaced_weighted": 276839.125,
+      "displacement_rate_of_employed": 0.04531887546181679,
+      "mean_per_capita_income_change": -797.0569365495203
     },
     "55-64": {
-      "displaced_weighted": 186821.015625,
-      "displacement_rate_of_employed": 0.037978559732437134,
-      "mean_per_capita_income_change": -604.7083471698206
+      "displaced_weighted": 211446.78125,
+      "displacement_rate_of_employed": 0.04470992460846901,
+      "mean_per_capita_income_change": -683.0829721047983
     },
     "65-+": {
-      "displaced_weighted": 37296.05859375,
-      "displacement_rate_of_employed": 0.04033610597252846,
-      "mean_per_capita_income_change": -121.51218106797664
+      "displaced_weighted": 20933.1484375,
+      "displacement_rate_of_employed": 0.02160782925784588,
+      "mean_per_capita_income_change": -87.53244253304334
     }
   }
 }

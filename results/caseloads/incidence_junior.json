@@ -1,18 +1,18 @@
 {
   "scenario": "incidence_junior",
-  "displaced_weighted_m": 2.004689931869507,
-  "new_uc_benunits_thousands": 315.612060546875,
-  "exiting_uc_benunits_thousands": 14.424825668334961,
-  "net_new_uc_benunits_thousands": 301.187255859375,
-  "new_uc_households_thousands": 292.0741882324219,
-  "new_uc_persons_thousands": 553.6152954101562,
-  "uc_spend_baseline_bn": 83.296002048,
-  "uc_spend_shocked_bn": 85.682487296,
-  "uc_spend_change_bn": 2.386485248,
-  "uc_housing_element_gross_entitlement_change_bn": 0.489383936,
+  "displaced_weighted_m": 1.9764080047607422,
+  "new_uc_benunits_thousands": 309.370849609375,
+  "exiting_uc_benunits_thousands": 25.31603240966797,
+  "net_new_uc_benunits_thousands": 284.0548095703125,
+  "new_uc_households_thousands": 288.92413330078125,
+  "new_uc_persons_thousands": 632.7330322265625,
+  "uc_spend_baseline_bn": 90.33445376,
+  "uc_spend_shocked_bn": 92.598493184,
+  "uc_spend_change_bn": 2.264039424,
+  "uc_housing_element_gross_entitlement_change_bn": 0.23087104,
   "passported_change_bn": {
     "free_school_meals": 0.0,
-    "council_tax_benefit": 0.003677312
+    "council_tax_benefit": 0.01032832
   },
   "context_dwp_welfare_spend_2025_26_bn": 334.0
 }

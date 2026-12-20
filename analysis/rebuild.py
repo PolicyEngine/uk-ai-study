@@ -16,7 +16,13 @@ Modes
                                            per-file hashes of results/ and
                                            the hashes of the presentation
                                            files (paper/values_generated.tex,
-                                           paper/main.pdf). Exits non-zero
+                                           paper/main.pdf), plus the code
+                                           (analysis/, uk_ai_study/,
+                                           statesim/), packaged data
+                                           (uk_ai_study/data/*.csv) and lock
+                                           files (uv.lock, pyproject.toml)
+                                           recorded at attest time
+                                           (SCRIPT-/DATA-/LOCK-STALE). Exits non-zero
                                            and lists every missing, empty,
                                            unmapped (tracked-but-not-in-
                                            manifest) and stale file. It also
@@ -126,7 +132,10 @@ LATEX_CMD = (
 # ---------------------------------------------------------------------------
 # Certified Microcosm UK 2024-25 build pinned by policyengine[uk] (see
 # uk_ai_study/data.py); its sha256 is checked by policyengine.py on load.
-MICROCOSM_INPUTS = ["data/microcosm_uk_2024_25.h5"]
+#: the certified dataset as policyengine.py materialises it (6.28 and later
+#: keep each build under data/releases/<release>/<build id>/)
+MICROCOSM_INPUTS = ["data/releases/microcosm-uk-2024-25-national/"
+                    "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5"]
 
 MANIFEST = [
     {
@@ -218,6 +227,15 @@ MANIFEST = [
         "inputs": MICROCOSM_INPUTS,
         "after": [],
         "resumable": True,
+    },
+    {
+        # one baseline simulation; benchmarks are packaged data
+        # (uk_ai_study/data/baseline_benchmarks.csv, hashed via DATA_GLOBS)
+        "stage": "baseline_validation",
+        "cmd": [PY, "analysis/baseline_validation.py"],
+        "outputs": ["appendix/baseline_validation.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": [],
     },
     {
         "stage": "robustness",
@@ -472,6 +490,29 @@ MANIFEST = [
         "resumable": True,
     },
     {
+        "stage": "breakeven_wage",
+        "cmd": [PY, "analysis/breakeven_wage_draws.py"],
+        "outputs": ["robustness/breakeven_wage_draws.csv", "robustness/breakeven_wage_draws.json"],
+        "inputs": MICROCOSM_INPUTS,
+        # seeds 0-19 of the central preset at +2.6 and +5 per cent survivor
+        # wages; the +2.6 rows reproduce the exposure rows of
+        # incidence_draws_five.csv
+        "after": [],
+        "log": True,
+        "resumable": False,
+    },
+    {
+        "stage": "evidence",
+        # scores the per-state arrays written by `python -m statesim.evidence
+        # run ...` (about 980 simulations; arrays outside the repo, see
+        # STATESIM_OUT in statesim/run.py)
+        "cmd": [PY, "-m", "statesim.evidence", "score", "results/evidence/evidence_results.json"],
+        "outputs": ["evidence/evidence_results.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": [],
+        "log": True,
+    },
+    {
         "stage": "tex_values",
         # --strict: a stale or incomplete source fails the build instead of
         # printing \GENPENDING; post_takeup_runs.py and post_wage_cut.py are
@@ -482,7 +523,7 @@ MANIFEST = [
         "inputs": [],
         # every stage whose outputs the emitter reads
         "after": [
-            "presets", "jr16_figs", "jr16_grid", "incidence",
+            "presets", "breakeven_wage", "jr16_figs", "jr16_grid", "incidence",
             "measured_incidence", "appendix_fast", "appendix_decomp",
             "appendix_grids", "robustness", "monte_carlo",
             "index_sensitivity", "duration_takeup", "duration_reforms",
@@ -490,7 +531,8 @@ MANIFEST = [
             "paper_scenarios", "policy", "caseloads", "tax_composition",
             "gender", "poverty_decomposition", "recession_backcast",
             "figures", "obr_benchmark", "capital_variants",
-            "obr_household_deciles", "takeup", "wage_cut",
+            "obr_household_deciles", "takeup", "wage_cut", "evidence",
+            "baseline_validation",
         ],
     },
     {
@@ -552,6 +594,73 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Code and input coverage of the attestation (issue #14, audit item 4a).
+# Everything in the checkout that determines the results is hashed at attest
+# time and re-checked by --check, one section per kind:
+#   script_sha256 : Python code (analysis/, uk_ai_study/, statesim/)
+#   data_sha256   : packaged data files the code reads (uk_ai_study/data/)
+#   lock_sha256   : the resolved environment (uv.lock, pyproject.toml)
+# The private Microcosm dataset is covered separately by "inputs".
+# ---------------------------------------------------------------------------
+SCRIPT_DIRS = ("analysis", "uk_ai_study", "statesim")
+DATA_GLOBS = ("uk_ai_study/data/*.csv",)
+LOCK_FILES = ("uv.lock", "pyproject.toml")
+
+#: attestation section -> (failure label prefix, what the section covers)
+SOURCE_SECTIONS = {
+    "script_sha256": ("SCRIPT", "code"),
+    "data_sha256": ("DATA", "packaged data"),
+    "lock_sha256": ("LOCK", "lock"),
+}
+
+
+def source_files(root: Path) -> dict[str, list[Path]]:
+    """The files each attestation section covers, under checkout ``root``."""
+    scripts = sorted(f for d in SCRIPT_DIRS for f in (root / d).glob("*.py"))
+    data = sorted(f for g in DATA_GLOBS for f in root.glob(g))
+    locks = [root / rel for rel in LOCK_FILES if (root / rel).is_file()]
+    return {"script_sha256": scripts, "data_sha256": data, "lock_sha256": locks}
+
+
+def source_hashes(root: Path) -> dict[str, dict[str, str]]:
+    """sha256 of every covered file, keyed by section then repo-relative path."""
+    return {
+        section: {str(f.relative_to(root)): sha256(f) for f in files}
+        for section, files in source_files(root).items()
+    }
+
+
+def check_sources(att: dict, root: Path) -> list[str]:
+    """Compare the checkout's code, data and lock files with the attestation.
+
+    A section absent from an older attestation (while the checkout has
+    files of that kind) is reported once as NOT-ATTESTED (re-attest to
+    record it) rather than per file."""
+    problems = []
+    current = source_files(root)
+    for section, (label, what) in SOURCE_SECTIONS.items():
+        attested = att.get(section)
+        if not attested:
+            if not current[section]:
+                continue  # nothing of this kind in the checkout to cover
+            problems.append(f"{label}-NOT-ATTESTED  attestation has no {section} section: "
+                            f"{what} files are not covered; re-attest or rebuild")
+            continue
+        for rel, digest in attested.items():
+            p = root / rel
+            if not p.exists():
+                problems.append(f"{label}-DELETED {rel}  (attested {what} file absent)")
+            elif sha256(p) != digest:
+                problems.append(f"{label}-STALE {rel}  ({what} changed since the attestation; "
+                                "re-attest or rebuild)")
+        for f in current[section]:
+            rel = str(f.relative_to(root))
+            if rel not in attested:
+                problems.append(f"{label}-UNATTESTED {rel}  (not in attestation)")
+    return problems
 
 
 def portable_cmd(cmd: list[str]) -> list[str]:
@@ -664,19 +773,9 @@ def check(manifest, results_dir: Path = RESULTS, verify_hashes: bool = True) -> 
                         problems.append(f"MISSING   {rel}  (attested presentation file absent)")
                     elif sha256(p) != presentation[rel]:
                         problems.append(f"STALE     {rel}  (presentation hash != attestation)")
-            # the code that produced the attested tree must be the code in
-            # the checkout: every attested script hash must still match
-            for rel, digest in att.get("script_sha256", {}).items():
-                p = ROOT / rel
-                if not p.exists():
-                    problems.append(f"SCRIPT-DELETED {rel}  (attested script absent)")
-                elif sha256(p) != digest:
-                    problems.append(f"SCRIPT-STALE {rel}  (code changed since the attestation; "
-                                    "re-attest or rebuild)")
-            for p in sorted(list((ROOT / "analysis").glob("*.py")) + list((ROOT / "uk_ai_study").glob("*.py"))):
-                rel = str(p.relative_to(ROOT))
-                if att.get("script_sha256") and rel not in att["script_sha256"]:
-                    problems.append(f"SCRIPT-UNATTESTED {rel}  (not in attestation)")
+            # the code, packaged data and lock files that produced the
+            # attested tree must be the ones in the checkout
+            problems.extend(check_sources(att, ROOT))
             if att.get("git_dirty_at_build"):
                 problems.append("DIRTY     attestation was written from a checkout with uncommitted "
                                 "changes to tracked files")
@@ -779,14 +878,7 @@ def attest_existing(results_dir: Path, source_root: Path, note: str | None = Non
         "stages": [
             {"stage": s["stage"], "cmd": portable_cmd(s["cmd"])} for s in topo_order(MANIFEST)
         ],
-        "script_sha256": {
-            str(f.relative_to(source_root)): sha256(f)
-            for f in sorted((source_root / "analysis").glob("*.py"))
-        }
-        | {
-            str(f.relative_to(source_root)): sha256(f)
-            for f in sorted((source_root / "uk_ai_study").glob("*.py"))
-        },
+        **source_hashes(source_root),
         "inputs": {rel: sha256(source_root / rel) for rel in input_paths},
         "presentation_files": {
             rel: sha256(source_root / rel)
@@ -861,7 +953,7 @@ def build(manifest, keep_build=False, only_stages=None):
             shutil.rmtree(build_results)
         for sub in ["jr16", "appendix", "robustness", "incidence", "policy",
                     "caseloads", "paper_scenarios", "tax_composition",
-                    "next_runs", "takeup", "wage_cut"]:
+                    "next_runs", "takeup", "wage_cut", "evidence"]:
             (build_results / sub).mkdir(parents=True, exist_ok=True)
         # non-generated inputs (e.g. the imported 20-draw index summary) must
         # be present before the emitter stage reads them
@@ -957,13 +1049,7 @@ def build(manifest, keep_build=False, only_stages=None):
                     )
             ),
             "stages": [{"stage": s["stage"], "cmd": portable_cmd(s["cmd"])} for s in ordered],
-            "script_sha256": {
-                str(f.relative_to(wt)): sha256(f)
-                for f in sorted((wt / "analysis").glob("*.py"))
-            } | {
-                str(f.relative_to(wt)): sha256(f)
-                for f in sorted((wt / "uk_ai_study").glob("*.py"))
-            },
+            **source_hashes(wt),
             "inputs": {rel: sha256(wt / rel) for rel in input_paths},
             "presentation_files": {
                 rel: sha256(wt / rel)

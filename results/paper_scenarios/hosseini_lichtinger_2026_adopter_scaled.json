@@ -1,40 +1,40 @@
 {
   "scenario": "hosseini_lichtinger_2026_adopter_scaled",
-  "displaced_weighted_total": 32569.736328125,
-  "share_of_employed_displaced": 0.0011218586005270481,
-  "exchequer_cost_bn": 0.436666368,
-  "poverty_change_bhc_pp": 0.030118101857756763,
-  "gini_change_pp": 0.018564779339547144,
+  "displaced_weighted_total": 11004.4423828125,
+  "share_of_employed_displaced": 0.00037454551784321666,
+  "exchequer_cost_bn": 0.059015168,
+  "poverty_change_bhc_pp": 0.0003551698495168898,
+  "gini_change_pp": 0.002301616303757026,
   "age_bands": {
     "16-24": {
-      "displaced_weighted": 3966.084228515625,
-      "displacement_rate_of_employed": 0.0012499510776251554,
-      "mean_per_capita_income_change": -4.344140817593249
+      "displaced_weighted": 8202.46484375,
+      "displacement_rate_of_employed": 0.0022126983385533094,
+      "mean_per_capita_income_change": -9.031682187973496
     },
     "25-34": {
-      "displaced_weighted": 28603.654296875,
-      "displacement_rate_of_employed": 0.004174182191491127,
-      "mean_per_capita_income_change": -70.39518990731058
+      "displaced_weighted": 2801.97900390625,
+      "displacement_rate_of_employed": 0.00041196876554749906,
+      "mean_per_capita_income_change": -4.056615335652686
     },
     "35-44": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -2.353596821841254
+      "mean_per_capita_income_change": -1.3736050173147527
     },
     "45-54": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -1.5548052730254984
+      "mean_per_capita_income_change": -4.673509291989742
     },
     "55-64": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -2.7748263681680654
+      "mean_per_capita_income_change": -0.40144544862059617
     },
     "65-+": {
       "displaced_weighted": 0.0,
       "displacement_rate_of_employed": 0.0,
-      "mean_per_capita_income_change": -0.03443244127733804
+      "mean_per_capita_income_change": -0.0012482973442971498
     }
   }
 }

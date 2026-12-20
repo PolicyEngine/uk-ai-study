@@ -14,7 +14,13 @@ STAMP = {"certified_data_build_id": "build-a", "code_fingerprint": "c0123"}
 
 
 def test_build_id_comes_from_the_bundle_manifest():
-    assert certified_data_build_id().startswith("microcosm-uk-2024-25")
+    import importlib.metadata as md
+    import json
+    from pathlib import Path
+
+    manifest = Path(md.distribution("policyengine").locate_file("policyengine/data/bundle/manifest.json"))
+    uk = json.loads(manifest.read_text())["data_releases"]["uk"]
+    assert certified_data_build_id() == uk["certification"]["data_build_id"] != ""
 
 
 def test_fingerprint_is_not_numeric_and_tracks_the_script(tmp_path):
