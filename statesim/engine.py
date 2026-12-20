@@ -10,7 +10,10 @@ from __future__ import annotations
 import numpy as np
 
 #: corporation tax, payout ratio and UK-household ownership share of the payout
-CT_RATE, PAYOUT, UK_SHARE = 0.25, 0.5, 0.5
+#: (0.25 since 20 Dec 2026: ONS, Ownership of UK quoted shares 2024, Table 8;
+#: round 4 used 0.5, kept as ROUND4_UK_SHARE for its reproduction)
+CT_RATE, PAYOUT, UK_SHARE = 0.25, 0.5, 0.25
+ROUND4_UK_SHARE = 0.5
 #: employer NI rate on pay above the secondary threshold (closed account)
 EMPLOYER_NI_MARGINAL = 0.15
 #: spell-length weights on run points 0/3/6/9/12 months: tent-function weights
@@ -85,11 +88,11 @@ def lost_pay_share(spells: dict = SPELL_WEIGHTS, penalty: float = REEMPLOYMENT_P
     return float(sum(w * (int(s) / 12 + (12 - int(s)) / 12 * penalty) for s, w in spells.items()))
 
 
-def closed_account(saved_cost: float, survivor_cost: float) -> dict:
+def closed_account(saved_cost: float, survivor_cost: float, uk_share: float = UK_SHARE) -> dict:
     """Profit, corporation tax and UK-household payout of the closed account (£)."""
     profit = saved_cost - survivor_cost
     return {"profit": profit, "corporation_tax": CT_RATE * profit,
-            "uk_household_payout": (1 - CT_RATE) * PAYOUT * UK_SHARE * profit}
+            "uk_household_payout": (1 - CT_RATE) * PAYOUT * uk_share * profit}
 
 
 def interpolate(y_a, y_b, f_a: float, f_b: float, f: float):
