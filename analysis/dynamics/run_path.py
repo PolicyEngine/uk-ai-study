@@ -994,7 +994,7 @@ MAIN_SCORE = {"path": "linear", "public_ratio": mc.ev.PUBLIC_RATIO,
 MAIN_ROWS = {
     "main": {},
     "price_pass_through_15pct": {"price_share": 0.15},  # an analogy: the OBR's split of the employer NICs rise
-    "uk_share_0.1": {"uk_share": 0.1}, "uk_share_0.5": {"uk_share": 0.5},
+    "uk_share_0.12": {"uk_share": 0.12}, "uk_share_0.35": {"uk_share": 0.35},  # ONS, as statesim.evidence.UK_SHARE_RANGE
     "uc_flags": {"uc_q": 0.0}, "uc_survey_77pct": {"uc_q": se.TAKEUP_Q}, "uc_full": {"uc_q": 1.0},
     # 0 and 1 are limits; 56%: income-based JSA, an analogue (DWP, income-related benefits take-up 2015/16, PDF p. 9)
     "jsa_takeup_0": {"jsa_takeup": 0.0}, "jsa_takeup_0.56": {"jsa_takeup": 0.56}, "jsa_takeup_1": {"jsa_takeup": 1.0},

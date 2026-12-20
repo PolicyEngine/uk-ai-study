@@ -205,7 +205,7 @@ The not-hired row displaces the same people as the main case, so its gap is the 
 all three pairs (`pairs3`) is the author's choice and leaves out a third as much.
 
 **Dividend factors** are 1.00 and 1.15, as in the static model. Profit is never negative when survivors' pay does not
-change, so no factor is below 1.00; the largest in any row is 1.10 (UK share 0.5, even path, 2031-32). Interpolating between
+change, so no factor is below 1.00; the largest was 1.10 at UK share 0.5, and the rows now stop at 0.35. Interpolating between
 them leaves a small error that grows with the distance from 1.00. `interpolation_error_no_eligible_bn` is zero by construction
 and does not measure it.
 

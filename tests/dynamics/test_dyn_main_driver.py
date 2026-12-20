@@ -291,12 +291,12 @@ def test_a_failed_gate_is_reported_in_its_row_only(world, monkeypatch):
     real = rp.summarise_main_year
 
     def gate(d, changes=None, cache=None):
-        if (changes or {}).get("uk_share") == 0.5:
+        if (changes or {}).get("uk_share") == 0.35:
             raise RuntimeError("G6: outside the run factors")
         return real(d, changes, cache)
     monkeypatch.setattr(ms.rp, "summarise_main_year", gate)
     res = ms.score_year(out, (1.0,), boot=5)
-    assert res["uk_share_0.5"]["k1_net"]["failed"].startswith("G6") and "cost_bn" in res["not_hired_two_thirds"]["k1_net"]
+    assert res["uk_share_0.35"]["k1_net"]["failed"].startswith("G6") and "cost_bn" in res["not_hired_two_thirds"]["k1_net"]
 
 
 # ------------------------------------------------------------------ what can share runs
