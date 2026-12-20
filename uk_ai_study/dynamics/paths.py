@@ -132,4 +132,15 @@ def single_cohort_path(rate: float = FULL_RATE, years: tuple[int, ...] = HORIZON
     return ScenarioPath("single_cohort", (rate,) + tuple(0.0 for _ in years[1:]), years)
 
 
-PATHS = {"linear": linear_path, "logistic": logistic_path, "single_cohort": single_cohort_path}
+#: change in employment that UK firms expect from AI over the next three years:
+#: a fall of 1.36% (Yotzov et al. 2026, table 4; Bank of England Decision Maker Panel)
+SURVEY_JOB_LOSS, SURVEY_YEARS = 0.0136, 3
+
+
+def survey_path(years: tuple[int, ...] = HORIZON) -> ScenarioPath:
+    """What UK firms expect: ``SURVEY_JOB_LOSS`` spread evenly over three years.
+    Every later year keeps the same pace, which is our extrapolation."""
+    return ScenarioPath("survey", tuple(SURVEY_JOB_LOSS / SURVEY_YEARS for _ in years), years)
+
+
+PATHS = {"survey": survey_path, "linear": linear_path, "logistic": logistic_path, "single_cohort": single_cohort_path}

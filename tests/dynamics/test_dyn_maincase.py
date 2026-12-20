@@ -26,21 +26,21 @@ def toy(n=400, seed=0):
               eligible=employed, sector=np.where(rng.random(n) < .25, "PUBLIC", "PRIVATE"),
               complementarity=theta, dividends=np.full(n, 1e4), employer_ni=.15 * np.clip(earn - 5000, 0, None),
               employer_pension=.05 * earn, pay_change=np.zeros(n))
-    return SimpleNamespace(pp=pp, exposure=expo, employed=employed, cfg={"penalty": .1})
+    return SimpleNamespace(pp=pp, exposure=expo, employed=employed, cfg={"penalty": ev.PENALTY})
 
 
-def setup(path=None, dyn=None, K=2):
+def setup(path=None, dyn=None, K=2, ratio=ev.PUBLIC_RATIO):
     st = toy()
     pp, path = st.pp, path or dp.single_cohort_path()
-    risk, private = mc.at_risk(st.employed, pp["sector"])
+    risk, private = st.employed, mc.private_employees(st.employed, pp["sector"])
     n = len(risk)
-    incl = lambda c: de.rule_probabilities("exposure", c, weight=pp["weight"], eligible=risk,  # noqa: E731
-                                           employed=st.employed, group=pp["group"], exposure=st.exposure,
-                                           age=pp["age"], earnings=pp["earnings"])
+    incl = lambda c: mc.inclusion("exposure", c, public_ratio=ratio, weight=pp["weight"],  # noqa: E731
+                                  employed=st.employed, private=private, group=pp["group"], exposure=st.exposure,
+                                  age=pp["age"], earnings=pp["earnings"])
     cohorts = de.cohort_probabilities(incl, path.cumulative)
     hh = np.arange(n) // 2
     eng = de.CohortEngine(de.People(hh, pp["weight"], risk, pp["age"], n // 2), cohorts,
-                          de.rank_by_probability(hh, risk, cohorts.sum(axis=0)), K, dyn or de.SpellWeightsDynamics())
+                          de.rank_by_probability(hh, risk, cohorts.sum(axis=0)), K, dyn or de.SpellWeightsDynamics(pay_factor=1 - ev.PENALTY))
     return st, eng, private, path
 
 
@@ -48,7 +48,7 @@ def change(st, eng, private, path, t=0, rule="occupation", **kw):
     pp = st.pp
     return mc.survivor_pay_change(rule, weight=pp["weight"], earnings=pp["earnings"], p_t=eng.displaced_by(t),
                                   exposure=st.exposure, employed=st.employed, complementarity=pp["complementarity"],
-                                  group=pp["group"], private=private, phase=path.phase(t), **kw)
+                                  group=pp["group"], private=private, **kw)
 
 
 def acc_of(st, eng, private, chg, t=0, **kw):
@@ -64,8 +64,8 @@ def test_one_cohort_reproduces_static_probabilities_and_survivor_pay():
     assert eng.displaced_by(0) == pytest.approx(p, abs=1e-14)
     s = st.exposure - st.exposure[st.employed].min()
     want = ev.pay_pattern(st.pp["weight"], st.pp["earnings"], p, s, st.pp["complementarity"], st.pp["group"], private)
-    for cap_path in mc.CAP_PATHS:  # the same at 7% displaced
-        assert change(st, eng, private, path, cap_path=cap_path) == pytest.approx(want, abs=1e-14)
+    assert change(st, eng, private, path) == pytest.approx(want, abs=1e-14)
+    assert not change(st, eng, private, path, rule="none").any()  # the main case
     assert np.abs(want).max() == pytest.approx(ev.PAY_CAP)
 
 
@@ -77,7 +77,7 @@ def test_one_cohort_with_dynamics_off_reproduces_every_line_of_the_static_accoun
         st.pp["pay_change"] = c
         want = ev.account(st, ev.probabilities(st), kept=kappa)
         got = acc_of(st, eng, private, c, params=ec.MAIN_PARAMS.with_(kappa=kappa))
-        assert want.pop("lost_pay_share") == se.lost_pay_share()  # an input, not a line
+        assert want.pop("lost_pay_share") == se.lost_pay_share(penalty=ev.PENALTY)  # an input, not a line
         for k, v in want.items():
             assert got[k] == pytest.approx(v, rel=1e-11, abs=1e-5), k
 
@@ -100,14 +100,13 @@ def test_bases_differ_in_saving_but_not_in_public_employer_ni():
     assert sum(b[k] for k in ec.LINES) == pytest.approx(b["labour_cost_saved"])
 
 
-@pytest.mark.parametrize("path", [dp.linear_path(), dp.logistic_path()])
+@pytest.mark.parametrize("path", [dp.linear_path(), dp.survey_path()])
 def test_survivor_pay_nets_to_zero_every_year(path):
     st, eng, private, _ = setup(path)
     for t in range(5):
-        for cap_path, cap in (("constant", .02), ("cumulative", .02 * path.phase(t))):
-            chg = change(st, eng, private, path, t, cap_path=cap_path)
-            assert np.abs(chg).max() == pytest.approx(cap) and not chg[~private].any()
-            assert abs(acc_of(st, eng, private, chg, t)["survivor_pay_change"]) < 1e-4
+        chg = change(st, eng, private, path, t)
+        assert np.abs(chg).max() == pytest.approx(ev.PAY_CAP) and not chg[~private].any()
+        assert abs(acc_of(st, eng, private, chg, t)["survivor_pay_change"]) < 1e-4
 
 
 def test_rho_scenario_is_closure_c_when_only_private_jobs_go():
@@ -145,12 +144,47 @@ def test_negative_survivor_cost_only_on_request():
         ec.account(-10.0, 0.0, signed_survivor_cost=True)
 
 
-def test_only_static_public_ratios_zero_and_one():
-    emp, sec = np.array([True, True, False]), np.array(["PUBLIC", "PRIVATE", "PRIVATE"])
-    assert mc.at_risk(emp, sec, 0.0)[0].tolist() == [False, True, False]
-    assert mc.at_risk(emp, sec)[0].tolist() == [True, True, False]
+@pytest.mark.parametrize("rule", ["exposure", "junior", "uniform", "compression", "top_loaded"])
+@pytest.mark.parametrize("ratio", [0.0, 0.3, 0.5, 1.0])
+def test_public_odds_follow_the_static_rule_at_7pct_and_hold_the_quota_in_every_cohort(rule, ratio):
+    st = toy()
+    pp, private = st.pp, mc.private_employees(st.employed, st.pp["sector"])
+    f = lambda c: mc.inclusion(rule, c, public_ratio=ratio, weight=pp["weight"], employed=st.employed,  # noqa: E731
+                               private=private, group=pp["group"], exposure=st.exposure, age=pp["age"],
+                               earnings=pp["earnings"])
+    assert f(.07) == pytest.approx(ev.probabilities(st, rule, ratio), abs=1e-14)
+    total = pp["weight"][st.employed].sum()
+    for path in (dp.linear_path(), dp.survey_path()):
+        cohorts = de.cohort_probabilities(f, path.cumulative)
+        assert cohorts @ pp["weight"] == pytest.approx(np.array(path.displacement) * total)
+        if rule in ("exposure", "uniform"):  # in each cohort, within an occupation (nobody is near certain to go)
+            for k in (1, 2, 3):
+                g = st.employed & (pp["group"] == k)
+                assert cohorts[2][g & ~private] == pytest.approx(ratio * cohorts[2][g & private].max())
+
+
+def test_public_ratio_outside_0_1_is_refused():
     with pytest.raises(ValueError):
-        mc.at_risk(emp, sec, .5)
+        setup(ratio=1.2)
+
+
+def test_survey_path_is_the_published_number_then_our_extrapolation():
+    p = dp.survey_path()
+    assert p.cumulative[2] == pytest.approx(dp.SURVEY_JOB_LOSS) == pytest.approx(.0136)
+    assert p.cumulative[4] == pytest.approx(.0136 * 5 / 3) and p.cumulative[4] < dp.linear_path().cumulative[4]
+
+
+def test_jsa_rates_start_at_the_dwp_ones_and_follow_cpi_to_5p():
+    assert mc.jsa_rates(2027) == ev.JSA_WEEKLY
+    for y in range(2028, 2032):
+        for k, rate in ev.JSA_WEEKLY.items():
+            got = mc.jsa_rates(y)[k]
+            assert abs(got - rate * dp.CPI[y] / dp.CPI[2027]) <= .025 + 1e-9
+            assert (got * 20) == pytest.approx(round(got * 20), abs=1e-9)
+    age, ok, pen = np.array([24, 40, 40, 40]), np.array([1, 1, 1, 0], bool), np.array([0, 0, 60 * 52.0, 0])
+    assert mc.jsa_weekly(age, ok, pen, 2027) == pytest.approx(ev.jsa_weekly(age, ok, pen))
+    up = mc.jsa_rates(2031)["25plus"]
+    assert mc.jsa_weekly(age, ok, pen, 2031)[1:3] == pytest.approx([up, up - 10])  # the 50 pounds do not move
 
 
 # ------------------------------------------------------------------ JSA take-up and runs

@@ -21,14 +21,14 @@ OUT = rp.SUMMARY_ROOT / "main2026"
 BASES = {"net": "pay lost in the year", "displaced": "every job displaced to date"}
 
 
-def score_year(d: Path, kappas, boot: int = 500) -> dict:
-    """{row: {end: result}} of one finished year."""
-    cache: dict = {}
+def score_year(d: Path, kappas, boot: int = 500, path: str = "linear", cache: dict | None = None) -> dict:
+    """{row: {end: result}} of one finished year on one path."""
+    cache = {} if cache is None else cache
     res: dict = {}
     for row, changes in rp.MAIN_ROWS.items():
         for k in kappas:
             for base in rp.mc.SAVING_BASES:
-                kw = {"main": {**changes, "kappa": k, "saving_base": base}, "cache": cache}
+                kw = {"main": {"path": path, **changes, "kappa": k, "saving_base": base}, "cache": cache}
                 try:
                     r = rp.summarise_year(d, **kw)
                 except RuntimeError as exc:  # a failed gate (G6, U1) is reported in its own row
@@ -40,7 +40,7 @@ def score_year(d: Path, kappas, boot: int = 500) -> dict:
                 if row == "main":
                     r["diagnostics"] = yd.public(yd.year_diagnostics(d, boot=boot, **kw))
                 res.setdefault(row, {})[f"k{k:g}_{base}"] = r
-        print(d.name, row, {e: r.get("failed") or round(r["cost_bn"], 2) for e, r in res[row].items()}, flush=True)
+        print(d.name, path, row, {e: r.get("failed") or round(r["cost_bn"], 2) for e, r in res[row].items()}, flush=True)
     return res
 
 
@@ -61,21 +61,32 @@ def table(years: dict) -> str:
 
 
 def score(root: Path, args, out: Path | None = None, boot: int = 500) -> dict:
-    """Score the finished years not scored yet. ``--summarise`` scores them all again."""
+    """Score the finished years not scored yet, one file for each path.
+    ``--summarise`` scores them all again."""
     out = OUT if out is None else out
-    name = rp.main_family(args)
-    target = out / f"{name}.json"
-    old = json.loads(target.read_text()) if target.exists() and not args.summarise else {}
-    years = old.get("years", {}) if old.get("provenance") == rp.provenance() else {}
+    res = {}
+    for name in rp.main_paths(args):
+        stem = f"{rp.main_family(args)}__{name}"
+        target = out / f"{stem}.json"
+        old = json.loads(target.read_text()) if target.exists() and not args.summarise else {}
+        settings = json.loads(json.dumps({"defaults": rp.MAIN_SCORE, "rows": rp.MAIN_ROWS,
+                                          "cumulative": rp.dp.PATHS[name]().cumulative}))
+        fresh = old.get("provenance") == rp.provenance() and old.get("settings") == settings
+        res[name] = (old.get("years", {}) if fresh else {}, target, settings)
     kappas = rp.ec.MAIN_KAPPAS if args.survivor_pay != "rho" else (1.0 if args.kappa is None else args.kappa,)
-    path = rp.dp.PATHS[args.path]()
-    for t, y in enumerate(path.years):
-        if y in args.years and str(y) not in years and rp.main_finished(root / str(y), args, path, t):
-            years[str(y)] = score_year(root / str(y), kappas, boot)
+    run_path = rp.dp.PATHS[args.path]()
+    for t, y in enumerate(run_path.years):
+        todo = [n for n, (years, *_) in res.items() if str(y) not in years]
+        if y not in args.years or not todo or not rp.main_finished(root / str(y), args, run_path, t):
+            continue
+        cache: dict = {}
+        for name in todo:
+            years, target, settings = res[name]
+            years[str(y)] = score_year(root / str(y), kappas, boot, name, cache)
             out.mkdir(parents=True, exist_ok=True)
-            rp.save_text(target, json.dumps({"provenance": rp.provenance(), "family": name, "years": years}, indent=2,
-                                            default=float) + "\n")
-            rp.save_text(out / f"{name}.md", f"# {name}\n\nWritten by `analysis/dynamics/main_score.py`. 2027-28 prices; a "
-                         "minus sign is a gain to the government. Poverty levels are not validated "
+            rp.save_text(target, json.dumps({"provenance": rp.provenance(), "settings": settings, "family": root.name,
+                                             "path": name, "years": years}, indent=2, default=float) + "\n")
+            rp.save_text(target.with_suffix(".md"), f"# {target.stem}\n\nWritten by `analysis/dynamics/main_score.py`. "
+                         "2027-28 prices; a minus sign is a gain to the government. Poverty levels are not validated "
                          "(docs/dynamics/LONG_RUN.md).\n\n" + table(years))
-    return years
+    return {name: years for name, (years, *_) in res.items()}

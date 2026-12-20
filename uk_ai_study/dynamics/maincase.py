@@ -1,5 +1,8 @@
 """The dynamics main case aligned with the static model (20 December 2026).
 
+Its sourced numbers are read from ``statesim.evidence``: public-sector odds, JSA
+and Universal Credit take-up, the pay cut on re-employment and the JSA rates.
+
 Pure functions on person arrays; no Microcosm. The static reference is
 ``statesim.evidence``: its probabilities, survivor-pay rule and new-style JSA
 amounts are called here, not copied. ``docs/dynamics/LONG_RUN.md``, "Main case
@@ -22,45 +25,48 @@ from statesim import engine as se
 from statesim import evidence as ev
 from uk_ai_study.dynamics import closure as ec
 from uk_ai_study.dynamics import engine as de
+from uk_ai_study.dynamics import paths as dp
 
 #: A: firms save only the pay lost in the year (output-neutral); B: the full
 #: cost of every job displaced to date, also after the worker is re-employed
 SAVING_BASES = ("net", "displaced")
-PAY_RULES = ("occupation", "rho")
-#: "constant": the static rule as it is, largest group change 2% every year;
-#: "cumulative": the 2% is reached only at 7% displaced, as round 4's uplift was
-CAP_PATHS = ("constant", "cumulative")
+#: "none" is the main case; the others are scenarios
+PAY_RULES = ("none", "occupation", "rho")
 
 
 # ---------------------------------------------------------------- who loses a job
-def at_risk(employed, sector, public_ratio: float = ev.PUBLIC_RATIO) -> tuple[np.ndarray, np.ndarray]:
-    """(everyone who can be displaced, private employees)."""
-    employed = np.asarray(employed, bool)
-    private = employed & (np.asarray(sector).astype(str) != "PUBLIC")
-    if public_ratio not in (0.0, 1.0):
-        raise ValueError("public ratio must be 0 or 1 here; other ratios are static-only")
-    return (employed if public_ratio else private), private
+def private_employees(employed, sector) -> np.ndarray:
+    return np.asarray(employed, bool) & (np.asarray(sector).astype(str) != "PUBLIC")
+
+
+def inclusion(rule: str, rate: float, *, public_ratio: float, weight, employed, private, group, exposure, age,
+              earnings) -> np.ndarray:
+    """Probability of job loss by the time ``rate`` of all employees have lost theirs
+    (``statesim.evidence.probabilities`` at any rate)."""
+    if not 0 <= public_ratio <= 1:
+        raise ValueError("public ratio must lie in [0, 1]")
+    return de.rule_probabilities(rule, rate, weight=weight, eligible=employed, employed=employed, group=group,
+                                 exposure=exposure, age=age, earnings=earnings,
+                                 odds=np.where(private, 1.0, public_ratio))
 
 
 # ---------------------------------------------------------------- survivors' pay
 def survivor_pay_change(rule: str, *, weight, earnings, p_t, exposure, employed, complementarity, group, private,
-                        phase: float = 1.0, cap_path: str = "constant", rho_kappa: float | None = None,
-                        labour_cost=None) -> np.ndarray:
+                        rho_kappa: float | None = None, labour_cost=None) -> np.ndarray:
     """Proportional pay change of each surviving private employee in one year.
 
-    ``"occupation"`` is ``statesim.evidence.pay_pattern`` at the year's
-    cumulative displacement probability ``p_t``: net zero over the private
-    survivors' expected wage bill. ``"rho"`` is closure (c)'s uplift, a share
-    rho x kappa of the full labour cost of the private jobs displaced to date,
-    spread by complementarity (scenario only).
+    ``"none"``: no change (main case). ``"occupation"`` is
+    ``statesim.evidence.pay_pattern`` at the year's cumulative displacement
+    probability ``p_t``: net zero over the private survivors' expected wage
+    bill. ``"rho"`` is closure (c)'s uplift, a share rho x kappa of the full
+    labour cost of the private jobs displaced to date, spread by complementarity.
     """
     private = np.asarray(private, bool)
+    if rule == "none":
+        return np.zeros(len(private))
     if rule == "occupation":
-        if cap_path not in CAP_PATHS:
-            raise ValueError(f"unknown cap path {cap_path!r}")
-        cap = ev.PAY_CAP * (phase if cap_path == "cumulative" else 1.0)
         return ev.pay_pattern(weight, earnings, p_t, exposure - exposure[np.asarray(employed, bool)].min(),
-                              complementarity, group, private, cap)
+                              complementarity, group, private, ev.PAY_CAP)
     if rule == "rho":
         if rho_kappa is None or labour_cost is None:
             raise ValueError("the rho rule needs rho_kappa and labour_cost")
@@ -109,7 +115,23 @@ def account(eng: de.CohortEngine, t: int, *, earnings, employer_ni, employer_pen
     return acc
 
 
-# ---------------------------------------------------------------- new-style JSA take-up
+# ---------------------------------------------------------------- new-style JSA
+def jsa_rates(period: int) -> dict:
+    """Weekly rates: the 2027-28 ones in ``statesim.evidence``, raised with the
+    CPI index of ``paths`` afterwards and rounded to 5p."""
+    k = dp.CPI[period] / dp.CPI[min(dp.CPI)]
+    return {name: round(round(rate * k / 0.05) * 0.05, 2) for name, rate in ev.JSA_WEEKLY.items()}
+
+
+def jsa_weekly(age, qualifies, pension_income, period: int) -> np.ndarray:
+    """``statesim.evidence.jsa_weekly`` at the rates of ``period``. The pension
+    disregard is a cash amount fixed in the regulations, so it is not raised."""
+    rates = jsa_rates(period)
+    rate = np.where(np.asarray(age) >= 25, rates["25plus"], rates["under25"])
+    cut = np.clip(np.asarray(pension_income) / 52 - ev.JSA_PENSION_DISREGARD, 0, None)
+    return np.where(qualifies, np.clip(rate - cut, 0, None), 0.0)
+
+
 class JSATakeup:
     """A ``Dynamics`` in which only a share of those entitled claim new-style JSA.
 
@@ -142,6 +164,11 @@ RUNS = ("re", "out", "out_jsa", "tax3", "tax6", "tax9", "tax12", "taxnj3", "taxn
 #: runs at the second factor: the response to dividends is taken without a JSA
 #: claim, as in the static model (``ev_occ_f115``)
 RESPONSE_RUNS = ("re", "out", "taxnj3", "taxnj6", "taxnj9")
+
+
+#: displaced people earn nothing in these runs, so the pay cut on re-employment
+#: does not enter them and sets that differ only in it can share them
+NO_PAY_RUNS = ("out", "out_jsa", "tax12")
 
 
 def runs(masks, response: bool = False) -> list[tuple[int, str, str]]:

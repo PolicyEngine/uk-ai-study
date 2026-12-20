@@ -399,8 +399,12 @@ def hazard_state_probabilities(hazards=(0.206, 0.192, 0.068), breaks=(6.0, 12.0)
 
 # ------------------------------------------------------------------ displacement
 def rule_probabilities(rule: str, rate: float, *, weight, eligible, employed, group, exposure,
-                       age, earnings) -> np.ndarray:
+                       age, earnings, odds=None) -> np.ndarray:
     """statesim.results.rule_probabilities with the aggregate rate as an argument.
+
+    ``odds`` multiplies each person's odds within an occupation, as
+    ``public_ratio`` does in ``statesim.evidence.probabilities`` (equal to it at
+    its rate). The quota does not change: lower odds for some raise the others'.
 
     The quota is ``rate`` times ALL baseline employees in every rule. Equal to
     the frozen statesim function at its RATE (tests/dynamics/test_dyn_engine.py).
@@ -412,6 +416,9 @@ def rule_probabilities(rule: str, rate: float, *, weight, eligible, employed, gr
     exposure, age, earn = np.asarray(exposure, float), np.asarray(age, float), np.asarray(earnings, float)
     quota = rate * float(w[employed].sum())
     expo = exposure - exposure[employed].min()
+    if odds is not None:
+        odds = np.asarray(odds, float)
+        el = el & (odds > 0)
     p = np.zeros(len(w))
     if rate <= 0:
         return p
@@ -421,10 +428,13 @@ def rule_probabilities(rule: str, rate: float, *, weight, eligible, employed, gr
         emp = {k: float(w[el & (g == k)].sum()) for k in groups}
         mean_e = {k: float(np.average(e[el & (g == k)], weights=w[el & (g == k)])) for k in groups}
         raw = {k: emp[k] * mean_e[k] for k in groups}
+        if odds is not None:
+            raw = {k: float((w * e * odds)[el & (g == k)].sum()) for k in groups}
         if sum(raw.values()) <= 0:
             raw = dict(emp)
         scale = quota / sum(raw.values())
         tilt = np.where(age < 25, sr.JUNIOR_MULT, 1.0) if rule == "junior" else np.ones(len(w))
+        tilt = tilt if odds is None else tilt * odds
         for k in groups:
             m = np.flatnonzero(el & (g == k))
             if raw[k] > 0:
@@ -441,6 +451,7 @@ def rule_probabilities(rule: str, rate: float, *, weight, eligible, employed, gr
             * np.where(earn >= med, sr.HIGH_WAGE_MULT, sr.LOW_WAGE_MULT)
     else:
         raise ValueError(rule)
+    tilt = tilt if odds is None else tilt * odds
     p[idx] = shocks.prescribed_inclusion_probabilities(w[idx], quota, tilt[idx])
     return p
 

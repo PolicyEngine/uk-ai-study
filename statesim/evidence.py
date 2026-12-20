@@ -1,12 +1,12 @@
-"""Evidence-based settings for the paper (author's choices, 18 December 2026).
+"""Evidence-based settings for the paper (author's choices, 18 and 20 December 2026).
 
 Adds to the round-4 engine without changing its defaults (the dynamics branches
 import ``engine``, ``results`` and ``run.outcomes``):
 
 - all employees can be displaced; a public-sector employee's odds are
   ``public_ratio`` times those of a private employee in the same occupation;
-- survivors' pay varies by occupation and sums to zero over private survivors
-  (``pay_pattern``). No National Living Wage floor is applied: on the hours in
+- survivors' pay does not change; a scenario moves it by occupation, summing to
+  zero over private survivors (``pay_pattern``). No National Living Wage floor is applied: on the hours in
   the data 30 per cent of private employees are paid below it, far too many to
   be real, so hourly pay cannot identify who is protected;
 - new-style JSA has its own take-up, as a state dimension (claim or not), at
@@ -37,13 +37,23 @@ from statesim import engine, results  # noqa: E402
 from statesim.run import OUT_ROOT, outcomes  # noqa: E402
 from uk_ai_study import shocks  # noqa: E402
 
-#: Author's choice, 18 December 2026: same odds as private employees. Public
-#: employers' expectations of AI job cuts match the all-employer average (21 per
-#: cent, CIPD autumn 2026). 0.5 (Fontaine et al. 2020, UK job-loss odds) and 0 are shown.
-PUBLIC_RATIO = 1.0
-JSA_TAKEUP = 0.60  # judgement: no official estimate exists; 0.4, 0.9 and 1 shown
-PAY_CAP = 0.02  # largest group change; bound in Humlum and Vestergaard (2025)
-UC_Q_OFFICIAL = (0.72 - 0.53) / (1 - 0.53)  # DWP take-up by family, FYE 2025
+#: UK private employees are twice as likely as public ones to become unemployed,
+#: given occupation, age, gender, education and region (Fontaine et al. 2019, IZA
+#: DP 12579, section 5.1 and figure 5; LFS 2003-2018). 0 and 1 are shown.
+PUBLIC_RATIO = 0.5
+#: IFS Green Budget 2025, chapter 8, table 8.4: 90,000 claimants of new-style JSA
+#: or ESA among 440,000 people eligible on contributions. IFS expects the true
+#: rate to be higher. No official estimate exists. 0, 0.4, 0.6 and 1 are shown.
+JSA_TAKEUP = 0.21
+#: share of displaced people's newly entitled families claiming UC beyond those the
+#: survey already flags (0.517), so that 72 per cent claim (DWP take-up, FYE 2025)
+UC_TAKEUP, UC_FLAGGED = 0.72, 0.517
+UC_Q = (UC_TAKEUP - UC_FLAGGED) / (1 - UC_FLAGGED)
+#: pay cut on re-employment, first year (Upward and Wright 2019, table 7)
+PENALTY = 0.106
+PAY_CAP = 0.02  # scenario only: largest group change, no direct source
+#: the main case of 18 December 2026, kept for the step table
+DEC18 = {"public_ratio": 1.0, "jsa_q": 0.60, "q": engine.TAKEUP_Q}
 KEPT = {"ai_free": 1.0, "ai_costs_70pct": 0.3}
 JSA_WEEKLY = {"25plus": 98.90, "under25": 78.30}
 JSA_PENSION_DISREGARD = 50.0  # a week; JSA Regulations 1996, reg. 81(1)
@@ -62,6 +72,19 @@ SETTINGS = {
     "ev_selfemp": {**_BASE, "K": 3, "pay": {"kind": "occupation", "cap": PAY_CAP}, "dividend_factor": 1.0,
                    "self_employed_cut": "same_share"},
 }
+# the main case of 20 December 2026 and its scenarios; the ev_ settings above
+# are kept for the step table
+_SRC = {**_BASE, "penalty": PENALTY, "public_ratio": PUBLIC_RATIO}
+_FLAT = {"kind": "flat", "rate": 0.0}
+SETTINGS.update({
+    "src_f100": {**_SRC, "K": 4, "pay": _FLAT, "dividend_factor": 1.0},
+    "src_f115": {**_SRC, "K": 4, "pay": _FLAT, "dividend_factor": 1.15, "jsa_runs": False},
+    "src_occ": {**_SRC, "K": 3, "pay": {"kind": "occupation", "cap": PAY_CAP}, "dividend_factor": 1.0},
+    "src_pen145": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "penalty": 0.145},
+    "src_pen0": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "penalty": 0.0},
+    "src_pen20": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "penalty": 0.2},
+    "src_selfemp": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "self_employed_cut": "same_share"},
+})
 
 
 # ---------------------------------------------------------------- who loses a job
@@ -225,7 +248,7 @@ def combos(st, p, spells, q, jsa_q, pair=None, alpha=0.0):
             yield probs[b] * weight, o
 
 
-def evaluate(st, pair, rule="exposure", public_ratio=PUBLIC_RATIO, spells=None, q=engine.TAKEUP_Q,
+def evaluate(st, pair, rule="exposure", public_ratio=PUBLIC_RATIO, spells=None, q=UC_Q,
              jsa_q=JSA_TAKEUP, kept=1.0, mult=None, uk_share=engine.UK_SHARE) -> dict:
     """Headline cost = taxes and benefits, less corporation tax on profit, less
     employer NI government pays itself. Saved public pay is a separate line."""
@@ -301,7 +324,7 @@ def run_setting(name: str, only: list[str] | None = None, root: Path = OUT_ROOT)
     t.pp, t.exposure, t.employed = pp, persons["exposure"].to_numpy(float), employed
     private = employed & (sector != "PUBLIC")
     if cfg["pay"]["kind"] == "occupation":
-        change = pay_pattern(weight, earnings, probabilities(t), t.exposure - t.exposure[employed].min(),
+        change = pay_pattern(weight, earnings, probabilities(t, public_ratio=cfg.get("public_ratio", 1.0)), t.exposure - t.exposure[employed].min(),
                              pp["complementarity"], group, private, cfg["pay"]["cap"])
     else:
         change = np.where(private, cfg["pay"]["rate"], 0.0)
@@ -309,7 +332,7 @@ def run_setting(name: str, only: list[str] | None = None, root: Path = OUT_ROOT)
     se = np.asarray(c("self_employment_income"), float)
     se_new = None
     if cfg.get("self_employed_cut"):
-        p = probabilities(t)
+        p = probabilities(t, public_ratio=cfg.get("public_ratio", 1.0))
         lost = engine.lost_pay_share(engine.SPELL_WEIGHTS, cfg["penalty"])
         share = lost * float((weight * p * earnings)[private].sum()) / float((weight * earnings)[private].sum())
         pp["se_income"], pp["se_cut"] = se, self_employed_cut(se, employed, t.exposure, weight, share)
@@ -362,38 +385,50 @@ def run_setting(name: str, only: list[str] | None = None, root: Path = OUT_ROOT)
 
 
 def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs the runs
-    occ, hi = Setting("ev_occ_f100", root), Setting("ev_occ_f115", root)
-    pair = (occ, hi)
-    res = {"occupations": occupation_table(occ, probabilities(occ))}
-    have = {n: Setting(n, root) for n in SETTINGS if n.startswith(("ev_flat0", "ev_up", "ev_down", "ev_selfemp"))
-            and (root / n / "DONE").exists()}
+    main = Setting("src_f100", root)
+    pair = (main, Setting("src_f115", root))
+    res = {"occupations": occupation_table(main, probabilities(main))}
+    have = {n: Setting(n, root) for n in SETTINGS if n not in ("src_f100", "src_f115") and (root / n / "DONE").exists()}
     # one change at a time, from the round-4 central case to the new main case
     r4 = engine.ROUND4_UK_SHARE
-    old = dict(public_ratio=0.0, jsa_q=1.0, uk_share=r4)
-    steps = [("round4_settings", "ev_up26", old), ("pay_flat0", "ev_flat0", old), ("pay_by_occupation", None, old),
-             ("public_same_rate", None, dict(jsa_q=1.0, uk_share=r4)), ("jsa_60pct", None, dict(uk_share=r4)),
-             ("uk_share_025", None, {}), ("ai_costs_70pct", None, dict(kept=0.3))]
-    res["steps"] = {k: evaluate(have[n] if n else occ, pair, **kw) for k, n, kw in steps if n is None or n in have}
+    old = {**DEC18, "public_ratio": 0.0, "jsa_q": 1.0, "uk_share": r4}
+    sourced = [("jsa_21pct", "jsa_q", JSA_TAKEUP), ("uc_72pct", "q", UC_Q), ("public_half_rate", "public_ratio", PUBLIC_RATIO)]
+    steps = [("round4_settings", "ev_up26", old), ("pay_flat0", "ev_flat0", old), ("pay_by_occupation", "ev_occ_f100", old),
+             ("public_same_rate", "ev_occ_f100", {**DEC18, "jsa_q": 1.0, "uk_share": r4}),
+             ("jsa_60pct", "ev_occ_f100", {**DEC18, "uk_share": r4}), ("uk_share_025", "ev_occ_f100", DEC18)]
+    kw = dict(DEC18)
+    for name, key, value in sourced:
+        kw[key] = value
+        steps.append((name, "ev_occ_f100", dict(kw)))
+    if {"ev_occ_f100", "ev_occ_f115"} <= set(have):
+        before = (have["ev_occ_f100"], have["ev_occ_f115"])
+        res["steps"] = {k: evaluate(have[n], before, **kw) for k, n, kw in steps if n in have}
+    else:
+        res["steps"] = {}
+    res["steps"]["pay_and_penalty"] = evaluate(main, pair)
+    res["steps"]["ai_costs_70pct"] = evaluate(main, pair, kept=0.3)
     for label, kept in KEPT.items():
         r = res[label] = {}
-        ev = lambda st=occ, **k: evaluate(st, pair, kept=kept, **k)  # noqa: E731,B023
+        ev = lambda st=main, **k: evaluate(st, pair, kept=kept, **k)  # noqa: E731,B023
         for rule in results.RULES:
             r[f"rule_{rule}"] = ev(rule=rule)
-        for x in (0.0, 0.5):
+        for x in (0.0, 1.0):
             r[f"public_ratio_{x:g}"] = ev(public_ratio=x)
-        for x in (0.0, 0.4, 0.9, 1.0):
+        for x in (0.0, 0.4, 0.6, 1.0):
             r[f"jsa_takeup_{x:g}"] = ev(jsa_q=x)
         for x in (0.1, 0.5):
             r[f"uk_share_{x:g}"] = ev(uk_share=x)
-        for lab, x in (("flags", 0.0), ("official_72pct", UC_Q_OFFICIAL), ("full", 1.0)):
+        for lab, x in (("flags", 0.0), ("survey_77pct", engine.TAKEUP_Q), ("full", 1.0)):
             r[f"uc_{lab}"] = ev(q=x)
         r["stress_12m"] = ev(spells={12: 1.0})
         # the survivor-pay settings cover three displaced people per household;
         # compare them with the main case cut to the same coverage
-        small = copy.copy(occ)
+        small = copy.copy(main)
         small.K = 3
         r["rule_exposure_K3"] = ev(small)
         for nm, st in have.items():
+            if not nm.startswith("src_"):
+                continue
             r[nm] = ev(st)
             if "se_cut" in st.pp:
                 w, se, cut = st.pp["weight"], st.pp["se_income"], st.pp["se_cut"]

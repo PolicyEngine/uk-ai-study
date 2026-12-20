@@ -123,25 +123,25 @@ def run(world, args, t=0, **kw):
 
 def test_one_cohort_with_dynamics_off_gives_the_static_model_exactly(world):
     """Same runs, array by array, and the same cost, poverty, Gini and account."""
-    args = args_of(world, "--path", "single_cohort", "--rank", "person", "--masks", "full", "--K", "3",
-                   "--factors", "1.0", "1.15")
+    args = args_of(world, "--path", "single_cohort", "--rank", "person", "--masks", "full", "--K", "3")
     done, made, out, _ = run(world, args)
     assert done and made == rp.main_run_count(args)
     static = world.tmp / "static"
-    for name in ("ev_occ_f100", "ev_occ_f115"):
+    for name in ("src_f100", "src_f115"):
+        assert ev.SETTINGS[name]["public_ratio"] == ev.PUBLIC_RATIO and ev.SETTINGS[name]["penalty"] == ev.PENALTY
         cfg = {**ev.SETTINGS[name], "K": 3}
         with pytest.MonkeyPatch.context() as mp:
             mp.setitem(ev.SETTINGS, name, cfg)
             ev.run_setting(name, root=static)
-    got = rp.compare_static(out, static / "ev_occ_f100")
+    got = rp.compare_static(out, static / "src_f100")
     assert got["runs_compared"] == 1 + 7 * 2 * 10 and max(got["max_abs_diff_gbp"].values()) < 1e-8
-    occ, hi = ev.Setting("ev_occ_f100", static), ev.Setting("ev_occ_f115", static)
+    occ, hi = ev.Setting("src_f100", static), ev.Setting("src_f115", static)
     z = np.load(out / "engine.npz")
-    assert z["pay_change"] == pytest.approx(occ.pp["pay_change"], abs=1e-13) and z["pay_change"].any()
+    assert not z["pay_change"].any() and not occ.pp["pay_change"].any()
     cache: dict = {}
     for kappa in ev.KEPT.values():
         want = ev.evaluate(occ, (occ, hi), kept=kappa)
-        res = rp.summarise_year(out, main={"dynamics": "off", "immediate_share": 0.0, "youth_share": 0.0,
+        res = rp.summarise_year(out, main={"dynamics": "off", "immediate_share": 0.0, "path": "single_cohort",
                                            "kappa": kappa}, cache=cache)
         for k in ("cost_bn", "household_side_bn", "cost_after_public_pay_saving_bn", "pov_bhc_pp", "pov_ahc_pp",
                   "gini_change_pp"):
@@ -165,7 +165,7 @@ def test_stop_anywhere_and_resume(world):
     done, made, *_ = run(world, args)
     assert done and made == total - 7 + 1
     assert rp.main_finished(out, args, path, 0) and run(world, args)[1] == 0
-    (out / "f1.20" / "s01_flag_re.npz").unlink()  # lost after the year ended
+    (out / "f1.15" / "s01_flag_re.npz").unlink()  # lost after the year ended
     assert not rp.main_finished(out, args, path, 0)
     assert run(world, args)[:2] == (True, 1)
 
@@ -183,7 +183,7 @@ def test_arrays_from_other_settings_or_another_build_are_refused(world, monkeypa
     with pytest.raises(RuntimeError, match="other settings"):
         rp.main_prepare(out, {**plan, "args": {}}, {})
     with pytest.raises(RuntimeError, match="differ"):
-        rp.main_prepare(out, plan, {"pay_change": np.zeros(N)})
+        rp.main_prepare(out, plan, {"pay_change": np.ones(N)})
     old_root = rp.main_root(args)
     monkeypatch.setattr(rp, "provenance", lambda: {**PROV, "data_build": "fake-build-bbbb2222"})
     assert rp.main_root(args) != old_root
@@ -195,12 +195,14 @@ def test_arrays_from_other_settings_or_another_build_are_refused(world, monkeypa
 
 
 def test_every_row_is_scored_from_one_array_set(world):
-    args = args_of(world, "--K", "3", "--path", "logistic", "--years", "2028")
+    args = args_of(world, "--K", "3", "--years", "2028")
     run(world, args, t=1)
     before = len(world.made)
     years = ms.score(rp.main_root(args), args, out=world.tmp / "res", boot=5)
     assert len(world.made) == before  # no new simulations
-    rows = years["2028"]
+    assert set(years) == {"linear", "survey"}
+    rows = years["linear"]["2028"]
+    assert years["survey"]["2028"]["main"]["k1_net"]["displaced_to_date"] < rows["main"]["k1_net"]["displaced_to_date"]
     assert set(rows) == set(rp.MAIN_ROWS) and set(rows["main"]) == {"k1_net", "k1_displaced", "k0.3_net", "k0.3_displaced"}
     m = rows["main"]
     assert m["k1_displaced"]["cost_bn"] < m["k1_net"]["cost_bn"] < m["k0.3_net"]["cost_bn"]
@@ -209,17 +211,19 @@ def test_every_row_is_scored_from_one_array_set(world):
                                                    - a["public_employer_ni"])
     parts = dict(m["k1_net"]["diagnostics"]["cost_components_bn"])
     assert parts.pop("net_cost") == pytest.approx(sum(parts.values()))
-    price = rows["price_pass_through_30pct"]["k1_net"]["account_bn"]
-    assert price["profit"] == pytest.approx(a["profit"] * (1 - .3 / 4))
-    saved = json.loads((world.tmp / "res" / f"{rp.main_family(args)}.json").read_text())
-    assert saved["years"]["2028"].keys() == rows.keys() and "weight" not in json.dumps(saved["years"]["2028"]["youth_0"])
-    assert ms.score(rp.main_root(args), args, out=world.tmp / "res", boot=5).keys() == {"2028"}
+    price = rows["price_pass_through_15pct"]["k1_net"]["account_bn"]
+    assert price["profit"] == pytest.approx(a["profit"] * (1 - .15 / 4))
+    saved = json.loads((world.tmp / "res" / f"{rp.main_family(args)}__linear.json").read_text())
+    assert saved["years"]["2028"].keys() == rows.keys() and "weight" not in json.dumps(saved["years"]["2028"]["youth_0.25"])
+    assert ms.score(rp.main_root(args), args, out=world.tmp / "res", boot=5)["survey"].keys() == {"2028"}
 
 
 def test_plan_reports_account_and_coverage_without_simulations(world):
     args = args_of(world)
     p = rp.main_plan_year(rp.load_year(2027), rp.dp.linear_path(), 0, args)
-    assert p["n_runs"] == 212 and not world.made and set(p["accounts"]) == {"k1_net", "k1_displaced", "k0.3_net",
+    assert p["n_runs"] == 212 and not world.made and set(p["paths"]) == {"linear", "survey"}
+    x = p["paths"]["linear"]
+    assert set(x["gap_share"]["youth_0.5"]) == {"pair", "pairs3"} and x["g6_ok"] and set(x["accounts"]) == {"k1_net", "k1_displaced", "k0.3_net",
                                                                             "k0.3_displaced"}
     text = rp.main_families_text(args)
     assert "212" in text and all(f in text for f, _ in rp.MAIN_FAMILIES) and all(r in text for r in rp.MAIN_ROWS)
@@ -227,15 +231,17 @@ def test_plan_reports_account_and_coverage_without_simulations(world):
 
 def test_preset_settings_and_flags_it_does_not_read():
     a = rp.parse(["--preset", "main2026"])
-    assert (a.path, a.years, a.factors, a.public_ratio, a.survivor_pay, a.pay_cap_path) == (
-        "linear", [2027, 2028, 2029, 2030, 2031], [1.0, 1.2], 1.0, "occupation", "constant")
+    assert (a.path, a.years, a.factors, a.public_ratio, a.survivor_pay) == (
+        "linear", [2027, 2028, 2029, 2030, 2031], [1.0, 1.15], ev.PUBLIC_RATIO, "none")
+    assert rp.main_penalty(a) == ev.PENALTY
     s = rp.MAIN_SCORE
     assert (s["uk_share"], s["payout"], s["price_share"], s["uc_q"], s["jsa_takeup"], s["immediate_share"],
-            s["youth_share"]) == (.25, .5, 0.0, .51, .6, .244, .25)
-    assert rp.de.HazardDynamics(lambda b, m: {}).pay_factor(0) == .9
+            s["youth_share"], s["public_ratio"]) == (.25, .5, 0.0, ev.UC_Q, ev.JSA_TAKEUP, .244, 0.0, ev.PUBLIC_RATIO)
+    st = rp.main_dynamics(s, rp.main_penalty(a)).year_states("all", 1)
+    assert {x.pay_factor for x in st if x.end == "re" and x.months_out < 12} == {1 - ev.PENALTY}
     from uk_ai_study.dynamics import spells
     assert spells.derived_inactive_share() == pytest.approx(.253, abs=5e-4)
-    for bad in (["--closure", "c"], ["--immediate-share", "0.3"], ["--kappa", "0.3"], ["--takeup", "f"]):
+    for bad in (["--closure", "c"], ["--immediate-share", "0.3"], ["--kappa", "0.3"], ["--public-ratio", "0"], ["--takeup", "f"]):
         with pytest.raises(SystemExit):
             rp.parse(["--preset", "main2026", *bad])
     for needs in (["--max-runs", "3"], ["--public-ratio", "0"]):
@@ -260,7 +266,7 @@ def test_command_line_runs_plans_stops_resumes_and_scores(world, monkeypatch, ca
     assert not world.made and len(json.loads(next((world.tmp / "res").glob("*_plan.json")).read_text())["years"]) == 2
     n = rp.main_run_count(rp.parse(argv))
     rp.main([*argv, "--max-runs", str(n + 3)])  # stops inside the second year
-    target = world.tmp / "res" / f"{rp.main_family(rp.parse(argv))}.json"
+    target = world.tmp / "res" / f"{rp.main_family(rp.parse(argv))}__linear.json"
     assert len(world.made) == n + 3 and set(json.loads(target.read_text())["years"]) == {"2027"}
     rp.main(argv)
     assert len(world.made) == 2 * n and set(json.loads(target.read_text())["years"]) == {"2027", "2028"}
@@ -290,3 +296,106 @@ def test_a_failed_gate_is_reported_in_its_row_only(world, monkeypatch):
     monkeypatch.setattr(ms.rp, "summarise_main_year", gate)
     res = ms.score_year(out, (1.0,), boot=5)
     assert res["uk_share_0.5"]["k1_net"]["failed"].startswith("G6") and "cost_bn" in res["youth_0.5"]["k1_net"]
+
+
+# ------------------------------------------------------------------ what can share runs
+def same_files(a, b, only=lambda name: True):
+    names = sorted(p.relative_to(a) for p in a.glob("f*/s*.npz") if only(p.stem))
+    assert names
+    for n in names:
+        x, y = np.load(a / n), np.load(b / n)
+        assert all(np.array_equal(x[k], y[k]) for k in x.files), n
+    return len(names)
+
+
+def test_main_runs_do_not_depend_on_the_path_or_the_public_ratio(world, monkeypatch):
+    """With no pay change for survivors, only who has no job in a run matters, not how likely that is."""
+    a, b = args_of(world, "--K", "2", "--years", "2029"), args_of(world, "--K", "2", "--years", "2029", "--path", "survey")
+    d = rp.load_year(2029)
+    sa, sb = (rp.main_state(d, rp.dp.PATHS[x.path](), 2, x) for x in (a, b))
+    assert all(np.array_equal(sa[k], sb[k]) for k in sa) and rp.main_root(a) == rp.main_root(b)
+    assert rp.main_run_args(a, rp.dp.linear_path(), 2) == rp.main_run_args(b, rp.dp.survey_path(), 2)
+    _, _, out, _ = run(world, a, t=2)
+    c = rp.parse(["--preset", "main2026", "--out", str(world.tmp / "again"), "--K", "2", "--years", "2029", "--path",
+                  "survey"])
+    _, _, again, _ = run(world, c, t=2)
+    assert same_files(out, again) == rp.main_run_count(a)
+    # the household order is the same whatever the rate and the path
+    for rate in (*rp.dp.survey_path().cumulative, *rp.dp.linear_path().cumulative):
+        p = rp.main_inclusion(sa, "exposure", rate, ev.PUBLIC_RATIO)
+        assert np.array_equal(rp.de.rank_by_probability(sa["hh_index"], sa["eligible"], p), sa["rank"])
+
+
+@pytest.mark.parametrize("ratio", [0.0, 1.0])
+def test_other_public_ratios_score_from_the_main_runs_exactly(world, monkeypatch, ratio):
+    """The same results as runs whose household order was made for that ratio, when every mask is kept."""
+    flags = ("--K", "3", "--masks", "full")  # three to a household, so nobody is left out
+    _, _, out, _ = run(world, args_of(world, *flags))
+    got = rp.summarise_year(out, main={"public_ratio": ratio})
+    main = rp.summarise_year(out)
+    monkeypatch.setattr(ev, "PUBLIC_RATIO", ratio)
+    other = rp.parse(["--preset", "main2026", "--out", str(world.tmp / "own"), *flags])
+    other.public_ratio = ratio
+    _, _, own, _ = run(world, other)
+    want = rp.summarise_year(own, main={"public_ratio": ratio})
+    for k in ("cost_bn", "pov_bhc_pp", "pov_ahc_pp", "gini_change_pp", "cost_after_public_pay_saving_bn"):
+        assert got[k] == pytest.approx(want[k], abs=1e-10), k
+    assert got["cost_bn"] != pytest.approx(main["cost_bn"], rel=1e-6)
+    assert (got["account_bn"]["public_displaced_m"] == 0) == (ratio == 0)
+
+
+def test_another_penalty_copies_the_runs_without_re_employment_pay(world):
+    main, low = args_of(world, "--K", "2"), args_of(world, "--K", "2", "--penalty", "0")
+    _, _, out, _ = run(world, main)
+    done, made, lout, _ = run(world, low)
+    shared = rp.main_shared_count(low)
+    assert done and made == rp.main_run_count(low) - shared and shared > 0
+    assert len(json.loads((lout / "reused.json").read_text())) == shared
+    fresh_args = rp.parse(["--preset", "main2026", "--out", str(world.tmp / "fresh"), "--K", "2", "--penalty", "0"])
+    _, n, fresh, _ = run(world, fresh_args)
+    assert n == rp.main_run_count(low) and same_files(fresh, lout) == n
+    with pytest.raises(AssertionError):  # the others really differ
+        same_files(out, lout, only=lambda s: s.endswith("_re") and not s.startswith("s00"))
+
+
+def test_runs_are_not_copied_from_a_set_that_differs_in_anything_else(world):
+    _, _, out, _ = run(world, args_of(world, "--K", "2"))
+    plan = json.loads((out / "plan.json").read_text())
+    low = args_of(world, "--K", "2", "--penalty", "0")
+    for key, value in (("provenance", {**PROV, "policyengine_uk": "1"}), ("args", {**plan["args"], "jsa_weekly": {}})):
+        (out / "plan.json").write_text(json.dumps({**plan, key: value}))
+        _, made, lout, _ = run(world, low, max_runs=0)
+        assert not list(lout.glob("f*/s*.npz"))
+    (out / "plan.json").write_text(json.dumps(plan))
+    (out / "engine.npz").unlink()
+    run(world, low, max_runs=0)
+    assert not list(lout.glob("f*/s*.npz"))
+
+
+def test_pay_scenarios_keep_their_path_ratio_and_kappa(world):
+    occ = args_of(world, "--K", "2", "--survivor-pay", "occupation", "--path", "survey")
+    _, _, out, _ = run(world, occ)
+    r = rp.summarise_year(out)
+    assert r["settings"]["path"] == "survey" and np.load(out / "engine.npz")["pay_change"].any()
+    for bad in ({"path": "linear"}, {"public_ratio": 1.0}):
+        with pytest.raises(RuntimeError, match="another"):
+            rp.summarise_year(out, main=bad)
+    rho = args_of(world, "--K", "2", "--survivor-pay", "rho", "--kappa", "0.3")
+    _, _, out, _ = run(world, rho)
+    rp.summarise_year(out, main={"kappa": 0.3})
+    with pytest.raises(RuntimeError, match="another kappa"):
+        rp.summarise_year(out, main={"kappa": 1.0})
+
+
+def test_results_are_scored_again_when_a_scoring_setting_changes(world, monkeypatch):
+    args = args_of(world, "--K", "2", "--years", "2027")
+    run(world, args)
+    calls = []
+    monkeypatch.setattr(ms, "score_year", lambda d, k, boot, path, cache: calls.append(path) or {"main": {}})
+    root, res = rp.main_root(args), world.tmp / "res"
+    ms.score(root, args, out=res)
+    ms.score(root, args, out=res)
+    assert calls == ["linear", "survey"]
+    monkeypatch.setitem(rp.MAIN_SCORE, "jsa_takeup", 0.3)
+    ms.score(root, args, out=res)
+    assert len(calls) == 4
