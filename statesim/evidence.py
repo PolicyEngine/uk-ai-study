@@ -43,20 +43,28 @@ from uk_ai_study import shocks  # noqa: E402
 PUBLIC_RATIO = 0.5
 #: IFS Green Budget 2025, chapter 8, table 8.4: 90,000 claimants of new-style JSA
 #: or ESA among 440,000 people eligible on contributions. IFS expects the true
-#: rate to be higher. No official estimate exists. 0, 0.4, 0.6 and 1 are shown.
+#: rate to be higher. No official estimate exists. 0 and 1 are shown as limits.
 JSA_TAKEUP = 0.21
+#: scenario: DWP's last take-up estimate for income-based JSA (2015/16), an analogue
+JSA_TAKEUP_HIGH = 0.56
 #: share of displaced people's newly entitled families claiming UC beyond those the
 #: survey already flags (0.517), so that 72 per cent claim (DWP take-up, FYE 2025)
 UC_TAKEUP, UC_FLAGGED = 0.72, 0.517
 UC_Q = (UC_TAKEUP - UC_FLAGGED) / (1 - UC_FLAGGED)
 #: pay cut on re-employment, first year (Upward and Wright 2019, table 7)
 PENALTY = 0.106
-PAY_CAP = 0.02  # scenario only: largest group change, no direct source
+#: scenarios only: Humlum and Vestergaard (2025) rule out average earnings effects
+#: above 2 per cent. How a change would spread across occupations has no source.
+PAY_CAP = 0.02
 #: the main case of 18 December 2026, kept for the step table
 DEC18 = {"public_ratio": 1.0, "jsa_q": 0.60, "q": engine.TAKEUP_Q}
+#: UK households' share of dividends paid: 0.12 is what individuals hold directly
+#: of UK quoted shares (ONS, Ownership of UK quoted shares 2024); 0.35 is household
+#: over household plus overseas dividend receipts, 2023-25 (ONS QYNH, C3ZT)
+UK_SHARE_RANGE = (0.12, 0.35)
 KEPT = {"ai_free": 1.0, "ai_costs_70pct": 0.3}
 JSA_WEEKLY = {"25plus": 98.90, "under25": 78.30}
-JSA_PENSION_DISREGARD = 50.0  # a week; JSA Regulations 1996, reg. 81(1)
+JSA_PENSION_DISREGARD = 50.0  # a week; JSA Regulations 2013 (SI 2013/378), reg. 51
 
 _BASE = {"spells": [3, 6, 9, 12], "modes": ["flag", "claim"], "penalty": engine.REEMPLOYMENT_PENALTY}
 SETTINGS = {
@@ -82,7 +90,8 @@ SETTINGS.update({
     "src_occ": {**_SRC, "K": 3, "pay": {"kind": "occupation", "cap": PAY_CAP}, "dividend_factor": 1.0},
     "src_pen145": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "penalty": 0.145},
     "src_pen0": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "penalty": 0.0},
-    "src_pen20": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "penalty": 0.2},
+    "src_up2": {**_SRC, "K": 3, "pay": {"kind": "flat", "rate": PAY_CAP}, "dividend_factor": 1.0},
+    "src_down2": {**_SRC, "K": 3, "pay": {"kind": "flat", "rate": -PAY_CAP}, "dividend_factor": 1.0},
     "src_selfemp": {**_SRC, "K": 3, "pay": _FLAT, "dividend_factor": 1.0, "self_employed_cut": "same_share"},
 })
 
@@ -414,9 +423,9 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
             r[f"rule_{rule}"] = ev(rule=rule)
         for x in (0.0, 1.0):
             r[f"public_ratio_{x:g}"] = ev(public_ratio=x)
-        for x in (0.0, 0.4, 0.6, 1.0):
+        for x in (0.0, JSA_TAKEUP_HIGH, 1.0):
             r[f"jsa_takeup_{x:g}"] = ev(jsa_q=x)
-        for x in (0.1, 0.5):
+        for x in UK_SHARE_RANGE:
             r[f"uk_share_{x:g}"] = ev(uk_share=x)
         for lab, x in (("flags", 0.0), ("survey_77pct", engine.TAKEUP_Q), ("full", 1.0)):
             r[f"uc_{lab}"] = ev(q=x)
