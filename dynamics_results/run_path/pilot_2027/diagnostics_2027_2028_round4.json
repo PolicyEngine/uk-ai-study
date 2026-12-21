@@ -1,0 +1,112 @@
+[
+  {
+    "year": 2027,
+    "closure": "round4",
+    "summary": {
+      "cost_bn": 0.2699842368054246,
+      "pov_bhc_pp": 0.10185322540925143,
+      "pov_ahc_pp": 0.0918960329944335,
+      "gini_change_pp": 0.036671932142151586
+    },
+    "bootstrap_se": {
+      "draws": 500,
+      "seed": 20261211,
+      "cost_bn": 0.04033830040732603,
+      "pov_bhc_pp": 0.0036048683811895714,
+      "pov_ahc_pp": 0.0190070451575653
+    },
+    "largest_households": {
+      "bhc": [
+        {
+          "contribution_pp": 0.0011545281793093741,
+          "rate_without_pp": 0.10081888173448404
+        },
+        {
+          "contribution_pp": -0.0010930469401521687,
+          "rate_without_pp": 0.10294741124579146
+        },
+        {
+          "contribution_pp": -0.0007934272153589464,
+          "rate_without_pp": 0.10264746844901267
+        }
+      ],
+      "ahc": [
+        {
+          "contribution_pp": -0.009894748881444954,
+          "rate_without_pp": 0.10180096469022058
+        },
+        {
+          "contribution_pp": -0.009167346128047775,
+          "rate_without_pp": 0.10107278274911181
+        },
+        {
+          "contribution_pp": -0.009094228956128329,
+          "rate_without_pp": 0.10099956112028252
+        }
+      ]
+    },
+    "cost_components_bn": {
+      "displacement": 2.9899300689376944,
+      "survivor_uplift": -1.543615950507563,
+      "dividends": -0.2513533019213693,
+      "corporation_tax": -0.9249765797033376,
+      "net_cost": 0.2699842368054246
+    },
+    "interpolation_error_no_eligible_bn": 0.016672269932251488
+  },
+  {
+    "year": 2028,
+    "closure": "round4",
+    "summary": {
+      "cost_bn": 0.09232825010186052,
+      "pov_bhc_pp": 0.13287540642324447,
+      "pov_ahc_pp": 0.057077252956677586,
+      "gini_change_pp": 0.05877372060062447
+    },
+    "bootstrap_se": {
+      "draws": 500,
+      "seed": 20261211,
+      "cost_bn": 0.049363072813218854,
+      "pov_bhc_pp": 0.016627248454605083,
+      "pov_ahc_pp": 0.08270633213453468
+    },
+    "largest_households": {
+      "bhc": [
+        {
+          "contribution_pp": -0.015358494050626401,
+          "rate_without_pp": 0.14825691389053466
+        },
+        {
+          "contribution_pp": -0.003636129815127012,
+          "rate_without_pp": 0.13651665974705843
+        },
+        {
+          "contribution_pp": -0.002816171257586629,
+          "rate_without_pp": 0.13569544962076216
+        }
+      ],
+      "ahc": [
+        {
+          "contribution_pp": -0.07477189125672994,
+          "rate_without_pp": 0.13195025368608412
+        },
+        {
+          "contribution_pp": -0.01192000149924775,
+          "rate_without_pp": 0.06900549506318908
+        },
+        {
+          "contribution_pp": -0.008055786457722786,
+          "rate_without_pp": 0.06513838260982426
+        }
+      ]
+    },
+    "cost_components_bn": {
+      "displacement": 4.6534185388539155,
+      "survivor_uplift": -3.19510054611755,
+      "dividends": -0.2942819787779174,
+      "corporation_tax": -1.0717077638565873,
+      "net_cost": 0.09232825010186052
+    },
+    "interpolation_error_no_eligible_bn": 0.019509624466426904
+  }
+]
