@@ -1,6 +1,6 @@
 # uk-ai-study
 
-**Who bears the AI shock? The distributional and fiscal incidence in the UK.** Who loses work is at least as uncertain as how much work is lost, so this study treats incidence — exposure-proportional, junior-concentrated, uniform, and author-designed top-loaded stress tests — as an explicit scenario axis rather than assuming the shock hits the top. This study traces AI's employment, wage and capital shocks through the full UK tax-benefit system with PolicyEngine UK, using the scenario architecture of Doorley, O'Connor, O'Shea & Tuda (2026), *Artificial intelligence and income inequality in Ireland*, ESRI/DoF Report 16 ([PDF](https://www.esri.ie/system/files/publications/JR16_0.pdf)).
+**Who bears the AI shock? The distributional and fiscal incidence in the UK.** Who loses work is at least as uncertain as how much work is lost, so this study treats incidence — exposure-proportional, junior-concentrated and uniform — as an explicit scenario axis rather than assuming the shock hits the top. This study traces AI's employment, wage and capital shocks through the full UK tax-benefit system with PolicyEngine UK, using the scenario architecture of Doorley, O'Connor, O'Shea & Tuda (2026), *Artificial intelligence and income inequality in Ireland*, ESRI/DoF Report 16 ([PDF](https://www.esri.ie/system/files/publications/JR16_0.pdf)).
 
 The study asks: if generative AI displaces some workers, raises the wages of
 the rest, and raises returns to capital, what happens to the Exchequer,
@@ -66,8 +66,16 @@ only employees (positive employment income) enter the employment shock.
 - **Capital:** interest and dividend income scaled by
   `(1.005% + 0.4pp)/1.005% ≈ 1.398` (JR16's return-to-capital shock).
 
-**Scenario presets** (all overridable; the +0.4pp capital shock is on in
-every preset, as in all JR16 scenarios):
+**Main case.** The paper leads with an evidence-based main case
+(`statesim/evidence.py`, paper Section 3.5): every number and rate in it has a
+source, listed in the paper's appendix table of sources, or is marked as a
+choice. Scenarios without a source were removed; 0 and 100 per cent rows stay
+as limits.
+
+**Scenario presets** for the Irish-convention benchmark (all overridable; the
++0.4pp capital shock is on in every preset, as in all JR16 scenarios). The
+paper uses `central` and `central_youth_tilted`; `low` and `high` remain in
+the code but are not reported, because neither has a source:
 
 | Preset | Displacement | Wage | Source |
 |---|---|---|---|
