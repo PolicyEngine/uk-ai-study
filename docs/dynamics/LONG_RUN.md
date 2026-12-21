@@ -155,7 +155,7 @@ main2026` sets everything in this table. Numbers shared with the static model ar
 | New-style JSA take-up | 21% | IFS Green Budget 2025, chapter 8, table 8.4; the IFS expects the true rate to be higher. No official estimate exists | 56%: income-based JSA, an analogue (DWP, income-related benefits take-up 2015/16, PDF p. 9); 0 and 100% as limits | No |
 | New-style JSA amount | £98.90 and £78.30 a week in 2027-28, 26 weeks a spell | DWP proposed rates, 11 November 2026 | | Yes |
 | JSA in later years | CPI, rounded to 5p: £107.25 and £84.95 in 2031-32 | The model's OBR CPI index, as used for real terms; the law uses September CPI | | Yes |
-| JSA pension disregard | £50 a week, not raised | JSA Regulations 1996, reg. 81(1), as cited in the static model; not checked again here | | Yes |
+| JSA pension disregard | £50 a week, not raised | JSA Regulations 2013 (SI 2013/378), reg. 51(1), the new-style scheme, as in the static model; checked on legislation.gov.uk, 21 Dec 2026 | | Yes |
 | Job losses that are people not hired | 0 | Assumption | Two-thirds: UK firms that expect AI job cuts expect about two-thirds to come from hiring fewer people (Yotzov et al. 2026, PDF p. 17; all ages, the firm's own cuts, half of the sample) | No |
 | Data | `uk-frs-calibration-attempt-20261211T015746Z-e735f9c8` | | | |
 
