@@ -1,0 +1,65 @@
+"""The paper's dynamics tables: complete or refused, and rounded as the paper says."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "analysis" / "dynamics"))
+import main_tables as mt  # noqa: E402
+
+PROV = {"data_build": "b", "policyengine_uk": "3"}
+
+
+def result(cost, **kw):
+    return {"cost_bn_2027_prices": cost, "pov_bhc_pp": 0.085, "pov_ahc_pp": 0.1125, "g2_ok": True,
+            "stocks": {"unemployed": 59266.6, "inactive": 1204466.0}, **kw}
+
+
+def write(folder, family, path, years=mt.YEARS, prov=PROV, **kw):
+    rows = {row: {e: result(c, **kw) for e, c in zip(mt.ENDS, (0.8, 1.76, -0.85, -0.04))} for _, row, _ in mt.ROWS}
+    (folder / f"{mt.FAMILY.format(family.format(path=path))}__{path}.json").write_text(
+        json.dumps({"provenance": prov, "years": {str(y): rows for y in years}}))
+
+
+@pytest.fixture
+def full(tmp_path):
+    for family in {f for _, _, f in mt.ROWS}:
+        for path in mt.PATHS:
+            write(tmp_path, family, path)
+    return tmp_path
+
+
+def test_complete_results_fill_every_cell(full, tmp_path):
+    mt.main(["--results", str(full), "--out", str(tmp_path / "out")])
+    main, scen = ((tmp_path / "out" / f"{n}.tex").read_text() for n in ("main", "scenarios"))
+    assert main.count("2031--32 & 0.8 & 1.8 & $-$0.8 & 0.0 & 0.09 & 0.11 & 60 & 1{,}200") == 2
+    assert "& -- " not in main + scen and "DRAFT" not in main + scen
+    assert all(f"{label} & " in scen for label, *_ in mt.ROWS)
+
+
+@pytest.mark.parametrize("what", ["year", "scenario set"])
+def test_missing_results_are_refused_unless_draft(full, tmp_path, what):
+    if what == "year":
+        write(full, mt.MAIN, "survey", years=mt.YEARS[:-1])
+    else:
+        (full / f"{mt.FAMILY.format('flat_pen0.145')}__linear.json").unlink()
+    args = ["--results", str(full), "--out", str(tmp_path / "out")]
+    with pytest.raises(SystemExit, match="not scored"):
+        mt.main(args)
+    assert not (tmp_path / "out").exists()
+    mt.main([*args, "--draft"])
+    assert "DRAFT" in (tmp_path / "out" / "main.tex").read_text()
+
+
+@pytest.mark.parametrize("bad", [{"g2_ok": False}, {"failed": "G6"}])
+def test_a_failed_gate_stops_even_a_draft(full, tmp_path, bad):
+    write(full, mt.MAIN, "linear", **bad)
+    with pytest.raises(SystemExit):
+        mt.main(["--results", str(full), "--out", str(tmp_path / "out"), "--draft"])
+
+
+def test_files_from_different_builds_are_refused(full):
+    write(full, mt.MAIN, "linear", prov={**PROV, "data_build": "other"})
+    with pytest.raises(SystemExit, match="different data builds"):
+        mt.provenance(full)

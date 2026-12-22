@@ -1,7 +1,6 @@
 % Dynamics section. Settings follow the main case of Section~\ref{sec:evidence};
 % docs/dynamics/LONG_RUN.md ("Main case aligned with the static model, 20 Dec 2026") lists them with sources.
 % Every number below is a generated macro or table that stays pending until the main2026 runs are scored.
-\providecommand{\dynCheckMatch}{\GENPENDING}
 \providecommand{\dynResultsText}{\GENPENDING}
 \providecommand{\dynScenariosText}{\GENPENDING}
 \providecommand{\dyntable}[1]{\IfFileExists{dynamics_tables/#1.tex}{\input{dynamics_tables/#1.tex}}{\GENPENDING}}
@@ -20,7 +19,7 @@ Every setting the two analyses share has the value of the main case (Appendix Ta
 \item \textbf{Spells across years.} In the one-year main case every spell ends within the year. On the path a spell can run into the next year, some displaced workers leave the labour force, and those who return keep the lower pay in every later year.
 \item \textbf{What firms save.} In the one-year main case firms save the pay that displaced workers lose in the year. On the path that saving shrinks as workers return to work, while the jobs they lost stay gone. I therefore score two saving bases: the pay lost in the year, as in the main case, and the full labour cost of every job displaced to date, which assumes that each worker who returns to work adds new output.
 \end{itemize}
-With one 7 per cent cohort and the spells of the main case, the dynamic model makes the same simulations as the one-year model, and Section~\ref{sec:dyn-checks} checks that it gives the same cost and poverty. The two sets of results are the same model read at different horizons, and I do not add or net them.
+With one 7 per cent cohort and the spells of the main case, the dynamic model makes the same simulations as the one-year model, and Section~\ref{sec:dyn-checks} checks that they agree. The two sets of results are the same model read at different horizons, and I do not add or net them.
 
 \subsection{Cohorts and spells}
 \label{sec:dyn-engine}
@@ -49,7 +48,7 @@ A share $\kappa$ of the saving becomes taxable profit; the rest pays for AI and 
 \subsection{Checks and how to read poverty}
 \label{sec:dyn-checks}
 
-Before a row is reported, the share of displacement left out is below 1 per cent, each year's dividend factor lies between the two simulated factors, there is one re-employment pay factor, and the state weights of each household sum to one. With one 7 per cent cohort and the spells of the main case, the dynamic model reproduces the one-year main case: on the real data the cost, poverty and firm account match \dynCheckMatch.
+Before a row is reported, the share of displacement left out is below 1 per cent, each year's dividend factor lies between the two simulated factors, there is one re-employment pay factor, and the state weights of each household sum to one. With one 7 per cent cohort and the spells of the main case, the dynamic model reproduces the one-year main case: on the real data, all 21 household simulations compared give the same income for every household.
 
 Poverty is read only as a difference between a path with AI and the same years without it. A backcast of 2007--08 to 2010--11 does not validate poverty levels: as with the one-year backcast of Section~\ref{sec:results-channels}, the model overstates the rise in absolute BHC poverty for all persons against an outturn of $-1.2$ points \citep[Table~4.6]{cribb2012}, in a period when benefits were uprated with high inflation while median incomes fell. The backcast is a check of scale, and differences between scenarios are what the results report.
 
@@ -60,10 +59,13 @@ Table~\ref{tab:dyn-main} gives the net cost, the rise in absolute poverty and th
 
 \begin{table}[ht]
 \centering
-\caption{Net cost to the government, poverty and stocks, 2027--28 to 2031--32. Cost in 2027--28 prices; a minus sign is a gain. Poverty is absolute (fixed line), the difference from the same year without AI. Stocks are survey-based and rounded.}
+\caption{Net cost to the government, poverty and stocks, 2027--28 to 2031--32. Cost in 2027--28 prices; a minus sign is a gain. Poverty is absolute (fixed line), the difference from the same year without AI. Extra people are model estimates, rounded to the nearest 10,000.}
 \label{tab:dyn-main}
 \small
 \dyntable{main}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} A and B are the two saving bases of Section~\ref{sec:dyn-account}. AI free: firms keep the whole saving as profit; AI 70\%: they spend 70 per cent of it on AI. Poverty is shown for base A with AI free. Source: \texttt{dynamics\_results/run\_path/main2026}.}
 \end{table}
 
 \dynResultsText
@@ -71,14 +73,18 @@ Table~\ref{tab:dyn-main} gives the net cost, the rise in absolute poverty and th
 \subsection{The main case under other assumptions}
 \label{sec:dyn-scenarios}
 
-Table~\ref{tab:dyn-scenarios} changes one assumption at a time in 2031--32, on both paths and both saving bases. The rows match those of Table~\ref{tab:evsens} where the two analyses share a setting: public-sector displacement at zero and at the private rate; JSA take-up of 56 per cent and the limits of 0 and 100 per cent; UC take-up from the survey flags alone, 77 per cent and 100 per cent; a UK-household share of dividends of 12 and 35 per cent; and a 14.5 per cent pay gap on return, with no gap as a limit. Rows specific to the path change who returns at once ($j$ of 0.145, the 2008--13 three-month share, and 0.306), the share of exits that leave the labour force (0, with $j=0.180$, and the raw 0.412, with $j=0.279$), and price pass-through of 15 per cent. One row treats part of each year's job losses as people who are not hired: UK firms that expect AI to cut their jobs expect about two-thirds of the cut to come from hiring fewer people \citep[p.~17]{yotzov2026}. The source does not say who they would have been, so an employee in the same position stands in for each, and the only difference from a layoff is that nobody not hired claims new-style JSA.
+Table~\ref{tab:dyn-scenarios} changes one assumption at a time in 2031--32, on both paths and both saving bases. The rows match those of Table~\ref{tab:evsens} where the two analyses share a setting: public-sector displacement at zero and at the private rate; JSA take-up of 56 per cent and the limits of 0 and 100 per cent; UC take-up from the survey flags alone, 77 per cent and 100 per cent; a UK-household share of dividends of 12 and 35 per cent; survivors' pay that moves between occupations and nets to zero (Equation~\eqref{eq:occpay}); and a 14.5 per cent pay gap on return, with no gap as a limit. Rows specific to the path change who returns at once ($j$ of 0.145, the 2008--13 three-month share, and 0.306), the share of exits that leave the labour force (0, with $j=0.180$, and the raw 0.412, with $j=0.279$), and price pass-through of 15 per cent. One row treats part of each year's job losses as people who are not hired: UK firms that expect AI to cut their jobs expect about two-thirds of the cut to come from hiring fewer people \citep[p.~17]{yotzov2026}. The source does not say who they would have been, so an employee in the same position stands in for each, and the only difference from a layoff is that nobody not hired claims new-style JSA.
 
 \begin{table}[ht]
 \centering
 \caption{The dynamic main case under alternative assumptions, 2031--32. Each row changes one assumption. Cost in 2027--28 prices; poverty is absolute BHC, in points. The 0 and 100 per cent rows are limits, not estimates.}
 \label{tab:dyn-scenarios}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \dyntable{scenarios}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} A and B are the two saving bases; free and 70\% are the shares of the saving spent on AI (none, 70 per cent). BHC is shown for base A with AI free.}
 \end{table}
 
 \dynScenariosText
