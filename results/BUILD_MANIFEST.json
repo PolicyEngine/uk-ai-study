@@ -1,10 +1,10 @@
 {
-  "git_commit": "23a5e78571b123db0be3aea4eb3f05bb446ce0b7",
+  "git_commit": "7e503733f769e3625ce482a9bc92544124eb4d50",
   "git_dirty_at_build": false,
   "invoking_checkout_dirty_at_start": false,
   "started_utc": null,
-  "finished_utc": "2026-12-22T08:21:54Z",
-  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros). Re-attested 20 December 2026 after adding the exposure-index code (no result changes). Re-attested 20 December 2026 after rescoring the evidence stage with UK share 0.25. Re-attested 22 December 2026 after the main case moved to sourced settings: evidence rescored, incidence_families.png redrawn without the removed rules, paper text, macros and PDF updated. Re-attested the same day after a text-only change (wage-cut poverty wording).",
+  "finished_utc": "2026-12-22T08:40:13Z",
+  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros). Re-attested 20 December 2026 after adding the exposure-index code (no result changes). Re-attested 20 December 2026 after rescoring the evidence stage with UK share 0.25. Re-attested 22 December 2026 after the main case moved to sourced settings: evidence rescored, incidence_families.png redrawn without the removed rules, paper text, macros and PDF updated. Re-attested the same day after a text-only change (wage-cut poverty wording). 22 December 2026: text fixes from two reviews; evidence_results.json rescored from the same stored runs (only the step table changed).",
   "outside_clean_room": {
     "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026; arrays outside the repository, STATESIM_OUT); rescored 19 December 2026 with TAKEUP_Q = 0.51 re-derived on this build; rescored 20 December 2026 with the UK-household share 0.25 (scoring only, no new runs). Main case and scenarios replaced by the sourced settings (src_* in statesim/evidence.py): arrays run 20-22 December 2026 on the same build, src_f100 reusing 55 ev_flat0 runs, and src_pen145 and src_pen0 reusing src_f100 runs, that a pay change cannot affect, each after an equality check on fresh runs; scored 22 December 2026.",
     "breakeven_wage": "Run on 19 December 2026 with python analysis/breakeven_wage_draws.py in the paper/final-fixes worktree, after the clean-room build; its +2.6 rows reproduce the exposure rows of robustness/incidence_draws_five.csv exactly.",
@@ -288,7 +288,7 @@
     "analysis/caseloads.py": "d088c32671bce59202f3a2778c1bb7e7eb29d48bfb5024c223d4b86d151fd101",
     "analysis/displaced_takeup_runs.py": "1aedb52b6ee3176471d85548b55568c37aea7ee8b9f349e54e14b7960cffdc7a",
     "analysis/download_data.py": "efc08ad770a0beadeb97ca9ee9f4fec95474d02f7565255ec5cf93ca539ee050",
-    "analysis/emit_tex_values.py": "73addd850fedb1a3e0fac0295837c1b35d6e1991f49f1f818d365cbc65efac61",
+    "analysis/emit_tex_values.py": "c35096728c5b1d5693982049cc95062019bf7b08288d1f454dda6dd787f58e8e",
     "analysis/export_site_data.py": "d623a09b84b9878c99a14b9ae280565629d9fa4a181b89e0e0669cf5b819af27",
     "analysis/figstyle.py": "2993ad5510b9573c9d8661d6dddf1359b1ae996c5d76b5cad17712674294dccc",
     "analysis/figures.py": "13b913b667ac89f8cc8f996cbf653506d88e79adfd261b13265b1c6d402c369c",
@@ -322,7 +322,7 @@
     "analysis/wage_cut_household.py": "295e555ba1cf8eda5dd3c4591920038d29a7307a94d26ea1f5101eb5792ef4b4",
     "statesim/__init__.py": "22024a4cc5a0aad93485db95623e1020579449034760a293aa3c57467602afa3",
     "statesim/engine.py": "8d66f05fdb6f4f7c4aa1c3d71c597ce8a0d6c59fcd69982542083a439405b057",
-    "statesim/evidence.py": "5149ddbac0cc90769b799c4306c4aac49d264569fa24d9e20ef3f811eaea3af1",
+    "statesim/evidence.py": "c4194afbed6debcfa8e4922b6e6b90771e2cf0705925c239dd150af84a4f932a",
     "statesim/results.py": "f11806242a0d8947cbca91c786827f6dd2df70495cfe000d227be201b07f5b5e",
     "statesim/run.py": "8bdfb518c8846428943d182a32e7370a3220fce715fadd15cc30b36de725171b",
     "uk_ai_study/__init__.py": "a9517050d950899c078b463621f2768e30fcea2595a7450df535aa52247d17cd",
@@ -348,8 +348,8 @@
     "data/releases/microcosm-uk-2024-25-national/uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7"
   },
   "presentation_files": {
-    "paper/values_generated.tex": "319a18fefeda00d19634306a01161f45d63d35e334b4b19a29c534f1e671974a",
-    "paper/main.pdf": "214eac2479b8a7443c7a9a803b3fff76130a8ab93a09c6dafd8d5ed0208179ec"
+    "paper/values_generated.tex": "5c4150aae34741ab64a9b48e3e106f7b6e5419e9ca3518a2cc1e4574a8b51822",
+    "paper/main.pdf": "90989325557e7769af7698e2f5f78217e5f356717b221017a1fc63bd10a9cb75"
   },
   "seed_policy": "headline single-draw results use seed 0; incidence and policy Monte Carlo use paired seeds 0..49; other sensitivities declare their own fixed draw budgets",
   "non_generated": [
@@ -393,7 +393,7 @@
     "central_ripple_high.json": "72270b6275fcf9016051c9dfa4cf215b6e234002f8da144ffe86a14228ef9a88",
     "central_ripple_low.json": "b8122e7e4d7a92c027e9767eff94f0bf41b51429ce94609aa948e3b66d1e7eb8",
     "central_youth_tilted.json": "310a70d60254b6fd0f2aae6e51f2cad8f96d3fb3f54f69fea0983ace6f1b65eb",
-    "evidence/evidence_results.json": "90c2c94063ab9a051509aa68fac2c9c4a06e122726398c5ba9733e59531118ec",
+    "evidence/evidence_results.json": "95cc8464e541ca234fbad8a0378b16bc0fe77a1b15a0d1024cd547abd10492dd",
     "high.json": "3946d2d5982d6be63deab0a59a48e1dc5dcc7ac02ae3b4a13ab2acfad0fc50ee",
     "incidence/compression.json": "10e5fcba1e983f3b15f7e6ffd44558d6f83cf9d7d7a607d5b8a9728377fd08ef",
     "incidence/compression_compound.json": "d5bd3f38174bc69120e2a74e16b5e8450102f9ef3947db3310aecea87b87c783",
