@@ -1,7 +1,7 @@
 % Dynamics section. Settings follow the main case of Section~\ref{sec:evidence};
 % docs/dynamics/LONG_RUN.md ("Main case aligned with the static model, 20 Dec 2026") lists them with sources.
-% Every number below is a generated macro or table that stays pending until the main2026 runs are scored.
-\providecommand{\dynResultsText}{\GENPENDING}
+% Result numbers are macros and tables written by analysis/dynamics/main_tables.py; the scenario table is pending until its last sets are scored.
+\input{dynamics_tables/values.tex}
 \providecommand{\dynScenariosText}{\GENPENDING}
 \providecommand{\dyntable}[1]{\IfFileExists{dynamics_tables/#1.tex}{\input{dynamics_tables/#1.tex}}{\GENPENDING}}
 
@@ -68,7 +68,15 @@ Table~\ref{tab:dyn-main} gives the net cost, the rise in absolute poverty and th
 \parbox{0.92\textwidth}{\footnotesize\emph{Note:} A and B are the two saving bases of Section~\ref{sec:dyn-account}. AI free: firms keep the whole saving as profit; AI 70\%: they spend 70 per cent of it on AI. Poverty is shown for base A with AI free. Source: \texttt{dynamics\_results/run\_path/main2026}.}
 \end{table}
 
-\dynResultsText
+\textbf{Cost.} When firms save only the pay lost in the year and AI is free, the net cost on the even path rises from £\dynEvenAFreeFirst bn in 2027--28 to £\dynEvenAFreeLast bn in 2031--32, and to £\dynEvenACostlyLast bn if firms spend 70 per cent of the saving on AI. On the survey path the 2031--32 figures are £\dynSurveyAFreeLast bn and £\dynSurveyACostlyLast bn. The number of people displaced to date grows fivefold over the period, to about \dynEvenDisplacedLast{} on the even path and \dynSurveyDisplacedLast{} on the survey path, but the cost grows about threefold, because most of the earlier cohorts are back in work. What stays is their lower pay and the people who have left the labour force.
+
+\textbf{What firms save matters more over time.} By 2031--32 the pay lost in the year is £\dynEvenSavingALast bn on the even path, and the labour cost of every private job displaced to date is £\dynEvenSavingBLast bn. If firms save the second amount and AI is free, corporation tax and the tax on dividends exceed the lost revenue, and the government gains £\dynEvenBFreeGainLast bn in 2031--32 (£\dynSurveyBFreeGainLast bn on the survey path). If 70 per cent of that saving goes on AI, the government instead loses £\dynEvenBCostlyLast bn (£\dynSurveyBCostlyLast bn). So the sign of the five-year result depends on two things I do not estimate: whether the work of re-employed people is new output, and how much firms pay for AI. Counting the public pay saved lowers the 2031--32 cost under base A on the even path to £\dynEvenAFreePublicLast bn with AI free and £\dynEvenACostlyPublicLast bn with AI at 70 per cent; under base B with AI at 70 per cent it turns the small loss into a small gain.
+
+\textbf{Unemployment and inactivity.} Extra unemployment levels off, from about \dynEvenUnemployedFirst{} people in 2027--28 to \dynEvenUnemployedLast{} in 2031--32 on the even path, because each new cohort is partly offset by people finding work. Inactivity keeps rising, from about \dynEvenInactiveFirst{} to \dynEvenInactiveLast{}, because people leave it slowly.
+
+\textbf{Poverty.} Absolute BHC poverty is \dynEvenBhcFirst{} points higher than without AI in 2027--28 and \dynEvenBhcLast{} points higher in 2031--32 on the even path, and AHC poverty \dynEvenAhcLast{} points higher; on the survey path the 2031--32 figures are \dynSurveyBhcLast{} and \dynSurveyAhcLast{}. The rise slows each year, as unemployment does. The choice of saving base moves poverty little, since it reaches households only through dividends: with AI free, base B gives \dynEvenBhcBLast{} points BHC in 2031--32.
+
+These figures are much smaller than the one-year main case, and the two are not alternatives to each other. By 2031--32 the even path has displaced half as many people as the one-year shock, spread over five cohorts, and most of them have found new jobs.
 
 \subsection{The main case under other assumptions}
 \label{sec:dyn-scenarios}

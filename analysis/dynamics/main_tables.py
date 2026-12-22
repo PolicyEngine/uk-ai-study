@@ -1,11 +1,11 @@
-"""Write the two dynamics tables of the paper from the scored main case.
+"""Write the dynamics tables of the paper, and the numbers its text quotes, from the scored main case.
 
 Reads the aggregates in ``dynamics_results/run_path/main2026/`` (written by
-``main_score.py``) and writes ``main.tex`` and ``scenarios.tex`` to
-``paper/dynamics_tables/``. It stops if a year, a row or a gate is missing.
+``main_score.py``) and writes ``main.tex``, ``values.tex`` and
+``scenarios.tex`` to ``paper/dynamics_tables/``. ``--only main`` leaves the scenario table out. It stops if a year, a row or a gate is missing.
 ``--draft`` writes a dash for what is not scored yet, and marks the table.
 
-    python analysis/dynamics/main_tables.py [--draft] [--results DIR] [--out DIR] [--year 2031]
+    python analysis/dynamics/main_tables.py [--draft] [--only main] [--results DIR] [--out DIR] [--year 2031]
 """
 from __future__ import annotations
 
@@ -79,6 +79,11 @@ def tens(x: float) -> str:
     return f"{10 * round(x / 1e4):,}".replace(",", "{,}")
 
 
+def people(x: float) -> str:
+    """People, in full, rounded to the nearest 10,000."""
+    return f"{10000 * round(x / 1e4):,}".replace(",", "{,}")
+
+
 def ends(year: dict, row: str, where: str) -> dict | None:
     """The four ends of a row, or None if the row is not scored. A failed gate stops the build."""
     r = year.get(row)
@@ -119,6 +124,30 @@ def main_table(results: Path, draft: bool) -> str:
     return "\n".join([*out, r"\bottomrule", r"\end{tabular}"])
 
 
+def values(results: Path) -> str:
+    """The numbers quoted in the text, as macros: \\dyn<Path><Which><Year>."""
+    out = []
+    for path, tag in (("linear", "Even"), ("survey", "Survey")):
+        years = load(results, MAIN, path)
+        for y, when in ((YEARS[0], "First"), (YEARS[-1], "Last")):
+            r = ends(years.get(str(y), {}), "main", f"{path} {y}")
+            if r is None:
+                raise SystemExit(f"{path} {y} is not scored")
+            m = r["k1_net"]  # its account is in the prices of the year
+            cells = {name: money(r[e]["cost_bn_2027_prices"]) for name, e in zip(("AFree", "ACostly", "BFree", "BCostly"), ENDS)}
+            cells["BFreeGain"] = money(-r["k1_displaced"]["cost_bn_2027_prices"])
+            cells |= {f"{name}Public": money(r[e]["cost_after_public_pay_saving_bn_2027_prices"])
+                      for name, e in zip(("AFree", "ACostly", "BFree", "BCostly"), ENDS)}
+            cells |= {"Bhc": points(m["pov_bhc_pp"]), "Ahc": points(m["pov_ahc_pp"]), "BhcB": points(r["k1_displaced"]["pov_bhc_pp"]),
+                      "Se": money(m["diagnostics"]["bootstrap_se"]["cost_bn"]),
+                      "SavingA": money(m["real_terms_factor"] * m["account_bn"]["net_saving"]),
+                      "SavingB": money(m["real_terms_factor"] * m["account_bn"]["labour_cost_displaced_to_date"]),
+                      "Displaced": people(m["displaced_to_date"]),
+                      "Unemployed": people(m["stocks"]["unemployed"]), "Inactive": people(m["stocks"]["inactive"])}
+            out += [rf"\newcommand{{\dyn{tag}{name}{when}}}{{{v}}}" for name, v in cells.items()]
+    return "\n".join(out)
+
+
 def scenario_table(results: Path, year: int, draft: bool) -> str:
     out = [r"\begin{tabular}{@{}lrrrrrrrrrr@{}}", r"\toprule",
            " & " + " & ".join(rf"\multicolumn{{5}}{{c}}{{{label}}}" for label in PATHS.values()) + r" \\",
@@ -141,6 +170,7 @@ def scenario_table(results: Path, year: int, draft: bool) -> str:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--draft", action="store_true")
+    ap.add_argument("--only", choices=("main",), help="leave the scenario table out")
     ap.add_argument("--results", type=Path, default=RESULTS)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--year", type=int, default=YEARS[-1], help="year of the scenario table")
@@ -150,7 +180,11 @@ def main(argv: list[str] | None = None) -> None:
     p = provenance(a.results)
     head = (f"% Written by analysis/dynamics/main_tables.py{' (DRAFT)' if a.draft else ''}; do not edit.\n"
             f"% data build {p['data_build']}, policyengine-uk {p['policyengine_uk']}\n")
-    tables = {"main": main_table(a.results, a.draft), "scenarios": scenario_table(a.results, a.year, a.draft)}
+    tables = {"main": main_table(a.results, a.draft)}
+    if not a.draft:
+        tables["values"] = values(a.results)
+    if a.only is None:
+        tables["scenarios"] = scenario_table(a.results, a.year, a.draft)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, text in tables.items():
         (a.out / f"{name}.tex").write_text(head + text + "\n")

@@ -13,6 +13,10 @@ PROV = {"data_build": "b", "policyengine_uk": "3"}
 
 def result(cost, **kw):
     return {"cost_bn_2027_prices": cost, "pov_bhc_pp": 0.085, "pov_ahc_pp": 0.1125, "g2_ok": True,
+            "cost_after_public_pay_saving_bn_2027_prices": cost - 0.5, "displaced_to_date": 1036912.0,
+            "account_bn": {"net_saving": 14.2, "labour_cost_displaced_to_date": 59.1},
+            "real_terms_factor": 0.9,
+            "diagnostics": {"bootstrap_se": {"cost_bn": 0.144}},
             "stocks": {"unemployed": 59266.6, "inactive": 1204466.0}, **kw}
 
 
@@ -63,3 +67,13 @@ def test_files_from_different_builds_are_refused(full):
     write(full, mt.MAIN, "linear", prov={**PROV, "data_build": "other"})
     with pytest.raises(SystemExit, match="different data builds"):
         mt.provenance(full)
+
+
+def test_the_text_quotes_the_table(full, tmp_path):
+    (full / f"{mt.FAMILY.format('flat_pen0.145')}__linear.json").unlink()  # not needed without the scenario table
+    mt.main(["--results", str(full), "--out", str(tmp_path / "out"), "--only", "main"])
+    text = (tmp_path / "out" / "values.tex").read_text()
+    for want in (r"\dynEvenAFreeLast}{0.8}", r"\dynEvenACostlyLast}{1.8}", r"\dynSurveyBFreeGainLast}{0.8}",
+                 r"\dynEvenSavingBLast}{53.2}", r"\dynEvenDisplacedLast}{1{,}040{,}000}", r"\dynSurveyUnemployedFirst}{60{,}000}"):
+        assert want in text
+    assert not (tmp_path / "out" / "scenarios.tex").exists()
