@@ -1897,7 +1897,7 @@ def _evidence_settings():
 EVIDENCE_SENS_GROUPS = [
     ("Main case", [("rule_exposure", "Exposure-proportional, all settings as above")]),
     ("Who loses the job", [("rule_junior", "Junior-concentrated"), ("rule_uniform", "Uniform")]),
-    ("Public sector", [("public_ratio_1", "Same odds as private"), ("public_ratio_0", "Not displaced")]),
+    ("Public sector", [("public_ratio_1", "Same probability as private"), ("public_ratio_0", "Not displaced")]),
     ("New-style JSA take-up", [(f"jsa_takeup_{x}", f"{y}\\%") for x, y in (("0", 0), ("0.56", 56), ("1", 100))]),
     ("UC take-up of the displaced", [("uc_flags", "Survey flags only"), ("uc_survey_77pct", "77\\% (survey data)"),
                                      ("uc_full", "All entitled claim")]),
@@ -1914,7 +1914,7 @@ def emit_evidence() -> None:
     """The evidence-based central case (statesim/evidence.py, author's choices
     of 18 and 20 December 2026): state enumeration over households, ONS spells, JSA
     and UC take-up as states, no change in survivors' pay, public sector at half the
-    private odds, and a closed account with AI free or costing 70 per cent of the labour cost
+    private probability, and a closed account with AI free or costing 70 per cent of the labour cost
     saved."""
     ev = EVIDENCE
 
@@ -1938,6 +1938,14 @@ def emit_evidence() -> None:
                                                              for x in FAMILY_MACRO), "{:.1f}", ev)
         emit(f"genEvRuleCostMax{K}Bn", lambda kept=kept: max(r(kept, f"rule_{x}")["cost_bn"]
                                                              for x in FAMILY_MACRO), "{:.1f}", ev)
+    emit("genEvAiCostSpanBn", lambda: r("ai_costs_70pct")["cost_bn"] - r()["cost_bn"], "{:.1f}", ev)
+    emit("genEvUpProfitFallAiBn", lambda: -r("ai_costs_70pct", "src_up2")["account_bn"]["profit"], "{:.1f}", ev)
+    emit("genEvUpCorpTaxFallAiBn", lambda: -r("ai_costs_70pct", "src_up2")["account_bn"]["corporation_tax"], "{:.1f}", ev)
+    def _spell_weights():
+        from statesim.engine import SPELL_WEIGHTS
+        w = [f"{100 * SPELL_WEIGHTS[k]:.0f}" for k in (0, 3, 6, 9, 12)]
+        return ", ".join(w[:-1]) + " and " + w[-1]
+    emit("genEvSpellWeights", _spell_weights, "{}", ev)
     emit("genEvLostPayPct", lambda: 100 * r()["account_bn"]["lost_pay_share"], "{:.1f}", ev)
     # saving base: part-year lost labour cost; AI bill relative to the full-year cost of the jobs replaced
     emit("genEvLabourFullYearBn",
@@ -1978,24 +1986,19 @@ def emit_evidence() -> None:
                 if not k.startswith(("src_", "stress"))]
     emit("genEvPovBhcMinPp", lambda: min(sens_pov()), "{:.2f}", ev)
     emit("genEvPovBhcMaxPp", lambda: max(sens_pov()), "{:.2f}", ev)
-    emit("genEvRoundFourCostBn", lambda: jload(ev)["steps"]["round4_settings"]["cost_bn"], "{:.1f}", ev)
-    emit("genEvRoundFourPovBhcPp", lambda: jload(ev)["steps"]["round4_settings"]["pov_bhc_pp"], "{:.2f}", ev)
-    for k, N in [("pay_flat0", "PayFlat"), ("pay_by_occupation", "PayOcc"), ("public_same_rate", "Public"),
-                 ("jsa_60pct", "Jsa"), ("uk_share_025", "UkShare"), ("jsa_21pct", "JsaSourced"),
-                 ("uc_72pct", "UcSourced"), ("public_half_rate", "PublicHalf"), ("pay_and_penalty", "PayPenalty"), ("ai_costs_70pct", "AiCost")]:
+    for k, N in [("initial", "Initial"), ("pay_unchanged", "PayFlat"), ("public_half", "PublicHalf"),
+                 ("jsa_21pct", "JsaSourced"), ("uc_72pct", "UcSourced"), ("uk_share_025", "UkShare"),
+                 ("pay_on_return", "Penalty")]:
         emit(f"genEvStep{N}CostBn", lambda k=k: jload(ev)["steps"][k]["cost_bn"], "{:.1f}", ev)
 
     def step_rows():
-        labels = [("round4_settings", "Round-4 settings: survivors' pay $+2.6$\\%, private sector only, all eligible claim JSA"),
-                  ("pay_flat0", "Survivors' pay 0\\%"),
-                  ("pay_by_occupation", "Survivors' pay by occupation (net zero)"),
-                  ("public_same_rate", "Public-sector employees displaced at the private rate"),
-                  ("jsa_60pct", "New-style JSA take-up 60\\%"),
-                  ("uk_share_025", "A quarter of paid-out profit reaches UK households"),
+        labels = [("initial", "First specification: survivors' pay $+2.6$\\%, private sector only, all eligible claim JSA"),
+                  ("pay_unchanged", "Survivors' pay unchanged"),
+                  ("public_half", "Public employees displaced at half the private rate"),
                   ("jsa_21pct", "New-style JSA take-up 21\\%"),
                   ("uc_72pct", "UC take-up 72\\%"),
-                  ("public_half_rate", "Public-sector employees at half the private odds"),
-                  ("pay_and_penalty", "Survivors' pay unchanged; pay 10.6\\% lower on return (main case, AI free)"),
+                  ("uk_share_025", "A quarter of paid-out profit reaches UK households"),
+                  ("pay_on_return", "Pay 10.6\\% lower on return (main case, AI free)"),
                   ("ai_costs_70pct", "AI costs 70\\% of the labour cost saved")]
         st = jload(ev)["steps"]
         return "\n".join(row_tex([lab, m(st[k]["cost_bn"], "{:.1f}"), m(st[k]["pov_bhc_pp"], "{:+.2f}"),

@@ -398,23 +398,20 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
     pair = (main, Setting("src_f115", root))
     res = {"occupations": occupation_table(main, probabilities(main))}
     have = {n: Setting(n, root) for n in SETTINGS if n not in ("src_f100", "src_f115") and (root / n / "DONE").exists()}
-    # one change at a time, from the round-4 central case to the new main case
-    r4 = engine.ROUND4_UK_SHARE
-    old = {**DEC18, "public_ratio": 0.0, "jsa_q": 1.0, "uk_share": r4}
-    sourced = [("jsa_21pct", "jsa_q", JSA_TAKEUP), ("uc_72pct", "q", UC_Q), ("public_half_rate", "public_ratio", PUBLIC_RATIO)]
-    steps = [("round4_settings", "ev_up26", old), ("pay_flat0", "ev_flat0", old), ("pay_by_occupation", "ev_occ_f100", old),
-             ("public_same_rate", "ev_occ_f100", {**DEC18, "jsa_q": 1.0, "uk_share": r4}),
-             ("jsa_60pct", "ev_occ_f100", {**DEC18, "uk_share": r4}), ("uk_share_025", "ev_occ_f100", DEC18)]
-    kw = dict(DEC18)
-    for name, key, value in sourced:
+    # one change at a time, from the first specification to the main case; every
+    # value moves once, straight to its final setting
+    kw = {**DEC18, "public_ratio": 0.0, "jsa_q": 1.0, "uk_share": engine.ROUND4_UK_SHARE}
+    steps = [("initial", "ev_up26", dict(kw)), ("pay_unchanged", "ev_flat0", dict(kw))]
+    for name, key, value in [("public_half", "public_ratio", PUBLIC_RATIO), ("jsa_21pct", "jsa_q", JSA_TAKEUP),
+                             ("uc_72pct", "q", UC_Q), ("uk_share_025", "uk_share", engine.UK_SHARE)]:
         kw[key] = value
-        steps.append((name, "ev_occ_f100", dict(kw)))
+        steps.append((name, "ev_flat0", dict(kw)))
     if {"ev_occ_f100", "ev_occ_f115"} <= set(have):
         before = (have["ev_occ_f100"], have["ev_occ_f115"])
         res["steps"] = {k: evaluate(have[n], before, **kw) for k, n, kw in steps if n in have}
     else:
         res["steps"] = {}
-    res["steps"]["pay_and_penalty"] = evaluate(main, pair)
+    res["steps"]["pay_on_return"] = evaluate(main, pair)
     res["steps"]["ai_costs_70pct"] = evaluate(main, pair, kept=0.3)
     for label, kept in KEPT.items():
         r = res[label] = {}

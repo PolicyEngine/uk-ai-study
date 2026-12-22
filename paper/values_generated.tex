@@ -1232,6 +1232,10 @@ Wage cuts, PSS gradient, seed 0 & 14.2 & $+0.00$ & $+0.50$ & $+0.39$ \\}
 \newcommand{\genEvStressPovBhcAiPp}{2.75}
 \newcommand{\genEvRuleCostMinAiBn}{15.8}
 \newcommand{\genEvRuleCostMaxAiBn}{18.0}
+\newcommand{\genEvAiCostSpanBn}{9.3}
+\newcommand{\genEvUpProfitFallAiBn}{7.9}
+\newcommand{\genEvUpCorpTaxFallAiBn}{2.0}
+\newcommand{\genEvSpellWeights}{25, 34, 18, 10 and 12}
 \newcommand{\genEvLostPayPct}{44.0}
 \newcommand{\genEvLabourFullYearBn}{106.4}
 \newcommand{\genEvAiBillFullYearPct}{31}
@@ -1266,28 +1270,20 @@ Wage cuts, PSS gradient, seed 0 & 14.2 & $+0.00$ & $+0.50$ & $+0.39$ \\}
 \newcommand{\genEvKThreePovBhcPp}{0.71}
 \newcommand{\genEvPovBhcMinPp}{0.62}
 \newcommand{\genEvPovBhcMaxPp}{0.77}
-\newcommand{\genEvRoundFourCostBn}{2.7}
-\newcommand{\genEvRoundFourPovBhcPp}{0.42}
+\newcommand{\genEvStepInitialCostBn}{2.7}
 \newcommand{\genEvStepPayFlatCostBn}{7.1}
-\newcommand{\genEvStepPayOccCostBn}{7.0}
-\newcommand{\genEvStepPublicCostBn}{9.0}
-\newcommand{\genEvStepJsaCostBn}{8.4}
-\newcommand{\genEvStepUkShareCostBn}{9.8}
-\newcommand{\genEvStepJsaSourcedCostBn}{9.2}
-\newcommand{\genEvStepUcSourcedCostBn}{9.1}
-\newcommand{\genEvStepPublicHalfCostBn}{8.4}
-\newcommand{\genEvStepPayPenaltyCostBn}{8.7}
-\newcommand{\genEvStepAiCostCostBn}{18.0}
-\newcommand{\genEvStepRows}{Round-4 settings: survivors' pay $+2.6$\%, private sector only, all eligible claim JSA & $2.7$ & $+0.42$ & $+0.50$ & $+0.19$ \\
-Survivors' pay 0\% & $7.1$ & $+0.61$ & $+0.86$ & $+0.17$ \\
-Survivors' pay by occupation (net zero) & $7.0$ & $+0.61$ & $+0.97$ & $+0.19$ \\
-Public-sector employees displaced at the private rate & $9.0$ & $+0.63$ & $+0.97$ & $+0.16$ \\
-New-style JSA take-up 60\% & $8.4$ & $+0.66$ & $+1.00$ & $+0.18$ \\
-A quarter of paid-out profit reaches UK households & $9.8$ & $+0.66$ & $+1.01$ & $+0.11$ \\
-New-style JSA take-up 21\% & $9.2$ & $+0.69$ & $+1.04$ & $+0.12$ \\
-UC take-up 72\% & $9.1$ & $+0.71$ & $+1.06$ & $+0.13$ \\
-Public-sector employees at half the private odds & $8.4$ & $+0.71$ & $+1.05$ & $+0.13$ \\
-Survivors' pay unchanged; pay 10.6\% lower on return (main case, AI free) & $8.7$ & $+0.71$ & $+0.96$ & $+0.11$ \\
+\newcommand{\genEvStepPublicHalfCostBn}{8.2}
+\newcommand{\genEvStepJsaSourcedCostBn}{7.1}
+\newcommand{\genEvStepUcSourcedCostBn}{6.9}
+\newcommand{\genEvStepUkShareCostBn}{8.5}
+\newcommand{\genEvStepPenaltyCostBn}{8.7}
+\newcommand{\genEvStepRows}{First specification: survivors' pay $+2.6$\%, private sector only, all eligible claim JSA & $2.7$ & $+0.42$ & $+0.50$ & $+0.19$ \\
+Survivors' pay unchanged & $7.1$ & $+0.61$ & $+0.86$ & $+0.17$ \\
+Public employees displaced at half the private rate & $8.2$ & $+0.63$ & $+0.86$ & $+0.15$ \\
+New-style JSA take-up 21\% & $7.1$ & $+0.69$ & $+0.93$ & $+0.18$ \\
+UC take-up 72\% & $6.9$ & $+0.70$ & $+0.94$ & $+0.19$ \\
+A quarter of paid-out profit reaches UK households & $8.5$ & $+0.70$ & $+0.95$ & $+0.11$ \\
+Pay 10.6\% lower on return (main case, AI free) & $8.7$ & $+0.71$ & $+0.96$ & $+0.11$ \\
 AI costs 70\% of the labour cost saved & $18.0$ & $+0.71$ & $+0.96$ & $+0.05$ \\}
 \newcommand{\genEvUkShareLowCostBn}{9.5}
 \newcommand{\genEvUkShareLowCostAiBn}{18.3}
@@ -1299,7 +1295,7 @@ AI costs 70\% of the labour cost saved & $18.0$ & $+0.71$ & $+0.96$ & $+0.05$ \\
 \quad Junior-concentrated & $8.6$ & $17.8$ & $+0.70$ & $+0.95$ \\
 \quad Uniform & $7.4$ & $15.8$ & $+0.73$ & $+0.96$ \\
 \multicolumn{5}{l}{\emph{Public sector}} \\
-\quad Same odds as private & $9.4$ & $17.7$ & $+0.70$ & $+0.96$ \\
+\quad Same probability as private & $9.4$ & $17.7$ & $+0.70$ & $+0.96$ \\
 \quad Not displaced & $7.8$ & $18.4$ & $+0.71$ & $+0.96$ \\
 \multicolumn{5}{l}{\emph{New-style JSA take-up}} \\
 \quad 0\% & $8.4$ & $17.7$ & $+0.72$ & $+0.97$ \\

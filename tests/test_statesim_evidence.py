@@ -149,8 +149,8 @@ def test_score_runs_end_to_end_on_synthetic_runs(tmp_path):
                     np.savez(d / f"s{b:02d}_{m}_{k}.npz", **out(5, 0))
     ev.score(str(tmp_path / "r.json"), tmp_path)
     r = json.loads((tmp_path / "r.json").read_text())
-    assert list(r["steps"]) == ["round4_settings", "pay_flat0", "pay_by_occupation", "public_same_rate", "jsa_60pct", "uk_share_025",
-                                "jsa_21pct", "uc_72pct", "public_half_rate", "pay_and_penalty", "ai_costs_70pct"]
+    assert list(r["steps"]) == ["initial", "pay_unchanged", "public_half", "jsa_21pct", "uc_72pct", "uk_share_025",
+                                "pay_on_return", "ai_costs_70pct"]
     w = toy(n).pp["weight"]
     for lab in ev.KEPT:
         assert {"src_occ", "src_pen145", "stress_12m", "uc_survey_77pct", "rule_exposure_K3"} <= set(r[lab])
