@@ -1902,7 +1902,7 @@ EVIDENCE_SENS_GROUPS = [
     ("UC take-up of the displaced", [("uc_flags", "Survey flags only"), ("uc_survey_77pct", "77\\% (survey data)"),
                                      ("uc_full", "All entitled claim")]),
     ("Survivors' pay", [("src_occ", "By occupation, net zero, up to 2\\%"),
-                        ("src_up2", "$+2$\\% for all"), ("src_down2", "$-2$\\% for all")]),
+                        ("src_up2", "$+2$\\%, all private survivors"), ("src_down2", "$-2$\\%, all private survivors")]),
     ("Pay on return to work", [("src_pen145", "14.5\\% lower"), ("src_pen0", "Unchanged")]),
     ("UK households' share of dividends", [("uk_share_0.12", "12\\%"), ("uk_share_0.35", "35\\%")]),
     ("Out-of-work spell", [("stress_12m", "12 months for every displaced worker")]),
