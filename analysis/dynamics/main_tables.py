@@ -139,7 +139,6 @@ def values(results: Path) -> str:
             cells |= {f"{name}Public": money(r[e]["cost_after_public_pay_saving_bn_2027_prices"])
                       for name, e in zip(("AFree", "ACostly", "BFree", "BCostly"), ENDS)}
             cells |= {"Bhc": points(m["pov_bhc_pp"]), "Ahc": points(m["pov_ahc_pp"]), "BhcB": points(r["k1_displaced"]["pov_bhc_pp"]),
-                      "Se": money(m["diagnostics"]["bootstrap_se"]["cost_bn"]),
                       "SavingA": money(m["real_terms_factor"] * m["account_bn"]["net_saving"]),
                       "SavingB": money(m["real_terms_factor"] * m["account_bn"]["labour_cost_displaced_to_date"]),
                       "Displaced": people(m["displaced_to_date"]),
