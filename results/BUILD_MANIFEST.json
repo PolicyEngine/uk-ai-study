@@ -1,10 +1,10 @@
 {
-  "git_commit": "7e503733f769e3625ce482a9bc92544124eb4d50",
+  "git_commit": "d7c234fe1c9e781127236feb8a658c284f72f483",
   "git_dirty_at_build": false,
   "invoking_checkout_dirty_at_start": false,
   "started_utc": null,
-  "finished_utc": "2026-12-22T08:40:13Z",
-  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros). Re-attested 20 December 2026 after adding the exposure-index code (no result changes). Re-attested 20 December 2026 after rescoring the evidence stage with UK share 0.25. Re-attested 22 December 2026 after the main case moved to sourced settings: evidence rescored, incidence_families.png redrawn without the removed rules, paper text, macros and PDF updated. Re-attested the same day after a text-only change (wage-cut poverty wording). 22 December 2026: text fixes from two reviews; evidence_results.json rescored from the same stored runs (only the step table changed).",
+  "finished_utc": "2026-12-22T09:10:41Z",
+  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros). Re-attested 20 December 2026 after adding the exposure-index code (no result changes). Re-attested 20 December 2026 after rescoring the evidence stage with UK share 0.25. Re-attested 22 December 2026 after the main case moved to sourced settings: evidence rescored, incidence_families.png redrawn without the removed rules, paper text, macros and PDF updated. Re-attested the same day after a text-only change (wage-cut poverty wording). 22 December 2026: text fixes from two reviews; evidence_results.json rescored from the same stored runs (only the step table changed). Re-attested the same day after a shorter abstract (text only).",
   "outside_clean_room": {
     "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026; arrays outside the repository, STATESIM_OUT); rescored 19 December 2026 with TAKEUP_Q = 0.51 re-derived on this build; rescored 20 December 2026 with the UK-household share 0.25 (scoring only, no new runs). Main case and scenarios replaced by the sourced settings (src_* in statesim/evidence.py): arrays run 20-22 December 2026 on the same build, src_f100 reusing 55 ev_flat0 runs, and src_pen145 and src_pen0 reusing src_f100 runs, that a pay change cannot affect, each after an equality check on fresh runs; scored 22 December 2026.",
     "breakeven_wage": "Run on 19 December 2026 with python analysis/breakeven_wage_draws.py in the paper/final-fixes worktree, after the clean-room build; its +2.6 rows reproduce the exposure rows of robustness/incidence_draws_five.csv exactly.",
@@ -349,7 +349,7 @@
   },
   "presentation_files": {
     "paper/values_generated.tex": "5c4150aae34741ab64a9b48e3e106f7b6e5419e9ca3518a2cc1e4574a8b51822",
-    "paper/main.pdf": "90989325557e7769af7698e2f5f78217e5f356717b221017a1fc63bd10a9cb75"
+    "paper/main.pdf": "9163ade5ad8148f044ad03dd20fb8ecb4f2b9fbb061de8df5ea21e76df61e742"
   },
   "seed_policy": "headline single-draw results use seed 0; incidence and policy Monte Carlo use paired seeds 0..49; other sensitivities declare their own fixed draw budgets",
   "non_generated": [
