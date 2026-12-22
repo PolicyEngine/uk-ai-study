@@ -52,7 +52,7 @@
     }
   ],
   "steps": {
-    "round4_settings": {
+    "initial": {
       "cost_bn": 2.6766547528950895,
       "pov_bhc_pp": 0.42376240243195423,
       "pov_ahc_pp": 0.5032237346161194,
@@ -75,7 +75,7 @@
       "expected_displaced_m": 2.0566550923644478,
       "coverage_gap_m": 0.03463449299834238
     },
-    "pay_flat0": {
+    "pay_unchanged": {
       "cost_bn": 7.074978715381501,
       "pov_bhc_pp": 0.6060286536942346,
       "pov_ahc_pp": 0.8618055544602701,
@@ -98,168 +98,99 @@
       "expected_displaced_m": 2.0566550923644478,
       "coverage_gap_m": 0.03463449299834238
     },
-    "pay_by_occupation": {
-      "cost_bn": 7.0261176562763,
-      "pov_bhc_pp": 0.6148412444574586,
-      "pov_ahc_pp": 0.9668136463584135,
-      "gini_change_pp": 0.19313605156147107,
-      "household_side_bn": 20.268606342841693,
-      "cost_after_public_pay_saving_bn": 7.0261176562763,
+    "public_half": {
+      "cost_bn": 8.229211829076533,
+      "pov_bhc_pp": 0.6289033645816161,
+      "pov_ahc_pp": 0.8596628358178445,
+      "gini_change_pp": 0.15276302888012072,
+      "household_side_bn": 20.587097504306158,
+      "cost_after_public_pay_saving_bn": 2.9422318275425727,
       "account_bn": {
-        "profit": 52.96995474626157,
-        "corporation_tax": 13.242488686565393,
-        "uk_household_payout": 9.931866514924046,
-        "labour_cost_saved": 52.96547672615118,
-        "survivor_pay_change": -0.004478020110391885,
-        "lost_pay_share": 0.4359231,
-        "dividend_factor": 1.1053212407785609,
-        "public_employer_ni": 0.0,
-        "public_pay_saved": 0.0,
-        "public_pension_saved": 0.0,
-        "public_displaced_m": 0.0
-      },
-      "expected_displaced_m": 2.0566550923644478,
-      "coverage_gap_m": 0.007650731988455405
-    },
-    "public_same_rate": {
-      "cost_bn": 9.044691283185191,
-      "pov_bhc_pp": 0.6329605168779033,
-      "pov_ahc_pp": 0.9650538952802101,
-      "gini_change_pp": 0.16389269320946642,
-      "household_side_bn": 20.714653761788945,
-      "cost_after_public_pay_saving_bn": -0.35898830264595816,
-      "account_bn": {
-        "profit": 41.24149438004042,
-        "corporation_tax": 10.310373595010105,
-        "uk_household_payout": 7.732780196257579,
-        "labour_cost_saved": 41.24149438004042,
-        "survivor_pay_change": -4.76837158203125e-16,
-        "lost_pay_share": 0.4359231,
-        "dividend_factor": 1.0820013039557006,
-        "public_employer_ni": 1.3595888835936492,
-        "public_pay_saved": 9.40367958583115,
-        "public_pension_saved": 0.9897840983572701,
-        "public_displaced_m": 0.4552434809486842
-      },
-      "expected_displaced_m": 2.0566550923644478,
-      "coverage_gap_m": 0.006215788031486174
-    },
-    "jsa_60pct": {
-      "cost_bn": 8.442650958979034,
-      "pov_bhc_pp": 0.661322588734879,
-      "pov_ahc_pp": 1.0002126199081371,
-      "gini_change_pp": 0.1772888475662926,
-      "household_side_bn": 20.112613437582787,
-      "cost_after_public_pay_saving_bn": -0.9610286268521158,
-      "account_bn": {
-        "profit": 41.24149438004042,
-        "corporation_tax": 10.310373595010105,
-        "uk_household_payout": 7.732780196257579,
-        "labour_cost_saved": 41.24149438004042,
-        "survivor_pay_change": -4.76837158203125e-16,
-        "lost_pay_share": 0.4359231,
-        "dividend_factor": 1.0820013039557006,
-        "public_employer_ni": 1.3595888835936492,
-        "public_pay_saved": 9.40367958583115,
-        "public_pension_saved": 0.9897840983572701,
-        "public_displaced_m": 0.4552434809486842
-      },
-      "expected_displaced_m": 2.0566550923644478,
-      "coverage_gap_m": 0.006215788031486174
-    },
-    "uk_share_025": {
-      "cost_bn": 9.824956113796617,
-      "pov_bhc_pp": 0.6639136444701663,
-      "pov_ahc_pp": 1.0114899316708539,
-      "gini_change_pp": 0.11061861957826213,
-      "household_side_bn": 21.49491859240037,
-      "cost_after_public_pay_saving_bn": 0.42127652796546755,
-      "account_bn": {
-        "profit": 41.24149438004042,
-        "corporation_tax": 10.310373595010105,
-        "uk_household_payout": 3.8663900981287895,
-        "labour_cost_saved": 41.24149438004042,
-        "survivor_pay_change": -4.76837158203125e-16,
-        "lost_pay_share": 0.4359231,
-        "dividend_factor": 1.0410006519778503,
-        "public_employer_ni": 1.3595888835936492,
-        "public_pay_saved": 9.40367958583115,
-        "public_pension_saved": 0.9897840983572701,
-        "public_displaced_m": 0.4552434809486842
-      },
-      "expected_displaced_m": 2.0566550923644478,
-      "coverage_gap_m": 0.006215788031486174
-    },
-    "jsa_21pct": {
-      "cost_bn": 9.237966797695613,
-      "pov_bhc_pp": 0.6917203641358936,
-      "pov_ahc_pp": 1.044865878459926,
-      "gini_change_pp": 0.12370745699148422,
-      "household_side_bn": 20.907929276299367,
-      "cost_after_public_pay_saving_bn": -0.16571278813553647,
-      "account_bn": {
-        "profit": 41.24149438004042,
-        "corporation_tax": 10.310373595010105,
-        "uk_household_payout": 3.8663900981287895,
-        "labour_cost_saved": 41.24149438004042,
-        "survivor_pay_change": -4.76837158203125e-16,
-        "lost_pay_share": 0.4359231,
-        "dividend_factor": 1.0410006519778503,
-        "public_employer_ni": 1.3595888835936492,
-        "public_pay_saved": 9.40367958583115,
-        "public_pension_saved": 0.9897840983572701,
-        "public_displaced_m": 0.4552434809486842
-      },
-      "expected_displaced_m": 2.0566550923644478,
-      "coverage_gap_m": 0.006215788031486174
-    },
-    "uc_72pct": {
-      "cost_bn": 9.115403047505854,
-      "pov_bhc_pp": 0.7056061427321114,
-      "pov_ahc_pp": 1.0579909438949089,
-      "gini_change_pp": 0.13022077889810468,
-      "household_side_bn": 20.785365526109608,
-      "cost_after_public_pay_saving_bn": -0.2882765383252952,
-      "account_bn": {
-        "profit": 41.24149438004042,
-        "corporation_tax": 10.310373595010105,
-        "uk_household_payout": 3.8663900981287895,
-        "labour_cost_saved": 41.24149438004042,
-        "survivor_pay_change": -4.76837158203125e-16,
-        "lost_pay_share": 0.4359231,
-        "dividend_factor": 1.0410006519778503,
-        "public_employer_ni": 1.3595888835936492,
-        "public_pay_saved": 9.40367958583115,
-        "public_pension_saved": 0.9897840983572701,
-        "public_displaced_m": 0.4552434809486842
-      },
-      "expected_displaced_m": 2.0566550923644478,
-      "coverage_gap_m": 0.006215788031486174
-    },
-    "public_half_rate": {
-      "cost_bn": 8.409763929296561,
-      "pov_bhc_pp": 0.7108206389228192,
-      "pov_ahc_pp": 1.0531397407764558,
-      "gini_change_pp": 0.13420723573476234,
-      "household_side_bn": 20.768139696286507,
-      "cost_after_public_pay_saving_bn": 3.122783927762601,
-      "account_bn": {
-        "profit": 46.37592579844154,
-        "corporation_tax": 11.593981449610386,
-        "uk_household_payout": 4.347743043603895,
+        "profit": 46.37396543140025,
+        "corporation_tax": 11.593491357850063,
+        "uk_household_payout": 8.695118518387547,
         "labour_cost_saved": 46.37396543140025,
-        "survivor_pay_change": -0.0019603670412912965,
+        "survivor_pay_change": 0.0,
         "lost_pay_share": 0.4359231,
-        "dividend_factor": 1.0461050993034033,
+        "dividend_factor": 1.0922063007690574,
         "public_employer_ni": 0.7643943173795602,
         "public_pay_saved": 5.28698000153396,
         "public_pension_saved": 0.5564809696127787,
         "public_displaced_m": 0.25594908435958463
       },
       "expected_displaced_m": 2.0566550923644478,
-      "coverage_gap_m": 0.006843971195026288
+      "coverage_gap_m": 0.0321221869337362
     },
-    "pay_and_penalty": {
+    "jsa_21pct": {
+      "cost_bn": 7.051400781169729,
+      "pov_bhc_pp": 0.6850413121552277,
+      "pov_ahc_pp": 0.9279350079926889,
+      "gini_change_pp": 0.17914989420475536,
+      "household_side_bn": 19.409286456399354,
+      "cost_after_public_pay_saving_bn": 1.7644207796357687,
+      "account_bn": {
+        "profit": 46.37396543140025,
+        "corporation_tax": 11.593491357850063,
+        "uk_household_payout": 8.695118518387547,
+        "labour_cost_saved": 46.37396543140025,
+        "survivor_pay_change": 0.0,
+        "lost_pay_share": 0.4359231,
+        "dividend_factor": 1.0922063007690574,
+        "public_employer_ni": 0.7643943173795602,
+        "public_pay_saved": 5.28698000153396,
+        "public_pension_saved": 0.5564809696127787,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "uc_72pct": {
+      "cost_bn": 6.9297505367243915,
+      "pov_bhc_pp": 0.6988441416133747,
+      "pov_ahc_pp": 0.9410873497284586,
+      "gini_change_pp": 0.18561155899742277,
+      "household_side_bn": 19.287636211954016,
+      "cost_after_public_pay_saving_bn": 1.6427705351904311,
+      "account_bn": {
+        "profit": 46.37396543140025,
+        "corporation_tax": 11.593491357850063,
+        "uk_household_payout": 8.695118518387547,
+        "labour_cost_saved": 46.37396543140025,
+        "survivor_pay_change": 0.0,
+        "lost_pay_share": 0.4359231,
+        "dividend_factor": 1.0922063007690574,
+        "public_employer_ni": 0.7643943173795602,
+        "public_pay_saved": 5.28698000153396,
+        "public_pension_saved": 0.5564809696127787,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "uk_share_025": {
+      "cost_bn": 8.483991794931047,
+      "pov_bhc_pp": 0.701594994448271,
+      "pov_ahc_pp": 0.9460980710314177,
+      "gini_change_pp": 0.11044519586808077,
+      "household_side_bn": 20.84187747016067,
+      "cost_after_public_pay_saving_bn": 3.1970117933970865,
+      "account_bn": {
+        "profit": 46.37396543140025,
+        "corporation_tax": 11.593491357850063,
+        "uk_household_payout": 4.3475592591937735,
+        "labour_cost_saved": 46.37396543140025,
+        "survivor_pay_change": 0.0,
+        "lost_pay_share": 0.4359231,
+        "dividend_factor": 1.0461031503845288,
+        "public_employer_ni": 0.7643943173795602,
+        "public_pay_saved": 5.28698000153396,
+        "public_pension_saved": 0.5564809696127787,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "pay_on_return": {
       "cost_bn": 8.733365683064584,
       "pov_bhc_pp": 0.7063166961591668,
       "pov_ahc_pp": 0.9553093613873977,
@@ -698,6 +629,29 @@
       "expected_displaced_m": 2.0566550923644478,
       "coverage_gap_m": 0.0321221869337362
     },
+    "src_occ": {
+      "cost_bn": 8.306751215325324,
+      "pov_bhc_pp": 0.7147759987295991,
+      "pov_ahc_pp": 1.0607089600217767,
+      "gini_change_pp": 0.13930175138294754,
+      "household_side_bn": 20.77142491643302,
+      "cost_after_public_pay_saving_bn": 2.974162894301874,
+      "account_bn": {
+        "profit": 46.77401208010635,
+        "corporation_tax": 11.693503020026588,
+        "uk_household_payout": 4.38506363250997,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": 3.159046173095703e-15,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 1.0465008608376796,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 5.33258832102345,
+        "public_pension_saved": 0.5612814723278554,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
     "src_pen145": {
       "cost_bn": 9.02959301114251,
       "pov_bhc_pp": 0.7441352338995386,
@@ -720,6 +674,101 @@
       },
       "expected_displaced_m": 2.0566550923644478,
       "coverage_gap_m": 0.0321221869337362
+    },
+    "src_pen0": {
+      "cost_bn": 7.211392140034924,
+      "pov_bhc_pp": 0.6225435836715194,
+      "pov_ahc_pp": 0.8233688296273493,
+      "gini_change_pp": 0.11188262875740929,
+      "household_side_bn": 17.78941612648733,
+      "cost_after_public_pay_saving_bn": 2.6845507966591127,
+      "account_bn": {
+        "profit": 39.70652128629862,
+        "corporation_tax": 9.926630321574654,
+        "uk_household_payout": 3.722486370590495,
+        "labour_cost_saved": 39.70652128629862,
+        "survivor_pay_change": 0.0,
+        "lost_pay_share": 0.373248,
+        "dividend_factor": 1.0394746428320145,
+        "public_employer_ni": 0.6513936648777512,
+        "public_pay_saved": 4.5268413433758115,
+        "public_pension_saved": 0.47647259102816625,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "src_up2": {
+      "cost_bn": 4.493313145033172,
+      "pov_bhc_pp": 0.5363504238720532,
+      "pov_ahc_pp": 0.6838589179144223,
+      "gini_change_pp": 0.16571040767356937,
+      "household_side_bn": 11.470073210932517,
+      "cost_after_public_pay_saving_bn": -0.8392751759902781,
+      "account_bn": {
+        "profit": 24.82235753927295,
+        "corporation_tax": 6.2055893848182375,
+        "uk_household_payout": 2.327096019306839,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": 21.951654540833406,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 1.024677399741122,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 5.33258832102345,
+        "public_pension_saved": 0.5612814723278554,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "src_down2": {
+      "cost_bn": 12.647088319636072,
+      "pov_bhc_pp": 0.794120947616174,
+      "pov_ahc_pp": 1.312437566892147,
+      "gini_change_pp": 0.0545217300031986,
+      "household_side_bn": 30.59967565595212,
+      "cost_after_public_pay_saving_bn": 7.3144999986126225,
+      "account_bn": {
+        "profit": 68.72566662093976,
+        "corporation_tax": 17.18141665523494,
+        "uk_household_payout": 6.443031245713103,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": -21.951654540833406,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 1.068324321934237,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 5.33258832102345,
+        "public_pension_saved": 0.5612814723278554,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "src_selfemp": {
+      "cost_bn": 9.951189423980093,
+      "pov_bhc_pp": 0.7656323805908524,
+      "pov_ahc_pp": 1.0627474892658924,
+      "gini_change_pp": 0.10091988295757304,
+      "household_side_bn": 22.41586312508779,
+      "cost_after_public_pay_saving_bn": 4.618601102956643,
+      "account_bn": {
+        "profit": 46.77401208010635,
+        "corporation_tax": 11.693503020026588,
+        "uk_household_payout": 4.38506363250997,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": 0.0,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 1.0465008608376796,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 5.33258832102345,
+        "public_pension_saved": 0.5612814723278554,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362,
+      "self_employment_removed_bn": 3.9060277335655234,
+      "self_employment_cut_share": 0.03911378481472274,
+      "self_employed_cut_m": 3.5999349202733217
     }
   },
   "ai_costs_70pct": {
@@ -1114,6 +1163,29 @@
       "expected_displaced_m": 2.0566550923644478,
       "coverage_gap_m": 0.0321221869337362
     },
+    "src_occ": {
+      "cost_bn": 17.59021899803979,
+      "pov_bhc_pp": 0.7162443355680954,
+      "pov_ahc_pp": 1.0693396728674203,
+      "gini_change_pp": 0.08698227106248568,
+      "household_side_bn": 21.869440585128874,
+      "cost_after_public_pay_saving_bn": 15.990442501732756,
+      "account_bn": {
+        "profit": 14.032203624031903,
+        "corporation_tax": 3.5080509060079756,
+        "uk_household_payout": 1.3155190897529907,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": 3.159046173095703e-15,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 1.0139502582513038,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 1.599776496307035,
+        "public_pension_saved": 0.16838444169835662,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
     "src_pen145": {
       "cost_bn": 18.82915573767226,
       "pov_bhc_pp": 0.7456469957229032,
@@ -1136,11 +1208,106 @@
       },
       "expected_displaced_m": 2.0566550923644478,
       "coverage_gap_m": 0.0321221869337362
+    },
+    "src_pen0": {
+      "cost_bn": 15.09214033186677,
+      "pov_bhc_pp": 0.623784150659311,
+      "pov_ahc_pp": 0.8246232167941521,
+      "gini_change_pp": 0.06767701872300025,
+      "household_side_bn": 18.721523093216916,
+      "cost_after_public_pay_saving_bn": 13.734087928854025,
+      "account_bn": {
+        "profit": 11.911956385889583,
+        "corporation_tax": 2.977989096472396,
+        "uk_household_payout": 1.1167459111771483,
+        "labour_cost_saved": 39.70652128629862,
+        "survivor_pay_change": 0.0,
+        "lost_pay_share": 0.373248,
+        "dividend_factor": 1.0118423928496043,
+        "public_employer_ni": 0.6513936648777512,
+        "public_pay_saved": 1.3580524030127434,
+        "public_pension_saved": 0.14294177730844987,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "src_up2": {
+      "cost_bn": 13.776780927747621,
+      "pov_bhc_pp": 0.5396149029134575,
+      "pov_ahc_pp": 0.6868638028259479,
+      "gini_change_pp": 0.11449636845649591,
+      "household_side_bn": 12.568088879628355,
+      "cost_after_public_pay_saving_bn": 12.177004431440587,
+      "account_bn": {
+        "profit": -7.919450916801498,
+        "corporation_tax": -1.9798627292003745,
+        "uk_household_payout": -0.7424485234501405,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": 21.951654540833406,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 0.9921267971547464,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 1.599776496307035,
+        "public_pension_saved": 0.16838444169835662,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "src_down2": {
+      "cost_bn": 21.930556102350522,
+      "pov_bhc_pp": 0.7958255407217345,
+      "pov_ahc_pp": 1.3245882399405282,
+      "gini_change_pp": 0.0009882985757103668,
+      "household_side_bn": 31.69769132464796,
+      "cost_after_public_pay_saving_bn": 20.330779606043485,
+      "account_bn": {
+        "profit": 35.98385816486531,
+        "corporation_tax": 8.995964541216328,
+        "uk_household_payout": 3.373486702956123,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": -21.951654540833406,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 1.0357737193478613,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 1.599776496307035,
+        "public_pension_saved": 0.16838444169835662,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362
+    },
+    "src_selfemp": {
+      "cost_bn": 19.23465720669455,
+      "pov_bhc_pp": 0.7669280125008291,
+      "pov_ahc_pp": 1.0709431187273788,
+      "gini_change_pp": 0.04842220380775197,
+      "household_side_bn": 23.513878793783633,
+      "cost_after_public_pay_saving_bn": 17.634880710387513,
+      "account_bn": {
+        "profit": 14.032203624031906,
+        "corporation_tax": 3.5080509060079765,
+        "uk_household_payout": 1.3155190897529911,
+        "labour_cost_saved": 46.77401208010635,
+        "survivor_pay_change": 0.0,
+        "lost_pay_share": 0.439683606,
+        "dividend_factor": 1.0139502582513038,
+        "public_employer_ni": 0.7711706810811082,
+        "public_pay_saved": 1.599776496307035,
+        "public_pension_saved": 0.16838444169835662,
+        "public_displaced_m": 0.25594908435958463
+      },
+      "expected_displaced_m": 2.0566550923644478,
+      "coverage_gap_m": 0.0321221869337362,
+      "self_employment_removed_bn": 3.9060277335655234,
+      "self_employment_cut_share": 0.03911378481472274,
+      "self_employed_cut_m": 3.5999349202733217
     }
   },
   "_metadata": {
     "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
-    "code_fingerprint": "c84854e90d23afe77",
+    "code_fingerprint": "cef796d9c997b943c",
     "settings": {
       "ev_occ_f100": {
         "spells": [
@@ -1318,6 +1485,26 @@
         "dividend_factor": 1.15,
         "jsa_runs": false
       },
+      "src_occ": {
+        "spells": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "modes": [
+          "flag",
+          "claim"
+        ],
+        "penalty": 0.106,
+        "public_ratio": 0.5,
+        "K": 3,
+        "pay": {
+          "kind": "occupation",
+          "cap": 0.02
+        },
+        "dividend_factor": 1.0
+      },
       "src_pen145": {
         "spells": [
           3,
@@ -1337,6 +1524,87 @@
           "rate": 0.0
         },
         "dividend_factor": 1.0
+      },
+      "src_pen0": {
+        "spells": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "modes": [
+          "flag",
+          "claim"
+        ],
+        "penalty": 0.0,
+        "public_ratio": 0.5,
+        "K": 3,
+        "pay": {
+          "kind": "flat",
+          "rate": 0.0
+        },
+        "dividend_factor": 1.0
+      },
+      "src_up2": {
+        "spells": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "modes": [
+          "flag",
+          "claim"
+        ],
+        "penalty": 0.106,
+        "public_ratio": 0.5,
+        "K": 3,
+        "pay": {
+          "kind": "flat",
+          "rate": 0.02
+        },
+        "dividend_factor": 1.0
+      },
+      "src_down2": {
+        "spells": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "modes": [
+          "flag",
+          "claim"
+        ],
+        "penalty": 0.106,
+        "public_ratio": 0.5,
+        "K": 3,
+        "pay": {
+          "kind": "flat",
+          "rate": -0.02
+        },
+        "dividend_factor": 1.0
+      },
+      "src_selfemp": {
+        "spells": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "modes": [
+          "flag",
+          "claim"
+        ],
+        "penalty": 0.106,
+        "public_ratio": 0.5,
+        "K": 3,
+        "pay": {
+          "kind": "flat",
+          "rate": 0.0
+        },
+        "dividend_factor": 1.0,
+        "self_employed_cut": "same_share"
       }
     }
   }
