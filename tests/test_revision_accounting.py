@@ -145,3 +145,12 @@ def test_capital_constants_agree_with_the_shock_module():
     assert ra.BASE_RETURN_PCT == pytest.approx(100 * B, abs=1e-12)
     assert ra.RETURN_SHOCK_PP == pytest.approx(100 * I, abs=1e-12)
     assert ra.CAPITAL_SCALE == pytest.approx((B + I) / B - 1, abs=1e-12)
+
+
+def test_paper_reports_only_the_sourced_displacement_rules():
+    """The compression and top-loaded multipliers have no source."""
+    import emit_tex_values as etv
+
+    assert set(etv.FAMILY_MACRO) == {"exposure", "junior", "uniform"}
+    rows = {k for _, g in etv.EVIDENCE_SENS_GROUPS for k, _ in g if k.startswith("rule_")}
+    assert rows == {f"rule_{f}" for f in etv.FAMILY_MACRO}

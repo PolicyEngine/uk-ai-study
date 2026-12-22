@@ -2,18 +2,56 @@
 \section{Appendix}
 \label{sec:appendix}
 
+\subsection{Assumptions of the main case and their sources}
+\label{app:sources}
+
+Table~\ref{tab:sources} lists the assumptions behind the main case. ``Choice'' marks a value that no source fixes for the United Kingdom.
+
+\begin{table}[htbp]
+\centering
+\caption{Assumptions of the main case and their sources}
+\label{tab:sources}
+\footnotesize
+\begin{tabular}{@{}p{4.0cm}p{3.1cm}p{5.6cm}p{1.8cm}@{}}
+\toprule
+Assumption & Value & Source & Basis \\
+\midrule
+Share of employees displaced & 7\% & \citet{briggs2023}, United States & Choice \\
+Who is displaced & C-AIOE exposure & \citet{felten2021}; \citet{pizzinelli2023} & Research \\
+Public-sector displacement probability & 0.5 of private & \citet{fontaine2020}, section 5.1; ordinary job loss & Choice \\
+Time out of work & Mean 4.5 months & ONS UNEM01 \citep{ons2026unem01}; fit is mine & Official data \\
+Pay gap on return to work & \genEvPenaltyPct\% & \citet{upward2019}, Table~7 & Research \\
+Pay of those who keep their jobs & No change & \citet{humlum2025}: effects above 2\% ruled out & Choice \\
+New-style JSA rates & \pounds 98.90, \pounds 78.30 & \citet{dwp2026rates} & Official \\
+New-style JSA limit & 26 weeks & Jobseekers Act 1995, s.~5 & Law \\
+New-style JSA pension disregard & \pounds 50 a week & JSA Regulations 2013, reg.~51 & Law \\
+New-style JSA take-up & \genEvJsaTakeupPct\% & \citet{miklos2025}, Table~8.4 & Research \\
+Universal Credit take-up & 72\% & \citet{dwp2026takeup} & Official \\
+Employer NI & 15\% above \pounds 5{,}000 & National Insurance Contributions (Secondary Class 1 Contributions) Act 2025 & Law \\
+Corporation tax & 25\% & Statutory main rate & Law \\
+Firms save & Pay lost in the year & No direct source; assumes re-employment adds no output & Choice \\
+Cost of AI to firms & 0 or 70\% of saving & 0 is a limit; 70\% leaves the saving near the 27\% (AI) and 30\% (robots) in \citet{acemoglu2025} & Choice \\
+Profit paid out as dividends & 50\% of post-tax & No direct source & Choice \\
+Dividends reaching UK households & 25\% & Between 12\% \citep{ons2026shares} and 35\% \citep{ons2026dividends} & Choice \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Official: published by a UK government body. Official data: my calculation from official figures. Research: published study or working paper. Law: UK legislation. Several structural assumptions are also mine: the least-exposed occupation group loses no jobs and job loss rises in proportion to exposure above it, dividends rise pro rata to holdings, self-employment income and consumption do not change, members of a household lose their jobs independently of one another, everyone who leaves unemployment returns to work, and employment does not otherwise grow.}
+\end{table}
+
 \subsection{Seed and draw conventions}
 \label{app:seeds}
 
-Displacement is a random draw of which employees lose their jobs, subject to occupation-group quotas. Within each draw, ordering keys are uniform within the group, so a record's inclusion probability does not depend on its calibrated weight. Each result rests on one of the following bases.
+Displacement is a random draw of which employees lose their jobs, subject to occupation-group quotas. Within each draw, ordering keys are uniform within the group, so a record's inclusion probability does not depend on its calibrated weight. The main case (Tables~\ref{tab:evsteps}--\ref{tab:evocc}) uses exact enumeration, not draws. Each benchmark result rests on one of the following bases.
 
-Means over 50 paired draws (seeds 0--49) underlie the central scenario (Table~\ref{tab:presets}) and its cost by component, the five displacement rules (Table~\ref{tab:incidence} and the right panel of Figure~\ref{fig:incidence}), the policy reforms (Table~\ref{tab:policy} and the top panels of Figure~\ref{fig:policy}) and the decile transition and wage-gain profiles.
+Means over 50 paired draws (seeds 0--49) underlie the benchmark scenario (Table~\ref{tab:central}) and its cost by component, the three displacement rules (Table~\ref{tab:incidence} and the right panel of Figure~\ref{fig:incidence}), the policy reforms (Table~\ref{tab:policy} and the top panels of Figure~\ref{fig:policy}) and the decile transition and wage-gain profiles.
 
-Means over 20 paired draws (seeds 0--19), with identical displacement in every run of a seed, underlie the channel split and cost per displaced worker, the dividend-coverage runs, the capital variants (Table~\ref{tab:capvariants}) and the capital break-even, the public-sector pay bill, the duration and take-up sensitivities, the take-up = 1 and new-style JSA variants of the central scenario, the margin comparison (Table~\ref{tab:wagemargin}, except its PSS row) and the absorption of wage cuts, the 20-draw decile profile (Appendix Figure~\ref{fig:decomp-ci}) and the gender displacement rates. The OBR benchmark (Table~\ref{tab:stabilisation} and Appendix Table~\ref{tab:obr}) uses the same seeds at a lower displacement rate, so it pairs with the other runs by seed, not by person; its take-up = 1 and new-style JSA variants pair with it person by person. The exposure-index comparison (Table~\ref{tab:indexsens}) uses the same 20 seeds under each index; because the indices set different group quotas, a seed selects mostly different workers under each, and the pairing does not reduce variance.
+Means over 20 paired draws (seeds 0--19), with identical displacement in every run of a seed, underlie the channel split and cost per displaced worker, the dividend-coverage runs, the capital variants (Table~\ref{tab:capvariants}) and the survivor-wage and capital break-evens, the public-sector pay bill, the duration break-even, the take-up = 1 and new-style JSA variants of the benchmark scenario, the margin comparison (Table~\ref{tab:wagemargin}, except its PSS row) and the absorption of wage cuts, the 20-draw decile profile (Appendix Figure~\ref{fig:decomp-ci}) and the gender displacement rates. The OBR-sized run (Table~\ref{tab:stabilisation} and Appendix Table~\ref{tab:obr}) uses the same seeds at a lower displacement rate, so it pairs with the other runs by seed, not by person; its take-up = 1 and new-style JSA variants pair with it person by person. The exposure-index comparison (Table~\ref{tab:indexsens}) uses the same 20 seeds under each index; because the indices set different group quotas, a seed selects mostly different workers under each, and the pairing does not reduce variance.
 
-Single draws at seed~0 underlie the low and high presets, the shock-size grid and its variants, the PSS-gradient wage cuts and the mixed-margin table, the survivor-wage panel and its break-even, the factor-income account, the household-basis absorption of job loss and its take-up = 1 and new-style JSA variants, the decile decomposition (Figure~\ref{fig:decomp}), the left panel of Figure~\ref{fig:incidence}, the decile shares of the policy reforms' gains (bottom panel of Figure~\ref{fig:policy}), the alternative-index decile comparison (Appendix Figure~\ref{fig:b8}), the ripple sensitivity and the caseloads. Seed~0 ranks \genSeedZeroRankPovBhc{} of 50 on the BHC poverty change, \genSeedZeroRankGini{} on the Gini change and \genSeedZeroRankCost{} on cost among the exposure-proportional draws, so its cost (\pounds\genSeedZeroExposureCostBn~billion, against a 50-draw mean of \pounds\genCentralMcCostMeanBn~billion) and its BHC poverty change sit near the bottom of the range and its Gini change near the middle.
+Single draws at seed~0 underlie the shock-size grid and its variants, the PSS-gradient wage cuts and the mixed-margin table, the survivor-wage panel, the factor-income account, the household-basis absorption of job loss and its take-up = 1 and new-style JSA variants, the decile decomposition (Figure~\ref{fig:decomp}), the left panel of Figure~\ref{fig:incidence}, the decile shares of the policy reforms' gains (bottom panel of Figure~\ref{fig:policy}), the alternative-index decile comparison (Appendix Figure~\ref{fig:b8}) and the caseloads. Seed~0 ranks \genSeedZeroRankPovBhc{} of 50 on the BHC poverty change, \genSeedZeroRankGini{} on the Gini change and \genSeedZeroRankCost{} on cost among the exposure-proportional draws, so its cost (\pounds\genSeedZeroExposureCostBn~billion, against a 50-draw mean of \pounds\genCentralMcCostMeanBn~billion) and its BHC poverty change sit near the bottom of the range and its Gini change near the middle.
 
-Means over five draws (seeds 0--4) underlie the 2008--10 backcast, and means over \genDurReformDraws{} draws underlie the duration-consistent policy ranking.
+Means over five draws (seeds 0--4) underlie the 2008--10 backcast.
 
 A value written $a \pm b$ is a mean and the standard deviation across assignment draws; the standard error of the mean is $b/\sqrt{n}$ for $n$ draws.
 
@@ -24,7 +62,7 @@ Survivor wage gains run from \genWageGainDOnePct~per cent in the bottom decile (
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.65\textwidth]{../results/jr16/fig4_2_wages.png}
-\caption{Percentage change in employment income among workers remaining in employment, by decile, central scenario. Means over 50 draws.}
+\caption{Percentage change in employment income among workers remaining in employment, by decile, benchmark scenario. Means over 50 draws.}
 \label{fig:wages}
 \end{figure}
 
@@ -38,12 +76,12 @@ Survivor wage gains run from \genWageGainDOnePct~per cent in the bottom decile (
 \subsection{Monte Carlo uncertainty on the decile profile}
 \label{app:decomp-ci}
 
-Figure~\ref{fig:decomp-ci} reports the 20-draw decile profile of the central scenario discussed in Section~\ref{sec:results-deciles}.
+Figure~\ref{fig:decomp-ci} reports the 20-draw decile profile of the benchmark scenario discussed in Section~\ref{sec:results-deciles}.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.75\textwidth]{../results/appendix/decomposition_ci.png}
-\caption{Change in disposable income by decile, central scenario: means over 20 draws with 95 per cent intervals for the mean, person-weighted.}
+\caption{Change in disposable income by decile, benchmark scenario: means over 20 draws with 95 per cent intervals for the mean, person-weighted.}
 \label{fig:decomp-ci}
 \end{figure}
 
@@ -122,9 +160,9 @@ Section~\ref{sec:results}.
 \end{figure}
 \subsection{Uniform-shock and alternative-index comparisons by decile}
 
-Figure~\ref{fig:b7} compares the central scenario against the same
+Figure~\ref{fig:b7} compares the benchmark scenario against the same
 aggregate shocks allocated uniformly across occupations, decile by decile;
-Figure~\ref{fig:b8} repeats the central scenario with the
+Figure~\ref{fig:b8} repeats the benchmark scenario with the
 \citet{eloundou2023} GPT-exposure index in place of the C-AIOE. In the
 single seed-0 draw of each allocation, with each household weighted by its number of members (Figure~\ref{fig:decomp} weights households once and gives smaller decile losses), deciles 8 and 9 change by
 $\genBSevenAiDEightSignedPct$ and $\genBSevenAiDNineSignedPct$ per cent
@@ -152,9 +190,9 @@ $\genBSevenUniDTenSignedPct$ per cent. The two draws displace different numbers 
 \label{app:grid}
 
 The grid crosses eleven displacement rates (0 to 10 per cent of employees) with six wage uplifts (0 to 5 per cent), \genGridCells{} scenarios in all, each with the capital shock and exposure-proportional incidence; Figure~\ref{fig:griddisp} (Section~\ref{sec:results-breakeven}) maps the change in average household disposable income. % results/jr16/grid.csv
-The grid's fiscal measure is narrower than the government balance behind the headline cost of Section~\ref{sec:results-channels}: it is income tax plus National Insurance minus cash benefit expenditure as simulated on the household microdata, without employer National Insurance. Over the 50 central draws the narrow cash basis shows a net gain of \pounds\genCostNarrowCashAbsBn~billion, against a cost of \pounds\genCostTotalAbsBn~billion on the government balance; the gap of \pounds\genCostBasisGapAbsBn~billion matches the employer National Insurance component of \pounds\genCostEmployerNiAbsBn~billion, so the two measures should not be read off the same surface. On the narrow basis the grid spans a gain of \pounds\genGridRevGainBn~billion (5 per cent wage growth, no displacement) to a loss of \pounds\genGridRevLossBn~billion in the worst cell (10 per cent displacement, no wage growth). The capital shock alone adds \pounds\genGridCapOnlyRevBn~billion of net revenue. At the central displacement rate, net revenue falls by \pounds\genGridRevSevenZeroAbsBn~billion with no wage offset and rises by \pounds\genGridRevSevenThreeAbsBn~billion with a 3 per cent wage uplift. % results/jr16/grid.csv
+The grid's fiscal measure is narrower than the government balance behind the headline cost of Section~\ref{sec:results-channels}: it is income tax plus National Insurance minus cash benefit expenditure as simulated on the household microdata, without employer National Insurance. Over the 50 benchmark draws the narrow cash basis shows a net gain of \pounds\genCostNarrowCashAbsBn~billion, against a cost of \pounds\genCostTotalAbsBn~billion on the government balance; the gap of \pounds\genCostBasisGapAbsBn~billion matches the employer National Insurance component of \pounds\genCostEmployerNiAbsBn~billion, so the two measures should not be read off the same surface. On the narrow basis the grid spans a gain of \pounds\genGridRevGainBn~billion (5 per cent wage growth, no displacement) to a loss of \pounds\genGridRevLossBn~billion in the worst cell (10 per cent displacement, no wage growth). The capital shock alone adds \pounds\genGridCapOnlyRevBn~billion of net revenue. At the benchmark displacement rate, net revenue falls by \pounds\genGridRevSevenZeroAbsBn~billion with no wage offset and rises by \pounds\genGridRevSevenThreeAbsBn~billion with a 3 per cent wage uplift. % results/jr16/grid.csv
 
-Figure~\ref{fig:gridgini} maps the change in the Gini coefficient across the same grid. The Gini rises in all \genGridCells{} cells, from $\genGridGiniMinSignedPp$ percentage points in the capital-only cell (no displacement, no wage gain) to $\genGridGiniMaxSignedPp$ points at the far corner. The capital-only cell shows the capital channel's contribution, which arises because the uplift accrues mainly to the top decile; displacement adds to it by pushing affected households down the distribution, and the wage uplift by lifting surviving workers further from workless and low-income households. Because each cell is a single draw on uneven weights, the Gini change is not monotone in the displacement rate: the 8 per cent row lies slightly below the 7 per cent row; the cross-draw spread reported for the central scenario (Section~\ref{sec:results-channels}) indicates the scale of that noise. Within the model, inequality rises even though the displacement shock lands mainly on higher earners.
+Figure~\ref{fig:gridgini} maps the change in the Gini coefficient across the same grid. The Gini rises in all \genGridCells{} cells, from $\genGridGiniMinSignedPp$ percentage points in the capital-only cell (no displacement, no wage gain) to $\genGridGiniMaxSignedPp$ points at the far corner. The capital-only cell shows the capital channel's contribution, which arises because the uplift accrues mainly to the top decile; displacement adds to it by pushing affected households down the distribution, and the wage uplift by lifting surviving workers further from workless and low-income households. Because each cell is a single draw on uneven weights, the Gini change is not monotone in the displacement rate: the 8 per cent row lies slightly below the 7 per cent row; the cross-draw spread reported for the benchmark scenario (Section~\ref{sec:results-channels}) indicates the scale of that noise. Within the model, inequality rises even though the displacement shock lands mainly on higher earners.
 
 \begin{figure}[htbp]
 \centering
@@ -192,67 +230,6 @@ not generated solely by the capital channel.
 \caption{Average change in household disposable income across the scenario grid with the capital-return shock switched off. Single draw, seed 0.}
 \label{fig:b11}
 \end{figure}
-\subsection{Ripple-effect sensitivity}
-\label{app:ripple}
-
-The displacement scenarios of the main text hold non-displaced wages at
-the uplifted baseline, so the ripple effects of
-\citet{acemoglu2022tasks}---displaced workers bidding down the wages of
-the non-displaced---are absent. Here I price that channel in reduced
-form. After the central displacement draw, each displaced worker's
-labour supply is routed across destination SOC2020 major groups using a
-row-stochastic $9\times 9$ routing matrix with a zero diagonal: the
-preferred source for this matrix, a pairwise retraining-cost matrix from
-the \citet{hosseinilichtinger2026barriers} data release, does not exist
-(the release contains only occupation-level measures, with no
-origin--destination pairs), so I fall back on employment-proportional
-routing, with each origin row proportional to destination employment
-shares from the same ASHE 2025 employment weights used throughout the
-paper. For each destination group I compute the proportional
-labour-supply inflow $s_l$ (routed displaced workers over baseline employment, both weighted
-person counts), and every non-displaced employee in group $l$ takes a wage
-cut of $\eta \times s_l$ of baseline earnings, composed additively with
-the $+2.6$ per cent uplift. The parameter $\eta$ is an \emph{assumed
-inverse-demand slope}---the proportional wage decline per unit
-proportional labour-supply inflow---not a sourced own-wage elasticity,
-and no conclusion about whether the central scenario is conservative
-should be drawn from any single value of it; with 7 per cent of workers displaced the inflow
-shares are around 7 per cent, so $\eta = 0.3$ implies wage cuts of
-roughly 2 per cent across the non-displaced workforce. This is a
-directional sensitivity, not an implementation of the
-\citet{acemoglu2022tasks} propagation matrix: there is no task
-structure, no equilibrium feedback, and the routing is exogenous.
-Table~\ref{tab:ripple} reports the results for $\eta \in \{0, 0.15,
-0.3, 0.5\}$.
-
-\begin{table}[htbp]
-\centering
-\caption{Central scenario with reduced-form ripple effects}
-\label{tab:ripple}
-\small
-\begin{tabular}{lrrrr}
-\toprule
-$\eta$ & Cost (\pounds bn) & $\Delta$Pov.\ BHC (pp) & $\Delta$Pov.\ AHC (pp) & $\Delta$Gini (pp) \\
-\midrule
-\genRippleRows
-% source: results/central.json, results/central_ripple_low.json, results/central_ripple.json, results/central_ripple_high.json
-\bottomrule
-\end{tabular}
-
-\vspace{2pt}
-\parbox{\textwidth}{\footnotesize Seed 0. $\eta$: assumed wage sensitivity to each group's labour-supply inflow; $\eta = 0$ is the central scenario.}
-\end{table}
-
-Under this specification, the ripple channel loads mainly on the Exchequer. At $\eta =
-0.3$ the fiscal cost rises by \pounds \genRippleCostRiseBn~billion to
-\pounds \genCentralRippleCostBn~billion, because wage cuts of about 2 per cent across the
-non-displaced workforce forgo income tax and National Insurance at the
-margin. The distributional estimates move less: BHC poverty rises by
-\genRipplePovExtraPp~points more than in the central run, AHC poverty by more than that, and the Gini by less (Table~\ref{tab:ripple}); the cuts are imposed on employed workers concentrated in
-the middle and upper deciles. Adding this particular ripple raises the
-simulated fiscal cost; other routing and wage-response assumptions could
-produce different results.
-
 \subsection{A benchmark against the OBR}
 \label{sec:results-obr}
 
@@ -279,7 +256,7 @@ I simulate the closest equivalent the household model allows. Displacement adds 
 \parbox{0.92\textwidth}{\footnotesize\emph{Note:} Positive values add to borrowing. Simulation: \genObrRatePct~per cent of employees displaced under exposure-proportional incidence, no survivor-wage or capital change, \genObrDraws~draws. Childcare support and statutory pay are separate lines because they are not welfare in the OBR's sense. The OBR's receipts include VAT and corporation tax, which the simulation omits, and its borrowing includes debt interest.}
 \end{table}
 
-The two sets of numbers measure different things in four ways. First, timing: the OBR figures average the forecast years, over which the unemployment gap builds up as the central forecast falls back to its equilibrium rate by 2030, whereas the simulation applies the full \genObrUnempRisePp-point rise in one year, so the OBR's average spans years in which the gap is still opening and is smaller than its effect once the full rise is in place. Second, coverage: the OBR's receipts include VAT on lower consumption and corporation tax on higher profits, and its borrowing includes debt interest; the simulation has neither consumption nor profit responses. Third, the OBR's welfare figure covers all welfare spending, including the contributory benefits that the central simulation does not pay to the newly displaced. Fourth, the OBR's scenario does not allocate unemployment across occupations, whereas exposure-proportional incidence displaces higher earners, whose income tax and NI make up most of the simulated cost. The long-term counterpart in the OBR's fiscal risks report, in which the wage share of GDP halves by 2075--76, lowers tax receipts by nearly 4 percentage points of GDP because wages and salaries carry an average effective tax rate of 46 per cent against 27 per cent on profits \citep[Box~4.1]{obr2026frs}.
+The two sets of numbers measure different things in four ways. First, timing: the OBR figures average the forecast years, over which the unemployment gap builds up as the central forecast falls back to its equilibrium rate by 2030, whereas the simulation applies the full \genObrUnempRisePp-point rise in one year, so the OBR's average spans years in which the gap is still opening and is smaller than its effect once the full rise is in place. Second, coverage: the OBR's receipts include VAT on lower consumption and corporation tax on higher profits, and its borrowing includes debt interest; the simulation has neither consumption nor profit responses. Third, the OBR's welfare figure covers all welfare spending, including the contributory benefits that the benchmark simulation does not pay to the newly displaced. Fourth, the OBR's scenario does not allocate unemployment across occupations, whereas exposure-proportional incidence displaces higher earners, whose income tax and NI make up most of the simulated cost. The long-term counterpart in the OBR's fiscal risks report, in which the wage share of GDP halves by 2075--76, lowers tax receipts by nearly 4 percentage points of GDP because wages and salaries carry an average effective tax rate of 46 per cent against 27 per cent on profits \citep[Box~4.1]{obr2026frs}.
 
 \subsection{Baseline validation}
 \label{app:baseline-validation}
@@ -319,7 +296,7 @@ Table~\ref{tab:baseline-validation} sets the baseline, before any shock, beside 
 \toprule
  & Ireland (SWITCH, SILC) & UK (this paper) \\
 \midrule
-Central shock conventions & 7\% / +2.6\% / +0.4pp & identical \\
+Benchmark shock conventions & 7\% / +2.6\% / +0.4pp & identical \\
 Incidence of displacement & concentrated in upper deciles & \genTransDOnePct\% (bottom, HBAI ranking) to \genTransDTenPct\% (top decile) \\
 Gini response & rises in every scenario & rises under every rule and in every shocked grid cell \\
 \bottomrule

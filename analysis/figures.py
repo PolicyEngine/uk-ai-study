@@ -33,7 +33,6 @@ from figstyle import (
     RED,
     SINGLE,
     TWOPANEL,
-    VIOLET,
     YELLOW,
     apply_style,
     decile_ax,
@@ -204,25 +203,20 @@ def b9_b11():
 FAMILY_STYLE = {
     "exposure": ("Exposure-proportional", BLUE),
     "junior": ("Junior-concentrated", AQUA),
-    "compression": ("Expertise compression", YELLOW),
     "uniform": ("Uniform", GREEN),
-    "klein_top_loaded": ("Top-loaded stress test", VIOLET),
 }
 
 
 SHORT_LABEL = {"exposure": "Exposure-proportional", "junior": "Junior-concentrated",
-               "compression": "Expertise compression", "uniform": "Uniform",
-               "klein_top_loaded": "Top-loaded"}
+               "uniform": "Uniform"}
 # (dx in £bn, dy in pp, ha, va) offsets for the point labels
-POINT_LABEL = {"exposure": (0.9, -0.30, "left", "top"),
-               "junior": (0.0, 0.62, "center", "bottom"),
-               "compression": (0.5, 0.12, "left", "bottom"),
-               "uniform": (0.0, -0.30, "center", "top"),
-               "klein_top_loaded": (0.0, -0.32, "center", "top")}
-LEADER = {"exposure", "junior"}
+POINT_LABEL = {"exposure": (0.0, -0.75, "center", "top"),
+               "junior": (-0.5, -0.30, "center", "top"),
+               "uniform": (0.0, -0.30, "center", "top")}
+LEADER = {"exposure"}
 
 def incidence_families():
-    """Two-panel comparison of the five incidence families (same aggregate
+    """Two-panel comparison of the three displacement rules the paper reports (same aggregate
     shock): decile transition shares (left) and the exchequer-cost /
     poverty-change trade-off (right)."""
     fams = {}
@@ -249,14 +243,15 @@ def incidence_families():
     # Table tab:incidence), not the seed-0 point, which is a bottom-tail draw
     # for poverty and reorders the families. Identified by the shared legend.
     draws = pd.read_csv(ROBUSTNESS / "incidence_draws_five.csv")
+    draws = draws[draws["family"].isin(FAMILY_STYLE)]
     stats = draws.groupby("family")[["exchequer_cost_bn", "poverty_change_bhc_pp"]].agg(["mean", "std"])
     for name, (label, color) in FAMILY_STYLE.items():
         x, xs = stats.loc[name, ("exchequer_cost_bn", "mean")], stats.loc[name, ("exchequer_cost_bn", "std")]
         y, ys = stats.loc[name, ("poverty_change_bhc_pp", "mean")], stats.loc[name, ("poverty_change_bhc_pp", "std")]
         axr.errorbar(x, y, xerr=xs, yerr=ys, fmt="none", ecolor=color, elinewidth=1, alpha=0.45, zorder=2)
         axr.scatter(x, y, s=45, color=color, edgecolor="white", lw=0.8, zorder=3)
-        # direct labels: exposure and junior sit almost on top of each other
-        # (their 50-draw means differ by ~£0.3bn and ~0.03pp), so label both
+        # direct labels: exposure and junior sit close together, so the
+        # exposure label hangs lower, on a leader line
         dx, dy, ha, va = POINT_LABEL.get(name, (0.6, 0.06, "left", "bottom"))
         axr.annotate(SHORT_LABEL[name], (x, y), xytext=(x + dx, y + dy), ha=ha, va=va,
                      fontsize=8.5, color=INK2, zorder=4,
