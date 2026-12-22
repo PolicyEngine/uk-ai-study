@@ -74,7 +74,7 @@ as limits.
 
 **Scenario presets** for the Irish-convention benchmark (all overridable; the
 +0.4pp capital shock is on in every preset, as in all JR16 scenarios). The
-paper uses `central` and `central_youth_tilted`; `low` and `high` remain in
+paper uses `central` (which it calls the benchmark scenario) and `central_youth_tilted`; `low` and `high` remain in
 the code but are not reported, because neither has a source:
 
 | Preset | Displacement | Wage | Source |

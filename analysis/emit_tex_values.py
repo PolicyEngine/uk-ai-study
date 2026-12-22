@@ -640,7 +640,7 @@ def emit_extended() -> None:
          lambda: min(v["displaced_weighted_m"] for v in jload(ix)["results"].values()), "{:.2f}", ix)
     emit("genIndexDisplacedMaxM",
          lambda: max(v["displaced_weighted_m"] for v in jload(ix)["results"].values()), "{:.2f}", ix)
-    labels = [("c_aioe", "C-AIOE (central)"), ("felten_aioe", "Felten AIOE"),
+    labels = [("c_aioe", "C-AIOE (benchmark)"), ("felten_aioe", "Felten AIOE"),
               ("eloundou_beta", "Eloundou beta"), ("dsit_aioe", "DSIT AIOE"), ("dsit_llm", "DSIT LLM")]
 
     def index_rows():
@@ -1363,7 +1363,7 @@ def emit_revision() -> None:
          "{:.1f}", ix)
     emit("genIndexAdjCostMaxBn", lambda: max(ix_adj(k, "exchequer_cost_bn") for k in jload(ix)["results"]),
          "{:.1f}", ix)
-    labels = [("c_aioe", "C-AIOE (central)"), ("felten_aioe", "Felten AIOE"),
+    labels = [("c_aioe", "C-AIOE (benchmark)"), ("felten_aioe", "Felten AIOE"),
               ("eloundou_beta", "Eloundou beta"), ("dsit_aioe", "DfE AIOE"), ("dsit_llm", "DfE LLM")]
 
     def index_adj_rows():
@@ -1380,7 +1380,7 @@ def emit_revision() -> None:
     # Imported unchanged from branch dynamics-a-index-results; provenance in
     # the file's _metadata. Same data build and tax year as the paper.
     i20 = "robustness/index_runs_20draw_summary.json"
-    i20_labels = [("c_aioe", "C-AIOE (central)"), ("felten_aioe", "Felten AIOE"),
+    i20_labels = [("c_aioe", "C-AIOE (benchmark)"), ("felten_aioe", "Felten AIOE"),
                   ("eloundou_beta", "Eloundou beta"), ("dsit_aioe", "DfE AIOE"),
                   ("dsit_llm", "DfE LLM"), ("ilo_genai_2025", "ILO (Gmyrek et al.)")]
 
@@ -1841,7 +1841,7 @@ def emit_wage_cut() -> None:
         d = mc()
         pss = jload("wage_margin_pss.json")
         out = []
-        for lab, k in [(f"Job loss (central), {d['draws']} draws", "job"),
+        for lab, k in [(f"Job loss (benchmark), {d['draws']} draws", "job"),
                        (f"Wage cuts, C-AIOE gradient, {d['draws']} draws", "wage")]:
             out.append(row_tex([
                 lab, f"${d['cost'][k]:.1f}$ $\\pm$ {d['cost'][k + '_se'] * np.sqrt(d['draws']):.1f}",
