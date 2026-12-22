@@ -20,3 +20,7 @@ Written by `analysis/dynamics/main_score.py`. 2027-28 prices; a minus sign is a 
 | 2030-31 | nothing | every job displaced to date | -4.49 (0.09) | -7.67 | +0.11 (0.00) | +0.15 (0.01) | 53 | 43 |
 | 2030-31 | 70% of the saving | pay lost in the year | 2.84 (0.07) | 2.59 | +0.12 (0.00) | +0.16 (0.01) | 53 | 43 |
 | 2030-31 | 70% of the saving | every job displaced to date | 1.08 (0.07) | 0.13 | +0.12 (0.00) | +0.16 (0.01) | 53 | 43 |
+| 2031-32 | nothing | pay lost in the year | 1.59 (0.09) | 0.62 | +0.12 (0.00) | +0.17 (0.01) | 54 | 47 |
+| 2031-32 | nothing | every job displaced to date | -6.05 (0.12) | -10.05 | +0.12 (0.00) | +0.16 (0.01) | 54 | 47 |
+| 2031-32 | 70% of the saving | pay lost in the year | 3.28 (0.09) | 3.00 | +0.12 (0.00) | +0.18 (0.01) | 54 | 47 |
+| 2031-32 | 70% of the saving | every job displaced to date | 0.99 (0.09) | -0.21 | +0.12 (0.00) | +0.17 (0.01) | 54 | 47 |
