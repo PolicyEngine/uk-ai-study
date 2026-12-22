@@ -50,7 +50,7 @@ Tests run on fakes (CI has no Microcosm). Test files are named `tests/dynamics/t
 
 - Integration of C, E, F into `run_path.py` (B's owner only).
 - D+G merged, `labour_supply.py`: survivors and partners of the displaced only (never the displaced).
-- H `assets.py` (depends on B, C). I `youth.py` (depends on B, A). `validate.py` gates. Write-up in `paper/dynamics/`.
+- H `assets.py` (depends on B, C). I `youth.py` (depends on B, A). `validate.py` gates. Write-up in `paper/sections/dynamics.tex`.
 
 ## Wave 3 (optional)
 
