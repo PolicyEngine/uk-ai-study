@@ -1,0 +1,218 @@
+{
+  "provenance": {
+    "data_build": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
+    "policyengine_uk": "3.0.1"
+  },
+  "years": [
+    {
+      "year": 2027,
+      "projection": false,
+      "n_runs": 212,
+      "paths": {
+        "linear": {
+          "cumulative": 0.007000000000000001,
+          "unemployed": 59266.63509759233,
+          "inactive": 20466.16744784387,
+          "accounts": {
+            "k1_net": {
+              "survivor_uplift": 1.52587890625e-05,
+              "price_pass_through": 0.0,
+              "non_profit_leakage": 0.0,
+              "corporation_tax": 1203668951.1863098,
+              "retained_profit": 1805503426.7794647,
+              "uk_household_dividends": 451375856.6948662,
+              "overseas_and_institutional": 1354127570.0845985,
+              "per_100": {
+                "survivor_uplift": 3.1692246126854944e-13,
+                "price_pass_through": 0.0,
+                "non_profit_leakage": 0.0,
+                "corporation_tax": 24.999999999999922,
+                "retained_profit": 37.49999999999988,
+                "uk_household_dividends": 9.37499999999997,
+                "overseas_and_institutional": 28.12499999999991
+              },
+              "labour_cost_saved": 4814675804.7452545,
+              "net_saving": 4814675804.745239,
+              "profit": 4814675804.745239,
+              "uk_household_payout": 451375856.6948662,
+              "memo_wage_shifting": 0.0,
+              "net_saving_negative": false,
+              "closure": "main",
+              "saving_base": "net",
+              "closure_params": {
+                "ct_rate": 0.25,
+                "payout": 0.5,
+                "uk_share": 0.25,
+                "phi": 1.0,
+                "pi": 0.0,
+                "wage_shift": 0.0,
+                "kappa": 1.0,
+                "pi_phase_years": 0
+              },
+              "survivor_pay_change": 1.52587890625e-05,
+              "labour_cost_lost_in_year": 4814675804.7452545,
+              "labour_cost_displaced_to_date": 10638106911.838408,
+              "public_employer_ni": 77563065.7094736,
+              "public_pay_saved": 548909166.0969262,
+              "public_pension_saved": 57775422.81043885,
+              "public_displaced_m": 0.025594908435958463,
+              "baseline_dividends": 94300697955.18187,
+              "dividend_factor": 1.0047865590232363
+            },
+            "k1_displaced": {
+              "survivor_uplift": 1.52587890625e-05,
+              "price_pass_through": 0.0,
+              "non_profit_leakage": 0.0,
+              "corporation_tax": 2659526727.959598,
+              "retained_profit": 3989290091.939397,
+              "uk_household_dividends": 997322522.9848492,
+              "overseas_and_institutional": 2991967568.954548,
+              "per_100": {
+                "survivor_uplift": 1.4343519189038754e-13,
+                "price_pass_through": 0.0,
+                "non_profit_leakage": 0.0,
+                "corporation_tax": 24.999999999999964,
+                "retained_profit": 37.49999999999994,
+                "uk_household_dividends": 9.374999999999986,
+                "overseas_and_institutional": 28.124999999999957
+              },
+              "labour_cost_saved": 10638106911.838408,
+              "net_saving": 10638106911.838392,
+              "profit": 10638106911.838392,
+              "uk_household_payout": 997322522.9848492,
+              "memo_wage_shifting": 0.0,
+              "net_saving_negative": false,
+              "closure": "main",
+              "saving_base": "displaced",
+              "closure_params": {
+                "ct_rate": 0.25,
+                "payout": 0.5,
+                "uk_share": 0.25,
+                "phi": 1.0,
+                "pi": 0.0,
+                "wage_shift": 0.0,
+                "kappa": 1.0,
+                "pi_phase_years": 0
+              },
+              "survivor_pay_change": 1.52587890625e-05,
+              "labour_cost_lost_in_year": 4814675804.7452545,
+              "labour_cost_displaced_to_date": 10638106911.838408,
+              "public_employer_ni": 77563065.7094736,
+              "public_pay_saved": 1212824005.319737,
+              "public_pension_saved": 127655765.34319441,
+              "public_displaced_m": 0.025594908435958463,
+              "baseline_dividends": 94300697955.18187,
+              "dividend_factor": 1.010575982411698
+            },
+            "k0.3_net": {
+              "survivor_uplift": 1.52587890625e-05,
+              "price_pass_through": 0.0,
+              "non_profit_leakage": 3370273063.321678,
+              "corporation_tax": 361100685.3558903,
+              "retained_profit": 541651028.0338354,
+              "uk_household_dividends": 135412757.00845885,
+              "overseas_and_institutional": 406238271.02537656,
+              "per_100": {
+                "survivor_uplift": 3.1692246126854944e-13,
+                "price_pass_through": 0.0,
+                "non_profit_leakage": 70.0,
+                "corporation_tax": 7.499999999999921,
+                "retained_profit": 11.249999999999883,
+                "uk_household_dividends": 2.8124999999999707,
+                "overseas_and_institutional": 8.437499999999911
+              },
+              "labour_cost_saved": 4814675804.7452545,
+              "net_saving": 1444402741.423561,
+              "profit": 1444402741.423561,
+              "uk_household_payout": 135412757.00845885,
+              "memo_wage_shifting": 0.0,
+              "net_saving_negative": false,
+              "closure": "main",
+              "saving_base": "net",
+              "closure_params": {
+                "ct_rate": 0.25,
+                "payout": 0.5,
+                "uk_share": 0.25,
+                "phi": 1.0,
+                "pi": 0.0,
+                "wage_shift": 0.0,
+                "kappa": 0.3,
+                "pi_phase_years": 0
+              },
+              "survivor_pay_change": 1.52587890625e-05,
+              "labour_cost_lost_in_year": 4814675804.7452545,
+              "labour_cost_displaced_to_date": 10638106911.838408,
+              "public_employer_ni": 77563065.7094736,
+              "public_pay_saved": 164672749.82907787,
+              "public_pension_saved": 17332626.843131654,
+              "public_displaced_m": 0.025594908435958463,
+              "baseline_dividends": 94300697955.18187,
+              "dividend_factor": 1.0014359677069709
+            },
+            "k0.3_displaced": {
+              "survivor_uplift": 1.52587890625e-05,
+              "price_pass_through": 0.0,
+              "non_profit_leakage": 7446674838.286885,
+              "corporation_tax": 797858018.3878767,
+              "retained_profit": 1196787027.5818152,
+              "uk_household_dividends": 299196756.8954538,
+              "overseas_and_institutional": 897590270.6863614,
+              "per_100": {
+                "survivor_uplift": 1.4343519189038754e-13,
+                "price_pass_through": 0.0,
+                "non_profit_leakage": 70.0,
+                "corporation_tax": 7.4999999999999645,
+                "retained_profit": 11.249999999999947,
+                "uk_household_dividends": 2.8124999999999867,
+                "overseas_and_institutional": 8.437499999999961
+              },
+              "labour_cost_saved": 10638106911.838408,
+              "net_saving": 3191432073.551507,
+              "profit": 3191432073.551507,
+              "uk_household_payout": 299196756.8954538,
+              "memo_wage_shifting": 0.0,
+              "net_saving_negative": false,
+              "closure": "main",
+              "saving_base": "displaced",
+              "closure_params": {
+                "ct_rate": 0.25,
+                "payout": 0.5,
+                "uk_share": 0.25,
+                "phi": 1.0,
+                "pi": 0.0,
+                "wage_shift": 0.0,
+                "kappa": 0.3,
+                "pi_phase_years": 0
+              },
+              "survivor_pay_change": 1.52587890625e-05,
+              "labour_cost_lost_in_year": 4814675804.7452545,
+              "labour_cost_displaced_to_date": 10638106911.838408,
+              "public_employer_ni": 77563065.7094736,
+              "public_pay_saved": 363847201.5959211,
+              "public_pension_saved": 38296729.60295832,
+              "public_displaced_m": 0.025594908435958463,
+              "baseline_dividends": 94300697955.18187,
+              "dividend_factor": 1.0031727947235094
+            }
+          },
+          "gap_share": {
+            "main": {
+              "pair": 0.0016341212841020265,
+              "pairs3": 0.0008550943520681424
+            },
+            "not_hired_two_thirds": {
+              "pair": 0.0016341212841020265,
+              "pairs3": 0.0008550943520681424
+            }
+          },
+          "g2_ok": true,
+          "largest_dividend_factor": [
+            "uk_share_0.35",
+            1.0148063753763772
+          ],
+          "g6_ok": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "cost_bn": -2.440438266580414,
+    "pov_bhc_pp": 0.060326511418021554,
+    "pov_ahc_pp": 0.03838523347536234,
+    "gini_change_pp": 0.04424265789017001,
+    "year": 2027,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 203223.6052393082,
+      "rank_gap": 52.16044530892693,
+      "second_order_gap": 151.39619296364248,
+      "gap_share": 0.0010016387517231035
+    },
+    "closure": "a",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed",
+      "immediate_share": 0.421
+    },
+    "dividend_factor": 1.017745002779439,
+    "profit_bn": 9.073710700034365,
+    "alpha": 0.27098001111775627
+  },
+  {
+    "cost_bn": -5.89775582926041,
+    "pov_bhc_pp": 0.06860356276395445,
+    "pov_ahc_pp": -0.028459088669655776,
+    "gini_change_pp": 0.08520594467958942,
+    "year": 2028,
+    "projection": false,
+    "coverage": {
+      "expected_displaced": 407138.1705563799,
+      "rank_gap": 104.49823300754645,
+      "second_order_gap": 602.585560638181,
+      "gap_share": 0.0017367170282252167
+    },
+    "closure": "a",
+    "dyn": {
+      "dynamics": "hazard",
+      "inactive_share": "default",
+      "age_bands": "all",
+      "jsa": "unemployed",
+      "immediate_share": 0.421
+    },
+    "dividend_factor": 1.035188928286759,
+    "profit_bn": 18.644085314181176,
+    "alpha": 0.34075571314703623
+  }
+]

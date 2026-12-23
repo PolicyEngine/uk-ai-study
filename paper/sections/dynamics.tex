@@ -1,0 +1,117 @@
+% Dynamics section. Settings follow the main case of Section~\ref{sec:evidence};
+% docs/dynamics/LONG_RUN.md ("Main case aligned with the static model, 20 Dec 2026") lists them with sources.
+% Result numbers are macros and tables written by analysis/dynamics/main_tables.py.
+\providecommand{\dyntable}[1]{\IfFileExists{dynamics_tables/#1.tex}{\input{dynamics_tables/#1.tex}}{\GENPENDING}}
+
+\section{The shock over five years}
+\label{sec:dynamics}
+
+\subsection{From one year to a path}
+\label{sec:dyn-bridge}
+
+The main case of Section~\ref{sec:results-evidence} displaces 7 per cent of employees in one year. The source of that figure describes displacement over about ten years \citep{briggs2023}, so the one-year result shows what a shock of that size would do in the year it lands. This section spreads the shock over time and follows it from 2027--28 to 2031--32: displaced workers look for work, some leave the labour force, most return at lower pay, and each year adds a new group of displaced workers.
+
+Every setting the two analyses share has the value of the main case (Appendix Table~\ref{tab:sources}; Table~\ref{tab:dyn-settings} lists the rest): public-sector employees are half as likely as private ones to be displaced, new-style JSA take-up is 21 per cent, UC take-up among displaced benefit units is 72 per cent, pay on re-employment is 10.6 per cent lower, survivors' pay does not change, corporation tax is 25 per cent, half of post-tax profit is paid out and a quarter of that reaches UK households. AI costs either nothing or 70 per cent of the labour cost saved, and I always show both. Three things differ.
+\begin{itemize}
+\item \textbf{The path.} On the even path 0.7 per cent of employees lose their jobs each year, a tenth of the 7 per cent, so 3.5 per cent have been displaced by 2031--32. Spreading the total evenly over ten years is my choice. The survey path uses what UK firms expect instead: firms in the Bank of England's Decision Maker Panel expect AI to lower their employment by 1.36 per cent over three years \citep[Table~4]{yotzov2026}. I treat the whole fall as displaced employees, although the firms expect about two-thirds of it to come from hiring fewer people; Section~\ref{sec:dyn-scenarios} varies this. I spread it evenly over the three years and keep the same pace in years four and five, which is my extrapolation, so 2.3 per cent have been displaced by 2031--32.
+\item \textbf{Spells across years.} In the one-year main case no spell runs past the end of the year. On the path a spell can run into the next year, some displaced workers leave the labour force, and those who return keep the lower pay in every later year.
+\item \textbf{What firms save.} In the one-year main case firms save the pay that displaced workers lose in the year. On the path that saving shrinks as workers return to work, while the jobs they lost stay gone. I therefore score two saving bases: the pay lost in the year, as in the main case, and the full labour cost of every job displaced to date, which assumes that each worker who returns to work adds new output.
+\end{itemize}
+The two sets of results come from the same model at different horizons (Section~\ref{sec:dyn-checks} compares them), and I do not add or net them.
+
+\subsection{Cohorts and spells}
+\label{sec:dyn-engine}
+
+The method is cohort accounting on the 2024--25 cross-section of Section~\ref{sec:microsim}. Nobody ages and nobody enters. At the start of each tax year a cohort of baseline employees is displaced by the exposure-proportional rule of Equation~\eqref{eq:jobloss}, with public-sector employees at half the private rate. Year $t$ holds the cohorts displaced in years 0 to $t$. Each tax year is simulated under that year's policy, and money is in 2027--28 prices, deflated with the model's consumer price index.
+
+A displaced person's year is described by months without pay (0, 3, 6, 9 or 12), months of new-style JSA (0 to 6), how the year ends, and pay on re-employment. Outcomes are expectations over household states, as in the main case, without random draws. Members are ranked within each household by their risk of displacement, and I simulate every state in which one of the four highest-risk members is displaced, or any two of the three highest-risk members together. The share of expected displacement these states leave out must stay below 1 per cent; in 2031--32 it is 0.17 per cent on the even path and 0.13 per cent on the survey path.
+
+Three settings drive the spells.
+\begin{itemize}
+\item \textbf{Job finding.} Monthly exit rates from unemployment are 0.206 in months 0--6, 0.192 in months 6--12 and 0.068 after 12 months, fitted to the 2025 duration counts of unemployment \citep{ons2026unem01}.
+\item \textbf{Leaving the labour force.} A share 0.253 of exits from unemployment go to inactivity. The raw share in the Labour Force Survey flows is 0.412 \citep{onsx02}. Those flows imply more exits from unemployment than the duration counts do. I keep the survey's flow into work and treat the extra exits as misreported status, which gives 0.253. \citet{gomes2012} notes that response error inflates flows between unemployment and inactivity but gives no size, so the correction is mine. People return from inactivity at the observed quarterly rates, 6.6 per cent to employment and 5.8 per cent to unemployment.
+\item \textbf{Back in work at once.} A share $j=0.244$ of each cohort moves straight to a new job and draws no JSA. It is backed out, not observed: it makes the model match 38.8 per cent, the share of people made redundant in the previous three months who are in work when interviewed. That is the mean of the 16 quarters from the second quarter of 2014 to the first quarter of 2018 \citep[RED02; ONS stopped publishing this series in 2018]{onsred02}. When the inactive share changes, $j$ is solved again so that the 38.8 per cent still holds.
+\end{itemize}
+Everyone who returns to work is paid 10.6 per cent less than before \citep[Table~7]{upward2019}. That gap is measured in the first year after displacement; I apply it in every later year too, and report the 14.5 per cent gap of one to three years as a scenario. Re-employment is permanent.
+
+New-style JSA is paid for up to 26 weeks of a spell at £98.90 a week (aged 25 or over) and £78.30 (under 25) in 2027--28, the proposed rates \citep{dwp2026rates}. I raise them each year with the model's consumer price index, rounded to 5p, which gives £107.25 and £84.95 in 2031--32. A benefit unit that becomes entitled to UC claims it at the main case's rate and keeps claiming while it stays entitled.
+
+\subsection{What firms save}
+\label{sec:dyn-account}
+
+The firm account is the account of the main case (Section~\ref{sec:evidence}) applied year by year. Labour cost is pay, employer NI and employer pension contributions. Base A credits private employers with the labour cost their displaced workers lose in the year, months out of work plus the pay cut on return, as the main case does. Base B credits them with the full yearly labour cost of every private job displaced to date: the employer keeps the whole saving after its former worker finds a job elsewhere, so every return to work is new output. Neither base is an estimate, and I report both. Base A makes the same assumption as the technological-displacement scenario of the \citet[Box~2.2]{obr2026}, which holds GDP unchanged.
+
+A share $k$ of the saving becomes taxable profit; the rest pays for AI and bears no UK tax. Profit pays corporation tax at 25 per cent, half of post-tax profit is paid out, and a quarter of the payout reaches UK households as taxable dividends in proportion to their holdings. Firms pass none of the saving on in lower prices in the main case; a scenario passes on 15 per cent of the saving net of AI costs. This is an analogy: the OBR assumes that 15 per cent of the 2025 rise in employer NI is passed on in prices, 61 per cent in wages and 24 per cent in profits, as reported by \citet{delestre2024}.
+
+The net cost is the Exchequer cost of Section~\ref{sec:evidence}: the fall in the government balance less corporation tax on the extra profit and less employer NI on public pay, and public pay saved is reported beside it.
+
+\subsection{Checks and how to read poverty}
+\label{sec:dyn-checks}
+
+Before a row is reported, three things must hold: the share of displacement left out is below 1 per cent; the rise in dividends lies between the two levels I simulate, so I interpolate and never extrapolate; and the probabilities of each household's states sum to one.
+
+% sources: dynamics_results/checks/one_cohort_scored.json and one_cohort_against_static.json (21 runs, largest difference 0)
+With one 7 per cent cohort and the spells of the one-year main case, the five-year model should give the one-year result, and it does. The net cost is £8.74 billion against £8.73 billion with AI free, and £18.03 billion against £18.02 billion with AI at 70 per cent; the rise in BHC poverty is 0.71 points in both. I also compared 21 of the household simulations behind the two, those with nobody or one member displaced, and every household's income is the same.
+
+I read poverty only as the difference between a path with AI and the same years without it, because the model does not reproduce past poverty changes. A backcast of 2007--08 to 2010--11, run on an earlier version of the settings, raises absolute BHC poverty by 0.4 to 2.3 points, depending on how the rise in unemployment is modelled. The recorded change was a fall of 1.2 points \citep[Table~4.6]{cribb2012}, in a period when benefits were uprated with high inflation while median incomes fell. The backcast also adds more inactivity than the official data show for those years, and poverty here is sensitive to inactivity (Table~\ref{tab:dyn-scenarios}).
+
+\subsection{Results}
+\label{sec:dyn-results}
+
+Table~\ref{tab:dyn-main} gives the net cost, the rise in absolute poverty and the extra stocks of unemployed and inactive people in each year, on both paths and both saving bases, at both ends of the cost of AI.
+
+\begin{table}[ht]
+\centering
+\caption{Net cost to the government, poverty and stocks, 2027--28 to 2031--32. Cost in 2027--28 prices; a minus sign is a gain. Poverty is absolute (fixed line), the difference from the same year without AI. Extra people are model estimates, averaged over the year and rounded to the nearest 10,000.}
+\label{tab:dyn-main}
+\small
+\dyntable{main}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} A and B are the two saving bases of Section~\ref{sec:dyn-account}. AI free: firms keep the whole saving as profit; AI 70\%: they spend 70 per cent of it on AI. Poverty is shown for base A with AI free. For that case on the even path in 2031--32, household-bootstrap standard errors are £\dynEvenSeCostLast~billion for the cost, \dynEvenSeBhcLast{} points for BHC and \dynEvenSeAhcLast{} for AHC; they hold corporation tax fixed.}
+\end{table}
+
+\textbf{Cost.} When firms save only the pay lost in the year and AI is free, the net cost on the even path rises from £\dynEvenAFreeFirst~billion in 2027--28 to £\dynEvenAFreeLast~billion in 2031--32, and to £\dynEvenACostlyLast~billion if firms spend 70 per cent of the saving on AI. On the survey path the 2031--32 figures are £\dynSurveyAFreeLast~billion and £\dynSurveyACostlyLast~billion. The number of people displaced to date grows fivefold over the period, to about \dynEvenDisplacedLast{} on the even path and \dynSurveyDisplacedLast{} on the survey path, but the cost grows about threefold, because most of the earlier cohorts are back in work. What stays is their lower pay and the people who have left the labour force.
+
+\textbf{What firms save matters more over time.} In 2031--32 on the even path, private employers save £\dynEvenSavingALast~billion under base A and £\dynEvenSavingBLast~billion under base B. If they save the second amount and AI is free, corporation tax and the tax on dividends exceed the lost tax and the extra benefits, and the government gains £\dynEvenBFreeGainLast~billion in 2031--32 (£\dynSurveyBFreeGainLast~billion on the survey path). This gain needs two assumptions at once, that AI costs firms nothing and that every return to work adds output; it is a limit, not an estimate. If 70 per cent of that saving goes on AI, the government instead loses £\dynEvenBCostlyLast~billion (£\dynSurveyBCostlyLast~billion). So the sign of the five-year result depends on two things I do not estimate: whether the work of re-employed people is new output, and how much firms pay for AI.
+
+Counting the public pay saved lowers the 2031--32 cost under base A on the even path to £\dynEvenAFreePublicLast~billion with AI free and £\dynEvenACostlyPublicLast~billion with AI at 70 per cent; under base B with AI at 70 per cent it turns the small loss into a small gain.
+
+\textbf{Unemployment and inactivity.} Extra unemployment levels off, from about \dynEvenUnemployedFirst{} people in 2027--28 to \dynEvenUnemployedLast{} in 2031--32 on the even path, because each new cohort is partly offset by people finding work. Inactivity grows for longer, from about \dynEvenInactiveFirst{} to \dynEvenInactiveLast{}, because people leave it slowly; by 2031--32 it too is rising more slowly.
+
+\textbf{Poverty.} Absolute BHC poverty is \dynEvenBhcFirst{} points higher than without AI in 2027--28 and \dynEvenBhcLast{} points higher in 2031--32 on the even path, and AHC poverty \dynEvenAhcLast{} points higher; on the survey path the 2031--32 figures are \dynSurveyBhcLast{} and \dynSurveyAhcLast{}. The rise slows each year, as unemployment does. The choice of saving base moves poverty little, since it reaches households only through dividends. With AI free, base B gives \dynEvenBhcBLast{} points BHC in 2031--32 on the even path and \dynSurveyBhcBLast{} on the survey path. The gap to base A on the even path comes from a few households near the poverty line (standard error \dynEvenSeBhcBLast{}) and should not be read as an effect.
+
+The poverty rise, and the cost under base A, are much smaller than in the one-year main case. By 2031--32 the even path has displaced half as many people as the one-year shock, spread over five cohorts, and most of them have found new jobs.
+
+\subsection{The five-year main case under other assumptions}
+\label{sec:dyn-scenarios}
+
+Table~\ref{tab:dyn-scenarios} changes one assumption at a time in 2031--32, on both paths and both saving bases. Where the two analyses share a setting, most rows match those of Table~\ref{tab:evsens}: public-sector displacement at zero and at the private rate; JSA take-up of 56 per cent and the limits of 0 and 100 per cent; UC take-up from the survey flags alone, 77 per cent and 100 per cent; a UK-household share of dividends of 12 and 35 per cent; survivors' pay that moves between occupations and nets to zero (Equation~\eqref{eq:occpay}); and a 14.5 per cent pay gap on return, with no gap as a limit. The gap is 14.5 per cent one to three years after displacement \citep[Table~7]{upward2019}, so this row also shows what happens if it widens after the first year.
+
+Rows specific to the path change who returns at once ($j$ of 0.145 and 0.306, solved from the RED02 means of 30.9 per cent for 2008--13 and 43.9 per cent for 1997--2007), the share of exits that leave the labour force (0, with $j=0.180$, and the raw 0.412, with $j=0.279$), and price pass-through of 15 per cent.
+
+One row treats part of each year's job losses as people who are not hired: UK firms that expect AI to cut their jobs expect about two-thirds of the cut to come from hiring fewer people \citep[March 2026 version, PDF p.~17]{yotzov2026}. The source does not say who they would have been, so an employee in the same position stands in for each, and the only difference from a layoff is that people who are not hired do not claim new-style JSA.
+
+\begin{table}[ht]
+\centering
+\caption{The five-year main case under alternative assumptions, 2031--32. Each row changes one assumption. Net cost in £bn, 2027--28 prices; a minus sign is a gain. Poverty is absolute BHC, in points. Rows at 0 or 100 per cent, `Public sector not displaced', `Pay on return unchanged' and `Nobody leaves the labour force' are limits, not estimates.}
+\label{tab:dyn-scenarios}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\dyntable{scenarios}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} A and B are the two saving bases; free: AI costs nothing; 70\%: AI costs 70 per cent of the saving. BHC is shown for base A with AI free.}
+\end{table}
+
+\textbf{Which results hold.} In 2031--32 on the even path, the net cost under base A runs from £\dynScenEvenLowAFree~billion to £\dynScenEvenHighAFree~billion across the rows with AI free, and from £\dynScenEvenLowACostly~billion to £\dynScenEvenHighACostly~billion with AI at 70 per cent. Under base B with AI free the government gains in every row, by £\dynScenEvenLowBFreeGain~billion to £\dynScenEvenHighBFreeGain~billion. The one sign that changes is base B with AI at 70 per cent: the main case has a cost of £\dynEvenBCostlyLast~billion, but if pay on return does not fall the government gains £\dynScenEvenNoGapBCostlyGain~billion. The lowest cost and the largest gain also come from that limit. The survey path has the same signs in every row, with smaller amounts.
+
+\textbf{Cost.} The limit with no pay gap moves the cost most. The cost under base A with AI free falls from £\dynEvenAFreeLast~billion to £\dynScenEvenNoGapAFree~billion; with a gap of 14.5 per cent it rises to £\dynScenEvenBigGapAFree~billion. Passing 15 per cent of the saving on in lower prices leaves less profit to tax, which raises that cost to £\dynScenEvenPricesAFree~billion and cuts the base B gain with AI free from £\dynEvenBFreeGainLast~billion to £\dynScenEvenPricesBFreeGain~billion. I do not credit households or the government with the lower prices, so this row shows only the lost tax.
+
+The public-sector rate matters mainly under base B, since only private employers' savings bear corporation tax: with AI free the gain is £\dynScenEvenPublicNoneBFreeGain~billion if no public job is displaced and £\dynScenEvenPublicSameBFreeGain~billion if public jobs go at the private rate. JSA take-up, and treating two-thirds of the job losses as people not hired, change the cost by about £0.1 billion at most.
+
+\textbf{Poverty.} The rise in BHC poverty depends most on how many people leave the labour force: on the even path it is \dynScenEvenNoneInactiveBhc{} points if nobody does and \dynScenEvenMoreInactiveBhc{} points at the raw survey share, against \dynEvenBhcLast{} in the main case. Among the benefit settings, UC take-up matters most, with \dynScenEvenUcFlagsBhc{} points on the survey flags alone and \dynScenEvenUcFullBhc{} at full take-up.
+
+\textbf{Survivors' pay.} Moving survivors' pay between occupations lowers the cost by about £0.3 billion and raises BHC poverty by about 0.01 points and AHC poverty by about 0.05 points, on both paths. The effect is the same because the size of the shift is fixed: the largest change for any group is 2 per cent, however many people are displaced (Equation~\eqref{eq:occpay}).
+
+Each row changes one assumption alone, so the ranges do not show what happens if several change together.

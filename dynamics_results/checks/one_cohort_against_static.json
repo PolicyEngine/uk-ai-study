@@ -1,0 +1,27 @@
+{
+ "runs_compared": 21,
+ "max_abs_diff_gbp": {
+  "s00_flag_re": 0.0,
+  "s01_claim_out": 0.0,
+  "s01_claim_out_jsa": 0.0,
+  "s01_claim_re": 0.0,
+  "s01_claim_tax12": 0.0,
+  "s01_claim_tax3": 0.0,
+  "s01_claim_tax6": 0.0,
+  "s01_claim_tax9": 0.0,
+  "s01_claim_taxnj3": 0.0,
+  "s01_claim_taxnj6": 0.0,
+  "s01_claim_taxnj9": 0.0,
+  "s01_flag_out": 0.0,
+  "s01_flag_out_jsa": 0.0,
+  "s01_flag_re": 0.0,
+  "s01_flag_tax12": 0.0,
+  "s01_flag_tax3": 0.0,
+  "s01_flag_tax6": 0.0,
+  "s01_flag_tax9": 0.0,
+  "s01_flag_taxnj3": 0.0,
+  "s01_flag_taxnj6": 0.0,
+  "s01_flag_taxnj9": 0.0
+ },
+ "pass": true
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "year": 2027,
+    "closure": "round4",
+    "summary": {
+      "cost_bn": 0.2699842368054246,
+      "pov_bhc_pp": 0.10185322540925143,
+      "pov_ahc_pp": 0.0918960329944335,
+      "gini_change_pp": 0.036671932142151586
+    },
+    "bootstrap_se": {
+      "draws": 500,
+      "seed": 20261211,
+      "cost_bn": 0.04033830040732603,
+      "pov_bhc_pp": 0.0036048683811895714,
+      "pov_ahc_pp": 0.0190070451575653
+    },
+    "cost_components_bn": {
+      "displacement": 2.9899300689376944,
+      "survivor_uplift": -1.543615950507563,
+      "dividends": -0.2513533019213693,
+      "corporation_tax": -0.9249765797033376,
+      "net_cost": 0.2699842368054246
+    },
+    "interpolation_error_no_eligible_bn": 0.016672269932251488
+  },
+  {
+    "year": 2028,
+    "closure": "round4",
+    "summary": {
+      "cost_bn": 0.09232825010186052,
+      "pov_bhc_pp": 0.13287540642324447,
+      "pov_ahc_pp": 0.057077252956677586,
+      "gini_change_pp": 0.05877372060062447
+    },
+    "bootstrap_se": {
+      "draws": 500,
+      "seed": 20261211,
+      "cost_bn": 0.049363072813218854,
+      "pov_bhc_pp": 0.016627248454605083,
+      "pov_ahc_pp": 0.08270633213453468
+    },
+    "cost_components_bn": {
+      "displacement": 4.6534185388539155,
+      "survivor_uplift": -3.19510054611755,
+      "dividends": -0.2942819787779174,
+      "corporation_tax": -1.0717077638565873,
+      "net_cost": 0.09232825010186052
+    },
+    "interpolation_error_no_eligible_bn": 0.019509624466426904
+  }
+]
