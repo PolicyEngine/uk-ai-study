@@ -41,17 +41,17 @@ profit negative later in the path (gate G7).
 **Correction (11 December 2026).** This file said that the uplift lifts low-paid workers out of poverty in
 general. That was wrong. The uplift lifts one heavily weighted sample household, which sits just below the AHC
 poverty line in the 2028 baseline, over the line. It is not a general effect. Dividends play no part, and the
-smaller uplift under closure (c) does not lift the household over. It alone moves the 2028 AHC change by −0.07pt.
+smaller uplift under closure (c) does not lift the household over.
 
-| Closure | 2027 AHC pt (s.e.) | 2028 AHC pt (s.e.) | 2027 without it | 2028 without it |
-|---|---|---|---|---|
-| round4 | +0.09 (0.02) | +0.06 (0.08) | +0.091 | +0.132 |
-| a | +0.09 (0.02) | +0.05 (0.08) | +0.091 | +0.128 |
-| b | +0.09 (0.02) | +0.08 (0.08) | +0.093 | +0.158 |
+| Closure | 2027 AHC pt (s.e.) | 2028 AHC pt (s.e.) |
+|---|---|---|
+| round4 | +0.09 (0.02) | +0.06 (0.08) |
+| a | +0.09 (0.02) | +0.05 (0.08) |
+| b | +0.09 (0.02) | +0.08 (0.08) |
 
 - Without that household the AHC change rises from 2027 to 2028 in every closure, as the BHC change does.
 - The 2028 AHC standard error (0.08pt) is about as large as the estimate. **Do not read the 2028 AHC figure as a
-  finding.** Read AHC changes with their standard error and the `largest_households` check. The BHC change
+  finding.** Read AHC changes with their standard error. The BHC change
   (s.e. 0.02pt in 2028) does not have this problem to the same degree.
 
 ## Known limits of these runs

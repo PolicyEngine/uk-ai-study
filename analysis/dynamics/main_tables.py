@@ -148,6 +148,10 @@ def values(results: Path) -> str:
             cells |= {"Bhc": points(m["pov_bhc_pp"]), "Ahc": points(m["pov_ahc_pp"]), "BhcB": points(r["k1_displaced"]["pov_bhc_pp"]),
                       "SavingA": money(m["real_terms_factor"] * m["account_bn"]["net_saving"]),
                       "SavingB": money(m["real_terms_factor"] * m["account_bn"]["labour_cost_displaced_to_date"]),
+                      "SeCost": points(m["real_terms_factor"] * m["diagnostics"]["bootstrap_se"]["cost_bn"]),
+                      "SeBhc": f"{m['diagnostics']['bootstrap_se']['pov_bhc_pp']:.3f}",
+                      "SeAhc": f"{m['diagnostics']['bootstrap_se']['pov_ahc_pp']:.3f}",
+                      "SeBhcB": f"{r['k1_displaced']['diagnostics']['bootstrap_se']['pov_bhc_pp']:.3f}",
                       "Displaced": people(m["displaced_to_date"]),
                       "Unemployed": people(m["stocks"]["unemployed"]), "Inactive": people(m["stocks"]["inactive"])}
             out += [rf"\newcommand{{\dyn{tag}{name}{when}}}{{{v}}}" for name, v in cells.items()]

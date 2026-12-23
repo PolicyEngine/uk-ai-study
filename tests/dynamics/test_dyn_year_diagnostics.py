@@ -47,4 +47,4 @@ def test_rate_without_a_household_is_the_rescored_rate(year):
 
 def test_public_record_has_no_household_numbers_or_weights(year):
     text = json.dumps(yd.public(yd.year_diagnostics(year, boot=2, closure="round4", dyn=DYN)))
-    assert "people_weight" not in text and '"household"' not in text
+    assert "people_weight" not in text and "largest_households" not in text and "contribution_pp" not in text and '"household"' not in text

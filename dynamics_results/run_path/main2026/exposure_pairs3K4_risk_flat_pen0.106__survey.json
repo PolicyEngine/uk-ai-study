@@ -174,36 +174,6 @@
               "pov_bhc_pp": 0.0015968678162226481,
               "pov_ahc_pp": 0.002040829114680575
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0005511284069788928,
-                  "rate_without_pp": 0.05465096176290148
-                },
-                {
-                  "contribution_pp": 0.0005375064196674812,
-                  "rate_without_pp": 0.054638297513025305
-                },
-                {
-                  "contribution_pp": 0.00039592211547186763,
-                  "rate_without_pp": 0.05474626315727029
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0006472808085501568,
-                  "rate_without_pp": 0.07222811306050675
-                },
-                {
-                  "contribution_pp": 0.000499589526413387,
-                  "rate_without_pp": 0.07237189730404929
-                },
-                {
-                  "contribution_pp": 0.0004954078488927306,
-                  "rate_without_pp": 0.07235462895407624
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 1.45289363524488,
               "survivor_uplift": 0.0,
@@ -293,36 +263,6 @@
               "cost_bn": 0.03278027250752136,
               "pov_bhc_pp": 0.0015968237136950996,
               "pov_ahc_pp": 0.0022645605527771896
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0005511284069788928,
-                  "rate_without_pp": 0.05464976214415841
-                },
-                {
-                  "contribution_pp": 0.0005375064196674812,
-                  "rate_without_pp": 0.05463709847166934
-                },
-                {
-                  "contribution_pp": 0.00039592211547186763,
-                  "rate_without_pp": 0.05474506485580788
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": -0.0008792890123116592,
-                  "rate_without_pp": 0.07208953658823095
-                },
-                {
-                  "contribution_pp": 0.0006472808085501568,
-                  "rate_without_pp": 0.07061069781226634
-                },
-                {
-                  "contribution_pp": 0.000499589526413387,
-                  "rate_without_pp": 0.07075457163031418
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 1.4529298314390628,
@@ -414,36 +354,6 @@
               "pov_bhc_pp": 0.0015968498336810565,
               "pov_ahc_pp": 0.00204087471452673
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0005511284069788928,
-                  "rate_without_pp": 0.054651541702130775
-                },
-                {
-                  "contribution_pp": 0.0005375064196674812,
-                  "rate_without_pp": 0.054638877173124725
-                },
-                {
-                  "contribution_pp": 0.00039592211547186763,
-                  "rate_without_pp": 0.05474684245967831
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0006472808085501568,
-                  "rate_without_pp": 0.07222963688795712
-                },
-                {
-                  "contribution_pp": 0.000499589526413387,
-                  "rate_without_pp": 0.07237342104710817
-                },
-                {
-                  "contribution_pp": 0.0004954078488927306,
-                  "rate_without_pp": 0.07235615224548944
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 1.4528726869317636,
               "survivor_uplift": 0.0,
@@ -533,36 +443,6 @@
               "cost_bn": 0.030193838751121117,
               "pov_bhc_pp": 0.001596868017408948,
               "pov_ahc_pp": 0.002040874713677158
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0005511284069788928,
-                  "rate_without_pp": 0.0546509657792262
-                },
-                {
-                  "contribution_pp": 0.0005375064196674812,
-                  "rate_without_pp": 0.05463830152741694
-                },
-                {
-                  "contribution_pp": 0.00039592211547186763,
-                  "rate_without_pp": 0.05474626716918475
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0006472808085501568,
-                  "rate_without_pp": 0.07222963687867805
-                },
-                {
-                  "contribution_pp": 0.000499589526413387,
-                  "rate_without_pp": 0.0723734210378296
-                },
-                {
-                  "contribution_pp": 0.0004954078488927306,
-                  "rate_without_pp": 0.07235615223621363
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 1.4528835457900189,
@@ -5044,36 +4924,6 @@
               "pov_bhc_pp": 0.002375039867663512,
               "pov_ahc_pp": 0.0031902165439660997
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0007252889732175501,
-                  "rate_without_pp": 0.0829973600965504
-                },
-                {
-                  "contribution_pp": 0.0007073623464216659,
-                  "rate_without_pp": 0.08297536272599366
-                },
-                {
-                  "contribution_pp": 0.0005383544733227944,
-                  "rate_without_pp": 0.08306634363247763
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0012925124158450637,
-                  "rate_without_pp": 0.10794117000884434
-                },
-                {
-                  "contribution_pp": 0.0009185821853886735,
-                  "rate_without_pp": 0.10830935789646876
-                },
-                {
-                  "contribution_pp": 0.0006323567142236604,
-                  "rate_without_pp": 0.10874988605376655
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 2.3335522985959702,
               "survivor_uplift": 0.0,
@@ -5163,36 +5013,6 @@
               "cost_bn": 0.05568476275099691,
               "pov_bhc_pp": 0.002374718248082687,
               "pov_ahc_pp": 0.003216100314202038
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0007252889732175501,
-                  "rate_without_pp": 0.08297658978239898
-                },
-                {
-                  "contribution_pp": 0.0007073623464216659,
-                  "rate_without_pp": 0.08295460240877754
-                },
-                {
-                  "contribution_pp": 0.0005383544733227944,
-                  "rate_without_pp": 0.08304560285276096
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0012925124158450637,
-                  "rate_without_pp": 0.10691364020941369
-                },
-                {
-                  "contribution_pp": 0.0009185821853886735,
-                  "rate_without_pp": 0.10728188500294847
-                },
-                {
-                  "contribution_pp": 0.0006323567142236604,
-                  "rate_without_pp": 0.10772095493991227
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 2.333671283141512,
@@ -5284,36 +5104,6 @@
               "pov_bhc_pp": 0.002375037046249947,
               "pov_ahc_pp": 0.0031902362936867155
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0007252889732175501,
-                  "rate_without_pp": 0.08299750437519944
-                },
-                {
-                  "contribution_pp": 0.0007073623464216659,
-                  "rate_without_pp": 0.08297550693520013
-                },
-                {
-                  "contribution_pp": 0.0005383544733227944,
-                  "rate_without_pp": 0.08306648770596904
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0012925124158450637,
-                  "rate_without_pp": 0.10794223098074118
-                },
-                {
-                  "contribution_pp": 0.0009185821853886735,
-                  "rate_without_pp": 0.10831041880960761
-                },
-                {
-                  "contribution_pp": 0.0006323567142236604,
-                  "rate_without_pp": 0.10875094847258515
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 2.333507024415411,
               "survivor_uplift": 0.0,
@@ -5403,36 +5193,6 @@
               "cost_bn": 0.0484313847681866,
               "pov_bhc_pp": 0.00237504015696392,
               "pov_ahc_pp": 0.0031902166826269247
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0007252889732175501,
-                  "rate_without_pp": 0.08299736765730069
-                },
-                {
-                  "contribution_pp": 0.0007073623464216659,
-                  "rate_without_pp": 0.08297537028310491
-                },
-                {
-                  "contribution_pp": 0.0005383544733227944,
-                  "rate_without_pp": 0.08306635118247688
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0012925124158450637,
-                  "rate_without_pp": 0.10794117356872979
-                },
-                {
-                  "contribution_pp": 0.0009185821853886735,
-                  "rate_without_pp": 0.10830936145615704
-                },
-                {
-                  "contribution_pp": 0.0006323567142236604,
-                  "rate_without_pp": 0.10874988961850686
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 2.333542719779076,
@@ -9914,36 +9674,6 @@
               "pov_bhc_pp": 0.003006338675175686,
               "pov_ahc_pp": 0.004346595596381444
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0008333522687425585,
-                  "rate_without_pp": 0.10276187234222214
-                },
-                {
-                  "contribution_pp": 0.0008127546707342539,
-                  "rate_without_pp": 0.10273303658558093
-                },
-                {
-                  "contribution_pp": 0.0008075317740323264,
-                  "rate_without_pp": 0.10264157948466662
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0019356948452291746,
-                  "rate_without_pp": 0.13618236441067633
-                },
-                {
-                  "contribution_pp": 0.0017135867498987848,
-                  "rate_without_pp": 0.13639707047778957
-                },
-                {
-                  "contribution_pp": 0.0007702831233963296,
-                  "rate_without_pp": 0.1375358868157112
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 3.1095777657018004,
               "survivor_uplift": 0.0,
@@ -10033,36 +9763,6 @@
               "cost_bn": 0.07794105813951903,
               "pov_bhc_pp": 0.0053316393698127395,
               "pov_ahc_pp": 0.004219600914347351
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": -0.0047522199163135635,
-                  "rate_without_pp": 0.10340123488009406
-                },
-                {
-                  "contribution_pp": 0.0008333522687425585,
-                  "rate_without_pp": 0.0979853521393604
-                },
-                {
-                  "contribution_pp": 0.0008127546707342539,
-                  "rate_without_pp": 0.09795881536420327
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0019356948452291746,
-                  "rate_without_pp": 0.13298133678657187
-                },
-                {
-                  "contribution_pp": 0.0013233279228330758,
-                  "rate_without_pp": 0.1335867248216581
-                },
-                {
-                  "contribution_pp": 0.0007702831233963296,
-                  "rate_without_pp": 0.13433049372571546
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 3.109815021636222,
@@ -10154,36 +9854,6 @@
               "pov_bhc_pp": 0.0030066412065136716,
               "pov_ahc_pp": 0.004342114866777111
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0008333522687425585,
-                  "rate_without_pp": 0.10278240326109837
-                },
-                {
-                  "contribution_pp": 0.0008127546707342539,
-                  "rate_without_pp": 0.10275355762274403
-                },
-                {
-                  "contribution_pp": 0.0008075317740323264,
-                  "rate_without_pp": 0.10266208120951718
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0019356948452291746,
-                  "rate_without_pp": 0.1364741938905511
-                },
-                {
-                  "contribution_pp": 0.0017135867498987848,
-                  "rate_without_pp": 0.13668888379576755
-                },
-                {
-                  "contribution_pp": 0.0007702831233963296,
-                  "rate_without_pp": 0.13782811428391661
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 3.1095064805517754,
               "survivor_uplift": 0.0,
@@ -10273,36 +9943,6 @@
               "cost_bn": 0.06457544495721884,
               "pov_bhc_pp": 0.003006338675175686,
               "pov_ahc_pp": 0.004346595596381444
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0008333522687425585,
-                  "rate_without_pp": 0.10276187234222214
-                },
-                {
-                  "contribution_pp": 0.0008127546707342539,
-                  "rate_without_pp": 0.10273303658558093
-                },
-                {
-                  "contribution_pp": 0.0008075317740323264,
-                  "rate_without_pp": 0.10264157948466662
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.0019356948452291746,
-                  "rate_without_pp": 0.13618236441067633
-                },
-                {
-                  "contribution_pp": 0.0017135867498987848,
-                  "rate_without_pp": 0.13639707047778957
-                },
-                {
-                  "contribution_pp": 0.0007702831233963296,
-                  "rate_without_pp": 0.1375358868157112
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 3.1095776573321046,
@@ -14784,36 +14424,6 @@
               "pov_bhc_pp": 0.0032834656086358593,
               "pov_ahc_pp": 0.005237622807727704
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009009659956207549,
-                  "rate_without_pp": 0.11463913558636735
-                },
-                {
-                  "contribution_pp": 0.000878697217616323,
-                  "rate_without_pp": 0.11460625655806297
-                },
-                {
-                  "contribution_pp": 0.0006970432413417586,
-                  "rate_without_pp": 0.11468072180379685
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.002280119488238753,
-                  "rate_without_pp": 0.1555051029696728
-                },
-                {
-                  "contribution_pp": 0.001436227051600411,
-                  "rate_without_pp": 0.1563433385826002
-                },
-                {
-                  "contribution_pp": 0.0009756824937553397,
-                  "rate_without_pp": 0.15676289207135732
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 3.8238678708255733,
               "survivor_uplift": 0.0,
@@ -14903,36 +14513,6 @@
               "cost_bn": 0.10080552207554691,
               "pov_bhc_pp": 0.0033540481075321855,
               "pov_ahc_pp": 0.0053746729806722834
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009009659956207549,
-                  "rate_without_pp": 0.11308886751499723
-                },
-                {
-                  "contribution_pp": 0.000878697217616323,
-                  "rate_without_pp": 0.1130567346444167
-                },
-                {
-                  "contribution_pp": 0.0006970432413417586,
-                  "rate_without_pp": 0.11313265002362255
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.002280119488238753,
-                  "rate_without_pp": 0.15090745604747127
-                },
-                {
-                  "contribution_pp": 0.001436227051600411,
-                  "rate_without_pp": 0.1517458736400665
-                },
-                {
-                  "contribution_pp": 0.0009756824937553397,
-                  "rate_without_pp": 0.15216663695053123
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 3.8242953272119307,
@@ -15024,36 +14604,6 @@
               "pov_bhc_pp": 0.0032834018619598893,
               "pov_ahc_pp": 0.005218153139597138
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009009659956207549,
-                  "rate_without_pp": 0.11464306170514123
-                },
-                {
-                  "contribution_pp": 0.000878697217616323,
-                  "rate_without_pp": 0.11461018078716119
-                },
-                {
-                  "contribution_pp": 0.0006970432413417586,
-                  "rate_without_pp": 0.11468464236037135
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.002280119488238753,
-                  "rate_without_pp": 0.15586519325165685
-                },
-                {
-                  "contribution_pp": 0.001436227051600411,
-                  "rate_without_pp": 0.15670341461183473
-                },
-                {
-                  "contribution_pp": 0.0009756824937553397,
-                  "rate_without_pp": 0.15712287334667813
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 3.8237594586006356,
               "survivor_uplift": 0.0,
@@ -15143,36 +14693,6 @@
               "cost_bn": 0.0795662069282727,
               "pov_bhc_pp": 0.0032834535533195516,
               "pov_ahc_pp": 0.005231746645978167
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009009659956207549,
-                  "rate_without_pp": 0.11463812512074986
-                },
-                {
-                  "contribution_pp": 0.000878697217616323,
-                  "rate_without_pp": 0.11460524657879152
-                },
-                {
-                  "contribution_pp": 0.0006970432413417586,
-                  "rate_without_pp": 0.11467971276972322
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.002280119488238753,
-                  "rate_without_pp": 0.15538540227858613
-                },
-                {
-                  "contribution_pp": 0.001436227051600411,
-                  "rate_without_pp": 0.15622364262939192
-                },
-                {
-                  "contribution_pp": 0.0009756824937553397,
-                  "rate_without_pp": 0.15664322761610813
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 3.8238876955165435,
@@ -19654,36 +19174,6 @@
               "pov_bhc_pp": 0.0035855379542586393,
               "pov_ahc_pp": 0.006249379191958265
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009435746818241711,
-                  "rate_without_pp": 0.12295684227666101
-                },
-                {
-                  "contribution_pp": 0.00092025275996845,
-                  "rate_without_pp": 0.1229210143784649
-                },
-                {
-                  "contribution_pp": 0.0008470516201410607,
-                  "rate_without_pp": 0.12287920563562002
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.002635403014068322,
-                  "rate_without_pp": 0.17141521519904446
-                },
-                {
-                  "contribution_pp": 0.0021101496544456335,
-                  "rate_without_pp": 0.17191040872627017
-                },
-                {
-                  "contribution_pp": 0.0017952839039459562,
-                  "rate_without_pp": 0.1722186559843099
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 4.502907123548898,
               "survivor_uplift": 0.0,
@@ -19773,36 +19263,6 @@
               "cost_bn": 0.12498331678416255,
               "pov_bhc_pp": 0.0036409615249257095,
               "pov_ahc_pp": 0.009091113803352528
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009435746818241711,
-                  "rate_without_pp": 0.12065210586519437
-                },
-                {
-                  "contribution_pp": 0.00092025275996845,
-                  "rate_without_pp": 0.12061738725701258
-                },
-                {
-                  "contribution_pp": 0.0008470516201410607,
-                  "rate_without_pp": 0.1205777343834546
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": -0.006336292001465025,
-                  "rate_without_pp": 0.17081143989227435
-                },
-                {
-                  "contribution_pp": 0.002635403014068322,
-                  "rate_without_pp": 0.16195958862805873
-                },
-                {
-                  "contribution_pp": 0.0021101496544456335,
-                  "rate_without_pp": 0.16245645857308136
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 4.503587239535308,
@@ -19894,36 +19354,6 @@
               "pov_bhc_pp": 0.003585574941272219,
               "pov_ahc_pp": 0.006253917131886577
             },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009435746818241711,
-                  "rate_without_pp": 0.12297784092540556
-                },
-                {
-                  "contribution_pp": 0.00092025275996845,
-                  "rate_without_pp": 0.12294200292037413
-                },
-                {
-                  "contribution_pp": 0.0008470516201410607,
-                  "rate_without_pp": 0.1229001745352215
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.002635403014068322,
-                  "rate_without_pp": 0.1725671347128464
-                },
-                {
-                  "contribution_pp": 0.0021101496544456335,
-                  "rate_without_pp": 0.1730621240126358
-                },
-                {
-                  "contribution_pp": 0.0017952839039459562,
-                  "rate_without_pp": 0.17337032568461902
-                }
-              ]
-            },
             "cost_components_bn": {
               "displacement": 4.502755836688965,
               "survivor_uplift": 0.0,
@@ -20013,36 +19443,6 @@
               "cost_bn": 0.09409447375967064,
               "pov_bhc_pp": 0.003600495074278253,
               "pov_ahc_pp": 0.006275261960608507
-            },
-            "largest_households": {
-              "bhc": [
-                {
-                  "contribution_pp": 0.0009435746818241711,
-                  "rate_without_pp": 0.12243328253984245
-                },
-                {
-                  "contribution_pp": 0.00092025275996845,
-                  "rate_without_pp": 0.12239770663557721
-                },
-                {
-                  "contribution_pp": 0.0008470516201410607,
-                  "rate_without_pp": 0.12235638763479172
-                }
-              ],
-              "ahc": [
-                {
-                  "contribution_pp": 0.002635403014068322,
-                  "rate_without_pp": 0.1700022194072221
-                },
-                {
-                  "contribution_pp": 0.0021101496544456335,
-                  "rate_without_pp": 0.17049766344891923
-                },
-                {
-                  "contribution_pp": 0.0017952839039459562,
-                  "rate_without_pp": 0.1708059666248467
-                }
-              ]
             },
             "cost_components_bn": {
               "displacement": 4.502959871484889,

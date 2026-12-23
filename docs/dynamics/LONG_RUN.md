@@ -147,7 +147,7 @@ main2026` sets everything in this table. Numbers shared with the static model ar
 | Corporation tax | 25% | UK main rate since April 2023 | | No |
 | Payout of profit after tax | 0.5 | Our choice, within the 0.36-0.82 we build from ONS sector accounts (`closure.md`) | | No |
 | Dividends reaching UK households | 0.25 | ONS, Ownership of UK quoted shares 2024, table 8 | 0.12 (held directly by individuals) and 0.35 (household share of household plus overseas receipts, 2023-25) | No |
-| Price pass-through | 0 | Assumption | 15% in every year: an analogy with the OBR's split of the rise in employer NICs, which we have only second-hand, from an IFS slide | No |
+| Price pass-through | 0 | Assumption | 15% in every year: an analogy with the OBR's split of the rise in employer NICs, as reported by the IFS (Delestre, 31 October 2024, slide 11: 61% wages, 15% prices, 24% profits). Nobody is credited with the lower prices | No |
 | Re-employed at once (j) | 0.244 | Solved so that 38.8% are back in work within three months: ONS RED02, Q2 2014 to Q1 2018 (`spells.md`) | 0.145 and 0.306 | No |
 | Exits that leave the labour force | 0.253 | ONS X02 and UNEM01, 2025 (`spells.md`) | 0 (j 0.180) and 0.412 (j 0.279) | No |
 | Unemployment spells | Exit rates fitted to ONS UNEM01, 2025 | | The static model's spells | No |
@@ -190,7 +190,9 @@ those 58 runs a year from a finished set if the settings, data build, model vers
 **Checks against the static model.** With one 7% cohort and the static spells, the driver makes the same runs and gives
 the same cost, poverty, Gini and account as `statesim.evidence` (`src_f100` and `src_f115`, on a made-up population). On real person
 arrays the account equals the static one to a fraction of a penny at public ratios 0, 0.5 and 1. The 21 real runs made
-under the earlier settings matched the static arrays exactly; the real check for these settings waits for `src_f100`.
+under the earlier settings matched the static arrays exactly; so did the 21 runs under these settings
+(22 Dec 2026, `dynamics_results/checks/one_cohort_against_static.json`). Scored as one 7% cohort with the static spells, the
+main-case runs of 2027-28 give £8.744bn against £8.733bn with AI free (`one_cohort_scored.json`).
 
 **Coverage (gate G2, limit 1%),** 2031-32, from `--plan` on the real data
 (saved in commit ad71ad3):

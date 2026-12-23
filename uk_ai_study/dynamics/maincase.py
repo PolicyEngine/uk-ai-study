@@ -117,6 +117,9 @@ def account(eng: de.CohortEngine, t: int, *, earnings, employer_ni, employer_pen
     params = ec.params_for_year(params or ec.MAIN_PARAMS, t)
     w, e, ni = eng.pp.weight, np.asarray(earnings, float), np.asarray(employer_ni, float)
     pen = np.asarray(employer_pension, float)
+    # On the "displaced" base, public pay saved is the full pay of every public job displaced to date, while
+    # public_employer_ni covers only pay lost in the year: employer NI on former public workers' new private jobs is left out,
+    # so the gain after public pay saved is, if anything, understated.
     private = np.asarray(private, bool)
     public = np.asarray(eng.pp.eligible, bool) & ~private
     p_t, lost = eng.displaced_by(t), eng.lost_pay_share(t)

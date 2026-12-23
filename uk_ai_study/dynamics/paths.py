@@ -35,7 +35,7 @@ FULL_UPLIFT = 0.026
 FULL_CAPITAL_RETURN_INCREASE = 0.004
 #: last year policyengine-uk 2.174.1 projects its dataset to [repo, read in code]
 DATA_PROJECTION_END_YEAR = 2032
-#: CPI index by simulation period: policyengine-uk 2.174.1,
+#: CPI index by simulation period: policyengine-uk 2.174.1, unchanged in 3.0.1,
 #: gov.economic_assumptions.indices.obr.consumer_price_index, read 2026-12-11.
 #: Stops at the last data year, because later years run at period 2032.
 CPI = {2027: 1.71697, 2028: 1.75303, 2029: 1.78984, 2030: 1.82582, 2031: 1.86234, 2032: 1.89959}

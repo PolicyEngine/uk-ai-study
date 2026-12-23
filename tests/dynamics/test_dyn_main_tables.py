@@ -16,6 +16,7 @@ def result(cost, **kw):
             "cost_after_public_pay_saving_bn_2027_prices": cost - 0.5, "displaced_to_date": 1036912.0,
             "account_bn": {"net_saving": 14.2, "labour_cost_displaced_to_date": 59.1},
             "real_terms_factor": 0.9,
+            "diagnostics": {"bootstrap_se": {"cost_bn": 0.2, "pov_bhc_pp": 0.0055, "pov_ahc_pp": 0.0097}},
             "stocks": {"unemployed": 59266.6, "inactive": 1204466.0}, **kw}
 
 

@@ -64,20 +64,20 @@ def finished(d: Path) -> bool:
 
 def table(res: dict) -> str:
     lines = ["| Year | AI costs | Net cost, £bn (s.e.) | Job loss | Survivor pay | Dividends | Corporation tax "
-             "| BHC, pt (s.e.) | AHC, pt (s.e.) | AHC without the largest household | Unemployed, 000s | Inactive, 000s |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| BHC, pt (s.e.) | AHC, pt (s.e.) | Unemployed, 000s | Inactive, 000s |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for y in YEARS:
         for end, label in (("k0.3", "70% of wages saved"), ("k1", "nothing")):
             r = res.get(f"{end}_main", {}).get(str(y))
             if not r:
                 continue
             d, f = r["diagnostics"], r["real_terms_factor"]
-            c, se, big = d["cost_components_bn"], d["bootstrap_se"], d["largest_households"]["ahc"][0]
+            c, se = d["cost_components_bn"], d["bootstrap_se"]
             cells = [f"{y}-{(y + 1) % 100}" + (" (projection)" if r["projection"] or y > 2031 else ""), label,
                      f"{r[f'cost_bn_{BASE}_prices']:.2f} ({se['cost_bn'] * f:.2f})",
                      *(f"{c[k] * f:.2f}" for k in ("displacement", "survivor_uplift", "dividends", "corporation_tax")),
                      f"{r['pov_bhc_pp']:+.2f} ({se['pov_bhc_pp']:.2f})", f"{r['pov_ahc_pp']:+.2f} ({se['pov_ahc_pp']:.2f})",
-                     f"{big['rate_without_pp']:+.2f}", *(f"{r['stocks'][k] / 1e3:.0f}" for k in ("unemployed", "inactive"))]
+                     *(f"{r['stocks'][k] / 1e3:.0f}" for k in ("unemployed", "inactive"))]
             lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 

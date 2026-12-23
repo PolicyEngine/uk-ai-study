@@ -15,36 +15,6 @@
       "pov_bhc_pp": 0.0036051058014529556,
       "pov_ahc_pp": 0.019013241691819456
     },
-    "largest_households": {
-      "bhc": [
-        {
-          "contribution_pp": 0.0011545281793093741,
-          "rate_without_pp": 0.10079983119215608
-        },
-        {
-          "contribution_pp": -0.0010930469401521687,
-          "rate_without_pp": 0.1029283832027915
-        },
-        {
-          "contribution_pp": -0.0007934272153589464,
-          "rate_without_pp": 0.1026284404652868
-        }
-      ],
-      "ahc": [
-        {
-          "contribution_pp": -0.009894748881444954,
-          "rate_without_pp": 0.10169508303933252
-        },
-        {
-          "contribution_pp": -0.009167346128047775,
-          "rate_without_pp": 0.10096690183824958
-        },
-        {
-          "contribution_pp": -0.009094228956128329,
-          "rate_without_pp": 0.10089368031179342
-        }
-      ]
-    },
     "cost_components_bn": {
       "displacement": 2.990140482938212,
       "survivor_uplift": -1.543615950507563,
@@ -69,36 +39,6 @@
       "cost_bn": 0.09374295615583834,
       "pov_bhc_pp": 0.016628076734073235,
       "pov_ahc_pp": 0.08268388693791179
-    },
-    "largest_households": {
-      "bhc": [
-        {
-          "contribution_pp": -0.015358494050626401,
-          "rate_without_pp": 0.14802496620145003
-        },
-        {
-          "contribution_pp": -0.003636129815127012,
-          "rate_without_pp": 0.13628473935838747
-        },
-        {
-          "contribution_pp": -0.002816171257586629,
-          "rate_without_pp": 0.13546353131856165
-        }
-      ],
-      "ahc": [
-        {
-          "contribution_pp": -0.07477189125672994,
-          "rate_without_pp": 0.12757821447926224
-        },
-        {
-          "contribution_pp": -0.01192000149924775,
-          "rate_without_pp": 0.06463628424793057
-        },
-        {
-          "contribution_pp": -0.008055786457722786,
-          "rate_without_pp": 0.06076933517804364
-        }
-      ]
     },
     "cost_components_bn": {
       "displacement": 4.654243248539795,

@@ -118,10 +118,8 @@ def year_diagnostics(out: Path, boot: int = 500, seed: int = 20261211, top: int 
 
 
 def public(r: dict) -> dict:
-    """The record without household numbers and weights."""
-    keep = ("contribution_pp", "rate_without_pp")
-    return {**r, "largest_households": {k: [{n: x[n] for n in keep} for x in rows]
-                                        for k, rows in r["largest_households"].items()}}
+    """The record without the single households: a contribution to a rate gives back the household's survey weight."""
+    return {k: v for k, v in r.items() if k != "largest_households"}
 
 
 def main() -> None:  # pragma: no cover - needs saved path arrays
