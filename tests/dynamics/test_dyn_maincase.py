@@ -213,7 +213,8 @@ def test_jsa_takeup_splits_states_and_keeps_everything_else():
         for f, x in ((lambda s: s.lost_pay_share, 1), (lambda s: s.jsa_months, .6)):
             assert sum(p * f(s) for s, p in b.items()) == pytest.approx(x * sum(p * f(s) for s, p in a.items()))
         if lag:
-            assert a == b  # 26 weeks: no JSA after the year of the job loss
+            # 26 weeks: no JSA after the year of the job loss. Same states; the shares differ by rounding on some machines
+            assert b == pytest.approx(a, rel=1e-12, abs=0)
     assert dyn.unemployed_share("25-49", 0) == base.unemployed_share("25-49", 0)
     with pytest.raises(ValueError):
         mc.JSATakeup(base, 1.1)
