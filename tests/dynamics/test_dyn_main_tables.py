@@ -76,3 +76,12 @@ def test_the_text_quotes_the_table(full, tmp_path):
                  r"\dynEvenSavingBLast}{53.2}", r"\dynEvenDisplacedLast}{1{,}040{,}000}", r"\dynSurveyUnemployedFirst}{60{,}000}"):
         assert want in text
     assert not (tmp_path / "out" / "scenarios.tex").exists()
+
+
+def test_the_scenario_text_quotes_the_scenario_table(full, tmp_path):
+    write(full, "flat_pen0", "linear", stocks={"unemployed": 0.0, "inactive": 0.0}, pov_bhc_pp=0.055)
+    mt.main(["--results", str(full), "--out", str(tmp_path / "out")])
+    text = (tmp_path / "out" / "scenario_values.tex").read_text()
+    for want in (r"\dynScenEvenLowBhc}{0.06}", r"\dynScenEvenNoGapBhc}{0.06}", r"\dynScenSurveyLowBhc}{0.09}",
+                 r"\dynScenEvenHighBFreeGain}{0.8}", r"\dynScenEvenPricesACostly}{1.8}"):
+        assert want in text

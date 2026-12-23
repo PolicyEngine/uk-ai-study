@@ -1,8 +1,8 @@
 """Write the dynamics tables of the paper, and the numbers its text quotes, from the scored main case.
 
 Reads the aggregates in ``dynamics_results/run_path/main2026/`` (written by
-``main_score.py``) and writes ``main.tex``, ``values.tex`` and
-``scenarios.tex`` to ``paper/dynamics_tables/``. ``--only main`` leaves the scenario table out. It stops if a year, a row or a gate is missing.
+``main_score.py``) and writes ``main.tex``, ``values.tex``,
+``scenarios.tex`` and ``scenario_values.tex`` to ``paper/dynamics_tables/``. ``--only main`` leaves the scenario table out. It stops if a year, a row or a gate is missing.
 ``--draft`` writes a dash for what is not scored yet, and marks the table.
 
     python analysis/dynamics/main_tables.py [--draft] [--only main] [--results DIR] [--out DIR] [--year 2031]
@@ -46,6 +46,13 @@ ROWS = (
     ("15\\% of the saving passed on in prices", "price_pass_through_15pct", MAIN),
     ("Two-thirds of job losses are people not hired", "not_hired_two_thirds", MAIN),
 )
+
+QUOTED = {  # scenario rows whose numbers the text quotes
+    "NoGap": ("flat_pen0", "main"), "BigGap": ("flat_pen0.145", "main"), "Occupation": (OCCUPATION, "main"),
+    "NoneInactive": (MAIN, "inactive_0"), "MoreInactive": (MAIN, "inactive_x02"),
+    "PublicNone": (MAIN, "public_ratio_0"), "PublicSame": (MAIN, "public_ratio_1"),
+    "Prices": (MAIN, "price_pass_through_15pct"), "UcFlags": (MAIN, "uc_flags"), "UcFull": (MAIN, "uc_full"),
+}
 
 
 def load(results: Path, family: str, path: str) -> dict:
@@ -166,6 +173,32 @@ def scenario_table(results: Path, year: int, draft: bool) -> str:
     return "\n".join([*out, r"\bottomrule", r"\end{tabular}"])
 
 
+def scenario_values(results: Path, year: int) -> str:
+    """The scenario numbers quoted in the text: \\dynScen<Path><Row><End>, and the lowest and highest of all rows."""
+    names = ("AFree", "ACostly", "BFree", "BCostly")
+    out = []
+    for path, tag in (("linear", "Even"), ("survey", "Survey")):
+        rows = {}
+        for label, row, family in ROWS:
+            r = ends(load(results, family, path).get(str(year), {}), row, f"{path} {year}, {family}")
+            if r is None:
+                raise SystemExit(f"{path} {year}: '{label}' is not scored")
+            rows[family, row] = {n: r[e]["cost_bn_2027_prices"] for n, e in zip(names, ENDS)} | {"Bhc": r["k1_net"]["pov_bhc_pp"]}
+        cells = {}
+        for n in (*names, "Bhc"):
+            show = points if n == "Bhc" else money
+            low, high = (pick(r[n] for r in rows.values()) for pick in (min, max))
+            if n == "BFree":  # the text quotes the gain
+                low, high, n = -high, -low, "BFreeGain"
+            cells |= {f"Low{n}": show(low), f"High{n}": show(high)}
+        for name, key in QUOTED.items():
+            r = rows[key]
+            cells |= {f"{name}{n}": money(r[n]) for n in names}
+            cells |= {f"{name}BFreeGain": money(-r["BFree"]), f"{name}BCostlyGain": money(-r["BCostly"]), f"{name}Bhc": points(r["Bhc"])}
+        out += [rf"\newcommand{{\dynScen{tag}{name}}}{{{v}}}" for name, v in cells.items()]
+    return "\n".join(out)
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--draft", action="store_true")
@@ -184,6 +217,8 @@ def main(argv: list[str] | None = None) -> None:
         tables["values"] = values(a.results)
     if a.only is None:
         tables["scenarios"] = scenario_table(a.results, a.year, a.draft)
+        if not a.draft:
+            tables["scenario_values"] = scenario_values(a.results, a.year)
     a.out.mkdir(parents=True, exist_ok=True)
     for name, text in tables.items():
         (a.out / f"{name}.tex").write_text(head + text + "\n")

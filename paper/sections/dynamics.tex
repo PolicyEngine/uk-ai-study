@@ -1,7 +1,6 @@
 % Dynamics section. Settings follow the main case of Section~\ref{sec:evidence};
 % docs/dynamics/LONG_RUN.md ("Main case aligned with the static model, 20 Dec 2026") lists them with sources.
-% Result numbers are macros and tables written by analysis/dynamics/main_tables.py; the scenario table is pending until its last sets are scored.
-\providecommand{\dynScenariosText}{\GENPENDING}
+% Result numbers are macros and tables written by analysis/dynamics/main_tables.py.
 \providecommand{\dyntable}[1]{\IfFileExists{dynamics_tables/#1.tex}{\input{dynamics_tables/#1.tex}}{\GENPENDING}}
 
 \section{The shock over five years}
@@ -95,4 +94,10 @@ Table~\ref{tab:dyn-scenarios} changes one assumption at a time in 2031--32, on b
 \parbox{0.92\textwidth}{\footnotesize\emph{Note:} A and B are the two saving bases; free and 70\% are the shares of the saving spent on AI (none, 70 per cent). BHC is shown for base A with AI free.}
 \end{table}
 
-\dynScenariosText
+\textbf{Which results hold.} In 2031--32 on the even path, the net cost under base A runs from £\dynScenEvenLowAFree bn to £\dynScenEvenHighAFree bn across the rows with AI free, and from £\dynScenEvenLowACostly bn to £\dynScenEvenHighACostly bn with AI at 70 per cent. Under base B with AI free the government gains in every row, by £\dynScenEvenLowBFreeGain bn to £\dynScenEvenHighBFreeGain bn. The one sign that changes is base B with AI at 70 per cent: the main case has a cost of £\dynEvenBCostlyLast bn, but if pay on return does not fall the government gains £\dynScenEvenNoGapBCostlyGain bn. The survey path has the same signs in every row, with smaller amounts.
+
+\textbf{Cost.} Pay on return moves the cost most. With no pay gap, the cost under base A with AI free falls from £\dynEvenAFreeLast bn to £\dynScenEvenNoGapAFree bn; with a gap of 14.5 per cent it rises to £\dynScenEvenBigGapAFree bn. Passing 15 per cent of the saving on in lower prices leaves less profit to tax, which raises that cost to £\dynScenEvenPricesAFree bn and cuts the base B gain with AI free from £\dynEvenBFreeGainLast bn to £\dynScenEvenPricesBFreeGain bn. The public-sector rate matters mainly under base B, since only private employers' savings bear corporation tax: with AI free the gain is £\dynScenEvenPublicNoneBFreeGain bn if no public job is displaced and £\dynScenEvenPublicSameBFreeGain bn if public jobs go at the private rate. JSA take-up, and treating two-thirds of the job losses as people not hired, change the cost by about £0.1bn at most.
+
+\textbf{Poverty.} The rise in BHC poverty depends most on how many people leave the labour force: on the even path it is \dynScenEvenNoneInactiveBhc{} points if nobody does and \dynScenEvenMoreInactiveBhc{} points at the raw survey share, against \dynEvenBhcLast{} in the main case. Among the benefit settings, UC take-up matters most, with \dynScenEvenUcFlagsBhc{} points on the survey flags alone and \dynScenEvenUcFullBhc{} at full take-up. Moving survivors' pay between occupations lowers the cost a little, to £\dynScenEvenOccupationAFree bn under base A with AI free, and leaves poverty about the same (\dynScenEvenOccupationBhc{} points).
+
+Each row changes one assumption alone, so the ranges do not show what happens if several change together.
