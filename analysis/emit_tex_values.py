@@ -1310,10 +1310,20 @@ def emit_revision() -> None:
     emit("genAbsJobGovPct", lambda: 100 * absorb()["job_loss_gov_balance"], "{:.0f}", sw)
     emit("genAbsJobHhPct", lambda: 100 * absorb()["job_loss_household"], "{:.0f}", sw)
     emit("genAbsWageGovPct", lambda: 100 * absorb()["wage_cut_gov_balance"], "{:.0f}", sw)
-    # the part of the job-loss figure outside the household basis (employer
-    # NI): the difference of the two printed values, so the text adds up
-    emit("genAbsJobRestPct", lambda: round(100 * absorb()["job_loss_gov_balance"])
-         - round(100 * absorb()["job_loss_household"]), "{:.0f}", sw)
+    # employer NI on the pay lost through job loss, read from the run (the
+    # take-up runs displace the same seed-0 workers; employer NI does not
+    # depend on benefit take-up)
+    def job_employer_ni():
+        d = csv("takeup/takeup_draws.csv")
+        rows = d[d.scenario == "disp_only"]
+        wage_bill = jload("wage_margin_central.json")["gross_cut_realised"] / 1e9
+        if rows.empty or not np.allclose(rows.wage_bill_lost_bn.astype(float), wage_bill, rtol=1e-6):
+            raise ValueError("disp_only wage bill differs from the absorption-rate wage bill")
+        rates = -rows.employer_ni_change_bn.astype(float) / wage_bill
+        if not np.allclose(rates, rates.iloc[0], rtol=1e-9):
+            raise ValueError("employer NI differs across the take-up variants")
+        return float(rates.iloc[0])
+    emit("genAbsJobRestPct", lambda: 100 * job_employer_ni(), "{:.0f}", "takeup/takeup_draws.csv")
     dcd = "robustness/dividend_coverage_draws.csv"
     emit("genCostPerDisplacedGbp", lambda: round(ra.cost_per_displaced(csv(dcd))["mean_gbp"], -2), "{:,.0f}", dcd)
     emit("genCostPerDisplacedSdGbp", lambda: round(ra.cost_per_displaced(csv(dcd))["sd_gbp"], -2), "{:,.0f}", dcd)

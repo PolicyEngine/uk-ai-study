@@ -161,4 +161,8 @@ def test_closed_account_crossovers_on_committed_results(monkeypatch):
     assert mid == pytest.approx((c0 + c1) / 2)
     assert float(vals["genFaDivUnfinancedBn"]) == pytest.approx(
         float(vals["genFaDivUpliftBn"]) - float(vals["genFaHhDivPhiOneShareOneBn"]), abs=0.11)
-    assert int(vals["genAbsJobRestPct"]) == int(vals["genAbsJobGovPct"]) - int(vals["genAbsJobHhPct"])
+    # employer NI is read from the run, not a difference of printed values
+    tk = pd.read_csv(root / "takeup" / "takeup_draws.csv")
+    row = tk[tk.scenario == "disp_only"].iloc[0]
+    measured = -100 * row.employer_ni_change_bn / row.wage_bill_lost_bn
+    assert int(vals["genAbsJobRestPct"]) == round(measured)
