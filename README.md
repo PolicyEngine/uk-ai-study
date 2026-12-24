@@ -151,39 +151,32 @@ write household arrays outside the repository
 ### What the attestation covers
 
 `results/BUILD_MANIFEST.json` attests the hashes of the committed tree; it
-is not a record that any file came out of a recorded clean-room build. Most
-stages come from the full Microcosm rerun that ended on 13 Nov 2026, which
-was itself attested in place with `--attest-existing` (its manifest has no
-start time and says it was not a full clean-room rerun from that commit).
-Five stages postdate that rerun: `obr_benchmark` and
-`capital_variants` (runs 15 and 16, 13 Nov 2026), `obr_household_deciles`,
-`takeup` (14 Nov 2026) and `wage_cut` (13 Nov 2026). Each was run on its own
-against the same certified Microcosm build and committed. The attestation
-lists them under `outside_clean_room`, together with the stages whose draws
-were restamped (below) and the presentation stages regenerated in the
-working tree, and `rebuild.py --check` prints that list on every run. Their manifest stages exist, so a full `rebuild.py` would
-regenerate them from empty `results/`; that full rebuild has not been rerun
-since they were added.
+is not a record of one complete clean-room build. A full rebuild from empty
+`results/` ran on the certified Microcosm build on 19 December 2026 and
+stopped at stage 31 of 32 (`tex_values`), because the 20-draw index file it
+reads came from the previous data build. That file was then rerun on the
+certified build, and `paper/values_generated.tex` and `paper/main.pdf` were
+regenerated in the working tree. No later rebuild has gone from start to
+finish.
 
-In November 2026 the code fingerprint was extended to cover the sibling
-modules each stage imports, and duplicated constants were moved to one place
-(review of PR #18, findings M7 and M8). Those edits changed no simulation
-but did change the fingerprints that stamp the committed draws, so the draws
-were restamped rather than rerun: `analysis/restamp_checkpoints.py` proves
-every edit non-behavioural (identical normalised syntax trees before and
-after) and that each helper module newly covered by a fingerprint was last
-changed in git no later than the commit that wrote the draws, and then replaces
-only the stamp. The same `--check` also reports, without enforcing,
-whether every other changed module is equivalent (tooling such as the
-emitter, `figures.py` and `rebuild.py` changes on purpose, and
-`post_next_runs.py` reports a change only because its parameter date is now
-built from `PERIOD`, giving the same string). The git check
-establishes commit order; it cannot show what
-an uncommitted working tree held when the draws ran. The tool is a one-off:
-it restamps from the pre-fix commit only, and the next rerun stamps the
-draws afresh. `results/RESTAMP_LOG.json`
-records the old and new fingerprint of every checkpoint and the verdict for
-every file the fingerprints cover.
+The attestation lists five stages under `outside_clean_room`, and
+`rebuild.py --check` prints them on every run: `evidence` (the main case,
+scored from runs of 18 to 22 December 2026), `breakeven_wage` and
+`baseline_validation` (each run on its own on 19 December 2026),
+`tex_values` and `paper_pdf`. The `recovery_note` in the manifest dates every
+re-attestation since then and says what changed.
+
+The five-year section is not a stage of `rebuild.py`. Its code is in
+`uk_ai_study/dynamics/` and `analysis/dynamics/`, its aggregates in
+`dynamics_results/`, and its methods and acceptance checks in
+`docs/dynamics/` (start with `LONG_RUN.md` and `GATES.md`).
+
+`results/RESTAMP_LOG.json` belongs to the earlier November 2026 build, whose
+draws were restamped after edits that changed no simulation
+(`analysis/restamp_checkpoints.py`). It is kept as history. The committed
+draws were run again for the December build, and carry its build id; their
+code fingerprints still equal those in the log because that code has not
+changed since.
 
 Long stages checkpoint every draw or grid cell to CSV. Each row is stamped
 with the certified Microcosm build id and a fingerprint of the code that
