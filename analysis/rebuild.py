@@ -513,6 +513,16 @@ MANIFEST = [
         "log": True,
     },
     {
+        "stage": "policy_main_case",
+        # scores the per-state arrays written by `python -m statesim.policy run
+        # R2|R3` (310 simulations) and the main-case arrays of statesim.evidence
+        "cmd": [PY, "-m", "statesim.policy", "score", "results/evidence/policy_main_case.json"],
+        "outputs": ["evidence/policy_main_case.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": [],
+        "log": True,
+    },
+    {
         "stage": "tex_values",
         # --strict: a stale or incomplete source fails the build instead of
         # printing \GENPENDING; post_takeup_runs.py and post_wage_cut.py are
@@ -532,6 +542,7 @@ MANIFEST = [
             "gender", "poverty_decomposition", "recession_backcast",
             "figures", "obr_benchmark", "capital_variants",
             "obr_household_deciles", "takeup", "wage_cut", "evidence",
+            "policy_main_case",
             "baseline_validation",
         ],
     },

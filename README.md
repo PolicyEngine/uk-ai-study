@@ -159,9 +159,10 @@ certified build, and `paper/values_generated.tex` and `paper/main.pdf` were
 regenerated in the working tree. No later rebuild has gone from start to
 finish.
 
-The attestation lists five stages under `outside_clean_room`, and
+The attestation lists six stages under `outside_clean_room`, and
 `rebuild.py --check` prints them on every run: `evidence` (the main case,
-scored from runs of 18 to 22 December 2026), `breakeven_wage` and
+scored from runs of 18 to 22 December 2026), `policy_main_case` (three
+policy reforms on the main case, runs of 26 December 2026), `breakeven_wage` and
 `baseline_validation` (each run on its own on 19 December 2026),
 `tex_values` and `paper_pdf`. The `recovery_note` in the manifest dates every
 re-attestation since then and says what changed.
