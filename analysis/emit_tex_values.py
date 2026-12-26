@@ -1988,6 +1988,18 @@ def emit_evidence() -> None:
     emit("genEvSelfEmpCutPct", lambda: 100 * r(row="src_selfemp")["self_employment_cut_share"], "{:.1f}", ev)
     emit("genEvSelfEmpCutM", lambda: r(row="src_selfemp")["self_employed_cut_m"], "{:.1f}", ev)
     emit("genEvKThreePovBhcPp", lambda: r(row="rule_exposure_K3")["pov_bhc_pp"], "{:.2f}", ev)
+    # policy reforms on the main case (statesim/policy.py), up to three displaced per household
+    pm = "evidence/policy_main_case.json"
+
+    def pol(ref):
+        return jload(pm)["reforms"]["K3"][f"{ref}_exposure"]
+    for ref, N in [("R1", "Rone"), ("R2", "Rtwo"), ("R3", "Rthree")]:
+        emit(f"genPol{N}CostBn", lambda ref=ref: pol(ref)["cost_bn"], "{:.1f}", pm)
+        emit(f"genPol{N}PovBhcAvertedPp", lambda ref=ref: -pol(ref)["pov_bhc_pp"], "{:.2f}", pm)
+        emit(f"genPol{N}PerPointBn", lambda ref=ref: pol(ref)["cost_per_point_bhc_bn"], "{:.1f}", pm)
+        emit(f"genPol{N}NoLossSharePct", lambda ref=ref: 100 * pol(ref)["cost_to_households_without_job_loss_bn"]
+             / pol(ref)["cost_bn"], "{:.0f}", pm)
+    emit("genPolRoneTopThreePct", lambda: sum(pol("R1")["decile_share_pct"][str(d)] for d in (8, 9, 10)), "{:.0f}", pm)
     # over the rows Table tab:evsens shows, except survivors' pay, pay on
     # return, the self-employed (src_) and the spell-length stress
     def sens_pov():
