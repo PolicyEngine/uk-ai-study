@@ -13,10 +13,14 @@ import ``engine``, ``results`` and ``run.outcomes``):
   the 2027-28 rates DWP proposed on 11 November 2026;
 - firms keep a share ``kept`` of the labour cost they save (1: AI is free;
   0.3: AI costs 70 per cent of it); saved public pay is reported separately and
-  employer NI on public pay, which government pays to itself, is netted out.
+  employer NI on public pay, which government pays to itself, is netted out;
+- people out of work part of the year pay National Insurance on each month's
+  pay, not on annual pay (``statesim/ni.py``; ``ni_basis="annual"`` gives the
+  model's own annual charge).
 
 Usage: python -m statesim.evidence run SETTING [...]
        python -m statesim.evidence score OUT.json
+       python -m statesim.evidence ni-basis OUT.json   (annual against pay-period NI)
 """
 from __future__ import annotations
 
@@ -33,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "analysis"))
 
-from statesim import engine, results  # noqa: E402
+from statesim import engine, ni, results  # noqa: E402
 from statesim.run import OUT_ROOT, outcomes  # noqa: E402
 from uk_ai_study import shocks  # noqa: E402
 
@@ -188,16 +192,21 @@ def account(st, p, spells=None, kept: float = 1.0, uk_share: float = engine.UK_S
     private = pp["eligible"].astype(bool) & ~public
     pen = st.cfg["penalty"]
     lost = engine.lost_pay_share(spells, pen)
-    saved = float((w * p * lost * (e + pp["employer_ni"] + pp["employer_pension"]))[private].sum())
+    if (getattr(st, "account_ni_basis", None) or st.ni_basis) == "period":  # what employers stop paying is what the Exchequer loses
+        ni_lost = sum(ws * ni.employer_saving(e, (1 - pen) * e, int(s), pp["age"], st.ni_rates) for s, ws in spells.items())
+        ni_public = ni_lost
+    else:  # the paper before 27 December 2026
+        ni_lost = lost * pp["employer_ni"]
+        ni_public = sum(ws * np.minimum(pp["employer_ni"], engine.EMPLOYER_NI_MARGINAL * e * engine.lost_pay_share({s: 1.0}, pen))
+                        for s, ws in spells.items())
+    saved = float((w * p * (lost * (e + pp["employer_pension"]) + ni_lost))[private].sum())
     paid = float((w * (1 - p) * pp["pay_change"] * e * (1 + engine.EMPLOYER_NI_MARGINAL))[private].sum())
     acc = engine.closed_account(kept * saved, paid, uk_share=uk_share)
-    # employer NI is charged above a threshold, so it falls faster than pay
-    ni = sum(ws * np.minimum(pp["employer_ni"], engine.EMPLOYER_NI_MARGINAL * e * engine.lost_pay_share({s: 1.0}, pen))
-             for s, ws in spells.items())
     div = float((w * pp["dividends"]).sum())
     acc.update(labour_cost_saved=saved, survivor_pay_change=paid, lost_pay_share=lost,
                dividend_factor=1 + acc["uk_household_payout"] / div,
-               public_employer_ni=float((w * p * ni)[public].sum()),
+               public_employer_ni=float((w * p * ni_public)[public].sum()),
+               private_employer_ni_saved=float((w * p * ni_lost)[private].sum()),
                public_pay_saved=kept * float((w * p * lost * e)[public].sum()),
                public_pension_saved=kept * float((w * p * lost * pp["employer_pension"])[public].sum()),
                public_displaced_m=float((w * p)[public].sum() / 1e6))
@@ -207,6 +216,24 @@ def account(st, p, spells=None, kept: float = 1.0, uk_share: float = engine.UK_S
 # ---------------------------------------------------------------- outcomes
 class Setting(results.Setting):
     """Saved runs; the nobody-displaced state is stored once (``s00_all``)."""
+
+    def __init__(self, name, root=OUT_ROOT, ni_basis: str = "period"):
+        super().__init__(name, root)
+        assert ni_basis in ni.BASES, ni_basis
+        self.ni_basis, self._gaps = ni_basis, {}
+
+    @property
+    def ni_rates(self) -> ni.Rates:
+        from uk_ai_study.data import PERIOD
+        return ni.rates(PERIOD)
+
+    def ni_gap(self, b: int, s: int) -> tuple:
+        """Household (employee, employer) NI the annual charge leaves out in state b, spell s."""
+        if (b, s) not in self._gaps:
+            pp, m = self.pp, engine.state_mask(self.pp["rank"], b, self.cfg["K"])
+            parts = ni.gap((1 - self.cfg["penalty"]) * pp["earnings"], s, pp["age"], self.ni_rates)
+            self._gaps[b, s] = tuple(np.bincount(pp["hh_index"], weights=np.where(m, g, 0.0), minlength=self.n_hh) for g in parts)
+        return self._gaps[b, s]
 
     def run(self, key):
         if key.startswith("s00"):
@@ -224,8 +251,9 @@ def household(st, b: int, m: str, s: int, jsa: bool) -> dict:
         t = st.run(f"s{b:02d}_{m}_{'tax' if jsa else 'taxnj'}{s}")
         ben = lambda k: st.run(f"s{b:02d}_{m}_{k}")["household_benefits"]  # noqa: E731
         mix = engine.benefit_mix(s, ben("out_jsa" if jsa else "out"), ben("out"), ben("re"))
-        gov = t["gov_balance"] + t["household_benefits"] - mix
-        hbai = np.maximum(0, t["hbai_household_net_income"] - t["household_benefits"] + mix)
+        ee, er = st.ni_gap(b, s) if st.ni_basis == "period" else (0.0, 0.0)
+        gov = t["gov_balance"] + t["household_benefits"] - mix + ee + er
+        hbai = np.maximum(0, t["hbai_household_net_income"] - t["household_benefits"] + mix - ee)
     h0, ha = t["hbai_household_net_income"], t["hbai_household_net_income_ahc"]
     hbai, gov = h0 if hbai is None else hbai, t["gov_balance"] if gov is None else gov
     fac = np.divide(t["equiv_hbai_household_net_income"], h0, out=np.zeros_like(h0), where=h0 > 0)
@@ -274,6 +302,55 @@ def evaluate(st, pair, rule="exposure", public_ratio=PUBLIC_RATIO, spells=None, 
     res["expected_displaced_m"] = float(p @ st.pp["weight"] / 1e6)
     res["coverage_gap_m"] = engine.coverage_gap(p, st.pp["weight"], st.pp["rank"], st.K) / 1e6
     return res
+
+
+TAXES = ("income_tax", "national_insurance", "ni_employer")
+
+
+def job_loss_parts(st, p, spells=None) -> dict:
+    """Expected household taxes, benefits and balance when jobs are lost (£ per household)."""
+    spells = spells or engine.SPELL_WEIGHTS
+    probs = engine.state_probabilities(p, st.pp["hh_index"], st.pp["rank"], st.K, st.n_hh)
+    s00 = st.run("s00_all")
+    out = {k: probs[0] * s00[k] for k in TAXES + ("household_benefits", "gov_balance")}
+    ben = lambda b, m, k: st.run(f"s{b:02d}_{m}_{k}")["household_benefits"]  # noqa: E731
+    for b in range(1, 2 ** st.K):
+        for m, mw in (("flag", 1 - UC_Q), ("claim", UC_Q)):
+            for jsa, jw in ((False, 1 - JSA_TAKEUP), (True, JSA_TAKEUP)):
+                for s, ws in spells.items():
+                    k = probs[b] * mw * jw * ws
+                    t = st.run(f"s{b:02d}_{m}_re" if s == 0 else f"s{b:02d}_{m}_{'tax' if jsa else 'taxnj'}{s}")
+                    mix = t["household_benefits"] if s == 0 else engine.benefit_mix(
+                        s, ben(b, m, "out_jsa" if jsa else "out"), ben(b, m, "out"), ben(b, m, "re"))
+                    ee, er = st.ni_gap(b, s) if s and st.ni_basis == "period" else (0.0, 0.0)
+                    out["income_tax"] = out["income_tax"] + k * t["income_tax"]
+                    out["national_insurance"] = out["national_insurance"] + k * (t["national_insurance"] + ee)
+                    out["ni_employer"] = out["ni_employer"] + k * (t["ni_employer"] + er)
+                    out["household_benefits"] = out["household_benefits"] + k * mix
+                    out["gov_balance"] = out["gov_balance"] + k * (t["gov_balance"] + t["household_benefits"] - mix + ee + er)
+    return out
+
+
+def ni_basis_table(root: Path) -> dict:  # pragma: no cover - needs the runs
+    """The main case with NI on annual pay, then by pay period, one change at a time."""
+    out = {}
+    for label, basis, acc in (("annual", "annual", "annual"), ("period_account_annual", "period", "annual"),
+                              ("period", "period", "period")):
+        st, hi = Setting("src_f100", root, basis), Setting("src_f115", root, basis)
+        st.account_ni_basis = acc
+        out[label] = {k: evaluate(st, (st, hi), kept=v) for k, v in KEPT.items()}
+        out[label]["stress_12m"] = evaluate(st, (st, hi), spells={12: 1.0})
+    return out
+
+
+def check_employer_ni(st) -> dict:  # pragma: no cover - needs the runs
+    """Employer NI the account says stops being paid, against the scored change (£bn)."""
+    p = np.where(st.pp["rank"] < st.K, probabilities(st), 0.0)
+    acc = account(st, p)
+    a = (acc["private_employer_ni_saved"] + acc["public_employer_ni"]) / 1e9
+    b = float(st.base["hh_w"] @ (st.base["ni_employer"] - job_loss_parts(st, p)["ni_employer"])) / 1e9
+    assert abs(a / b - 1) < 0.02, (a, b)
+    return {"account_bn": a, "scored_bn": b}
 
 
 def occupation_table(st, p) -> list[dict]:
@@ -393,11 +470,11 @@ def run_setting(name: str, only: list[str] | None = None, root: Path = OUT_ROOT)
         (out / "DONE").write_text(time.strftime("%F %T"))
 
 
-def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs the runs
-    main = Setting("src_f100", root)
-    pair = (main, Setting("src_f115", root))
+def score(path: str, root: Path = OUT_ROOT, ni_basis: str = "period") -> None:  # pragma: no cover - needs the runs
+    main = Setting("src_f100", root, ni_basis)
+    pair = (main, Setting("src_f115", root, ni_basis))
     res = {"occupations": occupation_table(main, probabilities(main))}
-    have = {n: Setting(n, root) for n in SETTINGS if n not in ("src_f100", "src_f115") and (root / n / "DONE").exists()}
+    have = {n: Setting(n, root, ni_basis) for n in SETTINGS if n not in ("src_f100", "src_f115") and (root / n / "DONE").exists()}
     # one change at a time, from the first specification to the main case; every
     # value moves once, straight to its final setting
     kw = {**DEC18, "public_ratio": 0.0, "jsa_q": 1.0, "uk_share": engine.ROUND4_UK_SHARE}
@@ -443,7 +520,7 @@ def score(path: str, root: Path = OUT_ROOT) -> None:  # pragma: no cover - needs
                              self_employed_cut_m=float(w[cut > 0].sum() / 1e6))
     from uk_ai_study.checkpoint import certified_data_build_id, code_fingerprint
     res["_metadata"] = {"certified_data_build_id": certified_data_build_id(),
-                        "code_fingerprint": code_fingerprint(Path(__file__)),
+                        "code_fingerprint": code_fingerprint(Path(__file__)), "ni_basis": ni_basis,
                         "settings": {n: SETTINGS[n] for n in SETTINGS if (root / n / "DONE").exists()}}
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(res, indent=2))
@@ -454,5 +531,9 @@ if __name__ == "__main__":  # pragma: no cover
     if sys.argv[1] == "run":
         for n in sys.argv[2:]:
             run_setting(n)
+    elif sys.argv[1] == "ni-basis":
+        table = ni_basis_table(OUT_ROOT)
+        table["employer_ni_check"] = check_employer_ni(Setting("src_f100"))
+        Path(sys.argv[2]).write_text(json.dumps(table, indent=2))
     else:
         score(sys.argv[2])
