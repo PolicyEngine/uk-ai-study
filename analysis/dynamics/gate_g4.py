@@ -243,7 +243,6 @@ def main() -> None:  # pragma: no cover - needs statesim's saved arrays
             "absolute_bhc_se": bootstrap_se(s["d_bhc"], w),
             "absolute_ahc_pp": 100 * float((w * s["d_ahc"]).sum() / w.sum()),
             "absolute_ahc_se": bootstrap_se(s["d_ahc"], w),
-            "largest_household_bhc_pp": 100 * float(np.abs(w * s["d_bhc"]).max() / w.sum()),
             "relative_bhc_pp": s["relative_bhc_pp"], "gini_pp": s["gini_pp"],
             "absolute_bhc_by_group_pp": by_group(s["d_bhc"]), "absolute_ahc_by_group_pp": by_group(s["d_ahc"])}
         print(name, json.dumps({k: rows[name][k] for k in (

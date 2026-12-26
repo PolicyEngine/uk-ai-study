@@ -101,7 +101,6 @@
       "absolute_bhc_se": 0.024897254792131184,
       "absolute_ahc_pp": 1.1303214969557,
       "absolute_ahc_se": 0.031008895532355772,
-      "largest_household_bhc_pp": 0.006962588223203504,
       "relative_bhc_pp": -0.010825804573474929,
       "gini_pp": 0.30860955459682815,
       "absolute_bhc_by_group_pp": {
@@ -131,7 +130,6 @@
       "absolute_bhc_se": 0.02543926870348065,
       "absolute_ahc_pp": 1.2334614585655748,
       "absolute_ahc_se": 0.032421527034800265,
-      "largest_household_bhc_pp": 0.006962588223203504,
       "relative_bhc_pp": 0.04826628235742314,
       "gini_pp": 0.3659588645823497,
       "absolute_bhc_by_group_pp": {
@@ -161,7 +159,6 @@
       "absolute_bhc_se": 0.023421566416726287,
       "absolute_ahc_pp": 1.0780230681590213,
       "absolute_ahc_se": 0.029720706238401097,
-      "largest_household_bhc_pp": 0.004877360558373649,
       "relative_bhc_pp": -0.0755849406772563,
       "gini_pp": 0.2605732737771871,
       "absolute_bhc_by_group_pp": {
@@ -191,7 +188,6 @@
       "absolute_bhc_se": 0.010982252258388723,
       "absolute_ahc_pp": 0.48884373072018183,
       "absolute_ahc_se": 0.015684060842501533,
-      "largest_household_bhc_pp": 0.003120016795442265,
       "relative_bhc_pp": -0.033483890862506804,
       "gini_pp": 0.07376440287218955,
       "absolute_bhc_by_group_pp": {
@@ -221,7 +217,6 @@
       "absolute_bhc_se": 0.011615183299518678,
       "absolute_ahc_pp": 0.5330902817517451,
       "absolute_ahc_se": 0.016710890804222396,
-      "largest_household_bhc_pp": 0.0031200167954422648,
       "relative_bhc_pp": -0.0788395477852255,
       "gini_pp": 0.10000428262825212,
       "absolute_bhc_by_group_pp": {
@@ -251,7 +246,6 @@
       "absolute_bhc_se": 0.02853610791658747,
       "absolute_ahc_pp": 1.2968120478734377,
       "absolute_ahc_se": 0.04035295501936763,
-      "largest_household_bhc_pp": 0.008185211806866075,
       "relative_bhc_pp": -0.2523929641558592,
       "gini_pp": 0.19843225974152112,
       "absolute_bhc_by_group_pp": {
@@ -283,7 +277,6 @@
       "absolute_bhc_se": 0.044611769836594206,
       "absolute_ahc_pp": 1.8837743722120555,
       "absolute_ahc_se": 0.061028484170051,
-      "largest_household_bhc_pp": 0.015435221027749836,
       "relative_bhc_pp": -0.12056536202207646,
       "gini_pp": 0.30293878669180874,
       "absolute_bhc_by_group_pp": {
@@ -315,7 +308,6 @@
       "absolute_bhc_se": 0.04621050468520082,
       "absolute_ahc_pp": 2.1043177920013494,
       "absolute_ahc_se": 0.06269604346049437,
-      "largest_household_bhc_pp": 0.01543522102774984,
       "relative_bhc_pp": 0.07769067501662841,
       "gini_pp": 0.43026658165018494,
       "absolute_bhc_by_group_pp": {
@@ -347,7 +339,6 @@
       "absolute_bhc_se": 0.03952855262831629,
       "absolute_ahc_pp": 1.0194422145064095,
       "absolute_ahc_se": 0.05275436643232841,
-      "largest_household_bhc_pp": 0.016607357598752655,
       "relative_bhc_pp": -0.46799066947874335,
       "gini_pp": 0.017942355183886427,
       "absolute_bhc_by_group_pp": {
@@ -379,7 +370,6 @@
       "absolute_bhc_se": 0.04052597432143558,
       "absolute_ahc_pp": 1.3433125733266562,
       "absolute_ahc_se": 0.055009695130782445,
-      "largest_household_bhc_pp": 0.016165375272222414,
       "relative_bhc_pp": -0.36196405527212094,
       "gini_pp": 0.12578299313641406,
       "absolute_bhc_by_group_pp": {
@@ -411,7 +401,6 @@
       "absolute_bhc_se": 0.05637003092405503,
       "absolute_ahc_pp": 2.689908131414779,
       "absolute_ahc_se": 0.07571721678713925,
-      "largest_household_bhc_pp": 0.016607357598752637,
       "relative_bhc_pp": 0.215341976761943,
       "gini_pp": 0.5491497937333278,
       "absolute_bhc_by_group_pp": {
@@ -443,7 +432,6 @@
       "absolute_bhc_se": 0.029592105881147402,
       "absolute_ahc_pp": 1.4001729988126812,
       "absolute_ahc_se": 0.040477355439015004,
-      "largest_household_bhc_pp": 0.0074064219071062155,
       "relative_bhc_pp": -0.14064706859656106,
       "gini_pp": 0.2807579043135999,
       "absolute_bhc_by_group_pp": {
@@ -475,7 +463,6 @@
       "absolute_bhc_se": 0.04831768851000918,
       "absolute_ahc_pp": 1.9201075196594426,
       "absolute_ahc_se": 0.06547530055454073,
-      "largest_household_bhc_pp": 0.018052890090935483,
       "relative_bhc_pp": -0.12058999795141467,
       "gini_pp": 0.29259136116871476,
       "absolute_bhc_by_group_pp": {
@@ -507,7 +494,6 @@
       "absolute_bhc_se": 0.06024984715709535,
       "absolute_ahc_pp": 2.3962234007751966,
       "absolute_ahc_se": 0.08012121156567423,
-      "largest_household_bhc_pp": 0.023423892607756517,
       "relative_bhc_pp": 0.011662739796580723,
       "gini_pp": 0.4027351383867006,
       "absolute_bhc_by_group_pp": {
@@ -539,7 +525,6 @@
       "absolute_bhc_se": 0.03272302414616895,
       "absolute_ahc_pp": 1.5281293633456192,
       "absolute_ahc_se": 0.04456795621850024,
-      "largest_household_bhc_pp": 0.009146096073425519,
       "relative_bhc_pp": -0.143410913066766,
       "gini_pp": 0.31219623245920536,
       "absolute_bhc_by_group_pp": {
@@ -569,7 +554,6 @@
       "absolute_bhc_se": 0.030646662479891174,
       "absolute_ahc_pp": 1.4181828381632098,
       "absolute_ahc_se": 0.03880446094723476,
-      "largest_household_bhc_pp": 0.006371494136921348,
       "relative_bhc_pp": -0.05339589141205581,
       "gini_pp": 0.34283037448714637,
       "absolute_bhc_by_group_pp": {
@@ -601,7 +585,6 @@
       "absolute_bhc_se": 0.05802784986600225,
       "absolute_ahc_pp": 2.5017384376423104,
       "absolute_ahc_se": 0.07842106266159397,
-      "largest_household_bhc_pp": 0.02026798376968454,
       "relative_bhc_pp": 0.019856835341222623,
       "gini_pp": 0.4173589566651925,
       "absolute_bhc_by_group_pp": {

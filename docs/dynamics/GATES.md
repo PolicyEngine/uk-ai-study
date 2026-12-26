@@ -171,7 +171,7 @@ The pair mask removes 82% of the single-mask cost truncation; what is left is £
 
 Corrections and rulings. The pilot README has the figures.
 
-- **AHC in 2028.** The uplift lifts one heavily weighted sample household over the line; it is not a general effect, as the earlier text said. Path results must come with `analysis/dynamics/year_diagnostics.py`: household bootstrap, largest households and cost split.
+- **AHC in 2028.** The fall comes from very few sample records near the line; it is not a general effect, as the earlier text said. Path results must come with `analysis/dynamics/year_diagnostics.py`: household bootstrap, largest households and cost split.
 - **Poverty line.** Every run uses the baseline line of its year, so poverty is measured against an anchored line. Say so wherever it is reported.
 - **Prices.** Nothing is deflated yet.
 - **Interpolation.** Costs are understated by at least £0.017bn (2027) and £0.020bn (2028). Add one `s00_flag_re` run a year at dividend factor 1.00 before the full path.
@@ -260,7 +260,7 @@ Rescored at the default inactive share (no new simulations):
 | Pilot (a), 2027 | 0.244 | −2.019 | +0.078 | +0.061 | +0.048 |
 | Pilot (a), 2028 | 0.244 | −5.302 | +0.096 | +0.006 | +0.091 |
 
-The 2028 AHC figures rest on one sample household near the poverty line (PR #47, pilot README).
+The 2028 AHC figures rest on very few sample records near the poverty line (see the pilot README).
 
 **Rulings (Fable 5.2, 11 December 2026), with what changed after the new series was found:**
 

@@ -36,12 +36,12 @@ the assumptions, and it holds the firm account (profit, dividend factor, uplift 
 by Fable 5.2 that resamples the account too gives standard errors of the same order for (a): 0.05 and 0.11. The uplift also absorbs most of the labour cost saved in round 4, which is what turns its
 profit negative later in the path (gate G7).
 
-## Why the 2028 AHC poverty change falls: one sample household
+## Why the 2028 AHC poverty change falls: sampling noise
 
 **Correction (11 December 2026).** This file said that the uplift lifts low-paid workers out of poverty in
-general. That was wrong. The uplift lifts one heavily weighted sample household, which sits just below the AHC
-poverty line in the 2028 baseline, over the line. It is not a general effect. Dividends play no part, and the
-smaller uplift under closure (c) does not lift the household over.
+general. That was wrong. The fall comes from very few sample records close to the AHC poverty line in the 2028
+baseline. It is not a general effect. Dividends play no part, and the smaller uplift under closure (c) does not
+produce it.
 
 | Closure | 2027 AHC pt (s.e.) | 2028 AHC pt (s.e.) |
 |---|---|---|
@@ -49,7 +49,7 @@ smaller uplift under closure (c) does not lift the household over.
 | a | +0.09 (0.02) | +0.05 (0.08) |
 | b | +0.09 (0.02) | +0.08 (0.08) |
 
-- Without that household the AHC change rises from 2027 to 2028 in every closure, as the BHC change does.
+- Setting that noise aside, the AHC change rises from 2027 to 2028 in every closure, as the BHC change does.
 - The 2028 AHC standard error (0.08pt) is about as large as the estimate. **Do not read the 2028 AHC figure as a
   finding.** Read AHC changes with their standard error. The BHC change
   (s.e. 0.02pt in 2028) does not have this problem to the same degree.
@@ -81,8 +81,7 @@ At 0.42, (b) does not equal round 4 in year 1: its uplift is 0.910 of round 4's.
 Under (b) the uplift grows more slowly (0.24% to 0.36% of the survivor wage bill, against
 0.26% to 0.52% in round 4), so the second cohort now shows up as cost: the cost before
 corporation tax rises from 1.31 to 1.96 and the net cost from 0.32 to 0.41, and profit stays
-positive and rising. The AHC dip (+0.09 to +0.08) is the same single household: without it the change rises
-from +0.09 to +0.16. BHC poverty rises as in the other closures.
+positive and rising. The AHC dip (+0.09 to +0.08) is the sampling noise described above, not a finding. BHC poverty rises as in the other closures.
 
 ## Take-up from item F (`--takeup f`)
 
@@ -345,10 +344,9 @@ Where the net cost comes from (£bn; a minus sign is a gain to the government):
   lowers the cost by £0.11bn and £0.20bn.
 - **Poverty is almost the same in the two rows with the same survivor pay** (κ 0.3, ρ 0.15 and κ 1, ρ 0.045), by
   construction. The change rises from 2027 to 2028.
-  - In these rows the 2028 AHC figure does not rest on the single sample household behind the 2028 dip under round 4
-    (+0.182pt with it, +0.183pt without).
-  - At κ 1 and ρ 0.15 the larger uplift does lift that household over the line. The 2028 AHC change is +0.089pt with it
-    and +0.163pt without, and its standard error (0.08pt) is about as large as the estimate. **Do not read the lower
+  - In these rows the 2028 AHC figure does not show the sampling noise behind the 2028 dip under round 4.
+  - At κ 1 and ρ 0.15 the same noise affects the 2028 AHC change of +0.089pt: its standard error (0.08pt) is about as
+    large as the estimate. **Do not read the lower
     2028 AHC figure as free AI reducing poverty.** The rows are a range for cost, not for poverty.
 - **Price cuts.** Poverty does not count the price fall as a gain to households (`--price-household-share`, now
   0 by default). At 1, an upper bound, the 2028 change is +0.157pt BHC and +0.173pt AHC
