@@ -20,8 +20,8 @@ def result(cost, **kw):
             "stocks": {"unemployed": 59266.6, "inactive": 1204466.0}, **kw}
 
 
-def write(folder, family, path, years=mt.YEARS, prov=PROV, **kw):
-    rows = {row: {e: result(c, **kw) for e, c in zip(mt.ENDS, (0.8, 1.76, -0.85, -0.04))} for _, row, _ in mt.ROWS}
+def write(folder, family, path, years=mt.YEARS, prov=PROV, costs=(0.8, 1.76, -0.85, 0.04), **kw):
+    rows = {row: {e: result(c, **kw) for e, c in zip(mt.ENDS, costs)} for _, row, _ in mt.ROWS}
     (folder / f"{mt.FAMILY.format(family.format(path=path))}__{path}.json").write_text(
         json.dumps({"provenance": prov, "years": {str(y): rows for y in years}}))
 
@@ -86,3 +86,17 @@ def test_the_scenario_text_quotes_the_scenario_table(full, tmp_path):
     for want in (r"\dynScenEvenLowBhc}{0.06}", r"\dynScenEvenNoGapBhc}{0.06}", r"\dynScenSurveyLowBhc}{0.09}",
                  r"\dynScenEvenHighBFreeGain}{0.8}", r"\dynScenEvenPricesACostly}{1.8}"):
         assert want in text
+
+
+def test_a_small_gain_prints_as_zero_without_a_sign():
+    assert mt.money(-0.04) == "0.0"
+
+
+def test_base_b_break_even_is_interpolated_and_needs_a_sign_change(full, tmp_path):
+    args = ["--results", str(full), "--out", str(tmp_path / "out"), "--only", "main"]
+    write(full, mt.MAIN, "linear", costs=(2.4, 5.0, -9.0, 1.5))
+    mt.main(args)
+    assert r"\dynEvenBBreakEvenAiPctLast}{60}" in (tmp_path / "out" / "values.tex").read_text()
+    write(full, mt.MAIN, "linear", costs=(2.4, 5.0, -9.0, -1.5))
+    with pytest.raises(SystemExit, match="no longer changes sign"):
+        mt.main(args)
