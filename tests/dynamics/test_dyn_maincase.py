@@ -8,10 +8,14 @@ import pytest
 
 from statesim import engine as se
 from statesim import evidence as ev
+from statesim import ni
 from uk_ai_study.dynamics import closure as ec
 from uk_ai_study.dynamics import engine as de
 from uk_ai_study.dynamics import maincase as mc
 from uk_ai_study.dynamics import paths as dp
+
+
+RATES = ni.Rates(primary=12_000, upper=48_000, main=0.08, additional=0.02, secondary=6_000, employer=0.15, upper_secondary=48_000)
 
 
 def toy(n=400, seed=0):
@@ -26,7 +30,8 @@ def toy(n=400, seed=0):
               eligible=employed, sector=np.where(rng.random(n) < .25, "PUBLIC", "PRIVATE"),
               complementarity=theta, dividends=np.full(n, 1e4), employer_ni=.15 * np.clip(earn - 5000, 0, None),
               employer_pension=.05 * earn, pay_change=np.zeros(n))
-    return SimpleNamespace(pp=pp, exposure=expo, employed=employed, cfg={"penalty": ev.PENALTY})
+    return SimpleNamespace(pp=pp, exposure=expo, employed=employed, cfg={"penalty": ev.PENALTY},
+                           ni_basis="annual", ni_rates=RATES)
 
 
 def setup(path=None, dyn=None, K=2, ratio=ev.PUBLIC_RATIO):
@@ -69,14 +74,17 @@ def test_one_cohort_reproduces_static_probabilities_and_survivor_pay():
     assert np.abs(want).max() == pytest.approx(ev.PAY_CAP)
 
 
+@pytest.mark.parametrize("basis", ni.BASES)
 @pytest.mark.parametrize("kappa", ec.MAIN_KAPPAS)
-def test_one_cohort_with_dynamics_off_reproduces_every_line_of_the_static_account(kappa):
+def test_one_cohort_with_dynamics_off_reproduces_every_line_of_the_static_account(kappa, basis):
     st, eng, private, path = setup()
+    st.ni_basis = basis
+    rates = dict(ni_rates=RATES, period=2027) if basis == "period" else {}
     chg = change(st, eng, private, path)
     for c in (chg, chg + np.where(private, 0.01, 0.0)):  # also with a survivor cost that is not zero
         st.pp["pay_change"] = c
         want = ev.account(st, ev.probabilities(st), kept=kappa)
-        got = acc_of(st, eng, private, c, params=ec.MAIN_PARAMS.with_(kappa=kappa))
+        got = acc_of(st, eng, private, c, params=ec.MAIN_PARAMS.with_(kappa=kappa), **rates)
         assert want.pop("lost_pay_share") == se.lost_pay_share(penalty=ev.PENALTY)  # an input, not a line
         for k, v in want.items():
             assert got[k] == pytest.approx(v, rel=1e-11, abs=1e-5), k
@@ -264,3 +272,61 @@ def test_top_three_pairs_lower_the_gap():
                            masks=m(4)).coverage(0)["gap_share"]
            for m in (de.pair_masks, de.top3_pair_masks, de.full_masks)]
     assert gap[0] > gap[1] > gap[2] == 0
+
+
+# ---------------------------------------------------------------- National Insurance by pay period
+def hh_gap(state, b=0b1, earnings=(36_000.0, 36_000.0), age=(40, 40)):
+    """One household; mask 1 displaces its first member, mask 3 both."""
+    return mc.household_ni_gap(np.array([0, 1]), b, 2, state, hh_index=np.array([0, 0]), n_hh=1,
+                               earnings=np.array(earnings), age=np.array(age), rates=RATES)
+
+
+def test_ni_gap_of_a_part_year_state_by_hand():
+    # back on 32,400 a year (10% less) after 6 months: six pay slips of 2,700
+    # by month: employee 6 x 8% x (2,700 - 1,000) = 816; employer 6 x 15% x (2,700 - 500) = 1,980
+    # on annual pay of 16,200: 8% x 4,200 = 336; 15% x 10,200 = 1,530
+    for lag_jsa in (6, 0):  # the same for a first-year spell and for an earlier cohort without JSA
+        ee, er = hh_gap(de.YearState(6, lag_jsa, "re", .9))
+        assert (ee[0], er[0]) == pytest.approx((480, 450))
+    ee, er = hh_gap(de.YearState(6, 0, "re", .9), b=0b11, age=(40, 70))
+    assert (ee[0], er[0]) == pytest.approx((480, 900))  # no employee NI at 70
+
+
+@pytest.mark.parametrize("state", [None, de.YearState(0, 0, "re", .9), de.YearState(12, 6, "out"), de.YearState(12, 0, "inactive")])
+def test_no_ni_gap_for_full_year_states(state):
+    """At work all year (earlier cohorts at lower pay), or out all year."""
+    assert hh_gap(state) == (0.0, 0.0)
+
+
+def test_ni_gap_moves_balance_and_income_before_the_floor():
+    run = {k: np.array([v]) for k, v in dict(
+        gov_balance=0.0, household_benefits=0.0, hbai_household_net_income=300.0, hbai_household_net_income_ahc=300.0,
+        equiv_hbai_household_net_income=300.0, equiv_hbai_household_net_income_ahc=300.0, poverty_threshold_bhc=1.0,
+        poverty_threshold_ahc=1.0).items()}
+    part, full = de.YearState(6, 0, "re", .9), de.YearState(0, 0, "re", .9)
+    gap = (np.array([480.0]), np.array([450.0]))
+    for alpha in (0.0, .4):
+        a, b = (mc.outcome(lambda k: run, lambda k: run, part, alpha, g) for g in ((0.0, 0.0), gap))
+        assert (a["gov"][0], b["gov"][0]) == pytest.approx((0, 930)) and (a["eq"][0], b["eq"][0]) == (300, 0)
+    assert mc.outcome(lambda k: run, lambda k: run, full, .4, gap)["gov"][0] == 0
+
+
+def test_employer_ni_lost_by_hand():
+    x = dict(earnings=np.array([36_000.0]), age=np.array([40]), rates=RATES)
+    part, back = de.YearState(6, 0, "re", .9), de.YearState(0, 0, "re", .9)
+    # 15% x 30,000 = 4,500 before; 1,980 after 6 months out; 15% x 26,400 = 3,960 at lower pay all year
+    assert mc.employer_ni_lost(part, employer_ni=np.array([4_500.0]), period=2031, **x)[0] == pytest.approx(2_520)
+    assert mc.employer_ni_lost(back, employer_ni=np.array([4_500.0]), period=2031, **x)[0] == pytest.approx(540)
+    # 200 of NI on salary-sacrificed pension contributions, half of it lost; charged only from 2029-30
+    assert mc.employer_ni_lost(part, employer_ni=np.array([4_700.0]), period=2029, **x)[0] == pytest.approx(2_620)
+    assert mc.employer_ni_lost(part, employer_ni=np.array([4_700.0]), period=2028, **x)[0] == pytest.approx(2_520)
+
+
+def test_ni_basis_changes_the_saving_on_pay_lost_but_not_on_every_job_displaced():
+    st, eng, private, _ = setup(dp.linear_path())
+    zero, per = np.zeros(len(private)), dict(ni_rates=RATES, period=2030)
+    a, b = (acc_of(st, eng, private, zero, 3, **k) for k in ({}, per))
+    diff = b["labour_cost_saved"] - a["labour_cost_saved"]
+    assert diff != 0 and diff == pytest.approx(b["private_employer_ni_saved"] - a["private_employer_ni_saved"])
+    a, b = (acc_of(st, eng, private, zero, 3, saving_base="displaced", **k) for k in ({}, per))
+    assert a["profit"] == b["profit"] and a["public_employer_ni"] != b["public_employer_ni"]
