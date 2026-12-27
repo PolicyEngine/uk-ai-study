@@ -201,7 +201,7 @@ the same cost, poverty, Gini and account as `statesim.evidence` (`src_f100` and 
 arrays the account equals the static one to a fraction of a penny at public ratios 0, 0.5 and 1. The 21 real runs made
 under the earlier settings matched the static arrays exactly; so did the 21 runs under these settings
 (22 Dec 2026, `dynamics_results/checks/one_cohort_against_static.json`). Scored as one 7% cohort with the static spells, the
-main-case runs of 2027-28 give £8.744bn against £8.733bn with AI free (`one_cohort_scored.json`).
+main-case runs of 2027-28 give £8.227bn against £8.216bn with AI free (`one_cohort_scored.json`).
 
 **Coverage (gate G2, limit 1%),** 2031-32, from `--plan` on the real data
 (saved in commit ad71ad3):
