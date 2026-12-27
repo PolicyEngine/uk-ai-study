@@ -1,10 +1,10 @@
 {
-  "git_commit": "76b98e87f752ebbd03f7485d6ca274bc85bae14e",
+  "git_commit": "721415d2bde965a1eceac4435b54b797bef423f0",
   "git_dirty_at_build": false,
   "invoking_checkout_dirty_at_start": false,
   "started_utc": null,
-  "finished_utc": "2026-12-27T09:07:21Z",
-  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros). Re-attested 20 December 2026 after adding the exposure-index code (no result changes). Re-attested 20 December 2026 after rescoring the evidence stage with UK share 0.25. Re-attested 22 December 2026 after the main case moved to sourced settings: evidence rescored, incidence_families.png redrawn without the removed rules, paper text, macros and PDF updated. Re-attested the same day after a text-only change (wage-cut poverty wording). 22 December 2026: text fixes from two reviews; evidence_results.json rescored from the same stored runs (only the step table changed). Re-attested the same day after a shorter abstract (text only). Re-attested the same day after rewording the abstract's first sentence (text only). Re-attested 22 December 2026 on the dynamics branch: the five-year section, its tables and the Windfall Trust citation are added, unused macros of the old dynamics paper drop out; no static result changes. Introduction and conclusions now report the five-year results. The abstract gives the five-year result. Re-attested 23 December 2026: the five-year table of alternative assumptions and its text are added; no static result changes. Re-attested the same day after the final Fable 5.2 and Opus 5.6 reviews: wording, sources and notes of the five-year section; no result changes. Re-attested the same day after rewording the abstract's last sentence (text only). Re-attested 24 December 2026 after measuring employer NI on job losses from the take-up runs (one macro, 14 to 13 pence) and text and source fixes; no result file changed. Re-attested 26 December 2026 after replacing the policy section with a paragraph on the main case: one new results file (evidence/policy_main_case.json), its macros, text and PDF; no existing result changes. Re-attested 27 December 2026 after charging National Insurance by pay period in the main case, the policy reforms and the five-year section: evidence, policy_main_case and the five-year tables rescored from the saved runs, one new results file (evidence/ni_basis.json), macros, text and PDF updated; no new simulations.",
+  "finished_utc": "2026-12-27T09:09:34Z",
+  "recovery_note": "Recovery attestation, not a single clean-room pass. A full clean-room rebuild on the new Microcosm build ran at 2004d2d on 19 December 2026 and stopped at stage 31 of 32 (tex_values) on the imported 20-draw index file. That file was rerun on the new build with analysis/dynamics/index_runs.py from PR #46 (unmerged). Later commits add ev_selfemp, the baseline validation and 20-draw wage break-even stages, re-derive TAKEUP_Q, and change paper text, tests and provenance files; stages run outside the clean room are listed in outside_clean_room. Re-attested 20 December 2026 after a text-only change (saving-base wording, three new macros). Re-attested 20 December 2026 after adding the exposure-index code (no result changes). Re-attested 20 December 2026 after rescoring the evidence stage with UK share 0.25. Re-attested 22 December 2026 after the main case moved to sourced settings: evidence rescored, incidence_families.png redrawn without the removed rules, paper text, macros and PDF updated. Re-attested the same day after a text-only change (wage-cut poverty wording). 22 December 2026: text fixes from two reviews; evidence_results.json rescored from the same stored runs (only the step table changed). Re-attested the same day after a shorter abstract (text only). Re-attested the same day after rewording the abstract's first sentence (text only). Re-attested 22 December 2026 on the dynamics branch: the five-year section, its tables and the Windfall Trust citation are added, unused macros of the old dynamics paper drop out; no static result changes. Introduction and conclusions now report the five-year results. The abstract gives the five-year result. Re-attested 23 December 2026: the five-year table of alternative assumptions and its text are added; no static result changes. Re-attested the same day after the final Fable 5.2 and Opus 5.6 reviews: wording, sources and notes of the five-year section; no result changes. Re-attested the same day after rewording the abstract's last sentence (text only). Re-attested 24 December 2026 after measuring employer NI on job losses from the take-up runs (one macro, 14 to 13 pence) and text and source fixes; no result file changed. Re-attested 26 December 2026 after replacing the policy section with a paragraph on the main case: one new results file (evidence/policy_main_case.json), its macros, text and PDF; no existing result changes. Re-attested 27 December 2026 after charging National Insurance by pay period in the main case, the policy reforms and the five-year section: evidence, policy_main_case and the five-year tables rescored from the saved runs, one new results file (evidence/ni_basis.json), macros, text and PDF updated; no new simulations. Re-attested the same day after adding the main-case comparison of pay cuts and job losses: one new results file (evidence/wage_cuts.json), its macros, text and PDF; no existing result changes.",
   "outside_clean_room": {
     "evidence": "Scored by python -m statesim.evidence score from per-state arrays written by python -m statesim.evidence run on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8 (six main-case settings 18-19 December 2026, ev_selfemp 19 December 2026; arrays outside the repository, STATESIM_OUT); rescored 19 December 2026 with TAKEUP_Q = 0.51 re-derived on this build; rescored 20 December 2026 with the UK-household share 0.25 (scoring only, no new runs). Main case and scenarios replaced by the sourced settings (src_* in statesim/evidence.py): arrays run 20-22 December 2026 on the same build, src_f100 reusing 55 ev_flat0 runs, and src_pen145 and src_pen0 reusing src_f100 runs, that a pay change cannot affect, each after an equality check on fresh runs; scored 22 December 2026. Rescored 26 December 2026 from the same arrays with National Insurance charged by pay period instead of on annual pay (statesim/ni.py).",
     "breakeven_wage": "Run on 19 December 2026 with python analysis/breakeven_wage_draws.py in the paper/final-fixes worktree, after the clean-room build; its +2.6 rows reproduce the exposure rows of robustness/incidence_draws_five.csv exactly.",
@@ -12,7 +12,8 @@
     "tex_values": "The clean-room build stopped at this stage (31 of 32): the imported 20-draw index file was from the previous data build. values_generated.tex was regenerated with emit_tex_values.py --strict (0 pending) at a later commit, after that file was rerun on the new build.",
     "paper_pdf": "Not reached in the clean-room build; paper/main.pdf built with tectonic at the attested commit (0 overfull boxes, 0 undefined references).",
     "policy_main_case": "Scored 26 December 2026 by python -m statesim.policy score from per-state arrays written the same day by python -m statesim.policy run R2|R3 (310 simulations) on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8, and from the src_f100 and src_f115 arrays of the evidence stage; with no reform the same code reproduces src_f100 exactly on two states. Arrays outside the repository (STATESIM_OUT). Rescored the same day with National Insurance charged by pay period.",
-    "ni_basis": "Scored 26 December 2026 by python -m statesim.evidence ni-basis from the src_f100, src_f115 arrays of the evidence stage: the main case with National Insurance on annual pay (the previous published numbers, reproduced exactly) and by pay period."
+    "ni_basis": "Scored 26 December 2026 by python -m statesim.evidence ni-basis from the src_f100, src_f115 arrays of the evidence stage: the main case with National Insurance on annual pay (the previous published numbers, reproduced exactly) and by pay period.",
+    "wage_cuts": "Scored 27 December 2026 by python -m statesim.wage_cuts score from 20 simulations written on 26 and 27 December by python -m statesim.wage_cuts run on the certified build uk-frs-calibration-attempt-20261211T015746Z-e735f9c8, and from the src_f100 and src_f115 arrays of the evidence stage; a zero cut reproduces the main case's no-job-lost run exactly. The runs' dividend factors were set with an earlier employer NI formula: labour cost saved 47.188 instead of 47.202 bn, 0.03 per cent. Arrays outside the repository (STATESIM_OUT)."
   },
   "python": {
     "version": "3.13.15",
@@ -275,6 +276,16 @@
       ]
     },
     {
+      "stage": "wage_cuts",
+      "cmd": [
+        "python",
+        "-m",
+        "statesim.wage_cuts",
+        "score",
+        "results/evidence/wage_cuts.json"
+      ]
+    },
+    {
       "stage": "policy_main_case",
       "cmd": [
         "python",
@@ -310,7 +321,7 @@
     "analysis/caseloads.py": "d088c32671bce59202f3a2778c1bb7e7eb29d48bfb5024c223d4b86d151fd101",
     "analysis/displaced_takeup_runs.py": "1aedb52b6ee3176471d85548b55568c37aea7ee8b9f349e54e14b7960cffdc7a",
     "analysis/download_data.py": "efc08ad770a0beadeb97ca9ee9f4fec95474d02f7565255ec5cf93ca539ee050",
-    "analysis/emit_tex_values.py": "b38bdc280133b38b266e2ae44aeddb1e86e2b614b5ea965375e60d0343cf33da",
+    "analysis/emit_tex_values.py": "fdaae4782ee07c29edbccb928603b3b1dbbb0ad45998c91a84d61fee3e6c9d05",
     "analysis/export_site_data.py": "d623a09b84b9878c99a14b9ae280565629d9fa4a181b89e0e0669cf5b819af27",
     "analysis/figstyle.py": "2993ad5510b9573c9d8661d6dddf1359b1ae996c5d76b5cad17712674294dccc",
     "analysis/figures.py": "13b913b667ac89f8cc8f996cbf653506d88e79adfd261b13265b1c6d402c369c",
@@ -326,7 +337,7 @@
     "analysis/post_takeup_runs.py": "0d10f408e30b41123d238cfa2a00dfebb26fd0fb567d724ba7d9cdadd71a25d0",
     "analysis/post_wage_cut.py": "1a3a57e6468d203fec934ae7c6dc7c9fca0a702564b9c0b7bd9cac0ac1d848e2",
     "analysis/poverty_decomposition.py": "774e1d3ab27ebf4149be89d5d94d09b0098b42462215187749b74650260f4e98",
-    "analysis/rebuild.py": "46ce4f175d87bdbe311d81411e3849744a8e938f8c33d0e89e7695743f2b309e",
+    "analysis/rebuild.py": "f92e3ab877be49a86ed0cb009c403fdbe67ee9eedf3c379d46d9369bd8eb4eb8",
     "analysis/recession_backcast.py": "93d6f7baedaa6454cbd0d63d75560e5d825344dc9650bc3822269c78ede88b9b",
     "analysis/replicate_gov_spending_5yr.py": "ee3385327ff12d42665067dcdc56b4fcc5252db4104251c0a02511becc4396d4",
     "analysis/replicate_jr16.py": "7835eb6de2afd98376a64ca3a7d6a3cdb270dcb4edc6b466bd60b94da9acb70c",
@@ -349,6 +360,7 @@
     "statesim/policy.py": "7fbe9858f287163ffb019184e77ee4d0c133a9db4b52e8d874837adc77c33745",
     "statesim/results.py": "f11806242a0d8947cbca91c786827f6dd2df70495cfe000d227be201b07f5b5e",
     "statesim/run.py": "8bdfb518c8846428943d182a32e7370a3220fce715fadd15cc30b36de725171b",
+    "statesim/wage_cuts.py": "5cbc08fc47b658486e8642ded28a2f14f5549234a14853c6f14369a3502bd2ea",
     "uk_ai_study/__init__.py": "a9517050d950899c078b463621f2768e30fcea2595a7450df535aa52247d17cd",
     "uk_ai_study/checkpoint.py": "b5eb681a6d91b6ec30d7668b160143bd8e86137d93da378c8f2f880d472a4899",
     "uk_ai_study/data.py": "7ad7e57009b4878509d4174dffafd519d6e0cc8fde0559d5ab94b582089fd360",
@@ -368,10 +380,12 @@
     "uv.lock": "5044a5cd7ab0681bf3ec1bb6ab9be37d08149728317a1b6f492fec03a4960fe5",
     "pyproject.toml": "0244e2e722bfe0d537566e8e03c7a72869029c062a6831f7778bbbcdfc9f4173"
   },
-  "inputs": {},
+  "inputs": {
+    "data/releases/microcosm-uk-2024-25-national/uk-frs-calibration-attempt-20261211T015746Z-e735f9c8/microcosm_uk_2024_25.h5": "0171401220895e816b8e20a464b64e0ccd410f1645b70ddea10722c818e27ae7"
+  },
   "presentation_files": {
-    "paper/values_generated.tex": "6a4c9ef6d3510a66bc75c14ddf0444f55f8df8900b3a0fb9386d439073f6dcfa",
-    "paper/main.pdf": "76ccb668bfb981ebdee41f7923a518c09ceb60c2795258424b13039553486fbf"
+    "paper/values_generated.tex": "c27324006438b63f6858bb2b926ba5257419bdd726d1e5e8526638681728fa23",
+    "paper/main.pdf": "865b308075853d3166aae3fdd07a310faacb7163f2680e44920d6bf763eb78aa"
   },
   "seed_policy": "headline single-draw results use seed 0; incidence and policy Monte Carlo use paired seeds 0..49; other sensitivities declare their own fixed draw budgets",
   "non_generated": [
@@ -418,6 +432,7 @@
     "evidence/evidence_results.json": "c47aac6479489ecba560fe4570f0deba32313a0d954d0d6c951471a541824550",
     "evidence/ni_basis.json": "61549bdecc4096598eb77b539ab0fda4c229a0fcf8ffefa6c6cfdbec7984d298",
     "evidence/policy_main_case.json": "1c2cb91fc51f5d54950c2187f6e01a08330e534509eb9fc82296b96ef7b652fb",
+    "evidence/wage_cuts.json": "aff43d5d4df7a31b663d9951e1d0de423c41ea82067a6e18e543f269177e699d",
     "high.json": "3946d2d5982d6be63deab0a59a48e1dc5dcc7ac02ae3b4a13ab2acfad0fc50ee",
     "incidence/compression.json": "10e5fcba1e983f3b15f7e6ffd44558d6f83cf9d7d7a607d5b8a9728377fd08ef",
     "incidence/compression_compound.json": "d5bd3f38174bc69120e2a74e16b5e8450102f9ef3947db3310aecea87b87c783",
