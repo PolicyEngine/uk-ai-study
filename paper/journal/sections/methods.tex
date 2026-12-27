@@ -1,0 +1,78 @@
+\section{Data and methods}
+\label{sec:methodology}
+
+The analysis has three stages. I attach a measure of AI exposure to workers in a UK household dataset, turn an assumed economy-wide shock into changes in each person's work and pay, and pass the data with and without the shock through a tax-benefit model. This section describes the main case. Section~\ref{oa:methods} of the online appendix gives the details, and Table~\ref{tab:sources} lists every assumption with its source.
+
+\subsection{Data and tax-benefit model}
+\label{sec:j-data}
+
+I use PolicyEngine UK \citep{ahmadi2026policyengine} on Microcosm UK 2024--25. Microcosm starts from the Family Resources Survey (FRS) 2024--25, adds records drawn from HMRC's Survey of Personal Incomes for top incomes, and imputes variables the survey does not collect. Its household weights are calibrated to 1{,}540 administrative and survey targets, of which 99.0 per cent fall within 10 per cent. The file holds \genDataHouseholds~households and grosses to \genDataPopulationM~million people and \genDataEmployeesM~million employees.
+
+The simulation year is the \genSimTaxYear{} tax year, under the rules legislated or announced for it. The main income tax and NI thresholds stay frozen, dividend rates are 2 points higher from April 2026 \citep{hmrc2025rates}, and savings income is taxed at rates 4 points above the standard ones from April 2027, of which 2 points are announced but not yet legislated \citep{hmrc2026rates}. Each scenario compares two simulations of the same records, so the effects contain no resampling noise. They still carry the survey's sampling error.
+
+Income follows the Households Below Average Income (HBAI) statistics, before and after housing costs (BHC and AHC). Absolute poverty uses the HBAI line, 60 per cent of the 2024--25 median held constant in real terms, so the shock does not move the line. At baseline \genPovBaselineBhcPct~per cent of people are in absolute BHC poverty, against 15.9 per cent in the official statistics. Section~\ref{app:baseline-validation} compares the baseline with official figures, and I read poverty only as a change.
+
+\subsection{Exposure and who loses the job}
+\label{sec:j-exposure}
+
+I measure exposure with the AI Occupational Exposure (AIOE) index of \citet{felten2021}, adjusted for complementarity as in \citet{pizzinelli2023}. Occupations in which AI is more likely to help than to replace human judgement have a higher complementarity index $\theta_o\in[0,1]$. The complementarity-adjusted score of occupation $o$ is
+\begin{equation}
+\label{eq:j-caioe}
+\text{C-AIOE}_o = \text{AIOE}_o \times \bigl(1 - (\theta_o - \theta_{\min})\bigr),
+\end{equation}
+where $\theta_{\min}$ is the lowest value among the occupations.
+
+I map the scores to UK occupations and average them to the nine major groups of the Standard Occupational Classification (SOC2020), with employment weights from the Annual Survey of Hours and Earnings. Exposure therefore varies between nine groups and not within them. Because the scores can be negative, I subtract the lowest group's score, $\widetilde{\text{C}}_l = \text{C-AIOE}_l - \min_k \text{C-AIOE}_k$. This normalisation is my choice, and it means that the least exposed group, elementary occupations, loses no jobs.
+
+The total number of job losses is 7 per cent of employees, the figure of \citet{briggs2023} for the United States; no official UK total exists. I share it between occupation groups in proportion to employment times shifted exposure, the rule of \citet{doorley2026}:
+\begin{equation}
+\label{eq:j-jobloss}
+\text{JobLoss}_l = \text{TotalJobLoss} \times \frac{\text{EMP}_l\, \widetilde{\text{C}}_l}{\sum_{k} \text{EMP}_k\, \widetilde{\text{C}}_k}.
+\end{equation}
+The main case applies the whole total in one year. Its cost is the cost of the year in which the shock lands, not a recurring one.
+
+Public-sector employees are half as likely to be displaced as private employees in the same occupation. That is the ratio in UK flows from employment to unemployment once occupation, age, gender, education and region are held equal \citep{fontaine2020}. The evidence covers ordinary job loss from 2003 to 2018, not AI.
+
+Employers' expectations suggest a smaller gap: 21 per cent of public-sector employers expect AI to reduce their headcount in the next 12 months, the same share as among all employers \citep{cipd2026}. I therefore report equal probabilities and no public displacement as scenarios. Two further scenarios change who loses the job and keep the total. The junior-concentrated rule raises the probability of workers aged 16--24 within each group by a factor of 1.29, from the ratio of junior to overall employment falls at the most exposed UK firms in \citet{kleinteeselink2025}. The uniform rule gives every employee the same underlying probability. The self-employed are outside the shock in the main case, and one scenario also cuts their income.
+
+\subsection{Time out of work and pay on return}
+\label{sec:j-spells}
+
+All displaced workers lose their jobs at the start of the tax year. They return after 0, 3, 6, 9 or 12 months, with weights of \genEvSpellWeights~per cent fitted to the official counts of unemployment by duration \citep{ons2026unem01}. The first group moves straight to a new job, and the last stays out of work for the whole year; the mean spell is 4.5 months.
+
+On return they earn \genEvPenaltyPct~per cent less. This is the gap in monthly pay, in the first year after displacement, between re-employed displaced workers and similar workers who kept their jobs \citep[Table~7]{upward2019}. Months out of work and lower pay together cost a displaced worker \genEvLostPayPct~per cent of a year's pay in expectation. The gap is 14.5 per cent one to three years after displacement in the same source, which I report as a scenario.
+
+Pay does not change for workers who keep their jobs. \citet{humlum2025} rule out average earnings effects larger than 2 per cent two years after adoption in Denmark, and I found no UK estimate of an effect on overall pay. I use that bound for three scenarios: pay 2 per cent higher for all private-sector survivors, 2 per cent lower, and a shift between occupations that nets to zero. The third is an illustration, whose direction comes from the complementarity index.
+
+I compute expected outcomes instead of drawing the displaced at random. For each household I list every combination of displaced and retained employees among its first four employees, run each combination through the model, and weight the results by their probabilities. Poverty is the expected share of people below the line, not the poverty status of expected income. Households with more than four employees leave \genEvCoverageGapPct~per cent of the expected displaced uncovered.
+
+\subsection{Benefits}
+\label{sec:j-benefits}
+
+Two benefits matter for someone who loses a job in the United Kingdom. New-style Jobseeker's Allowance (JSA) is contributory and paid at a flat rate for a limited time. Universal Credit (UC) is means-tested and can last as long as the family qualifies. Neither replaces a share of former earnings, so a high earner usually loses a larger part of their income than a low earner does.
+
+A displaced worker who meets the contribution condition can claim new-style JSA for up to 26 weeks. JSA depends on past contributions, not on the income of a partner or on savings. I pay it at the proposed \genSimTaxYear{} rates of \pounds 98.90 a week, or \pounds 78.30 under the age of 25 \citep{dwp2026rates}. Occupational pension income above \pounds 50 a week reduces it.
+
+No official take-up rate exists for new-style JSA. I use the \genEvJsaTakeupPct~per cent that \citet{miklos2025} derive for new-style JSA and Employment and Support Allowance together. They expect the true rate to be higher, so I also report 56 per cent, the 2015/16 rate for income-based JSA \citep{dwp2017takeup}, and the limits of 0 and 100 per cent.
+
+UC is means-tested on the income and capital of the couple or single person who claims. In the model its standard allowance is \pounds\genUcSingleOldMonthGbp{} a month for a single person aged 25 or over and \pounds\genUcCoupleOldMonthGbp{} for a couple with one partner aged 25 or over, plus amounts for children, housing, disability and childcare. Earnings reduce the award by \genUcTaperPct~pence in the pound, after an allowance for families with children or a health condition that limits work, and savings above \pounds\genUcCapitalLimitGbp{} rule it out.
+
+These rules explain why many displaced workers receive little. A working partner or savings above the limit can leave a well-paid worker with no UC at all, and UC falls pound for pound with JSA. I set its take-up among newly entitled displaced families to 72 per cent, the published rate for families \citep{dwp2026takeup}. Other rows use the \genTkUnempFlagEntitledPct~per cent observed in the data among entitled families with an unemployed adult, the survey's own claim flags, and full take-up. Whether a family claims is a separate state with its own simulation, not an average award.
+
+\subsection{What firms save and the Exchequer cost}
+\label{sec:j-firms}
+
+Private employers save the pay that displaced workers lose over the year, with the employer NI and pension contributions on it. This assumes that re-employment adds no output: the new employer's wage bill offsets the old employer's saving. If the old employer's saving lasted the full year, it would be \pounds\genEvLabourFullYearBn~billion instead of \pounds\genEvLabourSavedBn~billion, and re-employed workers would be producing additional output equal to their pay. Which base applies is an assumption, and Section~\ref{sec:dynamics} reports both.
+
+A share $k$ of the saving, less any change in survivors' pay, becomes taxable profit, and the rest pays for AI. With $k=1$ AI is free. With $k=0.3$ it costs 70 per cent of the labour cost saved, which leaves firms a saving close to two figures in \citet{acemoglu2025}: 27 per cent from two experiments with generative AI and about 30 per cent for industrial robots.
+
+The experiments measure faster work, not what firms pay for AI. I found no direct estimate of that cost as a share of the labour cost replaced. I therefore treat 70 per cent as a choice, report it beside free AI in every table that gives a cost, and do not name a central value between the two.
+
+Profit pays corporation tax at 25 per cent, half of post-tax profit is paid out, and a quarter of the payout reaches UK households in proportion to the dividends they already receive. The quarter is a choice between two official figures. Individuals hold 11.6 per cent of UK quoted shares directly \citep{ons2026shares}, and in the national accounts households receive about 35 per cent of the distributed company income that goes to households and the rest of the world \citep{ons2026dividends}. I report 12 and 35 per cent as scenarios.
+
+The Exchequer cost is the fall in the government balance, which includes income tax, employee and employer NI and benefits, less corporation tax on the extra profit. I also deduct employer NI on displaced public employees, because government pays it to itself. The pay that public employers save is reported beside the cost, not in it. Household consumption stays at baseline, so the cost leaves out VAT and other indirect taxes.
+
+\subsection{The benchmark scenario}
+\label{sec:j-benchmark}
+
+The online appendix also reports a benchmark with the conventions of \citet{doorley2026}. In it every displaced worker is out of work for the whole year, survivors' pay rises by 2.6 per cent and capital income rises by a flat \genCapitalScalePct~per cent. Its costs count no corporation tax, so they are not directly comparable with those of the main case. I use it to compare the two countries, to test six exposure indices and to compare the simulation with the OBR's scenario (Sections~\ref{oa:benchmark} and~\ref{sec:results-obr}).
