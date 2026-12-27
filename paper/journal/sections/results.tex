@@ -1,0 +1,179 @@
+\section{Results}
+\label{sec:results}
+
+I first report the cost, poverty and inequality effects of the main case, then how much of a lost job the tax-benefit system absorbs, who loses the job and how the results change with the assumptions. The section ends with three policy responses. Section~\ref{oa:benchmark} of the online appendix reports the same outcomes for the benchmark scenario.
+
+\subsection{Cost, poverty and inequality}
+\label{sec:results-evidence}
+
+In the main case \genEvDisplacedM~million employees lose their jobs in expectation, \genEvPublicDisplacedM~million of them in the public sector. If AI is free to firms, the Exchequer cost is \pounds\genEvCostBn~billion a year; if AI absorbs 70 per cent of the labour cost saved, it is \pounds\genEvCostAiBn~billion. Absolute poverty rises by \genEvPovBhcPp~points before housing costs and \genEvPovAhcPp~points after them. The Gini coefficient rises by \genEvGiniPp~points with free AI and \genEvGiniAiPp~points with costly AI, from a baseline of \genBaselineGini.
+
+What firms pay for AI matters for the public finances and hardly at all for poverty. It decides how much of the saved labour cost returns as taxable profit. Income tax, NI and benefits together worsen the balance by \pounds\genEvHouseholdSideBn~billion when AI is free and by \pounds\genEvHouseholdSideAiBn~billion when it is costly. Corporation tax offsets \pounds\genEvCorpTaxBn~billion of the first figure and \pounds\genEvCorpTaxAiBn~billion of the second. The remaining step to the cost is employer NI on public pay, \pounds\genEvPublicNiBn~billion with free AI.
+
+The cost leaves out what public employers save. That is \pounds\genEvPublicPayBn~billion of pay and \pounds\genEvPublicPensionBn~billion of pension contributions if AI is free, and \pounds\genEvPublicPayAiBn~billion and \pounds\genEvPublicPensionAiBn~billion if the same AI cost applies to them. Whether this is a saving depends on whether the services continue, which the simulation does not model. Counting the pay alone would lower the cost with free AI from \pounds\genEvCostBn~billion to \pounds\genEvCostAfterPublicPayBn~billion.
+
+\subsection{How much the tax-benefit system absorbs}
+\label{sec:j-absorb}
+
+The main case mixes job loss with re-employment and higher profits, which blurs how much of a lost job the system absorbs. I isolate job loss in a separate run that displaces \genObrRatePct~per cent of employees by the same exposure rule, with no change in survivors' pay and no extra capital income. In this run displaced workers stay out of work for the whole year, keep the UC claim decisions recorded in the data and receive no JSA. Its size matches the OBR scenario of Section~\ref{sec:j-obr}.
+
+Income tax, employee NI and benefits absorb \genObrStabTbAllPct~per cent of the market income lost (Table~\ref{tab:stabilisation}). Once lower pension contributions and other items count, \genObrStabNetAllPct~per cent of the loss does not reach disposable income. The tax-benefit share runs from \genObrStabTbMinPct~to \genObrStabTbMaxPct~per cent across deciles 2--9 and is \genObrStabTbDTenPct~per cent in the top decile, which carries \genObrMarketDTenSharePct~per cent of the loss and pays higher-rate tax on it.
+
+\begin{table}[htbp]
+\centering
+\caption{Household absorption of job loss by baseline decile (OBR-sized displacement, \genObrDraws~draws)}
+\label{tab:stabilisation}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Change (\pounds bn a year)} & \multicolumn{2}{c}{Absorbed (\%)} \\
+Decile & Market & Benefits & Income tax & Disposable & Tax and & $1-\Delta Y_D/\Delta Y_M$ \\
+ & income & & and NI & income & benefits & \\
+\midrule
+\genObrDecileRows
+% source: results/next_runs/obr_household_deciles.csv (analysis/post_next_runs.py, household arrays of run 15)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Means over \genObrDraws~draws, by baseline decile of equivalised HBAI income. ``Tax and benefits'': change in benefits minus change in income tax and employee NI, over the market-income loss; the last column adds the other items between market and disposable income, chiefly pension contributions. Decile~1: see the ranking caveat.}
+\end{table}
+
+Most of the absorption comes from lower tax, not from higher benefits. Benefits supply \genObrBenefitShareOfAbsorbedPct~per cent of it, and UC rises by \genObrUcShareWageBillPct~per cent of the earnings lost. Many of the displaced are not entitled to UC, because of savings or a partner's earnings, or do not claim it. If every entitled family claimed UC and eligible workers also received JSA, cash benefits would rise by \genTkObrJsaCashPence~pence per pound of earnings lost, instead of \genObrCashBenefitsPence~pence.
+
+These shares are not directly comparable with the unemployment-shock coefficients of \citet{dolls2012}, whose working paper reports \genDollsUkTotalPct~per cent for the UK \citep[Table~3]{dolls2010wp}. They assume full take-up and give more weight to people who are already unemployed, while the displaced here are workers with above-average pay. Section~\ref{sec:results-deciles} of the online appendix sets out the differences.
+
+\subsection{Where the loss falls}
+\label{sec:j-deciles}
+
+% TODO (coordinator): this subsection uses the benchmark scenario, because no main-case
+% results by income decile exist. Replace the text and the figure if they are produced.
+Results by income decile are available for the benchmark scenario, in which every displaced worker is out of work for the whole year and survivors and owners of capital gain. More people move to unemployment in higher deciles: \genTransDOnePct~per cent of people in the bottom decile and \genTransDTenPct~per cent in the top one. Most of that gradient reflects where employees sit in the distribution, since a uniform rule gives a similar one, and the exposure rule makes it steeper.
+
+Income losses peak in the upper-middle deciles, because at the top the assumed rise in capital income offsets part of the lost pay. Averaged over 20 draws, the largest mean fall in disposable income is \genDecompCiMaxLossPct~per cent. Which of deciles 6--9 loses most depends on how households are ranked, and so does the change in the bottom decile, which I do not treat as a finding.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\textwidth]{../results/jr16/fig4_4_decomposition.png}
+\caption{Change in market income, benefits, and taxes and contributions by decile, benchmark scenario (seed 0), as a share of baseline disposable income. The residual is council tax and pension deductions. Decile~1 depends on the household ranking (Section~\ref{sec:results-deciles}).}
+\label{fig:decomp}
+\end{figure}
+
+Figure~\ref{fig:decomp} splits the change into market income, benefits, and taxes and contributions for one draw. In the decile that loses most, benefits and lower taxes offset about \genDecompAbsorbedTbWorstPct~per cent of the fall in market income. The Gini coefficient still rises, although losses are larger in the upper half. Job loss moves the households it hits far down the distribution, and averages by decile of original income hide that movement. \citet[p.~25]{doorley2026} make the same point for Ireland.
+
+\subsection{Who loses the job}
+\label{sec:j-who}
+
+Table~\ref{tab:evocc} gives the job-loss rate by occupation. Administrative, managerial and professional workers have the highest rates, and elementary occupations have none by construction. Because these jobs pay well, the losses take more income tax and NI with them than the same number of job losses spread evenly would.
+
+\begin{table}[htbp]
+\centering
+\caption{Job loss by SOC2020 major group, main case}
+\label{tab:evocc}
+\small
+\begin{tabular}{lr}
+\toprule
+Major group & Job-loss rate (\%) \\
+\midrule
+\genEvOccRows
+% source: results/evidence/evidence_results.json (statesim/evidence.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Job-loss rates cover all employees.}
+\end{table}
+
+Across the three rules for who loses the job, the cost runs from \pounds\genEvRuleCostMinBn~billion to \pounds\genEvRuleCostMaxBn~billion if AI is free, and from \pounds\genEvRuleCostMinAiBn~billion to \pounds\genEvRuleCostMaxAiBn~billion if it is costly. The uniform rule gives the lowest cost, because it moves job losses towards lower-paid workers. Poverty differs little between the rules (Table~\ref{tab:evsens}). In the main case, therefore, who loses the job changes what the government pays more than it changes how many people fall below the poverty line.
+
+Exposure also differs by gender and age. Employed women have a mean score of \genGenderFemaleExposure{} on the C-AIOE scale, against \genGenderMaleExposure{} for men, because more of them work in administrative and professional jobs. In the benchmark draws women hold \genGenderFemaleEmpSharePct~per cent of employment and make up \genGenderFemaleDispSharePct~per cent of the displaced. Young workers are concentrated in less exposed occupations: \genAgeYoungLowTertilePct~per cent of employees aged 16--24 work in the lowest third by exposure.
+
+The choice of exposure index matters less than these differences suggest. Section~\ref{sec:results-breakeven} of the online appendix reruns the benchmark scenario with six indices. The mean cost lies between \pounds\genIndexDrawsCostMinBn~billion and \pounds\genIndexDrawsCostMaxBn~billion, and the rise in absolute BHC poverty between \genIndexDrawsPovMinPp{} and \genIndexDrawsPovMaxPp{} points. Under every index the Gini rises, and a larger share of the top decile than of the bottom decile moves to unemployment.
+
+\subsection{How each assumption moves the result}
+\label{sec:j-steps}
+
+Table~\ref{tab:evsteps} moves from a first specification to the main case one assumption at a time. The first specification keeps the 2.6 per cent pay rise for survivors, displaces only private employees and lets every eligible worker claim JSA. Removing the pay rise takes the cost with free AI from \pounds\genEvStepInitialCostBn~billion to \pounds\genEvStepPayFlatCostBn~billion, because the tax on that rise disappears. Displacing public employees at half the private rate gives \pounds\genEvStepPublicHalfCostBn~billion: at a fixed total, fewer private jobs go, so less labour cost becomes taxable profit.
+
+The next steps concern benefits and dividends. With the published JSA take-up rate instead of full take-up the cost is \pounds\genEvStepJsaSourcedCostBn~billion, and with the published UC rate \pounds\genEvStepUcSourcedCostBn~billion. If a quarter rather than half of paid-out profit reaches UK households, it is \pounds\genEvStepUkShareCostBn~billion, because less of the extra profit returns as taxed dividends. The estimated pay gap on return, instead of a round 10 per cent, and a fourth employee per household then give the main case.
+
+\begin{table}[htbp]
+\centering
+\caption{From a first specification to the main case, one change at a time}
+\label{tab:evsteps}
+\small
+\begin{tabular}{p{6.6cm}rrrr}
+\toprule
+Change & Exchequer cost & \multicolumn{2}{c}{$\Delta$ Poverty (pp)} & $\Delta$ Gini \\
+ & (\pounds bn/yr) & BHC & AHC & (pp) \\
+\midrule
+\genEvStepRows
+% source: results/evidence/evidence_results.json (statesim/evidence.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row adds one change to the row above. The first specification has ONS spells, 10 per cent re-employment penalty, private employees only, every eligible displaced worker claims new-style JSA (2027--28 rates), UC take-up \genTkUnempFlagEntitledPct~per cent, half of paid-out profit to UK households, closed profit account with AI free. The last two rows cover up to four employees per household, the others up to three; on three, the main case costs \pounds\genEvKThreeCostBn~billion.}
+\end{table}
+
+\subsection{The main case under other assumptions}
+\label{sec:j-scenarios}
+
+Table~\ref{tab:evsens} changes one assumption of the main case at a time. The rise in absolute BHC poverty stays between \genEvPovBhcMinPp~and \genEvPovBhcMaxPp~points in every row except those that change survivors' pay, pay on return, the length of spells or self-employment income. Among the benefit settings, UC take-up moves poverty most: the rise is smaller when more entitled families claim, and the cost is higher. The share of dividends that reaches UK households moves the cost and leaves poverty almost unchanged.
+
+\begin{table}[htbp]
+\centering
+\caption{The main case under alternative assumptions}
+\label{tab:evsens}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Exchequer cost (\pounds bn/yr)} & \multicolumn{2}{c}{$\Delta$ Poverty, AI free (pp)} \\
+ & AI free & AI costs 70\% & BHC & AHC \\
+\midrule
+\genEvSensRows
+% source: results/evidence/evidence_results.json (statesim/evidence.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Each row changes one assumption of the main case. The survivors'-pay, pay-on-return and self-employed rows use up to three employees per household; the main case on that basis costs \pounds\genEvKThreeCostBn~billion and raises BHC poverty by \genEvKThreePovBhcPp~points. The 0 and 100 per cent rows are limits, not estimates. In the $+2$ per cent row with costly AI, the pay rise exceeds the saving firms keep, so profit falls by \pounds\genEvUpProfitFallAiBn~billion and corporation tax by \pounds\genEvUpCorpTaxFallAiBn~billion. The self-employed row keeps the main case and also cuts the self-employment income of the \genEvSelfEmpCutM~million people with no employee pay by \genEvSelfEmpCutPct~per cent on average (\pounds\genEvSelfEmpRemovedBn~billion), in proportion to the exposure of their occupation: the same share of income the main case removes from private employees. No job is removed and no profit offset is assumed.}
+\end{table}
+
+Pay matters in both directions. A 2 per cent rise for all private-sector survivors cuts the cost to \pounds\genEvUpCostBn~billion and the poverty rise to \genEvUpPovBhcPp~points. A 2 per cent cut raises them to \pounds\genEvDownCostBn~billion and \genEvDownPovBhcPp~points, against \pounds\genEvKThreeCostBn~billion and \genEvKThreePovBhcPp~points on the same basis. A shift of pay between occupations that nets to zero gives \pounds\genEvPayOccCostBn~billion. With a pay gap on return of 14.5 per cent, the estimate for one to three years after displacement \citep{upward2019}, the cost is \pounds\genEvPenaltyCostBn~billion.
+
+The length of spells matters most for poverty. If every displaced worker stays out of work for the full year, absolute BHC poverty rises by \genEvStressPovBhcPp~points. The cost is then \pounds\genEvStressCostBn~billion with free AI and \pounds\genEvStressCostAiBn~billion with costly AI. The benchmark scenario makes the same assumption about spells and gives a poverty rise of \genCentralMcPovBhcMeanPp~points, although it differs in survivors' pay, benefit claims, public-sector displacement and the treatment of profits.
+
+The scenarios change one assumption at a time and are not a confidence interval. They also leave the size of the shock at 7 per cent. For scale, the OBR estimates that around \genObrFrsSubstitutionPct~per cent of the UK labour force could be exposed to substitution from AI over the next ten years \citep[Box~4.1]{obr2026frs}. Section~\ref{app:grid} of the online appendix varies the displacement rate from 0 to 10 per cent under the benchmark conventions.
+
+\subsection{Pay cuts and job losses}
+\label{sec:j-paycuts}
+
+% ============================================================================
+% TODO (coordinator): fill this subsection with the MAIN-CASE comparison of pay
+% cuts and job losses of the same gross size, once its macros exist in
+% values_generated.tex. Budget: about 500-700 words plus one table.
+%   1. What is held fixed: the main case's gross pay loss, graded by exposure.
+%   2. Cost and poverty (BHC, AHC) and Gini on each margin, AI free and AI 70%.
+%   3. Pence per pound of lost pay borne by the Exchequer on each margin.
+%   4. Say whether the benchmark's ordering (paragraph below) holds.
+% Then shorten or drop the benchmark paragraph below, and revisit the sentence on
+% this comparison in the introduction and in the conclusions.
+% ============================================================================
+The same loss of earnings can also arrive as lower pay for many workers instead of job loss for a few \citep{acemoglu2022tasks}. The benchmark scenario compares the two at the same gross loss (Section~\ref{sec:results-wagemargin}). Pay cuts cost the Exchequer \genAbsCutGovPct~pence per pound of lost earnings and job losses \genAbsJobGovDrawsPct~pence, employer NI included. Job losses raise absolute BHC poverty by \genWcJobPovBhcMeanPp~points and pay cuts by \genWcWagePovBhcMeanPp, with the benchmark's survivor pay rise and capital uplift present in both.
+
+A pay cut removes pounds taxed at the worker's marginal rate. A job loss also removes the part of pay that falls under the tax-free allowance and thresholds, and the UC it adds is less than the tax it forgoes. The ordering is a result for this shock, whose job losses fall on workers with above-average pay, many of them with savings, a working partner or an owned home. Job losses concentrate the loss on fewer households, which is why they move more people below the poverty line.
+
+\subsection{Comparison with the OBR}
+\label{sec:j-obr}
+
+The OBR's March 2026 outlook contains a technological-displacement scenario that adds an average of \pounds\genObrBorrowingBn~billion a year to borrowing \citep{obr2026}. A simulation with the same rise in unemployment, no change in survivors' pay and no capital gain costs \pounds\genObrCostMeanBn~billion. The simulation loses \pounds\genObrReceiptsBn~billion of receipts against the OBR's \pounds\genObrReceiptsLostBn~billion, and adds \pounds\genObrWelfareBn~billion of welfare spending against \pounds\genObrWelfareAddedBn~billion. The two differ in timing and coverage, and Section~\ref{sec:results-obr} compares them line by line.
+
+\subsection{Policy responses}
+\label{sec:j-policy}
+
+I price three illustrative reforms on top of the main case, each as the shocked world with the reform minus the shocked world without it.\footnote{Up to three displaced employees per household, as in the survivors'-pay rows of Table~\ref{tab:evsens}. The reforms' parameters are designs, not estimates. Wage insurance is untaxed and disregarded by means tests, and its cap is pro-rated to the months out of work.} The first is wage insurance that replaces half of lost pay while people are out of work, up to \pounds 15{,}000 a year. The second raises the UC standard allowance by 20 per cent. The third suspends the benefit cap and cuts the UC taper from 55 to 45 per cent.
+
+Wage insurance costs \pounds\genPolRoneCostBn~billion and lowers absolute BHC poverty by \genPolRonePovBhcAvertedPp~points, against the shock's rise of \genEvKThreePovBhcPp. Only displaced workers receive it, but \genPolRoneTopThreePct~per cent of the money goes to the top three income deciles, because it pays in proportion to lost earnings and exposed jobs are better paid. Per point of poverty reduced, it costs \pounds\genPolRonePerPointBn~billion.
+
+The two UC reforms cost \pounds\genPolRtwoCostBn~billion and \pounds\genPolRthreeCostBn~billion, or \pounds\genPolRtwoPerPointBn~and \pounds\genPolRthreePerPointBn~billion per point of poverty reduced. However, \genPolRtwoNoLossSharePct~and \genPolRthreeNoLossSharePct~per cent of their cost goes to households in which nobody loses a job. They mainly reduce poverty that is there without the shock, so the cost per point does not measure how well they protect the displaced.
