@@ -165,7 +165,7 @@ out of work 3, 6 or 9 months of a year, at any lag, scoring adds the difference 
 employee part from household income. People back at work all year at lower pay have no difference, nor do people out all year.
 On the `net` base the employer NI firms save is the NI the Exchequer loses, state by state; from 2029-30 it includes the NI the
 model charges on salary-sacrificed pension contributions above £2,000 a year. The `displaced` base credits the whole employer NI
-of the job on either basis. `analysis/dynamics/ni_check.py` compares the two sides (gate: 2%). The earlier closures (round4, a, b,
+of the job on either basis. `analysis/dynamics/ni_check.py` compares the two sides (gate: 1%; the two sides differ by 0.1% in 2027-28 and 2028-29 and by under 0.5% from 2029-30, where crediting NI on salary-sacrificed contributions pro rata to months out of work is an approximation). The earlier closures (round4, a, b,
 c), the pilot, the gates and the backcast keep the annual charge.
 
 Net cost is taxes and benefits, less corporation tax on the extra profit, less employer NI on public pay (which government

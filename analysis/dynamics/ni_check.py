@@ -26,7 +26,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "analysis" / "dynamics"), str(ROOT / "anal
 import run_path as rp  # noqa: E402
 
 KEYS = ("cost_bn_2027_prices", "cost_after_public_pay_saving_bn_2027_prices", "pov_bhc_pp", "pov_ahc_pp")
-TOLERANCE = 0.02
+TOLERANCE = 0.01
 
 
 def employer_ni(d: Path, path: str, cache: dict) -> dict:

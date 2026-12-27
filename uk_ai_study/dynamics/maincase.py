@@ -105,9 +105,10 @@ def survivor_pay_change(rule: str, *, weight, earnings, p_t, exposure, employed,
 
 
 # ---------------------------------------------------------------- National Insurance by pay period
-#: from April 2029 salary-sacrificed pension contributions above £2,000 a year bear
-#: NI (National Insurance Contributions (Employer Pensions Contributions) Act 2026, s. 1),
-#: so the model's employer NI is then more than NI on pay
+#: from April 2029 the model charges NI on salary-sacrificed pension contributions above
+#: £2,000 a year. The National Insurance Contributions (Employer Pensions Contributions)
+#: Act 2026 gives the power; the limit is the government's stated intention. The model's
+#: employer NI is then more than NI on pay, and is credited pro rata to months out of work
 SACRIFICE_NI_FROM = 2029
 
 

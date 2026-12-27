@@ -142,7 +142,12 @@ def values(results: Path) -> str:
                 raise SystemExit(f"{path} {y} is not scored")
             m = r["k1_net"]  # its account is in the prices of the year
             cells = {name: money(r[e]["cost_bn_2027_prices"]) for name, e in zip(("AFree", "ACostly", "BFree", "BCostly"), ENDS)}
-            cells["BFreeGain"] = money(-r["k1_displaced"]["cost_bn_2027_prices"])
+            gain, loss = -r["k1_displaced"]["cost_bn_2027_prices"], r["k0.3_displaced"]["cost_bn_2027_prices"]
+            cells["BFreeGain"] = money(gain)
+            if y == YEARS[-1]:  # AI's share of the saving at which base B breaks even, by linear interpolation
+                if not (gain > 0 and loss > 0):
+                    raise SystemExit(f"{path} {y}: base B no longer changes sign between free and costly AI")
+                cells["BBreakEvenAiPct"] = f"{70 * gain / (gain + loss):.0f}"
             cells |= {f"{name}Public": money(r[e]["cost_after_public_pay_saving_bn_2027_prices"])
                       for name, e in zip(("AFree", "ACostly", "BFree", "BCostly"), ENDS)}
             cells |= {"Bhc": points(m["pov_bhc_pp"]), "Ahc": points(m["pov_ahc_pp"]), "BhcB": points(r["k1_displaced"]["pov_bhc_pp"]),
