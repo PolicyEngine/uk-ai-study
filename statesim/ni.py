@@ -17,9 +17,11 @@ difference, to be added to the government's balance; the employee part is
 taken from household income.
 
 Assumptions: monthly earnings periods and whole months out of work. Company
-directors, who have an annual earnings period (regulation 8), are not separated. The benefits
-of the model, assessed month by month on pay before this change, are not
-recomputed.
+directors, who have an annual earnings period (regulation 8), are not separated.
+Benefits need no change: the in-work award is simulated on a full year at the
+new pay rate, so it already nets off NI at that rate. State pension age is set
+at 66, although it rises to 67 between April 2026 and April 2028; only some
+employees aged 66 are affected.
 """
 from __future__ import annotations
 

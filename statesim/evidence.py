@@ -349,7 +349,7 @@ def check_employer_ni(st) -> dict:  # pragma: no cover - needs the runs
     acc = account(st, p)
     a = (acc["private_employer_ni_saved"] + acc["public_employer_ni"]) / 1e9
     b = float(st.base["hh_w"] @ (st.base["ni_employer"] - job_loss_parts(st, p)["ni_employer"])) / 1e9
-    assert abs(a / b - 1) < 0.02, (a, b)
+    assert abs(a / b - 1) < 0.005, (a, b)
     return {"account_bn": a, "scored_bn": b}
 
 
