@@ -2103,6 +2103,36 @@ def emit_evidence() -> None:
     emit("genDecTenSharePayPct", dec_v(lambda: 100 * dec("pay_lost_bn")[9] / dec("pay_lost_bn")[10]), "{:.0f}", dc)
     emit("genDecMaxSePp", dec_v(lambda: max(dec("se_pp", "ai_free") + dec("se_pp", "pay_cut_ai_free"))), "{:.2f}", dc)
 
+    # the main case under six exposure indices (statesim/indices.py)
+    xi = "evidence/indices.json"
+
+    def idx():
+        """The six indices; fail if a rerun changes what the text says about them."""
+        d = jload(xi)["measures"]
+        free = {k: v["ai_free"] for k, v in d.items()}
+        off = max(abs(v[k]["cost_bn"] / d["c_aioe"][k]["cost_bn"] - 1) for v in d.values() for k in ("ai_free", "ai_costs_70pct"))
+        ok = (len(d) == 6 and max(free, key=lambda k: free[k]["cost_bn"]) == "dsit_aioe"
+              and min(free, key=lambda k: free[k]["cost_bn"]) == "ilo_genai_2025"
+              and off < 0.04 and len({f"{v['pov_bhc_pp']:.2f}" for v in free.values()}) == 1
+              and all(v["job_loss_rate_decile10_pct"] > v["job_loss_rate_decile1_pct"] for v in d.values())
+              and all(v[k]["gini_change_pp"] > 0 for v in d.values() for k in ("ai_free", "ai_costs_70pct")))
+        if not ok:
+            raise Pending(f"{xi}: the indices no longer show what the text says")
+        return d
+    for case, C in [("ai_free", ""), ("ai_costs_70pct", "Ai")]:
+        for f_, F in [(min, "Min"), (max, "Max")]:
+            emit(f"genIdxCost{F}{C}Bn", lambda c=case, f_=f_: f_(v[c]["cost_bn"] for v in idx().values()), "{:.1f}", xi)
+    emit("genIdxPovBhcPp", lambda: idx()["c_aioe"]["ai_free"]["pov_bhc_pp"], "{:.2f}", xi)
+
+    def idx_rows():
+        labels = [("c_aioe", "C-AIOE (main case)"), ("felten_aioe", "Felten AIOE"), ("eloundou_beta", "Eloundou beta"),
+                  ("dsit_aioe", "DfE all-AI"), ("dsit_llm", "DfE large language models"), ("ilo_genai_2025", "ILO generative AI")]
+        return "\n".join(row_tex([lab, m(idx()[k]["ai_free"]["cost_bn"], "{:.1f}"), m(idx()[k]["ai_costs_70pct"]["cost_bn"], "{:.1f}"),
+                                  m(idx()[k]["ai_free"]["pov_bhc_pp"], "{:+.2f}"), m(idx()[k]["ai_free"]["pov_ahc_pp"], "{:+.2f}"),
+                                  m(idx()[k]["ai_free"]["gini_change_pp"], "{:+.2f}"), m(idx()[k]["job_loss_rate_decile1_pct"], "{:.1f}"),
+                                  m(idx()[k]["job_loss_rate_decile10_pct"], "{:.1f}")]) for k, lab in labels)
+    emit("genIdxRows", idx_rows, "{}", xi)
+
     for k, N in [("cost_bn", "CostBn"), ("pov_bhc_pp", "PovBhcPp"), ("pov_ahc_pp", "PovAhcPp")]:
         emit(f"genEvSe{N}", lambda k=k: dec("main_case_se")[k], "{:.2f}", dc)
 

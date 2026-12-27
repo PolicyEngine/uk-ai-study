@@ -22,7 +22,8 @@ BLOCKS = {
 }
 
 # single tables of results.tex printed in the online appendix only
-TABLES = {"oa_paycuts.tex": ("results.tex", "tab:mainpaycutsens")}
+TABLES = {"oa_paycuts.tex": ("results.tex", "tab:mainpaycutsens"),
+          "oa_indices.tex": ("results.tex", "tab:mainindices")}
 
 # tables and figures printed in the body; the copies drop them, and references point to the body
 IN_BODY = []

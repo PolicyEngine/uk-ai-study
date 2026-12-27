@@ -7,7 +7,7 @@ Target: *The Journal of Economic Inequality* (Springer, journal 10888). Nothing 
 - `main.tex`: abstract, body, statements, references, then the online appendix.
 - `sections/{intro,literature,methods,results,dynamics,conclusions,declarations}.tex`: written for this version.
 - `sections/oa_*.tex`: whole subsections copied unchanged from `paper/sections/` by `extract.py`. Do not edit them. Floats that the body prints are left out of the copies.
-- `online_appendix.tex`: A data and methods, B benchmark scenario, C pay cuts under other assumptions, D five-year paths, E the working paper's appendix (input live).
+- `online_appendix.tex`: A data and methods, B benchmark scenario, C the main case under other assumptions, D five-year paths, E the working paper's appendix (input live).
 
 Results come from `paper/values_generated.tex` and `paper/dynamics_tables/`. After any change to `paper/sections/`, run `python3 paper/journal/extract.py`. Every table and Figure 1 in the body are copies of the working paper's floats, so copy any change to their layout or notes by hand.
 
