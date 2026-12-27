@@ -2025,6 +2025,7 @@ def emit_evidence() -> None:
             emit(f"genMw{N}Cost{K}Bn", lambda side=side, k=k: mw()[k][side]["cost_bn"], "{:.1f}", wc)
             emit(f"genMw{N}PovBhc{K}Pp", lambda side=side, k=k: mw()[k][side]["pov_bhc_pp"], "{:.2f}", wc)
             emit(f"genMw{N}PovAhc{K}Pp", lambda side=side, k=k: mw()[k][side]["pov_ahc_pp"], "{:.2f}", wc)
+    emit("genMwJobGiniNoProfitPp", lambda: mw()["no_profit"]["job_loss"]["gini_change_pp"], "{:.2f}", wc)
     emit("genMwJobAnnualNiPence", lambda: mw(part="annual_ni")["pence"]["job_loss"]["total"], "{:.0f}", wc)
     for k, N, f in [("cost_bn", "CostBn", "{:.2f}"), ("pov_bhc_pp", "PovBhcPp", "{:.2f}"), ("pov_ahc_pp", "PovAhcPp", "{:.2f}")]:
         emit(f"genMwDiffSe{N}", lambda k=k: mw()["ai_free"]["difference_se"][k], f, wc)
@@ -2100,6 +2101,9 @@ def emit_evidence() -> None:
     emit("genDecTenShareFallPct", dec_v(lambda: 100 * dec("net_income_change_bn", "ai_free")[9] / dec("net_income_change_bn", "ai_free")[10]), "{:.0f}", dc)
     emit("genDecTenSharePayPct", dec_v(lambda: 100 * dec("pay_lost_bn")[9] / dec("pay_lost_bn")[10]), "{:.0f}", dc)
     emit("genDecMaxSePp", dec_v(lambda: max(dec("se_pp", "ai_free") + dec("se_pp", "pay_cut_ai_free"))), "{:.2f}", dc)
+
+    for k, N in [("cost_bn", "CostBn"), ("pov_bhc_pp", "PovBhcPp"), ("pov_ahc_pp", "PovAhcPp")]:
+        emit(f"genEvSe{N}", lambda k=k: dec("main_case_se")[k], "{:.2f}", dc)
 
     def dec_rows():
         out = []

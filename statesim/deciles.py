@@ -88,6 +88,10 @@ def table(st, pair, root) -> dict:  # pragma: no cover - needs the runs
         draws.append((sums(change["ai_free"][0], m, dec) / b, sums(acc["ai_free"], m, dec) / b,
                       sums(change["ai_free"][0] - acc["ai_free"], m, dec) / b))
     se = 100 * np.std(draws, axis=0, ddof=1)
+    alpha = (ev.account(st, p)["dividend_factor"] - 1) / (pair[1].cfg["dividend_factor"] - 1)
+    job = wc.per_household(st, ev.combos(st, p, engine.SPELL_WEIGHTS, ev.UC_Q, ev.JSA_TAKEUP, pair, alpha))
+    se_job = wc.bootstrap(st, job, [np.zeros(st.n_hh)] * 3, pay)
+    out["main_case_se"] = {k: se_job[k] for k in ("cost_bn", "pov_bhc_pp", "pov_ahc_pp")}  # AI free; corporation tax held fixed
     out["se_pp"] = dict(zip(("ai_free", "pay_cut_ai_free", "job_loss_minus_pay_cut"), se.tolist()))
     check(out, float(w @ (st.base["gov_balance"] - parts["gov_balance"])))
     return out

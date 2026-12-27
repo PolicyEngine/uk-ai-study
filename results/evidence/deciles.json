@@ -268,6 +268,11 @@
     ]
   },
   "smallest_sample_households": 5470,
+  "main_case_se": {
+    "cost_bn": 0.4959989672782486,
+    "pov_bhc_pp": 0.02642864587032151,
+    "pov_ahc_pp": 0.033395781765034056
+  },
   "se_pp": {
     "ai_free": [
       0.07024015219278594,
@@ -311,6 +316,6 @@
   },
   "_metadata": {
     "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
-    "code_fingerprint": "c716757b11b908d11"
+    "code_fingerprint": "cf7d8dfcf57832246"
   }
 }
