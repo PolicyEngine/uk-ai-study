@@ -49,9 +49,9 @@ I compute expected outcomes instead of drawing the displaced at random. For each
 \subsection{Benefits}
 \label{sec:j-benefits}
 
-Two benefits matter for someone who loses a job in the United Kingdom. New-style Jobseeker's Allowance (JSA) is contributory and paid at a flat rate for a limited time. Universal Credit (UC) is means-tested and can last as long as the family qualifies. Neither replaces a share of former earnings, so a high earner usually loses a larger part of their income than a low earner does.
+Two benefits matter for someone who loses a job in the United Kingdom. New-style Jobseeker's Allowance (JSA) is contributory and paid at a flat rate for a limited time. Universal Credit (UC) is means-tested and can last as long as the family qualifies. Neither replaces a share of former earnings, so benefits replace a smaller share of a high earner's pay. Lower tax works the other way.
 
-A displaced worker who meets the contribution condition can claim new-style JSA for up to 26 weeks. JSA depends on past contributions, not on the income of a partner or on savings. I pay it at the proposed \genSimTaxYear{} rates of \pounds 98.90 a week, or \pounds 78.30 under the age of 25 \citep{dwp2026rates}. Occupational pension income above \pounds 50 a week reduces it.
+A displaced worker who meets the contribution condition can claim new-style JSA for up to 26 weeks. JSA depends on past contributions, not on the income of a partner or on savings. I pay it at the proposed \genSimTaxYear{} rates of \pounds 98.90 a week, or \pounds 78.30 under the age of 25 \citep{dwp2026rates}. Occupational pension income above \pounds 50 a week reduces it. In the model council tax reduction does not respond to the loss of earnings, and the benefit cap applies from the start of a claim, without its nine-month grace period.
 
 No official take-up rate exists for new-style JSA. I use the \genEvJsaTakeupPct~per cent that \citet{miklos2025} derive for new-style JSA and Employment and Support Allowance together. They expect the true rate to be higher, so I also report 56 per cent, the 2015/16 rate for income-based JSA \citep{dwp2017takeup}, and the limits of 0 and 100 per cent.
 
@@ -62,17 +62,23 @@ These rules explain why many displaced workers receive little. A working partner
 \subsection{What firms save and the Exchequer cost}
 \label{sec:j-firms}
 
-Private employers save the pay that displaced workers lose over the year, with the employer NI and pension contributions on it. This assumes that re-employment adds no output: the new employer's wage bill offsets the old employer's saving. If the old employer's saving lasted the full year, it would be \pounds\genEvLabourFullYearBn~billion instead of \pounds\genEvLabourSavedBn~billion, and re-employed workers would be producing additional output equal to their pay. Which base applies is an assumption, and Section~\ref{sec:dynamics} reports both.
+Private employers save the pay that displaced workers lose over the year, with the employer NI and pension contributions on it. This assumes that re-employment adds no output: the new employer's wage bill offsets the old employer's saving. If the old employer's saving lasted the full year, it would be \pounds\genEvLabourFullYearBn~billion instead of \pounds\genEvLabourSavedBn~billion, and re-employed workers would be producing additional output equal to their pay. On that larger base, corporation tax would turn the cost with free AI into a gain. Which base applies is an assumption, and Section~\ref{sec:dynamics} reports both.
 
 A share $k$ of the saving, less any change in survivors' pay, becomes taxable profit, and the rest pays for AI. With $k=1$ AI is free. With $k=0.3$ it costs 70 per cent of the labour cost saved, which leaves firms a saving close to two figures in \citet{acemoglu2025}: 27 per cent from two experiments with generative AI and about 30 per cent for industrial robots.
 
-The experiments measure faster work, not what firms pay for AI. I found no direct estimate of that cost as a share of the labour cost replaced. I therefore treat 70 per cent as a choice, report it beside free AI in every table that gives a cost, and do not name a central value between the two.
+The experiments measure faster work, not what firms pay for AI. I found no direct estimate of that cost as a share of the labour cost replaced. I therefore treat 70 per cent as a choice, report it beside free AI in the main results, and do not name a central value between the two.
 
-Profit pays corporation tax at 25 per cent, half of post-tax profit is paid out, and a quarter of the payout reaches UK households in proportion to the dividends they already receive. The quarter is a choice between two official figures. Individuals hold 11.6 per cent of UK quoted shares directly \citep{ons2026shares}, and in the national accounts households receive about 35 per cent of the distributed company income that goes to households and the rest of the world \citep{ons2026dividends}. I report 12 and 35 per cent as scenarios.
+Profit pays corporation tax at 25 per cent, half of post-tax profit is paid out (my choice, since no published ratio exists), and a quarter of the payout reaches UK households in proportion to the dividends they already receive.
 
-The Exchequer cost is the fall in the government balance, which includes income tax, employee and employer NI and benefits, less corporation tax on the extra profit. NI is charged on each month's pay, as the law requires, and not on the annual total that the model uses; Section~\ref{sec:evidence} of the online appendix gives the size of this correction. I also deduct employer NI on displaced public employees, because government pays it to itself. The pay that public employers save is reported beside the cost, not in it. Household consumption stays at baseline, so the cost leaves out VAT and other indirect taxes.
+The quarter is a choice between two official figures. Individuals hold 11.6 per cent of UK quoted shares directly \citep{ons2026shares}, and in the national accounts households receive about 35 per cent of the distributed company income that goes to households and the rest of the world \citep{ons2026dividends}. I report 12 and 35 per cent as scenarios.
+
+The Exchequer cost is the fall in the government balance, which includes income tax, employee and employer NI and benefits, less corporation tax on the extra profit. NI is charged on each month's pay, as the law requires, and not on the annual total that the model uses; Section~\ref{sec:evidence} of the online appendix gives the size of this correction.
+
+I also deduct employer NI on displaced public employees, because government pays it to itself. The pay that public employers save is reported beside the cost, not in it. Household consumption stays at baseline, so the cost leaves out VAT and other indirect taxes.
 
 \subsection{The benchmark scenario}
 \label{sec:j-benchmark}
 
-The online appendix also reports a benchmark with the conventions of \citet{doorley2026}. In it every displaced worker is out of work for the whole year, survivors' pay rises by 2.6 per cent and capital income rises by a flat \genCapitalScalePct~per cent. Its costs count no corporation tax, so they are not directly comparable with those of the main case. I use it to compare the two countries, to test six exposure indices and to compare the simulation with the OBR's scenario (Sections~\ref{oa:benchmark} and~\ref{sec:results-obr}).
+The online appendix also reports a benchmark with the conventions of \citet{doorley2026}. In it every displaced worker is out of work for the whole year, survivors' pay rises by 2.6 per cent and capital income rises by a flat \genCapitalScalePct~per cent. Its costs count no corporation tax, so they are not directly comparable with those of the main case. I use it to set the UK beside Ireland and to test six exposure indices (Section~\ref{oa:benchmark}).
+
+A separate run matches the size of the OBR's scenario (Section~\ref{sec:results-obr}). Both draw the displaced at random, so I report averages over 20 or 50 draws.

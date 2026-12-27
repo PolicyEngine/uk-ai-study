@@ -25,7 +25,7 @@ BLOCKS = {
 TABLES = {"oa_paycuts.tex": ("results.tex", "tab:mainpaycutsens")}
 
 # tables and figures printed in the body; the copies drop them, and references point to the body
-IN_BODY = ["tab:stabilisation", "fig:decomp"]
+IN_BODY = []
 
 
 def drop_body_floats(text):

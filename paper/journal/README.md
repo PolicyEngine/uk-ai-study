@@ -36,5 +36,4 @@ Read in the report itself (ESRI JR16, <https://www.esri.ie/system/files/publicat
 
 ## Open
 
-- `sections/results.tex`, "Where the loss falls": uses the benchmark scenario, because no main-case results by decile exist.
 - `sections/declarations.tex`: author to complete.
