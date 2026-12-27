@@ -3,7 +3,8 @@
 The model charges Class 1 NI on annual earnings (employee NI on a twelfth of
 annual earnings each month, employer NI on the annual total). The law charges
 it on the earnings of each earnings period (Social Security Contributions and
-Benefits Act 1992, sections 5 to 9). The two agree for someone paid evenly all
+Benefits Act 1992, sections 8 and 9; Social Security (Contributions)
+Regulations 2001, SI 2001/1004, regulations 2 and 3). The two agree for someone paid evenly all
 year. For someone out of work s months and then paid at annual rate y they do
 not: the law charges
 
@@ -16,7 +17,7 @@ difference, to be added to the government's balance; the employee part is
 taken from household income.
 
 Assumptions: monthly earnings periods and whole months out of work. Company
-directors, who have an annual earnings period, are not separated. The benefits
+directors, who have an annual earnings period (regulation 8), are not separated. The benefits
 of the model, assessed month by month on pay before this change, are not
 recomputed.
 """
