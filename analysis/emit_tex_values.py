@@ -2097,6 +2097,7 @@ def emit_evidence() -> None:
         emit(f"genDec{N}IncomeFallAiPct", dec_v(lambda i=i: -dec("net_income_change_pct", "ai_costs_70pct")[i]), "{:.1f}", dc)
         emit(f"genDec{N}AbsorbedPct", dec_v(lambda i=i: dec("absorbed_pct", "total")[i]), "{:.0f}", dc)
         emit(f"genDec{N}BenefitsPct", dec_v(lambda i=i: dec("absorbed_pct", "household_benefits")[i]), "{:.0f}", dc)
+    emit("genMwJobFullYearAbsorbedPct", lambda: sum(mw("full_year")["pence"]["job_loss"][k] for k in ("income_tax", "employee_ni", "benefits")), "{:.0f}", wc)
     emit("genDecAllFallIfJobLostPct", dec_v(lambda: -dec("net_income_change_if_job_lost_pct")[10]), "{:.0f}", dc)
     emit("genDecTenShareFallPct", dec_v(lambda: 100 * dec("net_income_change_bn", "ai_free")[9] / dec("net_income_change_bn", "ai_free")[10]), "{:.0f}", dc)
     emit("genDecTenSharePayPct", dec_v(lambda: 100 * dec("pay_lost_bn")[9] / dec("pay_lost_bn")[10]), "{:.0f}", dc)
