@@ -2004,6 +2004,70 @@ def emit_evidence() -> None:
         emit(f"genPol{N}NoLossSharePct", lambda ref=ref: 100 * pol(ref)["cost_to_households_without_job_loss_bn"]
              / pol(ref)["cost_bn"], "{:.0f}", pm)
     emit("genPolRoneTopThreePct", lambda: sum(pol("R1")["decile_share_pct"][str(d)] for d in (8, 9, 10)), "{:.0f}", pm)
+    # pay cuts instead of job losses, same expected loss (statesim/wage_cuts.py)
+    wc = "evidence/wage_cuts.json"
+
+    def mw(name="main", part="variants"):
+        return jload(wc)[part][name]
+
+    def mw_all(f):
+        """f over every variant and treatment of the firms' saving."""
+        return [f(v[k]) for v in jload(wc)["variants"].values() for k in ("no_profit", "ai_free", "ai_costs_70pct")]
+    emit("genMwGrossBn", lambda: mw()["gross_loss_bn"], "{:.1f}", wc)
+    emit("genMwMeanCutPct", lambda: mw()["mean_cut_pct"], "{:.1f}", wc)
+    emit("genMwLargestCutPct", lambda: mw()["largest_cut_pct"], "{:.1f}", wc)
+    emit("genMwReturnPaySharePct", lambda: mw()["loss_from_lower_pay_on_return_pct"], "{:.0f}", wc)
+    for side, N in [("job_loss", "Job"), ("pay_cut", "Cut")]:
+        for k, K in [("total", "Total"), ("income_tax", "IncomeTax"), ("benefits", "Benefits")]:
+            emit(f"genMw{N}{K}Pence", lambda side=side, k=k: mw()["pence"][side][k], "{:.0f}", wc)
+        emit(f"genMw{N}FullYearPence", lambda side=side: mw("full_year")["pence"][side]["total"], "{:.0f}", wc)
+        for k, K in [("ai_free", ""), ("ai_costs_70pct", "Ai")]:
+            emit(f"genMw{N}Cost{K}Bn", lambda side=side, k=k: mw()[k][side]["cost_bn"], "{:.1f}", wc)
+            emit(f"genMw{N}PovBhc{K}Pp", lambda side=side, k=k: mw()[k][side]["pov_bhc_pp"], "{:.2f}", wc)
+            emit(f"genMw{N}PovAhc{K}Pp", lambda side=side, k=k: mw()[k][side]["pov_ahc_pp"], "{:.2f}", wc)
+    emit("genMwJobAnnualNiPence", lambda: mw(part="annual_ni")["pence"]["job_loss"]["total"], "{:.0f}", wc)
+    for k, N, f in [("cost_bn", "CostBn", "{:.2f}"), ("pov_bhc_pp", "PovBhcPp", "{:.2f}"), ("pov_ahc_pp", "PovAhcPp", "{:.2f}")]:
+        emit(f"genMwDiffSe{N}", lambda k=k: mw()["ai_free"]["difference_se"][k], f, wc)
+    def mw_direction():
+        """The text says the ordering holds in every variant; fail if it does not."""
+        ok = (min(mw_all(lambda x: x["pay_cut"]["cost_bn"] - x["job_loss"]["cost_bn"])) > 0
+              and max(mw_all(lambda x: x["pay_cut"]["pov_bhc_pp"] - x["job_loss"]["pov_bhc_pp"])) < 0
+              and max(mw_all(lambda x: x["pay_cut"]["pov_ahc_pp"] - x["job_loss"]["pov_ahc_pp"])) < 0
+              and min(mw_all(lambda x: x["job_loss"]["gini_change_pp"])) > 0
+              and max(mw_all(lambda x: x["pay_cut"]["gini_change_pp"])) < 0)
+        for k in ("ai_free", "ai_costs_70pct"):  # the two files must print the same main-case cost
+            ok = ok and f"{mw()[k]['job_loss']['cost_bn']:.1f}" == f"{r(k)['cost_bn']:.1f}"
+        if not ok:
+            raise Pending(f"{wc}: pay cuts no longer cost more, with less poverty and inequality, in every variant, or the job-loss cost differs from {ev}")
+        return len(jload(wc)["variants"])
+    emit("genMwVariants", lambda: {6: "six"}[mw_direction()], "{}", wc)
+
+    def mw_rows():
+        out = []
+        for k, head in [("ai_free", "AI free to firms"), ("ai_costs_70pct", "AI costs 70\\% of the saving")]:
+            out.append(f"\\multicolumn{{6}}{{l}}{{\\emph{{{head}}}}} \\\\")
+            for side, lab in [("job_loss", "Job losses"), ("pay_cut", "Pay cuts")]:
+                x = mw()[k][side]
+                out.append(row_tex(["\\quad " + lab, m(x["cost_bn"], "{:.1f}"), m(x["pence_per_pound"], "{:.0f}"),
+                                    m(x["pov_bhc_pp"], "{:+.2f}"), m(x["pov_ahc_pp"], "{:+.2f}"), m(x["gini_change_pp"], "{:+.2f}")]))
+        return "\n".join(out)
+    emit("genMwOutcomeRows", mw_rows, "{}", wc)
+
+    def mw_pence_rows():
+        return "\n".join(row_tex([lab] + [m(mw()["pence"][side][k], "{:.1f}") for k in
+                                           ("income_tax", "employee_ni", "employer_ni", "benefits", "total")])
+                         for side, lab in [("job_loss", "Job losses"), ("pay_cut", "Pay cuts")])
+    emit("genMwPenceRows", mw_pence_rows, "{}", wc)
+
+    def mw_variant_rows():
+        labels = [("main", "Main case"), ("uniform", "Same risk of job loss in every occupation"),
+                  ("junior", "Risk tilted towards workers under 25"), ("full_year", "Out of work for the full year"),
+                  ("pension_fixed", "Pay cuts leave pension contributions unchanged"),
+                  ("uc_claim", "Every family with a pay cut claims the UC it is due")]
+        return "\n".join(row_tex([lab] + [m(mw(n)["pence"][s]["total"], "{:.1f}") for s in ("job_loss", "pay_cut")]
+                                 + [m(mw(n)["ai_free"][s]["pov_bhc_pp"], "{:+.2f}") for s in ("job_loss", "pay_cut")])
+                         for n, lab in labels)
+    emit("genMwVariantRows", mw_variant_rows, "{}", wc)
     # over the rows Table tab:evsens shows, except survivors' pay, pay on
     # return, the self-employed (src_) and the spell-length stress
     def sens_pov():

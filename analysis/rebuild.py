@@ -522,6 +522,16 @@ MANIFEST = [
         "log": True,
     },
     {
+        "stage": "wage_cuts",
+        # scores the arrays of `python -m statesim.wage_cuts run` (20 simulations)
+        # against the main-case arrays of statesim.evidence
+        "cmd": [PY, "-m", "statesim.wage_cuts", "score", "results/evidence/wage_cuts.json"],
+        "outputs": ["evidence/wage_cuts.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": [],
+        "log": True,
+    },
+    {
         "stage": "policy_main_case",
         # scores the per-state arrays written by `python -m statesim.policy run
         # R2|R3` (310 simulations) and the main-case arrays of statesim.evidence
@@ -551,7 +561,7 @@ MANIFEST = [
             "gender", "poverty_decomposition", "recession_backcast",
             "figures", "obr_benchmark", "capital_variants",
             "obr_household_deciles", "takeup", "wage_cut", "evidence",
-            "policy_main_case", "ni_basis",
+            "policy_main_case", "ni_basis", "wage_cuts",
             "baseline_validation",
         ],
     },
