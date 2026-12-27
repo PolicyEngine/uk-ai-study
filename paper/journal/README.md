@@ -7,9 +7,9 @@ Target: *The Journal of Economic Inequality* (Springer, journal 10888). Nothing 
 - `main.tex`: abstract, body, statements, references, then the online appendix.
 - `sections/{intro,literature,methods,results,dynamics,conclusions,declarations}.tex`: written for this version.
 - `sections/oa_*.tex`: whole subsections copied unchanged from `paper/sections/` by `extract.py`. Do not edit them. Floats that the body prints are left out of the copies.
-- `online_appendix.tex`: A data and methods, B benchmark scenario, C five-year paths, D the working paper's appendix (input live).
+- `online_appendix.tex`: A data and methods, B benchmark scenario, C pay cuts under other assumptions, D five-year paths, E the working paper's appendix (input live).
 
-Results come from `paper/values_generated.tex` and `paper/dynamics_tables/`. After any change to `paper/sections/`, run `python3 paper/journal/extract.py`. Tables 1 to 5 and Figure 1 in the body are copies of the working paper's floats, so copy any change to their layout or notes by hand.
+Results come from `paper/values_generated.tex` and `paper/dynamics_tables/`. After any change to `paper/sections/`, run `python3 paper/journal/extract.py`. Every table and Figure 1 in the body are copies of the working paper's floats, so copy any change to their layout or notes by hand.
 
 Build with `tectonic -o OUTDIR paper/journal/main.tex`, or run `paper/journal/build_check.sh OUTDIR`, which also lists label problems, wide lines and pending values. The body ends at the label `pg:mainend`; the online appendix starts on its own page and can be split off there.
 
@@ -36,7 +36,6 @@ Read in the report itself (ESRI JR16, <https://www.esri.ie/system/files/publicat
 
 ## Open
 
-- `sections/results.tex`, "Pay cuts and job losses": TODO, with one sentence that points to the benchmark comparison.
 - `sections/results.tex`, "Where the loss falls": uses the benchmark scenario, because no main-case results by decile exist.
 - `sections/oa_dynamics.tex` (copied): the check of the five-year model against the one-year result has typed numbers (8.74/8.73, 18.03/18.02, 0.71) that predate the National Insurance correction. Body section 5.1 relies on that check.
 - Sentences that assume a sign, to recheck after the five-year rerun: the end of the abstract, "What firms save" and "The one sign that changes" in `sections/dynamics.tex`.

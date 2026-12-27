@@ -147,20 +147,42 @@ The length of spells matters most for poverty. If every displaced worker stays o
 The scenarios change one assumption at a time and are not a confidence interval. They also leave the size of the shock at 7 per cent. For scale, the OBR estimates that around \genObrFrsSubstitutionPct~per cent of the UK labour force could be exposed to substitution from AI over the next ten years \citep[Box~4.1]{obr2026frs}. Section~\ref{app:grid} of the online appendix varies the displacement rate from 0 to 10 per cent under the benchmark conventions.
 
 \subsection{Pay cuts and job losses}
-\label{sec:j-paycuts}
+\label{sec:j-paycuts}\label{sec:results-mainpaycut}
 
-% ============================================================================
-% TODO (coordinator): fill this subsection with the MAIN-CASE comparison of pay
-% cuts and job losses of the same gross size, once its macros exist in
-% values_generated.tex. Budget: about 500-700 words plus one table.
-%   1. What is held fixed: the main case's gross pay loss, graded by exposure.
-%   2. Cost and poverty (BHC, AHC) and Gini on each margin, AI free and AI 70%.
-%   3. Pence per pound of lost pay borne by the Exchequer on each margin.
-%   4. Say whether the benchmark's ordering (online appendix) holds.
-% Then revisit the sentences on this comparison in the introduction and conclusions.
-% Benchmark macros if needed: genAbsCutGovPct, genAbsJobGovDrawsPct, genWc*.
-% ============================================================================
-The same loss of earnings can also arrive as lower pay for many workers instead of job loss for a few \citep{acemoglu2022tasks}. Section~\ref{sec:results-wagemargin} of the online appendix compares the two under the benchmark conventions. \emph{[The main-case comparison goes here.]}
+The same loss of earnings can also arrive as lower pay for many workers instead of job loss for a few \citep{acemoglu2022tasks}. To see what that changes, I take the earnings each employee loses in expectation in the main case and remove them as a pay cut. Annual pay falls by the probability of losing the job times the share of a year's pay a displaced worker loses. Both versions remove \pounds\genMwGrossBn~billion, the same amount from each person in expectation, and firms' savings are treated as in the main case.
+
+The comparison splits one loss two ways; it is not a forecast of pay. The cuts average \genMwMeanCutPct~per cent of employees' pay, above the 2 per cent change in average earnings that \citet{humlum2025} can rule out for Denmark. The two versions also overlap, because \genMwReturnPaySharePct~per cent of the loss in the job-loss version is lower pay after a return to work.
+
+\begin{table}[htbp]
+\centering
+\caption{The same expected earnings loss as job losses and as pay cuts, main case}
+\label{tab:mainpaycut}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\multicolumn{6}{l}{\textbf{A. Cost, poverty and inequality}} \\
+ & Exchequer cost & Pence per \pounds & \multicolumn{2}{c}{$\Delta$ Poverty (pp)} & $\Delta$ Gini \\
+ & (\pounds bn/yr) & of pay lost & BHC & AHC & (pp) \\
+\midrule
+\genMwOutcomeRows
+\midrule
+\multicolumn{6}{l}{\textbf{B. Loss to the government before profits are taxed (pence per \pounds\ of pay lost)}} \\
+ & Income tax & Employee NI & Employer NI & Benefits & Total \\
+\midrule
+\genMwPenceRows
+% source: results/evidence/wage_cuts.json (statesim/wage_cuts.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Panel A uses the costs of Section~\ref{sec:results-evidence}, after corporation tax on firms' savings and employer NI on public pay. Panel B leaves out profits and dividends and counts employer NI on public pay. Pension contributions fall with pay in both versions. In the pay-cut version families keep the UC claims recorded in the data. Both versions cover up to four employees per household.}
+\end{table}
+
+Pay cuts cost the government more and push far fewer people into poverty (Table~\ref{tab:mainpaycut}). With free AI they cost \pounds\genMwCutCostBn~billion, against \pounds\genMwJobCostBn~billion for job losses, and raise absolute BHC poverty by \genMwCutPovBhcPp~points instead of \genMwJobPovBhcPp. The household-bootstrap standard errors of these differences are \pounds\genMwDiffSeCostBn~billion and \genMwDiffSePovBhcPp~points. The gap in poverty is smaller after housing costs. Inequality rises with job losses and falls with pay cuts, because the cuts are larger in better-paid occupations and are spread over many people.
+
+Before profits are taxed, the government loses \genMwCutTotalPence~pence of each pound of pay cut and \genMwJobTotalPence~pence of each pound lost through job losses. Income tax explains most of the gap. A pay cut removes the top slice of earnings, taxed at the worker's highest rate, while months without work also remove earnings that the personal allowance keeps free of tax. Benefits work the other way: they add \genMwJobBenefitsPence~pence to the loss under job losses and \genMwCutBenefitsPence~under pay cuts.
+
+The size of the gap depends on how long people are out of work. If they stay out for the whole year, the government loses \genMwJobFullYearPence~pence per pound under job losses and \genMwCutFullYearPence~pence under pay cuts, about twice the gap of the main case. A worker who is back within the year still uses the personal allowance, so more of the pay they lose is taxed pay. The ordering is the same in all \genMwVariants~settings I tested (Table~\ref{tab:mainpaycutsens} in the online appendix) and under the benchmark conventions (Section~\ref{sec:results-wagemargin}). I apply no National Living Wage floor to the cuts.
 
 \subsection{Comparison with the OBR}
 \label{sec:j-obr}
