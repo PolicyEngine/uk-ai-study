@@ -2068,6 +2068,49 @@ def emit_evidence() -> None:
                                  + [m(mw(n)["ai_free"][s]["pov_bhc_pp"], "{:+.2f}") for s in ("job_loss", "pay_cut")])
                          for n, lab in labels)
     emit("genMwVariantRows", mw_variant_rows, "{}", wc)
+    # the main case by income decile (statesim/deciles.py)
+    dc = "evidence/deciles.json"
+
+    def dec(key, sub_=None):
+        x = jload(dc)[key]
+        return x[sub_] if sub_ else x
+
+    def dec_ok():
+        """The text's reading of the table; fail if a rerun changes it."""
+        lost, free, ai = dec("employees_losing_job_pct"), dec("net_income_change_pct", "ai_free"), dec("net_income_change_pct", "ai_costs_70pct")
+        cut, hit, tot = dec("pay_cut_net_income_change_pct", "ai_free"), dec("net_income_change_if_job_lost_pct"), dec("absorbed_pct", "total")
+        rises = all(a > b for a, b in zip(ai[:9], ai[1:10])) and all(a > b for a, b in zip(free[:8], free[1:9]))
+        ok = (rises and max(free[7:10]) - min(free[7:10]) < 0.1 and max(hit[:10]) - min(hit[:10]) < 1.0
+              and lost[9] == max(lost[:10]) and lost[0] == min(lost[:10])
+              and max(abs(a - b) for a, b in zip(free[:10], cut[:10])) < 0.25 and tot[9] == max(tot[:10]) and tot[4] == min(tot[:10])
+              and abs(tot[10] - sum(mw()["pence"]["job_loss"][k] for k in ("income_tax", "employee_ni", "benefits"))) < 0.05)
+        if not ok:
+            raise Pending(f"{dc}: the deciles no longer show what the text says")
+        return True
+
+    def dec_v(f):
+        return lambda: f() if dec_ok() else None
+    for i, N in [(0, "One"), (4, "Five"), (9, "Ten"), (10, "All")]:
+        emit(f"genDec{N}LoseJobPct", dec_v(lambda i=i: dec("employees_losing_job_pct")[i]), "{:.1f}", dc)
+        emit(f"genDec{N}IncomeFallPct", dec_v(lambda i=i: -dec("net_income_change_pct", "ai_free")[i]), "{:.1f}", dc)
+        emit(f"genDec{N}IncomeFallAiPct", dec_v(lambda i=i: -dec("net_income_change_pct", "ai_costs_70pct")[i]), "{:.1f}", dc)
+        emit(f"genDec{N}AbsorbedPct", dec_v(lambda i=i: dec("absorbed_pct", "total")[i]), "{:.0f}", dc)
+        emit(f"genDec{N}BenefitsPct", dec_v(lambda i=i: dec("absorbed_pct", "household_benefits")[i]), "{:.0f}", dc)
+    emit("genDecAllFallIfJobLostPct", dec_v(lambda: -dec("net_income_change_if_job_lost_pct")[10]), "{:.0f}", dc)
+    emit("genDecTenShareFallPct", dec_v(lambda: 100 * dec("net_income_change_bn", "ai_free")[9] / dec("net_income_change_bn", "ai_free")[10]), "{:.0f}", dc)
+    emit("genDecTenSharePayPct", dec_v(lambda: 100 * dec("pay_lost_bn")[9] / dec("pay_lost_bn")[10]), "{:.0f}", dc)
+    emit("genDecMaxSePp", dec_v(lambda: max(dec("se_pp", "ai_free") + dec("se_pp", "pay_cut_ai_free"))), "{:.2f}", dc)
+
+    def dec_rows():
+        out = []
+        for i in range(11):
+            pc = [dec("employees_losing_job_pct")[i], dec("pay_lost_pct_of_net_income")[i], dec("absorbed_pct", "total")[i],
+                  dec("net_income_change_pct", "ai_free")[i], dec("net_income_change_pct", "ai_costs_70pct")[i],
+                  dec("net_income_change_if_job_lost_pct")[i], dec("pay_cut_net_income_change_pct", "ai_free")[i]]
+            f = ["{:.1f}", "{:.1f}", "{:.0f}", "{:+.1f}", "{:+.1f}", "{:+.0f}", "{:+.1f}"]
+            out.append(("\\midrule\n" if i == 10 else "") + row_tex([str(i + 1) if i < 10 else "All"] + [m(v, s) for v, s in zip(pc, f)]))
+        return "\n".join(out)
+    emit("genDecRows", dec_v(dec_rows), "{}", dc)
     # over the rows Table tab:evsens shows, except survivors' pay, pay on
     # return, the self-employed (src_) and the spell-length stress
     def sens_pov():

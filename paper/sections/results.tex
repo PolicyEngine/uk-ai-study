@@ -1,7 +1,7 @@
 \section{Results}
 \label{sec:results}
 
-I first report the main case of Section~\ref{sec:evidence} and how each change from a first specification moves the result, and then compare it with pay cuts of the same size. The remaining subsections report the benchmark scenario, which follows the conventions of the Irish study: they show how the tax-benefit system absorbs it and where in the income distribution the loss falls, then the two comparisons that organise the paper: who loses the job, and how the earnings loss arrives. The section closes with the assumptions that move the benchmark cost and an account of where the displaced wage bill goes; Appendix~\ref{sec:results-obr} benchmarks the simulation against the OBR.
+I first report the main case of Section~\ref{sec:evidence} and how each change from a first specification moves the result, then compare it with pay cuts of the same size and show both by income decile. The remaining subsections report the benchmark scenario, which follows the conventions of the Irish study: they show how the tax-benefit system absorbs it and where in the income distribution the loss falls, then the two comparisons that organise the paper: who loses the job, and how the earnings loss arrives. The section closes with the assumptions that move the benchmark cost and an account of where the displaced wage bill goes; Appendix~\ref{sec:results-obr} benchmarks the simulation against the OBR.
 
 \subsection{The main case}
 \label{sec:results-evidence}
@@ -126,6 +126,37 @@ Before profits are taxed, the government loses \genMwCutTotalPence~pence of each
 \end{table}
 
 The ordering is the same in all \genMwVariants~settings of Table~\ref{tab:mainpaycutsens}, whether AI is free, costs 70 per cent of the saving, or profits are left out. The size of the gap depends on how long people are out of work. If they stay out for the whole year, the government loses \genMwJobFullYearPence~pence per pound under job losses and \genMwCutFullYearPence~pence under pay cuts. With the main case's shorter spells the gap halves. A worker who is back within the year loses a smaller slice of the year's pay, so more of it is taxed at their highest rate. As elsewhere, I apply no National Living Wage floor to the cuts, and poverty changes this small depend on how many people in the data are close to the line.
+
+\subsection{The main case by income decile}
+\label{sec:results-maindeciles}
+
+Table~\ref{tab:maindeciles} shows where in the income distribution the main case falls. Employees in the top decile lose their jobs more often (\genDecTenLoseJobPct~per cent) than those in the bottom decile (\genDecOneLoseJobPct~per cent), because more of them work in exposed occupations, and lower deciles have less pay to lose. The average fall in net income therefore rises with income. With free AI it goes from \genDecOneIncomeFallPct~per cent in the bottom decile to about \genDecTenIncomeFallPct~per cent in the top three, where dividends offset part of the lost pay. If AI takes 70 per cent of the saving, the fall keeps rising, to \genDecTenIncomeFallAiPct~per cent at the top.
+
+\begin{table}[htbp]
+\centering
+\caption{The main case by decile of household income}
+\label{tab:maindeciles}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & Employees & Pay lost & Absorbed by & \multicolumn{4}{c}{Change in net income (\%)} \\
+\cmidrule(l){5-8}
+Decile & losing a & (\% of net & taxes and & AI & AI & If a job & Pay cuts, \\
+ & job (\%) & income) & benefits (\%) & free & 70\% & is lost & AI free \\
+\midrule
+\genDecRows
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Deciles of people, ranked by equivalised household income before housing costs without AI and held fixed. Percentages are totals over the households of a decile; net income is HBAI income, not equivalised. Absorbed: lower income tax and employee NI and higher benefits, as a share of pay lost, before any profit is paid out. If a job is lost: households in which at least one person loses a job, with AI free. Pay cuts: the same expected loss of pay as in Table~\ref{tab:mainpaycut}. Up to four employees per household. Household-bootstrap standard errors of the average changes with AI free are at most \genDecMaxSePp~points. Some households in decile~1 have low HBAI income because of large pension contributions (Section~\ref{sec:results-deciles}).}
+\end{table}
+
+These averages spread the loss over everyone in a decile, but few people bear it. A household in which someone loses a job loses about \genDecAllFallIfJobLostPct~per cent of its net income over the year, and this figure is nearly the same in every decile. The top decile carries \genDecTenSharePayPct~per cent of the pay lost and \genDecTenShareFallPct~per cent of the fall in net income.
+
+Taxes and benefits absorb \genDecAllAbsorbedPct~per cent of the pay lost. The share is highest in the top decile (\genDecTenAbsorbedPct~per cent), where the pay lost was taxed at higher rates, and lowest in decile~5 (\genDecFiveAbsorbedPct~per cent). Benefits replace \genDecOneBenefitsPct~per cent of the pay lost in the bottom decile, \genDecFiveBenefitsPct~per cent in decile~5 and \genDecTenBenefitsPct~per cent in the top one. The total is above the \genObrStabTbAllPct~per cent of Table~\ref{tab:stabilisation}, where everyone displaced is out of work for the whole year, nobody receives JSA, and the loss is measured on market income.
+
+Pay cuts of the same size give almost the same average change in every decile. Poverty and the Gini still differ between the two (Table~\ref{tab:mainpaycut}), so the difference comes from how the loss is shared within deciles. A pay cut takes a little from every employee, while a job loss takes a lot from a few.
 
 \subsection{The benchmark scenario (Irish conventions) and its three channels}
 \label{sec:results-channels}
