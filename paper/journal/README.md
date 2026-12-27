@@ -17,7 +17,7 @@ Word count: `python3 paper/journal/count_words.py FILES`. It counts captions, no
 
 ## Journal rules
 
-The official page, <https://link.springer.com/journal/10888/submission-guidelines>, returned HTTP 503 on every attempt on 26 and 27 December 2026. **No rule below has been read on that page.** Check it before submission.
+The official page, <https://link.springer.com/journal/10888/submission-guidelines>, returned HTTP 503 on every attempt on 26 and 27 December 2026, also in a browser. **No rule below has been read on that page.** Check it before submission.
 
 | Rule | What I found | Status |
 |---|---|---|
@@ -37,6 +37,4 @@ Read in the report itself (ESRI JR16, <https://www.esri.ie/system/files/publicat
 ## Open
 
 - `sections/results.tex`, "Where the loss falls": uses the benchmark scenario, because no main-case results by decile exist.
-- `sections/oa_dynamics.tex` (copied): the check of the five-year model against the one-year result has typed numbers (8.74/8.73, 18.03/18.02, 0.71) that predate the National Insurance correction. Body section 5.1 relies on that check.
-- Sentences that assume a sign, to recheck after the five-year rerun: the end of the abstract, "What firms save" and "The one sign that changes" in `sections/dynamics.tex`.
 - `sections/declarations.tex`: author to complete.
