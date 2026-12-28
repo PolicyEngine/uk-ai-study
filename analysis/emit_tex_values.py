@@ -2004,6 +2004,118 @@ def emit_evidence() -> None:
         emit(f"genPol{N}NoLossSharePct", lambda ref=ref: 100 * pol(ref)["cost_to_households_without_job_loss_bn"]
              / pol(ref)["cost_bn"], "{:.0f}", pm)
     emit("genPolRoneTopThreePct", lambda: sum(pol("R1")["decile_share_pct"][str(d)] for d in (8, 9, 10)), "{:.0f}", pm)
+    # pay cuts instead of job losses, same expected loss (statesim/wage_cuts.py)
+    wc = "evidence/wage_cuts.json"
+
+    def mw(name="main", part="variants"):
+        return jload(wc)[part][name]
+
+    def mw_all(f):
+        """f over every variant and treatment of the firms' saving."""
+        return [f(v[k]) for v in jload(wc)["variants"].values() for k in ("no_profit", "ai_free", "ai_costs_70pct")]
+    emit("genMwGrossBn", lambda: mw()["gross_loss_bn"], "{:.1f}", wc)
+    emit("genMwMeanCutPct", lambda: mw()["mean_cut_pct"], "{:.1f}", wc)
+    emit("genMwLargestCutPct", lambda: mw()["largest_cut_pct"], "{:.1f}", wc)
+    emit("genMwReturnPaySharePct", lambda: mw()["loss_from_lower_pay_on_return_pct"], "{:.0f}", wc)
+    for side, N in [("job_loss", "Job"), ("pay_cut", "Cut")]:
+        for k, K in [("total", "Total"), ("income_tax", "IncomeTax"), ("benefits", "Benefits")]:
+            emit(f"genMw{N}{K}Pence", lambda side=side, k=k: mw()["pence"][side][k], "{:.0f}", wc)
+        emit(f"genMw{N}FullYearPence", lambda side=side: mw("full_year")["pence"][side]["total"], "{:.0f}", wc)
+        for k, K in [("ai_free", ""), ("ai_costs_70pct", "Ai")]:
+            emit(f"genMw{N}Cost{K}Bn", lambda side=side, k=k: mw()[k][side]["cost_bn"], "{:.1f}", wc)
+            emit(f"genMw{N}PovBhc{K}Pp", lambda side=side, k=k: mw()[k][side]["pov_bhc_pp"], "{:.2f}", wc)
+            emit(f"genMw{N}PovAhc{K}Pp", lambda side=side, k=k: mw()[k][side]["pov_ahc_pp"], "{:.2f}", wc)
+    emit("genMwJobGiniNoProfitPp", lambda: mw()["no_profit"]["job_loss"]["gini_change_pp"], "{:.2f}", wc)
+    emit("genMwJobAnnualNiPence", lambda: mw(part="annual_ni")["pence"]["job_loss"]["total"], "{:.0f}", wc)
+    for k, N, f in [("cost_bn", "CostBn", "{:.2f}"), ("pov_bhc_pp", "PovBhcPp", "{:.2f}"), ("pov_ahc_pp", "PovAhcPp", "{:.2f}")]:
+        emit(f"genMwDiffSe{N}", lambda k=k: mw()["ai_free"]["difference_se"][k], f, wc)
+    def mw_direction():
+        """The text says the ordering holds in every variant; fail if it does not."""
+        ok = (min(mw_all(lambda x: x["pay_cut"]["cost_bn"] - x["job_loss"]["cost_bn"])) > 0
+              and max(mw_all(lambda x: x["pay_cut"]["pov_bhc_pp"] - x["job_loss"]["pov_bhc_pp"])) < 0
+              and max(mw_all(lambda x: x["pay_cut"]["pov_ahc_pp"] - x["job_loss"]["pov_ahc_pp"])) < 0
+              and min(mw_all(lambda x: x["job_loss"]["gini_change_pp"])) > 0
+              and max(mw_all(lambda x: x["pay_cut"]["gini_change_pp"])) < 0)
+        for k in ("ai_free", "ai_costs_70pct"):  # the two files must print the same main-case cost
+            ok = ok and f"{mw()[k]['job_loss']['cost_bn']:.1f}" == f"{r(k)['cost_bn']:.1f}"
+        if not ok:
+            raise Pending(f"{wc}: pay cuts no longer cost more, with less poverty and inequality, in every variant, or the job-loss cost differs from {ev}")
+        return len(jload(wc)["variants"])
+    emit("genMwVariants", lambda: {6: "six"}[mw_direction()], "{}", wc)
+
+    def mw_rows():
+        out = []
+        for k, head in [("ai_free", "AI free to firms"), ("ai_costs_70pct", "AI costs 70\\% of the saving")]:
+            out.append(f"\\multicolumn{{6}}{{l}}{{\\emph{{{head}}}}} \\\\")
+            for side, lab in [("job_loss", "Job losses"), ("pay_cut", "Pay cuts")]:
+                x = mw()[k][side]
+                out.append(row_tex(["\\quad " + lab, m(x["cost_bn"], "{:.1f}"), m(x["pence_per_pound"], "{:.0f}"),
+                                    m(x["pov_bhc_pp"], "{:+.2f}"), m(x["pov_ahc_pp"], "{:+.2f}"), m(x["gini_change_pp"], "{:+.2f}")]))
+        return "\n".join(out)
+    emit("genMwOutcomeRows", mw_rows, "{}", wc)
+
+    def mw_pence_rows():
+        return "\n".join(row_tex([lab] + [m(mw()["pence"][side][k], "{:.1f}") for k in
+                                           ("income_tax", "employee_ni", "employer_ni", "benefits", "total")])
+                         for side, lab in [("job_loss", "Job losses"), ("pay_cut", "Pay cuts")])
+    emit("genMwPenceRows", mw_pence_rows, "{}", wc)
+
+    def mw_variant_rows():
+        labels = [("main", "Main case"), ("uniform", "Same risk of job loss in every occupation"),
+                  ("junior", "Risk tilted towards workers under 25"), ("full_year", "Out of work for the full year"),
+                  ("pension_fixed", "Pay cuts leave pension contributions unchanged"),
+                  ("uc_claim", "Every family with a pay cut claims the UC it is due")]
+        return "\n".join(row_tex([lab] + [m(mw(n)["pence"][s]["total"], "{:.1f}") for s in ("job_loss", "pay_cut")]
+                                 + [m(mw(n)["ai_free"][s]["pov_bhc_pp"], "{:+.2f}") for s in ("job_loss", "pay_cut")])
+                         for n, lab in labels)
+    emit("genMwVariantRows", mw_variant_rows, "{}", wc)
+    # the main case by income decile (statesim/deciles.py)
+    dc = "evidence/deciles.json"
+
+    def dec(key, sub_=None):
+        x = jload(dc)[key]
+        return x[sub_] if sub_ else x
+
+    def dec_ok():
+        """The text's reading of the table; fail if a rerun changes it."""
+        lost, free, ai = dec("employees_losing_job_pct"), dec("net_income_change_pct", "ai_free"), dec("net_income_change_pct", "ai_costs_70pct")
+        cut, hit, tot = dec("pay_cut_net_income_change_pct", "ai_free"), dec("net_income_change_if_job_lost_pct"), dec("absorbed_pct", "total")
+        rises = all(a > b for a, b in zip(ai[:9], ai[1:10])) and all(a > b for a, b in zip(free[:8], free[1:9]))
+        ok = (rises and max(free[7:10]) - min(free[7:10]) < 0.1 and max(hit[:10]) - min(hit[:10]) < 1.0
+              and lost[9] == max(lost[:10]) and lost[0] == min(lost[:10])
+              and max(abs(a - b) for a, b in zip(free[:10], cut[:10])) < 0.25 and tot[9] == max(tot[:10]) and tot[4] == min(tot[:10])
+              and abs(tot[10] - sum(mw()["pence"]["job_loss"][k] for k in ("income_tax", "employee_ni", "benefits"))) < 0.05)
+        if not ok:
+            raise Pending(f"{dc}: the deciles no longer show what the text says")
+        return True
+
+    def dec_v(f):
+        return lambda: f() if dec_ok() else None
+    for i, N in [(0, "One"), (4, "Five"), (9, "Ten"), (10, "All")]:
+        emit(f"genDec{N}LoseJobPct", dec_v(lambda i=i: dec("employees_losing_job_pct")[i]), "{:.1f}", dc)
+        emit(f"genDec{N}IncomeFallPct", dec_v(lambda i=i: -dec("net_income_change_pct", "ai_free")[i]), "{:.1f}", dc)
+        emit(f"genDec{N}IncomeFallAiPct", dec_v(lambda i=i: -dec("net_income_change_pct", "ai_costs_70pct")[i]), "{:.1f}", dc)
+        emit(f"genDec{N}AbsorbedPct", dec_v(lambda i=i: dec("absorbed_pct", "total")[i]), "{:.0f}", dc)
+        emit(f"genDec{N}BenefitsPct", dec_v(lambda i=i: dec("absorbed_pct", "household_benefits")[i]), "{:.0f}", dc)
+    emit("genMwJobFullYearAbsorbedPct", lambda: sum(mw("full_year")["pence"]["job_loss"][k] for k in ("income_tax", "employee_ni", "benefits")), "{:.0f}", wc)
+    emit("genDecAllFallIfJobLostPct", dec_v(lambda: -dec("net_income_change_if_job_lost_pct")[10]), "{:.0f}", dc)
+    emit("genDecTenShareFallPct", dec_v(lambda: 100 * dec("net_income_change_bn", "ai_free")[9] / dec("net_income_change_bn", "ai_free")[10]), "{:.0f}", dc)
+    emit("genDecTenSharePayPct", dec_v(lambda: 100 * dec("pay_lost_bn")[9] / dec("pay_lost_bn")[10]), "{:.0f}", dc)
+    emit("genDecMaxSePp", dec_v(lambda: max(dec("se_pp", "ai_free") + dec("se_pp", "pay_cut_ai_free"))), "{:.2f}", dc)
+
+    for k, N in [("cost_bn", "CostBn"), ("pov_bhc_pp", "PovBhcPp"), ("pov_ahc_pp", "PovAhcPp")]:
+        emit(f"genEvSe{N}", lambda k=k: dec("main_case_se")[k], "{:.2f}", dc)
+
+    def dec_rows():
+        out = []
+        for i in range(11):
+            pc = [dec("employees_losing_job_pct")[i], dec("pay_lost_pct_of_net_income")[i], dec("absorbed_pct", "total")[i],
+                  dec("net_income_change_pct", "ai_free")[i], dec("net_income_change_pct", "ai_costs_70pct")[i],
+                  dec("net_income_change_if_job_lost_pct")[i], dec("pay_cut_net_income_change_pct", "ai_free")[i]]
+            f = ["{:.1f}", "{:.1f}", "{:.0f}", "{:+.1f}", "{:+.1f}", "{:+.0f}", "{:+.1f}"]
+            out.append(("\\midrule\n" if i == 10 else "") + row_tex([str(i + 1) if i < 10 else "All"] + [m(v, s) for v, s in zip(pc, f)]))
+        return "\n".join(out)
+    emit("genDecRows", dec_v(dec_rows), "{}", dc)
     # over the rows Table tab:evsens shows, except survivors' pay, pay on
     # return, the self-employed (src_) and the spell-length stress
     def sens_pov():

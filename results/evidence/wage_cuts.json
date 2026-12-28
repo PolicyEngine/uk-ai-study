@@ -1,0 +1,787 @@
+{
+  "variants": {
+    "main": {
+      "gross_loss_bn": 44.39533577758374,
+      "mean_cut_pct": 3.428235481966783,
+      "largest_cut_pct": 5.064572341301556,
+      "loss_from_lower_pay_on_return_pct": 15.109866525248606,
+      "pence": {
+        "job_loss": {
+          "income_tax": 28.055697793528594,
+          "employee_ni": 4.275088529000339,
+          "employer_ni": 13.593565489430636,
+          "benefits": 4.119333508599245,
+          "total": 50.05432734328612,
+          "other": 0.010642022727303413
+        },
+        "pay_cut": {
+          "income_tax": 34.700094316482776,
+          "employee_ni": 4.3271098836865525,
+          "employer_ni": 14.792008370966062,
+          "benefits": 1.1041921605367873,
+          "total": 54.928201846302095,
+          "other": 0.004797114629916166
+        }
+      },
+      "no_profit": {
+        "job_loss": {
+          "cost_bn": 21.495688388927267,
+          "pov_bhc_pp": 0.7253054221373165,
+          "pov_ahc_pp": 0.9843144518699433,
+          "gini_change_pp": 0.0393927798387983,
+          "household_side_bn": 22.221786695262782,
+          "pence_per_pound": 48.418798985142374,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.0
+        },
+        "pay_cut": {
+          "cost_bn": 23.589774575998057,
+          "pov_bhc_pp": 0.15478049696326499,
+          "pov_ahc_pp": 0.5548389479434768,
+          "gini_change_pp": -0.27847600228334546,
+          "household_side_bn": 24.38555964625477,
+          "pence_per_pound": 53.13570482759834,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0
+        },
+        "difference_se": {
+          "cost_bn": 0.07749322816501313,
+          "pov_bhc_pp": 0.0432075445281193,
+          "pov_ahc_pp": 0.10099183654565572,
+          "pence_per_pound": 0.16417851333142355
+        }
+      },
+      "ai_free": {
+        "job_loss": {
+          "cost_bn": 8.247134963017878,
+          "pov_bhc_pp": 0.7233374139214723,
+          "pov_ahc_pp": 0.973070602317149,
+          "gini_change_pp": 0.11394386408464241,
+          "household_side_bn": 20.654797638416028,
+          "pence_per_pound": 18.576579765800652,
+          "corporation_tax_bn": 11.681564369062633,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.0464533851115339
+        },
+        "pay_cut": {
+          "cost_bn": 10.222876484195494,
+          "pov_bhc_pp": 0.1527325157385685,
+          "pov_ahc_pp": 0.5392704532858305,
+          "gini_change_pp": -0.2018180189181762,
+          "household_side_bn": 22.819151181744587,
+          "pence_per_pound": 23.026915564759094,
+          "corporation_tax_bn": 11.800489627292379,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0469263081418314
+        },
+        "difference_se": {
+          "cost_bn": 0.07879411360716619,
+          "pov_bhc_pp": 0.04318940379121748,
+          "pov_ahc_pp": 0.10094190088445307,
+          "pence_per_pound": 0.16822198604072908
+        }
+      },
+      "ai_costs_70pct": {
+        "job_loss": {
+          "cost_bn": 17.521122361154454,
+          "pov_bhc_pp": 0.7249344361442065,
+          "pov_ahc_pp": 0.9817354887950567,
+          "gini_change_pp": 0.06162829821904081,
+          "household_side_bn": 21.75168997820876,
+          "pence_per_pound": 39.466133219339866,
+          "corporation_tax_bn": 3.50446931071879,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.01393601553346
+        },
+        "pay_cut": {
+          "cost_bn": 19.583398279945325,
+          "pov_bhc_pp": 0.15478049696326499,
+          "pov_ahc_pp": 0.5519759517392951,
+          "gini_change_pp": -0.2554922493748668,
+          "household_side_bn": 23.91933023838975,
+          "pence_per_pound": 44.1113867863422,
+          "corporation_tax_bn": 3.5401468881877136,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0140778924425495
+        },
+        "difference_se": {
+          "cost_bn": 0.07805963147985438,
+          "pov_bhc_pp": 0.04320081589367617,
+          "pov_ahc_pp": 0.10099925848902659,
+          "pence_per_pound": 0.16616415682276525
+        }
+      }
+    },
+    "uniform": {
+      "gross_loss_bn": 39.7205214679916,
+      "mean_cut_pct": 3.0672434091048877,
+      "largest_cut_pct": 3.4066028819399228,
+      "loss_from_lower_pay_on_return_pct": 15.109866525248606,
+      "pence": {
+        "job_loss": {
+          "income_tax": 26.459201962285604,
+          "employee_ni": 4.338418734483293,
+          "employer_ni": 13.366491016921417,
+          "benefits": 4.895540714917363,
+          "total": 49.06985684655976,
+          "other": 0.010204417952081712
+        },
+        "pay_cut": {
+          "income_tax": 32.899727835989886,
+          "employee_ni": 4.6809089442110565,
+          "employer_ni": 14.681517068017483,
+          "benefits": 1.3534559498405232,
+          "total": 53.62089925802498,
+          "other": 0.005289459966029142
+        }
+      },
+      "no_profit": {
+        "job_loss": {
+          "cost_bn": 18.912963230569844,
+          "pov_bhc_pp": 0.7527284976239487,
+          "pov_ahc_pp": 0.9897071348898876,
+          "gini_change_pp": 0.11173416102584488,
+          "household_side_bn": 19.490803023050514,
+          "pence_per_pound": 47.61509298363737,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.5778397924806722,
+          "labour_cost_saved_bn": 42.245620807335,
+          "dividend_factor": 1.0
+        },
+        "pay_cut": {
+          "cost_bn": 20.661246967500688,
+          "pov_bhc_pp": 0.16649983249539368,
+          "pov_ahc_pp": 0.6177125374883755,
+          "gini_change_pp": -0.17385377534488988,
+          "household_side_bn": 21.29850080111396,
+          "pence_per_pound": 52.016555180803344,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.6372538336132731,
+          "labour_cost_saved_bn": 42.722207075091866,
+          "dividend_factor": 1.0
+        }
+      },
+      "ai_free": {
+        "job_loss": {
+          "cost_bn": 6.933790422346517,
+          "pov_bhc_pp": 0.7498784771821124,
+          "pov_ahc_pp": 0.9791989677535852,
+          "gini_change_pp": 0.17884641149132907,
+          "household_side_bn": 18.07303541666094,
+          "pence_per_pound": 17.456443586557757,
+          "corporation_tax_bn": 10.56140520183375,
+          "public_employer_ni_bn": 0.5778397924806722,
+          "labour_cost_saved_bn": 42.245620807335,
+          "dividend_factor": 1.041998914499763
+        },
+        "pay_cut": {
+          "cost_bn": 8.561763989121918,
+          "pov_bhc_pp": 0.1655230609746701,
+          "pov_ahc_pp": 0.605595458010357,
+          "gini_change_pp": -0.10489872486419971,
+          "household_side_bn": 19.879569591508158,
+          "pence_per_pound": 21.555014065012546,
+          "corporation_tax_bn": 10.680551768772967,
+          "public_employer_ni_bn": 0.6372538336132731,
+          "labour_cost_saved_bn": 42.722207075091866,
+          "dividend_factor": 1.0424727175952972
+        }
+      },
+      "ai_costs_70pct": {
+        "job_loss": {
+          "cost_bn": 15.319211388102854,
+          "pov_bhc_pp": 0.7523944502762451,
+          "pov_ahc_pp": 0.9873492437693958,
+          "gini_change_pp": 0.1317622228064974,
+          "household_side_bn": 19.06547274113365,
+          "pence_per_pound": 38.56749816451351,
+          "corporation_tax_bn": 3.1684215605501245,
+          "public_employer_ni_bn": 0.5778397924806722,
+          "labour_cost_saved_bn": 42.245620807335,
+          "dividend_factor": 1.0125996743499288
+        },
+        "pay_cut": {
+          "cost_bn": 17.034136200105387,
+          "pov_bhc_pp": 0.16649983249539368,
+          "pov_ahc_pp": 0.6130232662623724,
+          "gini_change_pp": -0.15321231223397458,
+          "household_side_bn": 20.87555556435055,
+          "pence_per_pound": 42.884976255490955,
+          "corporation_tax_bn": 3.2041655306318897,
+          "public_employer_ni_bn": 0.6372538336132731,
+          "labour_cost_saved_bn": 42.722207075091866,
+          "dividend_factor": 1.0127418152785892
+        }
+      }
+    },
+    "junior": {
+      "gross_loss_bn": 44.07656167387908,
+      "mean_cut_pct": 3.4036195471188635,
+      "largest_cut_pct": 6.316841589059982,
+      "loss_from_lower_pay_on_return_pct": 15.109866525248606,
+      "pence": {
+        "job_loss": {
+          "income_tax": 27.966476164988997,
+          "employee_ni": 4.277597121921298,
+          "employer_ni": 13.548039864385627,
+          "benefits": 4.1451062085347985,
+          "total": 49.94780307456666,
+          "other": 0.010583714735936667
+        },
+        "pay_cut": {
+          "income_tax": 34.59705743371275,
+          "employee_ni": 4.349589970452166,
+          "employer_ni": 14.750366265860219,
+          "benefits": 1.0873443168693395,
+          "total": 54.78914698732653,
+          "other": 0.004789000432062096
+        }
+      },
+      "no_profit": {
+        "job_loss": {
+          "cost_bn": 21.296135175840472,
+          "pov_bhc_pp": 0.7172791583682834,
+          "pov_ahc_pp": 0.9788997693507784,
+          "gini_change_pp": 0.04023074390834269,
+          "household_side_bn": 22.015274226909046,
+          "pence_per_pound": 48.31623513061165,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7191390510685735,
+          "labour_cost_saved_bn": 46.376749281924226,
+          "dividend_factor": 1.0
+        },
+        "pay_cut": {
+          "cost_bn": 23.360862905424746,
+          "pov_bhc_pp": 0.15796934344351574,
+          "pov_ahc_pp": 0.5511943576798254,
+          "gini_change_pp": -0.27487628806590614,
+          "household_side_bn": 24.149172162461234,
+          "pence_per_pound": 53.00064709736424,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7883092570364881,
+          "labour_cost_saved_bn": 46.85080247672625,
+          "dividend_factor": 1.0
+        }
+      },
+      "ai_free": {
+        "job_loss": {
+          "cost_bn": 8.14655052514917,
+          "pov_bhc_pp": 0.7153322968401103,
+          "pov_ahc_pp": 0.9676525973431062,
+          "gini_change_pp": 0.11422272404415512,
+          "household_side_bn": 20.4598768966988,
+          "pence_per_pound": 18.482726909202242,
+          "corporation_tax_bn": 11.594187320481057,
+          "public_employer_ni_bn": 0.7191390510685735,
+          "labour_cost_saved_bn": 46.376749281924226,
+          "dividend_factor": 1.0461059179779006
+        },
+        "pay_cut": {
+          "cost_bn": 10.093445220139992,
+          "pov_bhc_pp": 0.15592136221881925,
+          "pov_ahc_pp": 0.5356258630221791,
+          "gini_change_pp": -0.19880161052676648,
+          "household_side_bn": 22.594455096358043,
+          "pence_per_pound": 22.899801701459925,
+          "corporation_tax_bn": 11.712700619181563,
+          "public_employer_ni_bn": 0.7883092570364881,
+          "labour_cost_saved_bn": 46.85080247672625,
+          "dividend_factor": 1.0465772027931393
+        }
+      },
+      "ai_costs_70pct": {
+        "job_loss": {
+          "cost_bn": 17.35125978063308,
+          "pov_bhc_pp": 0.7169127067247972,
+          "pov_ahc_pp": 0.9762731048069777,
+          "gini_change_pp": 0.06230057909156761,
+          "household_side_bn": 21.54865502784597,
+          "pence_per_pound": 39.36618266418882,
+          "corporation_tax_bn": 3.478256196144317,
+          "public_employer_ni_bn": 0.7191390510685735,
+          "labour_cost_saved_bn": 46.376749281924226,
+          "dividend_factor": 1.01383177539337
+        },
+        "pay_cut": {
+          "cost_bn": 19.384414330475977,
+          "pov_bhc_pp": 0.15689813373954284,
+          "pov_ahc_pp": 0.5483313614756439,
+          "gini_change_pp": -0.2520585690994004,
+          "household_side_bn": 23.686533773266934,
+          "pence_per_pound": 43.97896204767644,
+          "corporation_tax_bn": 3.5138101857544686,
+          "public_employer_ni_bn": 0.7883092570364881,
+          "labour_cost_saved_bn": 46.85080247672625,
+          "dividend_factor": 1.0139731608379419
+        }
+      }
+    },
+    "full_year": {
+      "gross_loss_bn": 100.97109642424043,
+      "mean_cut_pct": 7.797050959336389,
+      "largest_cut_pct": 11.518674501822467,
+      "loss_from_lower_pay_on_return_pct": 0.0,
+      "pence": {
+        "job_loss": {
+          "income_tax": 22.808063839365968,
+          "employee_ni": 4.244106332816061,
+          "employer_ni": 13.381392027050651,
+          "benefits": 3.954013271861392,
+          "total": 44.40350854997539,
+          "other": 0.015933078881317897
+        },
+        "pay_cut": {
+          "income_tax": 34.203859087534575,
+          "employee_ni": 4.403976371527271,
+          "employer_ni": 14.791598999148766,
+          "benefits": 1.2289090749657576,
+          "total": 54.633451309680304,
+          "other": 0.005107776503933792
+        }
+      },
+      "no_profit": {
+        "job_loss": {
+          "cost_bn": 43.211496460225185,
+          "pov_bhc_pp": 2.757414554669716,
+          "pov_ahc_pp": 3.298477768147526,
+          "gini_change_pp": 0.7765271667780738,
+          "household_side_bn": 44.834709433741494,
+          "pence_per_pound": 42.7959069382268,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 1.62321297351631,
+          "labour_cost_saved_bn": 106.07995106627449,
+          "dividend_factor": 1.0
+        },
+        "pay_cut": {
+          "cost_bn": 53.35411894185663,
+          "pov_bhc_pp": 0.520034884640182,
+          "pov_ahc_pp": 1.2265769012802368,
+          "gini_change_pp": -0.6119786578228981,
+          "household_side_bn": 55.16399480178776,
+          "pence_per_pound": 52.84098205459097,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 1.8098758599311267,
+          "labour_cost_saved_bn": 107.35412580300502,
+          "dividend_factor": 1.0
+        }
+      },
+      "ai_free": {
+        "job_loss": {
+          "cost_bn": 13.154958553455629,
+          "pov_bhc_pp": 2.7203121607429366,
+          "pov_ahc_pp": 3.2566919706076334,
+          "gini_change_pp": 0.947995914201194,
+          "household_side_bn": 41.298159293540564,
+          "pence_per_pound": 13.028439840034734,
+          "corporation_tax_bn": 26.519987766568622,
+          "public_employer_ni_bn": 1.62321297351631,
+          "labour_cost_saved_bn": 106.07995106627449,
+          "dividend_factor": 1.1054604645364319
+        },
+        "pay_cut": {
+          "cost_bn": 22.942328248438052,
+          "pov_bhc_pp": 0.4893671824213423,
+          "pov_ahc_pp": 1.1839803651651153,
+          "gini_change_pp": -0.4290735697486947,
+          "household_side_bn": 51.59073555912043,
+          "pence_per_pound": 22.72167883771758,
+          "corporation_tax_bn": 26.838531450751255,
+          "public_employer_ni_bn": 1.8098758599311267,
+          "labour_cost_saved_bn": 107.35412580300502,
+          "dividend_factor": 1.1067271983375462
+        }
+      },
+      "ai_costs_70pct": {
+        "job_loss": {
+          "cost_bn": 34.194535088194314,
+          "pov_bhc_pp": 2.7533291497963868,
+          "pov_ahc_pp": 3.288787336451387,
+          "gini_change_pp": 0.8272778680800119,
+          "household_side_bn": 43.77374439168121,
+          "pence_per_pound": 33.86566680876918,
+          "corporation_tax_bn": 7.955996329970587,
+          "public_employer_ni_bn": 1.62321297351631,
+          "labour_cost_saved_bn": 106.07995106627449,
+          "dividend_factor": 1.0316381393609295
+        },
+        "pay_cut": {
+          "cost_bn": 44.24736806584604,
+          "pov_bhc_pp": 0.5190581131194585,
+          "pov_ahc_pp": 1.2230290136915123,
+          "gini_change_pp": -0.5575338754375991,
+          "household_side_bn": 54.10880336100254,
+          "pence_per_pound": 43.82181597784793,
+          "corporation_tax_bn": 8.051559435225377,
+          "public_employer_ni_bn": 1.8098758599311267,
+          "labour_cost_saved_bn": 107.35412580300502,
+          "dividend_factor": 1.0320181595012639
+        }
+      }
+    },
+    "pension_fixed": {
+      "gross_loss_bn": 44.39533577758374,
+      "mean_cut_pct": 3.428235481966783,
+      "largest_cut_pct": 5.064572341301556,
+      "loss_from_lower_pay_on_return_pct": 15.109866525248606,
+      "pence": {
+        "job_loss": {
+          "income_tax": 28.055697793528594,
+          "employee_ni": 4.275088529000339,
+          "employer_ni": 13.593565489430636,
+          "benefits": 4.119333508599245,
+          "total": 50.05432734328612,
+          "other": 0.010642022727303413
+        },
+        "pay_cut": {
+          "income_tax": 35.22997119195054,
+          "employee_ni": 4.3271098836865525,
+          "employer_ni": 14.792008370966062,
+          "benefits": 1.1737209402898792,
+          "total": 55.52790217872307,
+          "other": 0.005091791830032832
+        }
+      },
+      "no_profit": {
+        "job_loss": {
+          "cost_bn": 21.495688388927267,
+          "pov_bhc_pp": 0.7253054221373165,
+          "pov_ahc_pp": 0.9843144518699433,
+          "gini_change_pp": 0.0393927798387983,
+          "household_side_bn": 22.221786695262782,
+          "pence_per_pound": 48.418798985142374,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.0
+        },
+        "pay_cut": {
+          "cost_bn": 23.85601355223563,
+          "pov_bhc_pp": 0.16410167734098743,
+          "pov_ahc_pp": 0.5790608405719232,
+          "gini_change_pp": -0.2970090587007812,
+          "household_side_bn": 24.651798622492343,
+          "pence_per_pound": 53.735405160019305,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 44.85100291681375,
+          "dividend_factor": 1.0
+        }
+      },
+      "ai_free": {
+        "job_loss": {
+          "cost_bn": 8.247134963017878,
+          "pov_bhc_pp": 0.7233374139214723,
+          "pov_ahc_pp": 0.973070602317149,
+          "gini_change_pp": 0.11394386408464241,
+          "household_side_bn": 20.654797638416028,
+          "pence_per_pound": 18.576579765800652,
+          "corporation_tax_bn": 11.681564369062633,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.0464533851115339
+        },
+        "pay_cut": {
+          "cost_bn": 11.157874052361567,
+          "pov_bhc_pp": 0.16205369611629095,
+          "pov_ahc_pp": 0.5672357098956261,
+          "gini_change_pp": -0.2241579403730265,
+          "household_side_bn": 23.16640985182172,
+          "pence_per_pound": 25.132987186449984,
+          "corporation_tax_bn": 11.212750729203437,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 44.85100291681375,
+          "dividend_factor": 1.044589081678374
+        }
+      },
+      "ai_costs_70pct": {
+        "job_loss": {
+          "cost_bn": 17.521122361154454,
+          "pov_bhc_pp": 0.7249344361442065,
+          "pov_ahc_pp": 0.9817354887950567,
+          "gini_change_pp": 0.06162829821904081,
+          "household_side_bn": 21.75168997820876,
+          "pence_per_pound": 39.466133219339866,
+          "corporation_tax_bn": 3.50446931071879,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.01393601553346
+        },
+        "pay_cut": {
+          "cost_bn": 20.049750003702524,
+          "pov_bhc_pp": 0.16410167734098743,
+          "pov_ahc_pp": 0.5767285774482038,
+          "gini_change_pp": -0.27519290222483006,
+          "household_side_bn": 24.20936029272027,
+          "pence_per_pound": 45.161838856563215,
+          "corporation_tax_bn": 3.3638252187610314,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 44.85100291681375,
+          "dividend_factor": 1.0133767245035121
+        }
+      }
+    },
+    "uc_claim": {
+      "gross_loss_bn": 44.39533577758374,
+      "mean_cut_pct": 3.428235481966783,
+      "largest_cut_pct": 5.064572341301556,
+      "loss_from_lower_pay_on_return_pct": 15.109866525248606,
+      "pence": {
+        "job_loss": {
+          "income_tax": 28.055697793528594,
+          "employee_ni": 4.275088529000339,
+          "employer_ni": 13.593565489430636,
+          "benefits": 4.119333508599245,
+          "total": 50.05432734328612,
+          "other": 0.010642022727303413
+        },
+        "pay_cut": {
+          "income_tax": 34.700094316482776,
+          "employee_ni": 4.3271098836865525,
+          "employer_ni": 14.792008370966062,
+          "benefits": 1.7678074481035482,
+          "total": 55.59181712787107,
+          "other": 0.0047971086321254575
+        }
+      },
+      "no_profit": {
+        "job_loss": {
+          "cost_bn": 21.495688388927267,
+          "pov_bhc_pp": 0.7253054221373165,
+          "pov_ahc_pp": 0.9843144518699433,
+          "gini_change_pp": 0.0393927798387983,
+          "household_side_bn": 22.221786695262782,
+          "pence_per_pound": 48.418798985142374,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.0
+        },
+        "pay_cut": {
+          "cost_bn": 23.88438880852196,
+          "pov_bhc_pp": 0.13693777448696606,
+          "pov_ahc_pp": 0.519221864333508,
+          "gini_change_pp": -0.29320642450467727,
+          "household_side_bn": 24.68017387877867,
+          "pence_per_pound": 53.79932010916731,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0
+        }
+      },
+      "ai_free": {
+        "job_loss": {
+          "cost_bn": 8.247134963017878,
+          "pov_bhc_pp": 0.7233374139214723,
+          "pov_ahc_pp": 0.973070602317149,
+          "gini_change_pp": 0.11394386408464241,
+          "household_side_bn": 20.654797638416028,
+          "pence_per_pound": 18.576579765800652,
+          "corporation_tax_bn": 11.681564369062633,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.0464533851115339
+        },
+        "pay_cut": {
+          "cost_bn": 10.517490716949704,
+          "pov_bhc_pp": 0.13488979326226958,
+          "pov_ahc_pp": 0.5036533696758616,
+          "gini_change_pp": -0.2165521955679539,
+          "household_side_bn": 23.113765414498797,
+          "pence_per_pound": 23.69053084684683,
+          "corporation_tax_bn": 11.800489627292379,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0469263081418314
+        }
+      },
+      "ai_costs_70pct": {
+        "job_loss": {
+          "cost_bn": 17.521122361154454,
+          "pov_bhc_pp": 0.7249344361442065,
+          "pov_ahc_pp": 0.9817354887950567,
+          "gini_change_pp": 0.06162829821904081,
+          "household_side_bn": 21.75168997820876,
+          "pence_per_pound": 39.466133219339866,
+          "corporation_tax_bn": 3.50446931071879,
+          "public_employer_ni_bn": 0.7260983063355158,
+          "labour_cost_saved_bn": 46.72625747625053,
+          "dividend_factor": 1.01393601553346
+        },
+        "pay_cut": {
+          "cost_bn": 19.878012512496184,
+          "pov_bhc_pp": 0.13693777448696606,
+          "pov_ahc_pp": 0.5163588681293264,
+          "gini_change_pp": -0.2702248976362287,
+          "household_side_bn": 24.21394447094061,
+          "pence_per_pound": 44.77500206797189,
+          "corporation_tax_bn": 3.5401468881877136,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0140778924425495
+        }
+      }
+    }
+  },
+  "annual_ni": {
+    "main": {
+      "gross_loss_bn": 44.39533577758374,
+      "mean_cut_pct": 3.428235481966783,
+      "largest_cut_pct": 5.064572341301556,
+      "loss_from_lower_pay_on_return_pct": 15.109866525248606,
+      "pence": {
+        "job_loss": {
+          "income_tax": 28.055697793528594,
+          "employee_ni": 4.708431941921698,
+          "employer_ni": 14.387475371015269,
+          "benefits": 4.119333508599245,
+          "total": 51.281580637792125,
+          "other": 0.010642022727317624
+        },
+        "pay_cut": {
+          "income_tax": 34.700094316482776,
+          "employee_ni": 4.3271098836865525,
+          "employer_ni": 14.792008370966062,
+          "benefits": 1.1041921605367873,
+          "total": 54.928201846302095,
+          "other": 0.004797114629916166
+        }
+      },
+      "no_profit": {
+        "job_loss": {
+          "cost_bn": 21.995710481008445,
+          "pov_bhc_pp": 0.7079437953818614,
+          "pov_ahc_pp": 0.9659679548474618,
+          "gini_change_pp": 0.03098333486626359,
+          "household_side_bn": 22.766629916200188,
+          "pence_per_pound": 49.54509318547514,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7709194351917438,
+          "labour_cost_saved_bn": 46.66371287185372,
+          "dividend_factor": 1.0
+        },
+        "pay_cut": {
+          "cost_bn": 23.589774575998057,
+          "pov_bhc_pp": 0.15478049696326499,
+          "pov_ahc_pp": 0.5548389479434768,
+          "gini_change_pp": -0.27847600228334546,
+          "household_side_bn": 24.38555964625477,
+          "pence_per_pound": 53.13570482759834,
+          "corporation_tax_bn": 0.0,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0
+        }
+      },
+      "ai_free": {
+        "job_loss": {
+          "cost_bn": 8.764890671648052,
+          "pov_bhc_pp": 0.7063166961591668,
+          "pov_ahc_pp": 0.9553093613873977,
+          "gini_change_pp": 0.10545697654927855,
+          "household_side_bn": 21.201738324803227,
+          "pence_per_pound": 19.742818740147143,
+          "corporation_tax_bn": 11.66592821796343,
+          "public_employer_ni_bn": 0.7709194351917438,
+          "labour_cost_saved_bn": 46.66371287185372,
+          "dividend_factor": 1.046391205755608
+        },
+        "pay_cut": {
+          "cost_bn": 10.222876484195494,
+          "pov_bhc_pp": 0.1527325157385685,
+          "pov_ahc_pp": 0.5392704532858305,
+          "gini_change_pp": -0.2018180189181762,
+          "household_side_bn": 22.819151181744587,
+          "pence_per_pound": 23.026915564759094,
+          "corporation_tax_bn": 11.800489627292379,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0469263081418314
+        }
+      },
+      "ai_costs_70pct": {
+        "job_loss": {
+          "cost_bn": 18.026464538200322,
+          "pov_bhc_pp": 0.7076043763866623,
+          "pov_ahc_pp": 0.9634104080709028,
+          "gini_change_pp": 0.053195923965521086,
+          "household_side_bn": 22.297162438781093,
+          "pence_per_pound": 40.60441085187672,
+          "corporation_tax_bn": 3.499778465389029,
+          "public_employer_ni_bn": 0.7709194351917438,
+          "labour_cost_saved_bn": 46.66371287185372,
+          "dividend_factor": 1.0139173617266823
+        },
+        "pay_cut": {
+          "cost_bn": 19.583398279945325,
+          "pov_bhc_pp": 0.15478049696326499,
+          "pov_ahc_pp": 0.5519759517392951,
+          "gini_change_pp": -0.2554922493748668,
+          "household_side_bn": 23.91933023838975,
+          "pence_per_pound": 44.1113867863422,
+          "corporation_tax_bn": 3.5401468881877136,
+          "public_employer_ni_bn": 0.7957850702567142,
+          "labour_cost_saved_bn": 47.201958509169515,
+          "dividend_factor": 1.0140778924425495
+        }
+      }
+    }
+  },
+  "_metadata": {
+    "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
+    "code_fingerprint": "c9cbcaf459dcd066b",
+    "variants": {
+      "main": {
+        "rule": "exposure",
+        "spells": null,
+        "pension": "with_pay",
+        "uc": "flag"
+      },
+      "uniform": {
+        "rule": "uniform",
+        "spells": null,
+        "pension": "with_pay",
+        "uc": "flag"
+      },
+      "junior": {
+        "rule": "junior",
+        "spells": null,
+        "pension": "with_pay",
+        "uc": "flag"
+      },
+      "full_year": {
+        "rule": "exposure",
+        "spells": {
+          "12": 1.0
+        },
+        "pension": "with_pay",
+        "uc": "flag"
+      },
+      "pension_fixed": {
+        "rule": "exposure",
+        "spells": null,
+        "pension": "fixed",
+        "uc": "flag"
+      },
+      "uc_claim": {
+        "rule": "exposure",
+        "spells": null,
+        "pension": "with_pay",
+        "uc": "claim"
+      }
+    },
+    "kept": {
+      "no_profit": 0.0,
+      "ai_free": 1.0,
+      "ai_costs_70pct": 0.3
+    }
+  }
+}
