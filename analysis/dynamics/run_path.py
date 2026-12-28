@@ -989,7 +989,7 @@ MAIN_SCORE = {"path": "linear", "public_ratio": mc.ev.PUBLIC_RATIO,
               "kappa": 1.0, "saving_base": "net", "uk_share": ec.MAIN_PARAMS.uk_share, "payout": ec.MAIN_PARAMS.payout,
               "price_share": 0.0, "uc_q": mc.ev.UC_Q, "jsa_takeup": mc.ev.JSA_TAKEUP,
               "dynamics": "hazard", "immediate_share": 0.244, "inactive_share": "default", "hazard_scale": 1.0,
-              "nonhire_share": 0.0}
+              "nonhire_share": 0.0, "ni_basis": "period"}
 #: rows shown beside the main case, one change at a time (analysis/dynamics/main_score.py)
 MAIN_ROWS = {
     "main": {},
@@ -1115,12 +1115,20 @@ def main_engine(z: dict, run: dict, n_hh: int, s: dict) -> de.CohortEngine:
     return mc.nonhire_engine(people, cohorts, z["rank"], run["K"], dyn, s["nonhire_share"], masks=masks, q=s["uc_q"])
 
 
-def main_account(eng, z: dict, t: int, s: dict) -> dict:
+def main_ni_rates(s: dict, period: int):
+    """Class 1 rates of the year for NI on each month's pay; None for the runs' own
+    annual charge (``ni_basis`` "annual", the paper before 27 December 2026)."""
+    if s["ni_basis"] not in mc.pni.BASES:
+        raise ValueError(f"unknown NI basis {s['ni_basis']!r}")
+    return mc.pni.rates(period) if s["ni_basis"] == "period" else None
+
+
+def main_account(eng, z: dict, t: int, s: dict, period: int) -> dict:
     params = ec.MAIN_PARAMS.with_(kappa=s["kappa"], uk_share=s["uk_share"], payout=s["payout"], pi=s["price_share"])
     return mc.account(eng, t, earnings=z["earnings"], employer_ni=z["employer_ni"],
                       employer_pension=z["employer_pension"], private=z["private"], pay_change=z["pay_change"],
                       baseline_dividends=float((z["weight"] * z["dividends"]).sum()), saving_base=s["saving_base"],
-                      params=params)
+                      params=params, ni_rates=main_ni_rates(s, period), period=period)
 
 
 def main_score(changes: dict | None, run: dict | None = None) -> dict:
@@ -1165,15 +1173,25 @@ def summarise_main_year(out: Path, changes: dict | None = None, cache: dict | No
     z, base = load("engine.npz"), load("baseline_flag.npz")
     n_hh = len(base["hh_w"])
     eng = main_engine(z, run, n_hh, s)
-    acc = main_account(eng, z, t, s)
+    acc = main_account(eng, z, t, s, run["period"])
+    rates = main_ni_rates(s, run["period"])
     alpha = interpolation_weight(acc["dividend_factor"], run["factors"])  # G6: never extrapolates
     total = np.zeros(n_hh)
+
+    def gap(b, st):
+        if rates is None or st is None:
+            return 0.0, 0.0
+        key = (out, "ni_gap", b, st.months_out, st.pay_factor)
+        if key not in cache:
+            cache[key] = mc.household_ni_gap(z["rank"], b, run["K"], st, hh_index=z["hh_index"], n_hh=n_hh,
+                                             earnings=z["earnings"], age=z["age"], rates=rates)
+        return cache[key]
 
     def stream():
         for (b, m, st), w in eng.weights(t):
             total[:] += w
             lo, hi = (lambda k, f=f: load(f"f{f:.2f}/s{b:02d}_{m}_{k}.npz") for f in run["factors"])  # noqa: B023
-            yield w, mc.outcome(lo, hi, st, alpha)
+            yield w, mc.outcome(lo, hi, st, alpha, gap(b, st))
 
     res = sr.summarise(type("S", (), {"base": base, "n_hh": n_hh})(), stream())
     tol = 1e-12 + (abs(1 - sum(se.SPELL_WEIGHTS.values())) if s["dynamics"] == "off" else 0.0)
@@ -1185,7 +1203,7 @@ def summarise_main_year(out: Path, changes: dict | None = None, cache: dict | No
     f = dp.real_terms_factor(plan["year"], MAIN_YEARS[0])
     plain = ("dividend_factor", "public_displaced_m")
     lines = (*ec.LINES, "labour_cost_saved", "labour_cost_lost_in_year", "labour_cost_displaced_to_date", "net_saving",
-             "profit", "survivor_pay_change", "public_employer_ni", "public_pay_saved", "public_pension_saved")
+             "profit", "survivor_pay_change", "public_employer_ni", "private_employer_ni_saved", "public_pay_saved", "public_pension_saved")
     res.update(year=plan["year"], projection=plan["projection"], closure="main", settings=s, coverage=eng.coverage(t),
                alpha=alpha, real_terms_factor=f, dividend_factor=acc["dividend_factor"],
                account_bn={**{k: acc[k] / 1e9 for k in lines}, **{k: acc[k] for k in plain}},
@@ -1219,10 +1237,10 @@ def main_plan_year(d: dict, path, t: int, args) -> dict:
             except RuntimeError:  # a row these arrays cannot score
                 continue
             eng = main_engine(z, run, d["n_hh"], s)
-            factors[row] = main_account(eng, z, t, {**s, "saving_base": "displaced"})["dividend_factor"]
+            factors[row] = main_account(eng, z, t, {**s, "saving_base": "displaced"}, run["period"])["dividend_factor"]
             if row == "main":
                 stocks = {"unemployed": eng.unemployed(t), "inactive": eng.stock(t, "inactive")}
-                accounts = {f"k{k:g}_{b}": main_account(eng, z, t, {**s, "kappa": k, "saving_base": b})
+                accounts = {f"k{k:g}_{b}": main_account(eng, z, t, {**s, "kappa": k, "saving_base": b}, run["period"])
                             for k in kappas for b in mc.SAVING_BASES}
             if row == "main" or {"public_ratio", "nonhire_share"} & set(MAIN_ROWS[row]):  # who is displaced
                 gaps[row] = {}

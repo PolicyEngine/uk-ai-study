@@ -23,6 +23,7 @@ import numpy as np
 
 from statesim import engine as se
 from statesim import evidence as ev
+from statesim import ni as pni
 from uk_ai_study.dynamics import closure as ec
 from uk_ai_study.dynamics import engine as de
 from uk_ai_study.dynamics import paths as dp
@@ -103,14 +104,55 @@ def survivor_pay_change(rule: str, *, weight, earnings, p_t, exposure, employed,
     raise ValueError(f"unknown survivor-pay rule {rule!r}")
 
 
+# ---------------------------------------------------------------- National Insurance by pay period
+#: from April 2029 the model charges NI on salary-sacrificed pension contributions above
+#: £2,000 a year. The National Insurance Contributions (Employer Pensions Contributions)
+#: Act 2026 gives the power; the limit is the government's stated intention. The model's
+#: employer NI is then more than NI on pay, and is credited pro rata to months out of work
+SACRIFICE_NI_FROM = 2029
+
+
+def household_ni_gap(rank, b: int, K: int, state, *, hh_index, n_hh: int, earnings, age, rates) -> tuple:
+    """Household (employee, employer) NI that the annual charge of the runs leaves
+    out when the members in mask ``b`` spend the year in ``state``
+    (``statesim.evidence.Setting.ni_gap``). Zero for anyone paid, or out of work,
+    all year; in particular for earlier cohorts back at work at lower pay."""
+    if state is None or not 0 < state.months_out < 12:
+        return 0.0, 0.0
+    m = se.state_mask(rank, b, K)
+    parts = pni.gap(state.pay_factor * np.asarray(earnings, float), state.months_out, age, rates)
+    return tuple(np.bincount(hh_index, weights=np.where(m, g, 0.0), minlength=n_hh) for g in parts)
+
+
+def employer_ni_lost(state, *, earnings, employer_ni, age, rates, period: int) -> np.ndarray:
+    """Employer NI no longer paid on each person who spends the year in ``state``.
+
+    ``statesim.ni.employer_saving`` on pay. NI the model charges on
+    salary-sacrificed pension contributions (from 2029-30) also stops for the
+    months out of work, as those contributions do in the runs.
+    """
+    e = np.asarray(earnings, float)
+    lost = pni.employer_saving(e, state.pay_factor * e, state.months_out, age, rates)
+    if period >= SACRIFICE_NI_FROM:
+        lost = lost + state.months_out / 12 * (np.asarray(employer_ni, float) - pni.employer(e, age, rates))
+    return lost
+
+
 # ---------------------------------------------------------------- public accounts
 def account(eng: de.CohortEngine, t: int, *, earnings, employer_ni, employer_pension, private, pay_change,
-            baseline_dividends: float, saving_base: str = "net", params: ec.ClosureParams | None = None) -> dict:
+            baseline_dividends: float, saving_base: str = "net", params: ec.ClosureParams | None = None,
+            ni_rates: pni.Rates | None = None, period: int | None = None) -> dict:
     """``statesim.evidence.account`` for year ``t`` of a path, under either saving base.
 
     Employer NI on public pay follows the pay actually lost, because it offsets
     a fall in receipts the household runs already contain; it is the same under
     both bases. It is worked out state by state, as NI has a threshold.
+
+    ``ni_rates`` (with ``period``, the tax year) charges NI on each month's pay
+    (``statesim/ni.py``): the employer NI firms save on the pay lost in the year
+    is then what the Exchequer loses. None is the annual charge, where it falls
+    in proportion to pay. The "displaced" base credits the whole employer NI of
+    the job, which the former employer stops paying on either charge.
     """
     if saving_base not in SAVING_BASES:
         raise ValueError(f"unknown saving base {saving_base!r}")
@@ -124,17 +166,27 @@ def account(eng: de.CohortEngine, t: int, *, earnings, employer_ni, employer_pen
     public = np.asarray(eng.pp.eligible, bool) & ~private
     p_t, lost = eng.displaced_by(t), eng.lost_pay_share(t)
     gone = lost if saving_base == "net" else p_t
-    saved = float((w * gone * (e + ni + pen))[private].sum())
+    states, q = eng.person_state_distribution(t)
+    if ni_rates is None:  # the paper before 27 December 2026
+        lost_cost = lost * (e + ni + pen)
+        ni_public = p_t * sum(q[:, j] * np.minimum(ni, se.EMPLOYER_NI_MARGINAL * e * st.lost_pay_share)
+                              for j, st in enumerate(states))
+        ni_private = lost * ni
+    else:
+        ni_public = ni_private = p_t * sum(
+            q[:, j] * employer_ni_lost(st, earnings=e, employer_ni=ni, age=eng.pp.age, rates=ni_rates, period=period)
+            for j, st in enumerate(states))
+        lost_cost = lost * (e + pen) + ni_private
+    job_cost = p_t * (e + ni + pen)
+    saved = float((w * (lost_cost if saving_base == "net" else job_cost))[private].sum())
     paid = float((w * (1 - p_t) * pay_change * e * (1 + se.EMPLOYER_NI_MARGINAL))[private].sum())
     acc = ec.account(saved, paid, params, signed_survivor_cost=True)
     used = acc.pop("params")
-    states, q = eng.person_state_distribution(t)
-    ni_lost = sum(q[:, j] * np.minimum(ni, se.EMPLOYER_NI_MARGINAL * e * st.lost_pay_share)
-                  for j, st in enumerate(states))
     acc.update(closure="main", saving_base=saving_base, closure_params=used, survivor_pay_change=paid,
-               labour_cost_lost_in_year=float((w * lost * (e + ni + pen))[private].sum()),
+               labour_cost_lost_in_year=float((w * lost_cost)[private].sum()),
                labour_cost_displaced_to_date=float((w * p_t * (e + ni + pen))[private].sum()),
-               public_employer_ni=float((w * p_t * ni_lost)[public].sum()),
+               public_employer_ni=float((w * ni_public)[public].sum()),
+               private_employer_ni_saved=float((w * ni_private)[private].sum()),
                public_pay_saved=params.kappa * float((w * gone * e)[public].sum()),
                public_pension_saved=params.kappa * float((w * gone * pen)[public].sum()),
                public_displaced_m=float((w * p_t)[public].sum() / 1e6),
@@ -217,16 +269,17 @@ def run_inputs(kind: str, mask, earnings, survivor_pay, penalty: float, jsa_week
             "jsa": np.where(mask, jsa_weekly * 52 * jsa / 12, jsa_reported) if jsa else None}
 
 
-def outcome(lo, hi, state, alpha: float) -> dict:
+def outcome(lo, hi, state, alpha: float, ni_gap: tuple = (0.0, 0.0)) -> dict:
     """Household outcome at the account's dividend factor.
 
     ``lo`` and ``hi`` read a run at the two factors. The level comes from
     ``lo``; ``alpha`` times the dividend response of the same state without a
-    JSA claim is added, as ``statesim.evidence.combos`` does.
+    JSA claim is added, as ``statesim.evidence.combos`` does. ``ni_gap``:
+    ``household_ni_gap`` of the state.
     """
-    o = de.household_outcome(lo, state, nojsa_runs=True)
+    o = de.household_outcome(lo, state, nojsa_runs=True, ni_gap=ni_gap)
     if not alpha:
         return o
     nj = state if state is None else replace(state, jsa_months=0)
-    a, b = (de.household_outcome(x, nj, nojsa_runs=True) for x in (lo, hi))
+    a, b = (de.household_outcome(x, nj, nojsa_runs=True, ni_gap=ni_gap) for x in (lo, hi))
     return {k: o[k] + alpha * (b[k] - a[k]) for k in o}

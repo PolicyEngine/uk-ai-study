@@ -121,7 +121,8 @@ def run(world, args, t=0, **kw):
     return (*rp.run_main_year(d, path, t, out, args, **kw), out, path)
 
 
-def test_one_cohort_with_dynamics_off_gives_the_static_model_exactly(world):
+@pytest.mark.parametrize("basis", rp.mc.pni.BASES)
+def test_one_cohort_with_dynamics_off_gives_the_static_model_exactly(world, basis):
     """Same runs, array by array, and the same cost, poverty, Gini and account."""
     args = args_of(world, "--path", "single_cohort", "--rank", "person", "--masks", "full", "--K", "3")
     done, made, out, _ = run(world, args)
@@ -135,14 +136,14 @@ def test_one_cohort_with_dynamics_off_gives_the_static_model_exactly(world):
             ev.run_setting(name, root=static)
     got = rp.compare_static(out, static / "src_f100")
     assert got["runs_compared"] == 1 + 7 * 2 * 10 and max(got["max_abs_diff_gbp"].values()) < 1e-8
-    occ, hi = ev.Setting("src_f100", static), ev.Setting("src_f115", static)
+    occ, hi = ev.Setting("src_f100", static, basis), ev.Setting("src_f115", static, basis)
     z = np.load(out / "engine.npz")
     assert not z["pay_change"].any() and not occ.pp["pay_change"].any()
     cache: dict = {}
     for kappa in ev.KEPT.values():
         want = ev.evaluate(occ, (occ, hi), kept=kappa)
         res = rp.summarise_year(out, main={"dynamics": "off", "immediate_share": 0.0, "path": "single_cohort",
-                                           "kappa": kappa}, cache=cache)
+                                           "kappa": kappa, "ni_basis": basis}, cache=cache)
         for k in ("cost_bn", "household_side_bn", "cost_after_public_pay_saving_bn", "pov_bhc_pp", "pov_ahc_pp",
                   "gini_change_pp"):
             assert res[k] == pytest.approx(want[k], rel=1e-9, abs=1e-9), k
@@ -427,3 +428,15 @@ def test_run_script_syntax_and_dry_run():
         assert (a.preset, a.years, a.penalty) == ("main2026", [y], 0.145)
     assert len(go("heavy.sh", "python", "b").stdout.splitlines()) == 11
     assert go("heavy.sh", "python", "b", "--years", "2027").returncode == 2 and go("heavy.sh").returncode == 2
+
+
+def test_ni_basis_is_a_scoring_setting(world):
+    """Pay-period NI is the default; the annual charge stays available, and any other name is refused."""
+    args = args_of(world, "--K", "2")
+    *_, out, _ = run(world, args)
+    made = len(world.made)
+    new, per, old = (rp.summarise_year(out, main=m) for m in ({}, {"ni_basis": "period"}, {"ni_basis": "annual"}))
+    assert new["cost_bn"] == per["cost_bn"] < old["cost_bn"] and len(world.made) == made
+    assert new["account_bn"]["labour_cost_displaced_to_date"] == old["account_bn"]["labour_cost_displaced_to_date"]
+    with pytest.raises(ValueError, match="NI basis"):
+        rp.summarise_year(out, main={"ni_basis": "monthly"})

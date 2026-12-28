@@ -855,12 +855,15 @@ def run_type(state: YearState | None, nojsa_runs: bool = False) -> str:
     return f"tax{'nj' if nojsa_runs and state.jsa_months == 0 else ''}{state.months_out}"
 
 
-def household_outcome(get: Callable[[str], Mapping], state: YearState | None, nojsa_runs: bool = False) -> dict:
+def household_outcome(get: Callable[[str], Mapping], state: YearState | None, nojsa_runs: bool = False,
+                      ni_gap: tuple = (0.0, 0.0)) -> dict:
     """gov, equivalised BHC/AHC income and thresholds for one key.
 
     ``get(run)`` returns the saved arrays of a run ("out_jsa", "out", "re",
     "tax3".."tax12") for the key's mask and mode. Mirrors
-    statesim.results._household with the generalised benefit mix.
+    statesim.results._household with the generalised benefit mix. ``ni_gap``:
+    household (employee, employer) NI that the runs' annual charge leaves out
+    (``maincase.household_ni_gap``); it is read only for a part-year state.
     """
     if state is None or state.months_out == 0:
         t = get("re")
@@ -871,8 +874,9 @@ def household_outcome(get: Callable[[str], Mapping], state: YearState | None, no
         jsa_run = "out" if nojsa_runs and state.jsa_months == 0 else "out_jsa"
         bmix = benefit_mix(state.months_out, state.jsa_months, get(jsa_run)["household_benefits"],
                            get("out")["household_benefits"], get("re")["household_benefits"])
-        gov = t["gov_balance"] + t["household_benefits"] - bmix
-        hbai = np.maximum(0, t["hbai_household_net_income"] - t["household_benefits"] + bmix)
+        ee, er = ni_gap
+        gov = t["gov_balance"] + t["household_benefits"] - bmix + ee + er
+        hbai = np.maximum(0, t["hbai_household_net_income"] - t["household_benefits"] + bmix - ee)
     h0 = t["hbai_household_net_income"]
     fac = np.divide(t["equiv_hbai_household_net_income"], h0, out=np.zeros_like(h0), where=h0 > 0)
     housing = h0 - t["hbai_household_net_income_ahc"]

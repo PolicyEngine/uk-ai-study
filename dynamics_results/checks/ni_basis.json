@@ -1,0 +1,376 @@
+{
+ "linear": {
+  "2027": {
+   "employer_ni": {
+    "account_bn": 0.6221762289370176,
+    "scored_bn": 0.621679688231997,
+    "account_over_scored": 1.000798708264754
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 0.7667781598624015,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.2178689937654753,
+      "pov_bhc_pp": 0.08624960779466749,
+      "pov_ahc_pp": 0.11365361367136421
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 1.7239966295428382,
+      "cost_after_public_pay_saving_bn_2027_prices": 1.5593238797137603,
+      "pov_bhc_pp": 0.08625117268671537,
+      "pov_ahc_pp": 0.1136594519751126
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 0.8001342800695364,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.25122511397261016,
+      "pov_bhc_pp": 0.08519664811728653,
+      "pov_ahc_pp": 0.11251691915769635
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 1.7561578006107443,
+      "cost_after_public_pay_saving_bn_2027_prices": 1.5914850507816665,
+      "pov_bhc_pp": 0.08519809024002856,
+      "pov_ahc_pp": 0.11252718286479732
+     }
+    }
+   }
+  },
+  "2028": {
+   "employer_ni": {
+    "account_bn": 1.0003450783432966,
+    "scored_bn": 0.9992369379937639,
+    "account_over_scored": 1.0011089865750535
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.2343272265382015,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.3782547025175843,
+      "pov_bhc_pp": 0.13056393820379858,
+      "pov_ahc_pp": 0.1708939171138316
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 2.730599950718343,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.473778193512158,
+      "pov_bhc_pp": 0.13056538848283553,
+      "pov_ahc_pp": 0.1709885226448817
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.2747887110034772,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.41871618698286006,
+      "pov_bhc_pp": 0.12935556641819107,
+      "pov_ahc_pp": 0.16943062940856488
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 2.7681407454715594,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.5113189882653746,
+      "pov_bhc_pp": 0.12937443720661956,
+      "pov_ahc_pp": 0.16951802056708715
+     }
+    }
+   }
+  },
+  "2029": {
+   "employer_ni": {
+    "account_bn": 1.3457141459047042,
+    "scored_bn": 1.3395925847154537,
+    "account_over_scored": 1.004569718628706
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.6564066278725647,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.5589404884486304,
+      "pov_bhc_pp": 0.16145975220192782,
+      "pov_ahc_pp": 0.2141532105638672
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 3.5831220315588355,
+      "cost_after_public_pay_saving_bn_2027_prices": 3.253882189731655,
+      "pov_bhc_pp": 0.16148011824251474,
+      "pov_ahc_pp": 0.21557910127024935
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.7033640290076093,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.6058978895836752,
+      "pov_bhc_pp": 0.16025461140849317,
+      "pov_ahc_pp": 0.21254827374178148
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 3.6256897701726647,
+      "cost_after_public_pay_saving_bn_2027_prices": 3.2964499283454844,
+      "pov_bhc_pp": 0.16026194347963046,
+      "pov_ahc_pp": 0.21403687572718358
+     }
+    }
+   }
+  },
+  "2030": {
+   "employer_ni": {
+    "account_bn": 1.6413803649559793,
+    "scored_bn": 1.6338635319119788,
+    "account_over_scored": 1.0046006492569206
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 2.0429085129813616,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.7377037689130963,
+      "pov_bhc_pp": 0.18023545700983873,
+      "pov_ahc_pp": 0.24650375004848207
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 4.339442417276934,
+      "cost_after_public_pay_saving_bn_2027_prices": 3.9478809940564545,
+      "pov_bhc_pp": 0.18024001562661954,
+      "pov_ahc_pp": 0.2470373579606387
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 2.093332473948441,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.788127729880176,
+      "pov_bhc_pp": 0.17894115799907181,
+      "pov_ahc_pp": 0.24468208782845127
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 4.383881601254841,
+      "cost_after_public_pay_saving_bn_2027_prices": 3.9923201780343613,
+      "pov_bhc_pp": 0.1789497454087575,
+      "pov_ahc_pp": 0.24522860674667524
+     }
+    }
+   }
+  },
+  "2031": {
+   "employer_ni": {
+    "account_bn": 1.92011660230021,
+    "scored_bn": 1.9112659368576903,
+    "account_over_scored": 1.004630786994023
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 2.3957437739793632,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.904170604563628,
+      "pov_bhc_pp": 0.19235132873738678,
+      "pov_ahc_pp": 0.27040612614818904
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 5.025511320947409,
+      "cost_after_public_pay_saving_bn_2027_prices": 4.578039370122688,
+      "pov_bhc_pp": 0.19346525565329728,
+      "pov_ahc_pp": 0.27294676437121557
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 2.4501037305350524,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.9585305611193172,
+      "pov_bhc_pp": 0.19104426501884375,
+      "pov_ahc_pp": 0.26862526746020776
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 5.072133995557743,
+      "cost_after_public_pay_saving_bn_2027_prices": 4.6246620447330224,
+      "pov_bhc_pp": 0.19215411738946334,
+      "pov_ahc_pp": 0.27117023701908516
+     }
+    }
+   }
+  }
+ },
+ "survey": {
+  "2027": {
+   "employer_ni": {
+    "account_bn": 0.4029331768354018,
+    "scored_bn": 0.40262893531758326,
+    "account_over_scored": 1.000755637489339
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 0.49652829769226725,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.1410442663152104,
+      "pov_bhc_pp": 0.05578550286624827,
+      "pov_ahc_pp": 0.0735600487274255
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 1.1164526230919036,
+      "cost_after_public_pay_saving_bn_2027_prices": 1.0098074136787867,
+      "pov_bhc_pp": 0.055786235367786124,
+      "pov_ahc_pp": 0.07356014146701956
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 0.5181317627234202,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.16264773134636334,
+      "pov_bhc_pp": 0.05510468672458066,
+      "pov_ahc_pp": 0.07282592109739902
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 1.137282202053699,
+      "cost_after_public_pay_saving_bn_2027_prices": 1.030636992640582,
+      "pov_bhc_pp": 0.055105265630194016,
+      "pov_ahc_pp": 0.07282744388110056
+     }
+    }
+   }
+  },
+  "2028": {
+   "employer_ni": {
+    "account_bn": 0.6478425269270872,
+    "scored_bn": 0.6471815646606156,
+    "account_over_scored": 1.0010212934090887
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 0.7992631937993495,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.24485432110028346,
+      "pov_bhc_pp": 0.08434343207896197,
+      "pov_ahc_pp": 0.11010703751895137
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 1.7683020778556897,
+      "cost_after_public_pay_saving_bn_2027_prices": 1.6019794160459697,
+      "pov_bhc_pp": 0.08435709909787306,
+      "pov_ahc_pp": 0.11011183085659973
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 0.8254701044839462,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.2710612317848801,
+      "pov_bhc_pp": 0.08357472434031957,
+      "pov_ahc_pp": 0.10915974793269201
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 1.792617447076277,
+      "cost_after_public_pay_saving_bn_2027_prices": 1.6262947852665572,
+      "pov_bhc_pp": 0.08357486836182261,
+      "pov_ahc_pp": 0.1091608081778737
+     }
+    }
+   }
+  },
+  "2029": {
+   "employer_ni": {
+    "account_bn": 0.8715101135382839,
+    "scored_bn": 0.867659894743181,
+    "account_over_scored": 1.0044374746584808
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.0725843380256996,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.36184436201781905,
+      "pov_bhc_pp": 0.10419655939283083,
+      "pov_ahc_pp": 0.1390594629504526
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 2.3203992065416705,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.1071772137393063,
+      "pov_bhc_pp": 0.10421694636449995,
+      "pov_ahc_pp": 0.1393118640996076
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.1030001647772163,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.39226018876933555,
+      "pov_bhc_pp": 0.10341207393717607,
+      "pov_ahc_pp": 0.13802478090774134
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 2.3479721193105303,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.134750126508166,
+      "pov_bhc_pp": 0.10343256826415827,
+      "pov_ahc_pp": 0.13831641049850388
+     }
+    }
+   }
+  },
+  "2030": {
+   "employer_ni": {
+    "account_bn": 1.0629891887333958,
+    "scored_bn": 1.0583102899015902,
+    "account_over_scored": 1.004421103032307
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.3228982684770585,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.477622815175706,
+      "pov_bhc_pp": 0.11616734483581118,
+      "pov_ahc_pp": 0.1588600340451578
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 2.810232942452762,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.5566503064623567,
+      "pov_bhc_pp": 0.11617080724288528,
+      "pov_ahc_pp": 0.15922200681760815
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.3555611792620985,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.5102857259607461,
+      "pov_bhc_pp": 0.11533578228076354,
+      "pov_ahc_pp": 0.15768731561949959
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 2.8390198528376542,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.585437216847249,
+      "pov_bhc_pp": 0.11533970140208731,
+      "pov_ahc_pp": 0.15804717918673059
+     }
+    }
+   }
+  },
+  "2031": {
+   "employer_ni": {
+    "account_bn": 1.2435040852991834,
+    "scored_bn": 1.2380536966892188,
+    "account_over_scored": 1.0044023846659802
+   },
+   "basis": {
+    "period": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.5514557234332107,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.5854845280020682,
+      "pov_bhc_pp": 0.12452267610917218,
+      "pov_ahc_pp": 0.17506340344231408
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 3.2546193529451957,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.964827994315853,
+      "pov_bhc_pp": 0.12454586979187478,
+      "pov_ahc_pp": 0.17621400937296458
+     }
+    },
+    "annual": {
+     "k1_net": {
+      "cost_bn_2027_prices": 1.5866700439664283,
+      "cost_after_public_pay_saving_bn_2027_prices": 0.6206988485352859,
+      "pov_bhc_pp": 0.12368127315629897,
+      "pov_ahc_pp": 0.17391232267521198
+     },
+     "k0.3_net": {
+      "cost_bn_2027_prices": 3.2848226384856978,
+      "cost_after_public_pay_saving_bn_2027_prices": 2.995031279856355,
+      "pov_bhc_pp": 0.12370223437952522,
+      "pov_ahc_pp": 0.17506331283552698
+     }
+    }
+   }
+  }
+ }
+}

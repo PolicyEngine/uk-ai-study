@@ -1988,6 +1988,10 @@ def emit_evidence() -> None:
     emit("genEvSelfEmpCutPct", lambda: 100 * r(row="src_selfemp")["self_employment_cut_share"], "{:.1f}", ev)
     emit("genEvSelfEmpCutM", lambda: r(row="src_selfemp")["self_employed_cut_m"], "{:.1f}", ev)
     emit("genEvKThreePovBhcPp", lambda: r(row="rule_exposure_K3")["pov_bhc_pp"], "{:.2f}", ev)
+    # NI by pay period against the model's annual charge (statesim/ni.py)
+    nb = "evidence/ni_basis.json"
+    emit("genEvNiAnnualCostBn", lambda: jload(nb)["annual"]["ai_free"]["cost_bn"], "{:.1f}", nb)
+    emit("genEvNiAnnualCostAiBn", lambda: jload(nb)["annual"]["ai_costs_70pct"]["cost_bn"], "{:.1f}", nb)
     # policy reforms on the main case (statesim/policy.py), up to three displaced per household
     pm = "evidence/policy_main_case.json"
 

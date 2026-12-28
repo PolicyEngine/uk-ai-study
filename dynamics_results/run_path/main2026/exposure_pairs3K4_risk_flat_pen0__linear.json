@@ -18,7 +18,8 @@
       "immediate_share": 0.244,
       "inactive_share": "default",
       "hazard_scale": 1.0,
-      "nonhire_share": 0.0
+      "nonhire_share": 0.0,
+      "ni_basis": "period"
     },
     "rows": {
       "main": {},
@@ -96,12 +97,12 @@
     "2031": {
       "main": {
         "k1_net": {
-          "cost_bn": 1.4402564547835812,
-          "pov_bhc_pp": 0.16926704618581961,
-          "pov_ahc_pp": 0.21379142214405694,
-          "gini_change_pp": 0.05267401416324535,
-          "household_side_bn": 3.814733131440198,
-          "cost_after_public_pay_saving_bn": 0.4260521250647247,
+          "cost_bn": 1.3961651710568654,
+          "pov_bhc_pp": 0.17042631095942654,
+          "pov_ahc_pp": 0.21513575584776676,
+          "gini_change_pp": 0.053384859715543964,
+          "household_side_bn": 3.7690214322165922,
+          "cost_after_public_pay_saving_bn": 0.3819608413380089,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -119,7 +120,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -144,7 +146,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.0076842458722666,
@@ -155,43 +158,43 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.3278333307396961,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.39279547084441097,
+          "cost_bn_2027_prices": 1.2871837117548388,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.35214585185955366,
           "g2_ok": true,
           "diagnostics": {
             "year": 2031,
             "closure": "main",
             "summary": {
-              "cost_bn": 1.4402564547835812,
-              "pov_bhc_pp": 0.16926704618581961,
-              "pov_ahc_pp": 0.21379142214405694,
-              "gini_change_pp": 0.05267401416324535
+              "cost_bn": 1.3961651710568654,
+              "pov_bhc_pp": 0.17042631095942654,
+              "pov_ahc_pp": 0.21513575584776676,
+              "gini_change_pp": 0.053384859715543964
             },
             "bootstrap_se": {
               "draws": 500,
               "seed": 20261211,
-              "cost_bn": 0.08679451253950553,
-              "pov_bhc_pp": 0.004613655583508087,
-              "pov_ahc_pp": 0.0057465379446206555
+              "cost_bn": 0.08625043939620744,
+              "pov_bhc_pp": 0.004624706549256597,
+              "pov_ahc_pp": 0.00577110715754648
             },
             "cost_components_bn": {
-              "displacement": 4.129780410799528,
+              "displacement": 4.084068711575922,
               "survivor_uplift": 0.0,
               "dividends": -0.3150472793593299,
-              "corporation_tax": -2.2322265065216227,
-              "net_cost": 1.4402564547835812,
-              "public_employer_ni": -0.14225017013499408
+              "corporation_tax": -2.232226506521623,
+              "net_cost": 1.3961651710568654,
+              "public_employer_ni": -0.14062975463810362
             },
             "interpolation_error_no_eligible_bn": 0.0
           }
         },
         "k1_displaced": {
-          "cost_bn": -12.861757177038928,
-          "pov_bhc_pp": 0.1447301788227538,
-          "pov_ahc_pp": 0.20327383355166656,
-          "gini_change_pp": 0.12451896734818613,
-          "household_side_bn": 2.0468993825412323,
-          "cost_after_public_pay_saving_bn": -19.57082243130837,
+          "cost_bn": -12.90584846076564,
+          "pov_bhc_pp": 0.14588047576181462,
+          "pov_ahc_pp": 0.20466514391516452,
+          "gini_change_pp": 0.12522810308356336,
+          "household_side_bn": 2.0011876833176294,
+          "cost_after_public_pay_saving_bn": -19.61491371503508,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -209,7 +212,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -234,7 +238,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -245,43 +250,43 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -11.85779783512169,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.043168803700468,
+          "cost_bn_2027_prices": -11.898447454106543,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.083818422685322,
           "g2_ok": true,
           "diagnostics": {
             "year": 2031,
             "closure": "main",
             "summary": {
-              "cost_bn": -12.861757177038928,
-              "pov_bhc_pp": 0.1447301788227538,
-              "pov_ahc_pp": 0.20327383355166656,
-              "gini_change_pp": 0.12451896734818613
+              "cost_bn": -12.90584846076564,
+              "pov_bhc_pp": 0.14588047576181462,
+              "pov_ahc_pp": 0.20466514391516452,
+              "gini_change_pp": 0.12522810308356336
             },
             "bootstrap_se": {
               "draws": 500,
               "seed": 20261211,
-              "cost_bn": 0.1614129866722784,
-              "pov_bhc_pp": 0.02293826028873025,
-              "pov_ahc_pp": 0.008931278998035067
+              "cost_bn": 0.16121141598271177,
+              "pov_bhc_pp": 0.02293957347296794,
+              "pov_ahc_pp": 0.008941742436548212
             },
             "cost_components_bn": {
-              "displacement": 4.130969321374702,
+              "displacement": 4.0852576221511,
               "survivor_uplift": 0.0,
               "dividends": -2.0840699388334705,
-              "corporation_tax": -14.766406389445166,
-              "net_cost": -12.861757177038928,
-              "public_employer_ni": -0.14225017013499408
+              "corporation_tax": -14.766406389445164,
+              "net_cost": -12.90584846076564,
+              "public_employer_ni": -0.14062975463810362
             },
             "interpolation_error_no_eligible_bn": 0.0
           }
         },
         "k0.3_net": {
-          "cost_bn": 3.223199890784349,
-          "pov_bhc_pp": 0.16930557434061677,
-          "pov_ahc_pp": 0.2149691375701595,
-          "gini_change_pp": 0.04378906454191034,
-          "household_side_bn": 4.03511801287583,
-          "cost_after_public_pay_saving_bn": 2.918938591868692,
+          "cost_bn": 3.1791086070576324,
+          "pov_bhc_pp": 0.1704589892236573,
+          "pov_ahc_pp": 0.21631635678518404,
+          "gini_change_pp": 0.044500118129497945,
+          "household_side_bn": 3.989406313652223,
+          "cost_after_public_pay_saving_bn": 2.8748473081419754,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -299,7 +304,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -324,7 +330,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.00230527376168,
@@ -335,43 +342,43 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 2.9716042808939314,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.6910929229253457,
+          "cost_bn_2027_prices": 2.930954661909073,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.6504433039404875,
           "g2_ok": true,
           "diagnostics": {
             "year": 2031,
             "closure": "main",
             "summary": {
-              "cost_bn": 3.223199890784349,
-              "pov_bhc_pp": 0.16930557434061677,
-              "pov_ahc_pp": 0.2149691375701595,
-              "gini_change_pp": 0.04378906454191034
+              "cost_bn": 3.1791086070576324,
+              "pov_bhc_pp": 0.1704589892236573,
+              "pov_ahc_pp": 0.21631635678518404,
+              "gini_change_pp": 0.044500118129497945
             },
             "bootstrap_se": {
               "draws": 500,
               "seed": 20261211,
-              "cost_bn": 0.08596785463652386,
-              "pov_bhc_pp": 0.004613693608805481,
-              "pov_ahc_pp": 0.005742006391070461
+              "cost_bn": 0.08539726589933455,
+              "pov_bhc_pp": 0.004624818011703673,
+              "pov_ahc_pp": 0.005767350372291924
             },
             "cost_components_bn": {
-              "displacement": 4.129632196683629,
+              "displacement": 4.083920497460023,
               "survivor_uplift": 0.0,
               "dividends": -0.0945141838077998,
-              "corporation_tax": -0.6696679519564868,
-              "net_cost": 3.223199890784349,
-              "public_employer_ni": -0.14225017013499408
+              "corporation_tax": -0.669667951956487,
+              "net_cost": 3.1791086070576324,
+              "public_employer_ni": -0.14062975463810362
             },
             "interpolation_error_no_eligible_bn": 0.0
           }
         },
         "k0.3_displaced": {
-          "cost_bn": -1.0674041987624059,
-          "pov_bhc_pp": 0.16775701787605685,
-          "pov_ahc_pp": 0.2123138288603553,
-          "gini_change_pp": 0.06519921661891637,
-          "household_side_bn": 3.5047678882061377,
-          "cost_after_public_pay_saving_bn": -3.0801237750432375,
+          "cost_bn": -1.1114954824891252,
+          "pov_bhc_pp": 0.16891529449542586,
+          "pov_ahc_pp": 0.21366712463168097,
+          "gini_change_pp": 0.06590976135624205,
+          "household_side_bn": 3.459056188982528,
+          "cost_after_public_pay_saving_bn": -3.124215058769957,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -389,7 +396,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -414,7 +422,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -425,32 +434,32 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -0.9840850688644867,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.8396963594381197,
+          "cost_bn_2027_prices": -1.0247346878493473,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.88034597842298,
           "g2_ok": true,
           "diagnostics": {
             "year": 2031,
             "closure": "main",
             "summary": {
-              "cost_bn": -1.0674041987624059,
-              "pov_bhc_pp": 0.16775701787605685,
-              "pov_ahc_pp": 0.2123138288603553,
-              "gini_change_pp": 0.06519921661891637
+              "cost_bn": -1.1114954824891252,
+              "pov_bhc_pp": 0.16891529449542586,
+              "pov_ahc_pp": 0.21366712463168097,
+              "gini_change_pp": 0.06590976135624205
             },
             "bootstrap_se": {
               "draws": 500,
               "seed": 20261211,
-              "cost_bn": 0.0924489013600297,
-              "pov_bhc_pp": 0.0046681337691402225,
-              "pov_ahc_pp": 0.005769389611898746
+              "cost_bn": 0.09196605678856114,
+              "pov_bhc_pp": 0.004679401220531991,
+              "pov_ahc_pp": 0.005793283632718035
             },
             "cost_components_bn": {
-              "displacement": 4.129988869856182,
+              "displacement": 4.084277170632573,
               "survivor_uplift": 0.0,
               "dividends": -0.6252209816500451,
               "corporation_tax": -4.42992191683355,
-              "net_cost": -1.0674041987624059,
-              "public_employer_ni": -0.14225017013499408
+              "net_cost": -1.1114954824891252,
+              "public_employer_ni": -0.14062975463810362
             },
             "interpolation_error_no_eligible_bn": 0.0
           }
@@ -458,12 +467,12 @@
       },
       "price_pass_through_15pct": {
         "k1_net": {
-          "cost_bn": 1.8223157624980288,
-          "pov_bhc_pp": 0.16926966597128773,
-          "pov_ahc_pp": 0.21379143949702412,
-          "gini_change_pp": 0.050768669150724755,
-          "household_side_bn": 3.8619584631764026,
-          "cost_after_public_pay_saving_bn": 0.8081114327791723,
+          "cost_bn": 1.7782244787713117,
+          "pov_bhc_pp": 0.17042902509136973,
+          "pov_ahc_pp": 0.21513762561609293,
+          "gini_change_pp": 0.051479560391276546,
+          "household_side_bn": 3.816246763952795,
+          "cost_after_public_pay_saving_bn": 0.7640201490524552,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -481,7 +490,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -506,7 +516,8 @@
             "net_saving": 8.928906026086493,
             "profit": 7.589570122173519,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.0065316089914267,
@@ -517,17 +528,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.680069962915601,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.7450321030203161,
+          "cost_bn_2027_prices": 1.6394203439307427,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.7043824840354576,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -10.3343958245511,
-          "pov_bhc_pp": 0.14474939429835681,
-          "pov_ahc_pp": 0.2040884632588222,
-          "gini_change_pp": 0.11175459044672209,
-          "household_side_bn": 2.3592997766122856,
-          "cost_after_public_pay_saving_bn": -17.043461078820542,
+          "cost_bn": -10.378487108277819,
+          "pov_bhc_pp": 0.1459092400494306,
+          "pov_ahc_pp": 0.20547190074250055,
+          "gini_change_pp": 0.1124640252435305,
+          "household_side_bn": 2.313588077388676,
+          "cost_after_public_pay_saving_bn": -17.087552362547257,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -545,7 +556,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -570,7 +582,8 @@
             "net_saving": 59.06562555778066,
             "profit": 50.205781724113564,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.04320726076076,
@@ -581,17 +594,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -9.527716528066573,
-          "cost_after_public_pay_saving_bn_2027_prices": -15.713087496645352,
+          "cost_bn_2027_prices": -9.568366147051433,
+          "cost_after_public_pay_saving_bn_2027_prices": -15.75373711563021,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.3378176830986783,
-          "pov_bhc_pp": 0.16930557626439535,
-          "pov_ahc_pp": 0.21496921060808666,
-          "gini_change_pp": 0.04321845019209514,
-          "household_side_bn": 4.0492856123966865,
-          "cost_after_public_pay_saving_bn": 3.0335563841830213,
+          "cost_bn": 3.293726399371962,
+          "pov_bhc_pp": 0.17045899257390296,
+          "pov_ahc_pp": 0.21631638333511305,
+          "gini_change_pp": 0.043929516909335664,
+          "household_side_bn": 4.00357391317308,
+          "cost_after_public_pay_saving_bn": 2.989465100456305,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -609,7 +622,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -634,7 +648,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.276871036652056,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.001959482697428,
@@ -645,17 +660,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 3.077275270546698,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.7967639125781125,
+          "cost_bn_2027_prices": 3.0366256515618404,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.7561142935932548,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -0.30919579301606115,
-          "pov_bhc_pp": 0.16818975339848038,
-          "pov_ahc_pp": 0.21233018396138853,
-          "gini_change_pp": 0.061408576265786774,
-          "household_side_bn": 3.59848800642745,
-          "cost_after_public_pay_saving_bn": -2.321915369296893,
+          "cost_bn": -0.3532870767427774,
+          "pov_bhc_pp": 0.16934802854336117,
+          "pov_ahc_pp": 0.21366792253523945,
+          "gini_change_pp": 0.0621192119967473,
+          "household_side_bn": 3.552776307203843,
+          "cost_after_public_pay_saving_bn": -2.366006653023609,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -673,7 +688,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -698,7 +714,8 @@
             "net_saving": 17.7196876673342,
             "profit": 15.061734517234068,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.012962178228228,
@@ -709,19 +726,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -0.285060676747955,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.140671967321588,
+          "cost_bn_2027_prices": -0.32571029573281274,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.1813215863064457,
           "g2_ok": true
         }
       },
       "uk_share_0.12": {
         "k1_net": {
-          "cost_bn": 1.6039709381357672,
-          "pov_bhc_pp": 0.16930536032564103,
-          "pov_ahc_pp": 0.21496588869549738,
-          "gini_change_pp": 0.04607218238373845,
-          "household_side_bn": 3.978447614792384,
-          "cost_after_public_pay_saving_bn": 0.5897666084169106,
+          "cost_bn": 1.5598796544090527,
+          "pov_bhc_pp": 0.17045877520867891,
+          "pov_ahc_pp": 0.21631279000879014,
+          "gini_change_pp": 0.04678318330233466,
+          "household_side_bn": 3.9327359155687796,
+          "cost_after_public_pay_saving_bn": 0.5456753246901962,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -739,7 +756,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -764,7 +782,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.003688438018688,
@@ -775,17 +794,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.4787686360444217,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.5437307761491367,
+          "cost_bn_2027_prices": 1.4381190170595657,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.5030811571642805,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -11.778769144259288,
-          "pov_bhc_pp": 0.16695883243404863,
-          "pov_ahc_pp": 0.21129849782362953,
-          "gini_change_pp": 0.08039110986498565,
-          "household_side_bn": 3.1298874153208724,
-          "cost_after_public_pay_saving_bn": -18.487834398528726,
+          "cost_bn": -11.822860427986,
+          "pov_bhc_pp": 0.16812390997216112,
+          "pov_ahc_pp": 0.21266253558808795,
+          "gini_change_pp": 0.08110128608931344,
+          "household_side_bn": 3.084175716097269,
+          "cost_after_public_pay_saving_bn": -18.53192568225544,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -803,7 +822,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -828,7 +848,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.0243993943119587,
@@ -839,17 +860,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -10.859345370672846,
-          "cost_after_public_pay_saving_bn_2027_prices": -17.04471633925162,
+          "cost_bn_2027_prices": -10.899994989657701,
+          "cost_after_public_pay_saving_bn_2027_prices": -17.08536595823648,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.2723142357899992,
-          "pov_bhc_pp": 0.16930561563550517,
-          "pov_ahc_pp": 0.2150979797882472,
-          "gini_change_pp": 0.04181116695453069,
-          "household_side_bn": 4.08423235788148,
-          "cost_after_public_pay_saving_bn": 2.9680529368743422,
+          "cost_bn": 3.228222952063286,
+          "pov_bhc_pp": 0.17045903194500747,
+          "pov_ahc_pp": 0.2164247739148474,
+          "gini_change_pp": 0.04252226618290944,
+          "household_side_bn": 4.038520658657877,
+          "cost_after_public_pay_saving_bn": 2.923961653147629,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -867,7 +888,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -892,7 +914,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.0011065314056065,
@@ -903,17 +926,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 3.0168848724853436,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.7363735145167585,
+          "cost_bn_2027_prices": 2.976235253500489,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.6957238955319034,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -0.7425077889285152,
-          "pov_bhc_pp": 0.1692670521314103,
-          "pov_ahc_pp": 0.21379142266114654,
-          "gini_change_pp": 0.052071521803276344,
-          "household_side_bn": 3.8296642980400284,
-          "cost_after_public_pay_saving_bn": -2.755227365209347,
+          "cost_bn": -0.7865990726552292,
+          "pov_bhc_pp": 0.17042631095942654,
+          "pov_ahc_pp": 0.2151376127081733,
+          "gini_change_pp": 0.05278238181224415,
+          "household_side_bn": 3.783952598816424,
+          "cost_after_public_pay_saving_bn": -2.799318648936061,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -931,7 +954,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -956,7 +980,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0073198182935876,
@@ -967,19 +992,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -0.6845493295298349,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.540160620103468,
+          "cost_bn_2027_prices": -0.7251989485146906,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.5808102390883234,
           "g2_ok": true
         }
       },
       "uk_share_0.35": {
         "k1_net": {
-          "cost_bn": 1.31432223682036,
-          "pov_bhc_pp": 0.16818980544514242,
-          "pov_ahc_pp": 0.2123536969848516,
-          "gini_change_pp": 0.05775871963522583,
-          "household_side_bn": 3.688798913476977,
-          "cost_after_public_pay_saving_bn": 0.30011790710150343,
+          "cost_bn": 1.2702309530936446,
+          "pov_bhc_pp": 0.1693488397928005,
+          "pov_ahc_pp": 0.21369859679670908,
+          "gini_change_pp": 0.058469443028896784,
+          "household_side_bn": 3.6430872142533715,
+          "cost_after_public_pay_saving_bn": 0.2560266233747881,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -997,7 +1022,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1022,7 +1048,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.0107579442211734,
@@ -1033,17 +1060,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.2117292497360597,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.2766913898407747,
+          "cost_bn_2027_prices": 1.1710796307512028,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.2360417708559178,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -13.694824894561732,
-          "pov_bhc_pp": 0.1446551222213304,
-          "pov_ahc_pp": 0.1992707645375677,
-          "gini_change_pp": 0.15870145357012033,
-          "household_side_bn": 1.213831665018428,
-          "cost_after_public_pay_saving_bn": -20.403890148831174,
+          "cost_bn": -13.738916178288449,
+          "pov_bhc_pp": 0.14580600564194718,
+          "pov_ahc_pp": 0.20063821834894305,
+          "gini_change_pp": 0.1594097856238541,
+          "household_side_bn": 1.1681199657948218,
+          "cost_after_public_pay_saving_bn": -20.44798143255789,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1061,7 +1088,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1086,7 +1114,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.071164900076546,
@@ -1097,17 +1126,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -12.625838192390034,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.811209160968815,
+          "cost_bn_2027_prices": -12.666487811374893,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.85185877995367,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.185419625395379,
-          "pov_bhc_pp": 0.16930539713530013,
-          "pov_ahc_pp": 0.2149664836228146,
-          "gini_change_pp": 0.04531103966871619,
-          "household_side_bn": 3.99733774748686,
-          "cost_after_public_pay_saving_bn": 2.881158326479722,
+          "cost_bn": 3.1413283416686615,
+          "pov_bhc_pp": 0.17045881201833535,
+          "pov_ahc_pp": 0.21631338084183496,
+          "gini_change_pp": 0.046022058223560425,
+          "household_side_bn": 3.951626048263252,
+          "cost_after_public_pay_saving_bn": 2.8370670427530045,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1125,7 +1154,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1150,7 +1180,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.003227383266352,
@@ -1161,17 +1192,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 2.936773056592837,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.6562616986242515,
+          "cost_bn_2027_prices": 2.896123437607978,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.6156120796393925,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.3173245140192442,
-          "pov_bhc_pp": 0.1669671273089161,
-          "pov_ahc_pp": 0.21132795736740567,
-          "gini_change_pp": 0.07532218789894074,
-          "household_side_bn": 3.2548475729492994,
-          "cost_after_public_pay_saving_bn": -3.330044090300076,
+          "cost_bn": -1.36141579774596,
+          "pov_bhc_pp": 0.16812633168949073,
+          "pov_ahc_pp": 0.21268914432213154,
+          "gini_change_pp": 0.07603248784753269,
+          "household_side_bn": 3.2091358737256934,
+          "cost_after_public_pay_saving_bn": -3.3741353740267916,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1189,7 +1220,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1214,7 +1246,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0213494700229637,
@@ -1225,19 +1258,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -1.2144971760449874,
-          "cost_after_public_pay_saving_bn_2027_prices": -3.0701084666186205,
+          "cost_bn_2027_prices": -1.2551467950298447,
+          "cost_after_public_pay_saving_bn_2027_prices": -3.1107580856034778,
           "g2_ok": true
         }
       },
       "uc_flags": {
         "k1_net": {
-          "cost_bn": 1.268415120588405,
-          "pov_bhc_pp": 0.1845695827099588,
-          "pov_ahc_pp": 0.2304195489143881,
-          "gini_change_pp": 0.06142483446381908,
-          "household_side_bn": 3.642891797245022,
-          "cost_after_public_pay_saving_bn": 0.25421079086954856,
+          "cost_bn": 1.2243238368616907,
+          "pov_bhc_pp": 0.18571067818187384,
+          "pov_ahc_pp": 0.2317398528646519,
+          "gini_change_pp": 0.06214650231430863,
+          "household_side_bn": 3.5971800980214175,
+          "cost_after_public_pay_saving_bn": 0.21011950714283412,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1255,7 +1288,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1280,7 +1314,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.0076842458722666,
@@ -1291,17 +1326,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.1694055379773156,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.23436767808203057,
+          "cost_bn_2027_prices": 1.1287559189924596,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.19371805909717446,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -13.033598511245787,
-          "pov_bhc_pp": 0.1600320584503617,
-          "pov_ahc_pp": 0.2199038592866217,
-          "gini_change_pp": 0.13326797531237888,
-          "household_side_bn": 1.8750580483343735,
-          "cost_after_public_pay_saving_bn": -19.742663765515225,
+          "cost_bn": -13.077689794972503,
+          "pov_bhc_pp": 0.16116454084692436,
+          "pov_ahc_pp": 0.2212694723787669,
+          "gini_change_pp": 0.13398791047940506,
+          "household_side_bn": 1.8293463491107669,
+          "cost_after_public_pay_saving_bn": -19.786755049241943,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1319,7 +1354,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1344,7 +1380,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -1355,17 +1392,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -12.016225627894842,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.201596596473617,
+          "cost_bn_2027_prices": -12.0568752468797,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.242246215458476,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.0513585565906287,
-          "pov_bhc_pp": 0.1846081108647586,
-          "pov_ahc_pp": 0.23159725077193716,
-          "gini_change_pp": 0.052540109087362286,
-          "household_side_bn": 3.8632766786821096,
-          "cost_after_public_pay_saving_bn": 2.7470972576749717,
+          "cost_bn": 3.0072672728639134,
+          "pov_bhc_pp": 0.18574335644610193,
+          "pov_ahc_pp": 0.2329204669685815,
+          "gini_change_pp": 0.053261988512298686,
+          "household_side_bn": 3.817564979458504,
+          "cost_after_public_pay_saving_bn": 2.7030059739482564,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1383,7 +1420,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1408,7 +1446,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.00230527376168,
@@ -1419,17 +1458,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 2.813176488132893,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.5326651301643075,
+          "cost_bn_2027_prices": 2.7725268691480363,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.4920155111794506,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.2392455329596315,
-          "pov_bhc_pp": 0.18305926136095105,
-          "pov_ahc_pp": 0.22894219220844267,
-          "gini_change_pp": 0.07394972004167721,
-          "household_side_bn": 3.332926554008912,
-          "cost_after_public_pay_saving_bn": -3.251965109240463,
+          "cost_bn": -1.283336816686345,
+          "pov_bhc_pp": 0.18419936867863088,
+          "pov_ahc_pp": 0.23027141018131098,
+          "gini_change_pp": 0.0746710833340769,
+          "household_side_bn": 3.2872148547853084,
+          "cost_after_public_pay_saving_bn": -3.2960563929671767,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1447,7 +1486,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1472,7 +1512,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -1483,19 +1524,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -1.1425128616287565,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.9981241522023896,
+          "cost_bn_2027_prices": -1.1831624806136118,
+          "cost_after_public_pay_saving_bn_2027_prices": -3.0387737711872447,
           "g2_ok": true
         }
       },
       "uc_survey_77pct": {
         "k1_net": {
-          "cost_bn": 1.4769356912893703,
-          "pov_bhc_pp": 0.16600074614842336,
-          "pov_ahc_pp": 0.21024217715411578,
-          "gini_change_pp": 0.05080608782557228,
-          "household_side_bn": 3.8514123679459873,
-          "cost_after_public_pay_saving_bn": 0.46273136157051376,
+          "cost_bn": 1.4328444075626598,
+          "pov_bhc_pp": 0.16716388912815094,
+          "pov_ahc_pp": 0.21159163996726116,
+          "gini_change_pp": 0.05151462382679828,
+          "household_side_bn": 3.8057006687223867,
+          "cost_after_public_pay_saving_bn": 0.4186400778438033,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1513,7 +1554,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1538,7 +1580,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.0076842458722666,
@@ -1549,17 +1592,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.3616494699534512,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.4266116100581661,
+          "cost_bn_2027_prices": 1.3209998509685987,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.3859619910733137,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -12.825077940530635,
-          "pov_bhc_pp": 0.14146401899879033,
-          "pov_ahc_pp": 0.19972418323100205,
-          "gini_change_pp": 0.12265142792496908,
-          "household_side_bn": 2.083578619049525,
-          "cost_after_public_pay_saving_bn": -19.534143194800073,
+          "cost_bn": -12.86916922425735,
+          "pov_bhc_pp": 0.14261811842123498,
+          "pov_ahc_pp": 0.20112097863275785,
+          "gini_change_pp": 0.12335825898935893,
+          "household_side_bn": 2.03786691982592,
+          "cost_after_public_pay_saving_bn": -19.578234478526788,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1577,7 +1620,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1602,7 +1646,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -1613,17 +1658,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -11.823981695905626,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.009352664484403,
+          "cost_bn_2027_prices": -11.864631314890483,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.050002283469258,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.259879127289835,
-          "pov_bhc_pp": 0.16603927430322316,
-          "pov_ahc_pp": 0.21141989547640086,
-          "gini_change_pp": 0.04192109032657987,
-          "household_side_bn": 4.071797249381316,
-          "cost_after_public_pay_saving_bn": 2.955617828374178,
+          "cost_bn": 3.2157878435631218,
+          "pov_bhc_pp": 0.16719656739238167,
+          "pov_ahc_pp": 0.21277223809431373,
+          "gini_change_pp": 0.04262983361367212,
+          "household_side_bn": 4.026085550157712,
+          "cost_after_public_pay_saving_bn": 2.9115265446474647,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1641,7 +1686,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1666,7 +1712,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.00230527376168,
@@ -1677,17 +1724,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 3.0054204201074066,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.7249090621388214,
+          "cost_bn_2027_prices": 2.964770801122552,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.6842594431539664,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.0307249622561714,
-          "pov_bhc_pp": 0.1644907803873837,
-          "pov_ahc_pp": 0.20876453337329595,
-          "gini_change_pp": 0.06333135792733202,
-          "household_side_bn": 3.541447124712372,
-          "cost_after_public_pay_saving_bn": -3.043444538537003,
+          "cost_bn": -1.0748162459828827,
+          "pov_bhc_pp": 0.16565293521287605,
+          "pov_ahc_pp": 0.21012296850919013,
+          "gini_change_pp": 0.06403959391919622,
+          "household_side_bn": 3.4957354254887707,
+          "cost_after_public_pay_saving_bn": -3.0875358222637144,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1705,7 +1752,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1730,7 +1778,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -1741,19 +1790,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -0.950268929650321,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.805880220223954,
+          "cost_bn_2027_prices": -0.9909185486351741,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.846529839208807,
           "g2_ok": true
         }
       },
       "uc_full": {
         "k1_net": {
-          "cost_bn": 1.6772789847079692,
-          "pov_bhc_pp": 0.14816009925597165,
-          "pov_ahc_pp": 0.1908560748746314,
-          "gini_change_pp": 0.040602918395560295,
-          "household_side_bn": 4.051755661364586,
-          "cost_after_public_pay_saving_bn": 0.6630746549891127,
+          "cost_bn": 1.6331877009812552,
+          "pov_bhc_pp": 0.14934442513536084,
+          "pov_ahc_pp": 0.1922335530658592,
+          "gini_change_pp": 0.041298842370862676,
+          "household_side_bn": 4.006043962140982,
+          "cost_after_public_pay_saving_bn": 0.6189833712623987,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1771,7 +1820,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1796,7 +1846,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.0076842458722666,
@@ -1807,17 +1858,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.5463544242050549,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.6113165643097699,
+          "cost_bn_2027_prices": 1.5057048052201993,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.5706669453249141,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -12.624734647098421,
-          "pov_bhc_pp": 0.12362413795708746,
-          "pov_ahc_pp": 0.180335867020701,
-          "gini_change_pp": 0.11245037235444455,
-          "household_side_bn": 2.283921912481739,
-          "cost_after_public_pay_saving_bn": -19.33379990136786,
+          "cost_bn": -12.668825930825136,
+          "pov_bhc_pp": 0.12479900667890464,
+          "pov_ahc_pp": 0.18176262189639406,
+          "gini_change_pp": 0.11314461802264253,
+          "household_side_bn": 2.2382102132581334,
+          "cost_after_public_pay_saving_bn": -19.377891185094576,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1835,7 +1886,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1860,7 +1912,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -1871,17 +1924,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -11.63927674164147,
-          "cost_after_public_pay_saving_bn_2027_prices": -17.824647710220248,
+          "cost_bn_2027_prices": -11.679926360626327,
+          "cost_after_public_pay_saving_bn_2027_prices": -17.865297329205106,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.460222420706726,
-          "pov_bhc_pp": 0.1481986274107688,
-          "pov_ahc_pp": 0.19203380901598394,
-          "gini_change_pp": 0.03171765934368853,
-          "household_side_bn": 4.272140542798207,
-          "cost_after_public_pay_saving_bn": 3.155961121791069,
+          "cost_bn": 3.4161311369800127,
+          "pov_bhc_pp": 0.14937710339959157,
+          "pov_ahc_pp": 0.19341413584256406,
+          "gini_change_pp": 0.03241378647107496,
+          "household_side_bn": 4.226428843574603,
+          "cost_after_public_pay_saving_bn": 3.1118698380643557,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1899,7 +1952,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1924,7 +1978,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.00230527376168,
@@ -1935,17 +1990,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 3.190125374357436,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.90961401638885,
+          "cost_bn_2027_prices": 3.149475755372581,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.8689643974039956,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -0.8303816688351926,
-          "pov_bhc_pp": 0.14665047513826715,
-          "pov_ahc_pp": 0.1893781552767907,
-          "gini_change_pp": 0.0531285580988472,
-          "household_side_bn": 3.741790418133351,
-          "cost_after_public_pay_saving_bn": -2.8431012451160242,
+          "cost_bn": -0.8744729525619057,
+          "pov_bhc_pp": 0.1478338128634264,
+          "pov_ahc_pp": 0.19076466180461074,
+          "gini_change_pp": 0.053824186418272024,
+          "household_side_bn": 3.6960787189097477,
+          "cost_after_public_pay_saving_bn": -2.8871925288427374,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -1963,7 +2018,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -1988,7 +2044,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -1999,19 +2056,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -0.765563975396523,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.621175265970156,
+          "cost_bn_2027_prices": -0.8062135943813779,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.661824884955011,
           "g2_ok": true
         }
       },
       "jsa_takeup_0": {
         "k1_net": {
-          "cost_bn": 1.4125490788621056,
-          "pov_bhc_pp": 0.1707088776017602,
-          "pov_ahc_pp": 0.21538053007527125,
-          "gini_change_pp": 0.053347240137824326,
-          "household_side_bn": 3.7870257555187226,
-          "cost_after_public_pay_saving_bn": 0.39834474914324924,
+          "cost_bn": 1.368457795135392,
+          "pov_bhc_pp": 0.17182388876007862,
+          "pov_ahc_pp": 0.21675891748839726,
+          "gini_change_pp": 0.05406296761295559,
+          "household_side_bn": 3.741314056295119,
+          "cost_after_public_pay_saving_bn": 0.3542534654165357,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2029,7 +2086,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2054,7 +2112,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188563,
             "public_pension_saved": 0.10692112986512922,
             "dividend_factor": 1.0076842458722666,
@@ -2065,17 +2124,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.302288729197606,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.3672508693023211,
+          "cost_bn_2027_prices": 1.2616391102127507,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.32660125031746584,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -12.8894645529604,
-          "pov_bhc_pp": 0.14619303990904123,
-          "pov_ahc_pp": 0.20491712723077013,
-          "gini_change_pp": 0.12519043058901724,
-          "household_side_bn": 2.0191920066197606,
-          "cost_after_public_pay_saving_bn": -19.598529807229838,
+          "cost_bn": -12.933555836687114,
+          "pov_bhc_pp": 0.14731171864631798,
+          "pov_ahc_pp": 0.20635665548572146,
+          "gini_change_pp": 0.12590442989084405,
+          "household_side_bn": 1.973480307396155,
+          "cost_after_public_pay_saving_bn": -19.642621090956553,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2093,7 +2152,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2118,7 +2178,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -2129,17 +2190,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -11.883342436663776,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.06871340524255,
+          "cost_bn_2027_prices": -11.923992055648633,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.10936302422741,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.195492514862878,
-          "pov_bhc_pp": 0.17075078109816236,
-          "pov_ahc_pp": 0.21655766812232127,
-          "gini_change_pp": 0.04446251525083156,
-          "household_side_bn": 4.007410636954359,
-          "cost_after_public_pay_saving_bn": 2.891231215947221,
+          "cost_bn": 3.151401231136161,
+          "pov_bhc_pp": 0.17185903575394584,
+          "pov_ahc_pp": 0.2179381728227472,
+          "gini_change_pp": 0.04517845160084688,
+          "household_side_bn": 3.961698937730752,
+          "cost_after_public_pay_saving_bn": 2.847139932220504,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2157,7 +2218,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2182,7 +2244,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.30426129891565684,
             "public_pension_saved": 0.032076338959538764,
             "dividend_factor": 1.00230527376168,
@@ -2193,17 +2256,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 2.9460596793518454,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.66554832138326,
+          "cost_bn_2027_prices": 2.9054100603669872,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.6248987023984016,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.095111574683881,
-          "pov_bhc_pp": 0.1691974802795962,
-          "pov_ahc_pp": 0.2139136141987414,
-          "gini_change_pp": 0.06587212778442764,
-          "household_side_bn": 3.4770605122846625,
-          "cost_after_public_pay_saving_bn": -3.1078311509647127,
+          "cost_bn": -1.1392028584105933,
+          "pov_bhc_pp": 0.17031133426265374,
+          "pov_ahc_pp": 0.215300979988675,
+          "gini_change_pp": 0.06658755158962526,
+          "household_side_bn": 3.43134881306106,
+          "cost_after_public_pay_saving_bn": -3.151922434691425,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2221,7 +2284,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2246,7 +2310,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -2257,19 +2322,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -1.0096296704065764,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.865240960980209,
+          "cost_bn_2027_prices": -1.0502792893914303,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.9058905799650634,
           "g2_ok": true
         }
       },
       "jsa_takeup_0.56": {
         "k1_net": {
-          "cost_bn": 1.4864354146526924,
-          "pov_bhc_pp": 0.1668639938259213,
-          "pov_ahc_pp": 0.21114290892535487,
-          "gini_change_pp": 0.05155193505418376,
-          "household_side_bn": 3.8609120913093093,
-          "cost_after_public_pay_saving_bn": 0.47223108493383603,
+          "cost_bn": 1.4423441309259704,
+          "pov_bhc_pp": 0.16809701462500198,
+          "pov_ahc_pp": 0.2124304864467044,
+          "gini_change_pp": 0.05225464449806205,
+          "household_side_bn": 3.815200392085697,
+          "cost_after_public_pay_saving_bn": 0.42813980120711403,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2287,7 +2352,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2312,7 +2378,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188563,
             "public_pension_saved": 0.10692112986512922,
             "dividend_factor": 1.0076842458722666,
@@ -2323,17 +2390,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.3704076666431657,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.4353698067478809,
+          "cost_bn_2027_prices": 1.3297580476583026,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.3947201877630178,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -12.815578217169811,
-          "pov_bhc_pp": 0.14229207701227567,
-          "pov_ahc_pp": 0.20053501075316238,
-          "gini_change_pp": 0.12339982627566082,
-          "household_side_bn": 2.0930783424103496,
-          "cost_after_public_pay_saving_bn": -19.52464347143925,
+          "cost_bn": -12.859669500896539,
+          "pov_bhc_pp": 0.14349507095430988,
+          "pov_ahc_pp": 0.2018459579642389,
+          "gini_change_pp": 0.12410085648733027,
+          "household_side_bn": 2.0473666431867303,
+          "cost_after_public_pay_saving_bn": -19.568734755165977,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2351,7 +2418,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2376,7 +2444,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -2387,17 +2456,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -11.815223499218217,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.000594467796994,
+          "cost_bn_2027_prices": -11.855873118203084,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.04124408678186,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.2693788506534607,
-          "pov_bhc_pp": 0.16689689641137234,
-          "pov_ahc_pp": 0.21232158664988995,
-          "gini_change_pp": 0.042666610856478826,
-          "household_side_bn": 4.0812969727449415,
-          "cost_after_public_pay_saving_bn": 2.9651175517378037,
+          "cost_bn": 3.225287566926737,
+          "pov_bhc_pp": 0.16812557833984218,
+          "pov_ahc_pp": 0.2136133300559112,
+          "gini_change_pp": 0.043369526931902325,
+          "household_side_bn": 4.035585273521328,
+          "cost_after_public_pay_saving_bn": 2.92102626801108,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2415,7 +2484,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2440,7 +2510,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.30426129891565684,
             "public_pension_saved": 0.032076338959538764,
             "dividend_factor": 1.00230527376168,
@@ -2451,17 +2522,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 3.0141786167974014,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.733667258828816,
+          "cost_bn_2027_prices": 2.9735289978125365,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.6930176398439514,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.021225238893293,
-          "pov_bhc_pp": 0.1653562472034886,
-          "pov_ahc_pp": 0.20964751996304426,
-          "gini_change_pp": 0.06407766221249167,
-          "household_side_bn": 3.5509468480752506,
-          "cost_after_public_pay_saving_bn": -3.0339448151741246,
+          "cost_bn": -1.0653165226200207,
+          "pov_bhc_pp": 0.16658856155005142,
+          "pov_ahc_pp": 0.21094403237002246,
+          "gini_change_pp": 0.06478007560951626,
+          "household_side_bn": 3.5052351488516327,
+          "cost_after_public_pay_saving_bn": -3.0780360989008524,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2479,7 +2550,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2504,7 +2576,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -2515,19 +2588,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -0.9415107329610153,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.7971220235346483,
+          "cost_bn_2027_prices": -0.9821603519458837,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.8377716425195167,
           "g2_ok": true
         }
       },
       "jsa_takeup_1": {
         "k1_net": {
-          "cost_bn": 1.5444889642024355,
-          "pov_bhc_pp": 0.1638430137163315,
-          "pov_ahc_pp": 0.20781334945042268,
-          "gini_change_pp": 0.05014125777850209,
-          "household_side_bn": 3.9189656408590525,
-          "cost_after_public_pay_saving_bn": 0.530284634483579,
+          "cost_bn": 1.500397680475721,
+          "pov_bhc_pp": 0.1651687563760168,
+          "pov_ahc_pp": 0.2090295763425215,
+          "gini_change_pp": 0.05083373972065708,
+          "household_side_bn": 3.873253941635448,
+          "cost_after_public_pay_saving_bn": 0.48619335075686454,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2545,7 +2618,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2570,7 +2644,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188565,
             "public_pension_saved": 0.10692112986512924,
             "dividend_factor": 1.0076842458722666,
@@ -2581,17 +2656,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.4239296889218165,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.4888918290265315,
+          "cost_bn_2027_prices": 1.3832800699369605,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.44824221004167536,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -12.757524667620064,
-          "pov_bhc_pp": 0.1392270347362439,
-          "pov_ahc_pp": 0.19709191923503666,
-          "gini_change_pp": 0.12199284278868738,
-          "household_side_bn": 2.151131891960096,
-          "cost_after_public_pay_saving_bn": -19.466589921889504,
+          "cost_bn": -12.80161595134678,
+          "pov_bhc_pp": 0.1404962763391586,
+          "pov_ahc_pp": 0.19830183848307234,
+          "gini_change_pp": 0.12268368394374729,
+          "household_side_bn": 2.105420192736488,
+          "cost_after_public_pay_saving_bn": -19.510681205616223,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2609,7 +2684,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2634,7 +2710,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -2645,17 +2722,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -11.761701476939562,
-          "cost_after_public_pay_saving_bn_2027_prices": -17.947072445518337,
+          "cost_bn_2027_prices": -11.80235109592442,
+          "cost_after_public_pay_saving_bn_2027_prices": -17.9877220645032,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.3274324002032087,
-          "pov_bhc_pp": 0.1638688441574636,
-          "pov_ahc_pp": 0.20899323692155142,
-          "gini_change_pp": 0.04125546263988866,
-          "household_side_bn": 4.13935052229469,
-          "cost_after_public_pay_saving_bn": 3.0231711012875517,
+          "cost_bn": 3.283341116476493,
+          "pov_bhc_pp": 0.16519214751447406,
+          "pov_ahc_pp": 0.21021523931053912,
+          "gini_change_pp": 0.04194814945619463,
+          "household_side_bn": 4.093638823071084,
+          "cost_after_public_pay_saving_bn": 2.979079817560836,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2673,7 +2750,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2698,7 +2776,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.3042612989156569,
             "public_pension_saved": 0.03207633895953877,
             "dividend_factor": 1.00230527376168,
@@ -2709,17 +2788,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 3.067700639076057,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.787189281107471,
+          "cost_bn_2027_prices": 3.0270510200911995,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.746539662122614,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -0.9631716893435485,
-          "pov_bhc_pp": 0.16233813550083015,
-          "pov_ahc_pp": 0.20629558877784965,
-          "gini_change_pp": 0.06266764459557095,
-          "household_side_bn": 3.609000397624995,
-          "cost_after_public_pay_saving_bn": -2.97589126562438,
+          "cost_bn": -1.0072629730702642,
+          "pov_bhc_pp": 0.16366352584729552,
+          "pov_ahc_pp": 0.20752071638393907,
+          "gini_change_pp": 0.06335983649408128,
+          "household_side_bn": 3.563288698401389,
+          "cost_after_public_pay_saving_bn": -3.019982549351096,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2737,7 +2816,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2762,7 +2842,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -2773,19 +2854,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -0.8879887106823633,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.7436000012559965,
+          "cost_bn_2027_prices": -0.9286383296672206,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.7842496202408538,
           "g2_ok": true
         }
       },
       "rehired_at_once_0.145": {
         "k1_net": {
-          "cost_bn": 1.6186420716096581,
-          "pov_bhc_pp": 0.19183461960509124,
-          "pov_ahc_pp": 0.24335034714034948,
-          "gini_change_pp": 0.06003349295425897,
-          "household_side_bn": 4.304062122590356,
-          "cost_after_public_pay_saving_bn": 0.4716252701419039,
+          "cost_bn": 1.5687769292996818,
+          "pov_bhc_pp": 0.19314569286095593,
+          "pov_ahc_pp": 0.2448707264547238,
+          "gini_change_pp": 0.060837141039027376,
+          "household_side_bn": 4.252364367516039,
+          "cost_after_public_pay_saving_bn": 0.4217601278319276,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2803,7 +2884,8 @@
             "immediate_share": 0.145,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2828,7 +2910,8 @@
             "net_saving": 10.098167529502579,
             "profit": 10.098167529502579,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.16087816860505283,
+            "public_employer_ni": 0.15904555584071242,
+            "private_employer_ni_saved": 1.1679165155408011,
             "public_pay_saved": 1.1470168014677542,
             "public_pension_saved": 0.12092270639508663,
             "dividend_factor": 1.0086905161650634,
@@ -2839,17 +2922,17 @@
             "unemployed": 94662.69502933581,
             "inactive": 82680.04276014677
           },
-          "cost_bn_2027_prices": 1.4922945744019003,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.43481128047270895,
+          "cost_bn_2027_prices": 1.4463217910261685,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.3888384970969774,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -12.349675660407833,
-          "pov_bhc_pp": 0.16779997415261602,
-          "pov_ahc_pp": 0.23281084426058238,
-          "gini_change_pp": 0.1302351531467516,
-          "household_side_bn": 2.5776088976423854,
-          "cost_after_public_pay_saving_bn": -19.058740914677273,
+          "cost_bn": -12.39954080271781,
+          "pov_bhc_pp": 0.16910090521465093,
+          "pov_ahc_pp": 0.2343843500288198,
+          "gini_change_pp": 0.13103691396101347,
+          "household_side_bn": 2.525911142568066,
+          "cost_after_public_pay_saving_bn": -19.10860605698725,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2867,7 +2950,8 @@
             "immediate_share": 0.145,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2892,7 +2976,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.16087816860505283,
+            "public_employer_ni": 0.15904555584071242,
+            "private_employer_ni_saved": 1.1679165155408011,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -2903,17 +2988,17 @@
             "unemployed": 94662.69502933581,
             "inactive": 82680.04276014677
           },
-          "cost_bn_2027_prices": -11.385688230210615,
-          "cost_after_public_pay_saving_bn_2027_prices": -17.571059198789392,
+          "cost_bn_2027_prices": -11.431661013586348,
+          "cost_after_public_pay_saving_bn_2027_prices": -17.617031982165123,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.6350442450131455,
-          "pov_bhc_pp": 0.19240142960776016,
-          "pov_ahc_pp": 0.24453248512307638,
-          "gini_change_pp": 0.04997975684514211,
-          "household_side_bn": 4.5532849783308915,
-          "cost_after_public_pay_saving_bn": 3.2909392045728194,
+          "cost_bn": 3.585179102703166,
+          "pov_bhc_pp": 0.1937058869159572,
+          "pov_ahc_pp": 0.24605612061417798,
+          "gini_change_pp": 0.05078367236429626,
+          "household_side_bn": 4.501587223256572,
+          "cost_after_public_pay_saving_bn": 3.24107406226284,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2931,7 +3016,8 @@
             "immediate_share": 0.145,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -2956,7 +3042,8 @@
             "net_saving": 3.0294502588507735,
             "profit": 3.0294502588507735,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.16087816860505283,
+            "public_employer_ni": 0.15904555584071242,
+            "private_employer_ni_saved": 1.1679165155408011,
             "public_pay_saved": 0.3441050404403262,
             "public_pension_saved": 0.036276811918525984,
             "dividend_factor": 1.002607154849519,
@@ -2967,17 +3054,17 @@
             "unemployed": 94662.69502933581,
             "inactive": 82680.04276014677
           },
-          "cost_bn_2027_prices": 3.351301006991323,
-          "cost_after_public_pay_saving_bn_2027_prices": 3.034056018812566,
+          "cost_bn_2027_prices": 3.3053282236155885,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.9880832354368314,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -0.5554510745921082,
-          "pov_bhc_pp": 0.19084566807714015,
-          "pov_ahc_pp": 0.24187454911713183,
-          "gini_change_pp": 0.07089782097341457,
-          "household_side_bn": 4.0353490108464944,
-          "cost_after_public_pay_saving_bn": -2.56817065087294,
+          "cost_bn": -0.6053162169020858,
+          "pov_bhc_pp": 0.19215562377762133,
+          "pov_ahc_pp": 0.24340506219184882,
+          "gini_change_pp": 0.07170117433926704,
+          "household_side_bn": 3.983651255772176,
+          "cost_after_public_pay_saving_bn": -2.6180357931829175,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -2995,7 +3082,8 @@
             "immediate_share": 0.145,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3020,7 +3108,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.16087816860505283,
+            "public_employer_ni": 0.15904555584071242,
+            "private_employer_ni_saved": 1.1679165155408011,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -3031,19 +3120,19 @@
             "unemployed": 94662.69502933581,
             "inactive": 82680.04276014677
           },
-          "cost_bn_2027_prices": -0.5120938343924375,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.3677051249660703,
+          "cost_bn_2027_prices": -0.5580666177681703,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.4136779083418034,
           "g2_ok": true
         }
       },
       "rehired_at_once_0.306": {
         "k1_net": {
-          "cost_bn": 1.3285439078906611,
-          "pov_bhc_pp": 0.15480603335752438,
-          "pov_ahc_pp": 0.19527618840537303,
-          "gini_change_pp": 0.04805862049621634,
-          "household_side_bn": 3.508288370324116,
-          "cost_after_public_pay_saving_bn": 0.3975150655297005,
+          "cost_bn": 1.2880685760039698,
+          "pov_bhc_pp": 0.1558703127614085,
+          "pov_ahc_pp": 0.19651197301732093,
+          "gini_change_pp": 0.04871131360436598,
+          "household_side_bn": 3.4663255141585334,
+          "cost_after_public_pay_saving_bn": 0.3570397336430092,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3061,7 +3150,8 @@
             "immediate_share": 0.306,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3086,7 +3176,8 @@
             "net_saving": 8.196641246169344,
             "profit": 8.196641246169344,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.13058415089111888,
+            "public_employer_ni": 0.1290966266122274,
+            "private_employer_ni_saved": 0.9479930547196677,
             "public_pay_saved": 0.9310288423609606,
             "public_pension_saved": 0.09815246577566095,
             "dividend_factor": 1.0070540563959696,
@@ -3097,17 +3188,17 @@
             "unemployed": 76837.32204720355,
             "inactive": 67111.05225209572
           },
-          "cost_bn_2027_prices": 1.2248408096969556,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.3664859488936123,
+          "cost_bn_2027_prices": 1.1875248896235575,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.3291700288202141,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -13.182454692504848,
-          "pov_bhc_pp": 0.1302824282121313,
-          "pov_ahc_pp": 0.18477590765315596,
-          "gini_change_pp": 0.12093192852016266,
-          "household_side_bn": 1.714535847831437,
-          "cost_after_public_pay_saving_bn": -19.891519946774288,
+          "cost_bn": -13.222930024391534,
+          "pov_bhc_pp": 0.13133838862973662,
+          "pov_ahc_pp": 0.1860531158439825,
+          "gini_change_pp": 0.12158302843543467,
+          "household_side_bn": 1.6725729916658574,
+          "cost_after_public_pay_saving_bn": -19.931995278660974,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3125,7 +3216,8 @@
             "immediate_share": 0.306,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3150,7 +3242,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.13058415089111888,
+            "public_employer_ni": 0.1290966266122274,
+            "private_employer_ni_saved": 0.9479930547196677,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -3161,17 +3254,17 @@
             "unemployed": 76837.32204720355,
             "inactive": 67111.05225209572
           },
-          "cost_bn_2027_prices": -12.153462436177094,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.33883340475587,
+          "cost_bn_2027_prices": -12.190778356250487,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.376149324829264,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 2.965278273290008,
-          "pov_bhc_pp": 0.1548413981039444,
-          "pov_ahc_pp": 0.19645471789055025,
-          "gini_change_pp": 0.0399049952756636,
-          "household_side_bn": 3.7106105176438278,
-          "cost_after_public_pay_saving_bn": 2.68596962058172,
+          "cost_bn": 2.9248029414033163,
+          "pov_bhc_pp": 0.15590022076112275,
+          "pov_ahc_pp": 0.1976914752462102,
+          "gini_change_pp": 0.040557863025936225,
+          "household_side_bn": 3.6686476614782446,
+          "cost_after_public_pay_saving_bn": 2.645494288695028,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3189,7 +3282,8 @@
             "immediate_share": 0.306,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3214,7 +3308,8 @@
             "net_saving": 2.458992373850803,
             "profit": 2.458992373850803,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.13058415089111888,
+            "public_employer_ni": 0.1290966266122274,
+            "private_employer_ni_saved": 0.9479930547196677,
             "public_pay_saved": 0.2793086527082882,
             "public_pension_saved": 0.029445739732698283,
             "dividend_factor": 1.002116216918791,
@@ -3225,17 +3320,17 @@
             "unemployed": 76837.32204720355,
             "inactive": 67111.05225209572
           },
-          "cost_bn_2027_prices": 2.7338154348243315,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.4763089765833284,
+          "cost_bn_2027_prices": 2.6964995147509327,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.4389930565099296,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.38802130682864,
-          "pov_bhc_pp": 0.15329745916426368,
-          "pov_ahc_pp": 0.1938010545581254,
-          "gini_change_pp": 0.061623157349255386,
-          "household_side_bn": 3.1724847608960287,
-          "cost_after_public_pay_saving_bn": -3.4007408831094716,
+          "cost_bn": -1.4284966387153322,
+          "pov_bhc_pp": 0.1543607448439541,
+          "pov_ahc_pp": 0.19504336575561682,
+          "gini_change_pp": 0.06227555121125494,
+          "household_side_bn": 3.130521904730445,
+          "cost_after_public_pay_saving_bn": -3.441216214996164,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3253,7 +3348,8 @@
             "immediate_share": 0.306,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3278,7 +3374,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.13058415089111888,
+            "public_employer_ni": 0.1290966266122274,
+            "private_employer_ni_saved": 0.9479930547196677,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -3289,19 +3386,19 @@
             "unemployed": 76837.32204720355,
             "inactive": 67111.05225209572
           },
-          "cost_bn_2027_prices": -1.2796755389378793,
-          "cost_after_public_pay_saving_bn_2027_prices": -3.135286829511512,
+          "cost_bn_2027_prices": -1.3169914590112783,
+          "cost_after_public_pay_saving_bn_2027_prices": -3.1726027495849114,
           "g2_ok": true
         }
       },
       "inactive_0": {
         "k1_net": {
-          "cost_bn": 0.9274597726874845,
-          "pov_bhc_pp": 0.0659750083954014,
-          "pov_ahc_pp": 0.08795884429477946,
-          "gini_change_pp": 0.013685019081854932,
-          "household_side_bn": 2.170638242646494,
-          "cost_after_public_pay_saving_bn": 0.3972600482086762,
+          "cost_bn": 0.882957798740982,
+          "pov_bhc_pp": 0.06718655990670146,
+          "pov_ahc_pp": 0.0893884635096922,
+          "gini_change_pp": 0.014430902716233707,
+          "household_side_bn": 2.1234255220876683,
+          "cost_after_public_pay_saving_bn": 0.35275807426217376,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3319,7 +3416,8 @@
             "immediate_share": 0.18,
             "inactive_share": "0",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3344,7 +3442,8 @@
             "net_saving": 4.66780053703828,
             "profit": 4.66780053703828,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07622833569943935,
+            "public_employer_ni": 0.07351758908711617,
+            "private_employer_ni_saved": 0.5398604571106544,
             "public_pay_saved": 0.5301997244788083,
             "public_pension_saved": 0.055895594146367994,
             "dividend_factor": 1.0040171244836162,
@@ -3355,17 +3454,17 @@
             "unemployed": 81975.32119318697,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": 0.8550643845437623,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.3662508376412743,
+          "cost_bn_2027_prices": 0.8140361328781555,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.32522258597566744,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -14.590740624495066,
-          "pov_bhc_pp": 0.04150065459193525,
-          "pov_ahc_pp": 0.07632716951542169,
-          "gini_change_pp": 0.09154029520859197,
-          "household_side_bn": 0.2518941006495404,
-          "cost_after_public_pay_saving_bn": -21.299805878764506,
+          "cost_bn": -14.635242598441566,
+          "pov_bhc_pp": 0.04270339245858892,
+          "pov_ahc_pp": 0.07779813610082399,
+          "gini_change_pp": 0.09228415972464266,
+          "household_side_bn": 0.2046813800907151,
+          "cost_after_public_pay_saving_bn": -21.344307852711005,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3383,7 +3482,8 @@
             "immediate_share": 0.18,
             "inactive_share": "0",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3408,7 +3508,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07622833569943935,
+            "public_employer_ni": 0.07351758908711617,
+            "private_employer_ni_saved": 0.5398604571106544,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -3419,17 +3520,17 @@
             "unemployed": 81975.32119318697,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": -13.451820789995002,
-          "cost_after_public_pay_saving_bn_2027_prices": -19.63719175857378,
+          "cost_bn_2027_prices": -13.492849041660609,
+          "cost_after_public_pay_saving_bn_2027_prices": -19.678220010239386,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 1.8595761741088885,
-          "pov_bhc_pp": 0.06598115833936141,
-          "pov_ahc_pp": 0.08808814345552288,
-          "gini_change_pp": 0.009046796442879756,
-          "household_side_bn": 2.285889550086199,
-          "cost_after_public_pay_saving_bn": 1.700516256765246,
+          "cost_bn": 1.8150742001623852,
+          "pov_bhc_pp": 0.06718677020700331,
+          "pov_ahc_pp": 0.08950100795532022,
+          "gini_change_pp": 0.009792796955221394,
+          "household_side_bn": 2.2386768295273725,
+          "cost_after_public_pay_saving_bn": 1.6560142828187427,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3447,7 +3548,8 @@
             "immediate_share": 0.18,
             "inactive_share": "0",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3472,7 +3574,8 @@
             "net_saving": 1.400340161111484,
             "profit": 1.400340161111484,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07622833569943935,
+            "public_employer_ni": 0.07351758908711617,
+            "private_employer_ni_saved": 0.5398604571106544,
             "public_pay_saved": 0.15905991734364247,
             "public_pension_saved": 0.016768678243910397,
             "dividend_factor": 1.0012051373450848,
@@ -3483,17 +3586,17 @@
             "unemployed": 81975.32119318697,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": 1.714421912035256,
-          "cost_after_public_pay_saving_bn_2027_prices": 1.5677778479645095,
+          "cost_bn_2027_prices": 1.6733936603696482,
+          "cost_after_public_pay_saving_bn_2027_prices": 1.5267495962989017,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -2.7958839450458823,
-          "pov_bhc_pp": 0.06446794828469163,
-          "pov_ahc_pp": 0.08531941231389216,
-          "gini_change_pp": 0.032257988387163206,
-          "household_side_bn": 1.7102663074871056,
-          "cost_after_public_pay_saving_bn": -4.808603521326714,
+          "cost_bn": -2.8403859189923857,
+          "pov_bhc_pp": 0.06567861818473571,
+          "pov_ahc_pp": 0.08675400984659687,
+          "gini_change_pp": 0.03300338826330851,
+          "household_side_bn": 1.6630535869282799,
+          "cost_after_public_pay_saving_bn": -4.853105495273217,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3511,7 +3614,8 @@
             "immediate_share": 0.18,
             "inactive_share": "0",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3536,7 +3640,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07622833569943935,
+            "public_employer_ni": 0.07351758908711617,
+            "private_employer_ni_saved": 0.5398604571106544,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -3547,19 +3652,19 @@
             "unemployed": 81975.32119318697,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": -2.577643640326379,
-          "cost_after_public_pay_saving_bn_2027_prices": -4.433254930900012,
+          "cost_bn_2027_prices": -2.618671891991987,
+          "cost_after_public_pay_saving_bn_2027_prices": -4.474283182565619,
           "g2_ok": true
         }
       },
       "inactive_x02": {
         "k1_net": {
-          "cost_bn": 1.7684968229978817,
-          "pov_bhc_pp": 0.23471571974086566,
-          "pov_ahc_pp": 0.2940815771229231,
-          "gini_change_pp": 0.07773984157972702,
-          "household_side_bn": 4.869538387251041,
-          "cost_after_public_pay_saving_bn": 0.44343121693294507,
+          "cost_bn": 1.7251419427641532,
+          "pov_bhc_pp": 0.2358299631794737,
+          "pov_ahc_pp": 0.295362927172,
+          "gini_change_pp": 0.07842170757434985,
+          "household_side_bn": 4.825296544421377,
+          "cost_after_public_pay_saving_bn": 0.4000763366992166,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3577,7 +3682,8 @@
             "immediate_share": 0.279,
             "inactive_share": "x02",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3592,17 +3698,18 @@
             "survivor_uplift": 0.0,
             "price_pass_through": 0.0,
             "non_profit_leakage": 0.0,
-            "corporation_tax": 2.916420766570995,
-            "retained_profit": 4.374631149856493,
-            "uk_household_dividends": 1.0936577874641233,
-            "overseas_and_institutional": 3.28097336239237,
-            "labour_cost_saved": 11.66568306628398,
-            "labour_cost_lost_in_year": 11.66568306628398,
+            "corporation_tax": 2.9164207665709965,
+            "retained_profit": 4.374631149856495,
+            "uk_household_dividends": 1.0936577874641238,
+            "overseas_and_institutional": 3.280973362392371,
+            "labour_cost_saved": 11.665683066283986,
+            "labour_cost_lost_in_year": 11.665683066283986,
             "labour_cost_displaced_to_date": 59.06562555778066,
-            "net_saving": 11.66568306628398,
-            "profit": 11.66568306628398,
+            "net_saving": 11.665683066283986,
+            "profit": 11.665683066283986,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.18462079768216433,
+            "public_employer_ni": 0.18373383508622737,
+            "private_employer_ni_saved": 1.3492095351332367,
             "public_pay_saved": 1.3250656060649366,
             "public_pension_saved": 0.13969326258463036,
             "dividend_factor": 1.0100395251878973,
@@ -3613,17 +3720,17 @@
             "unemployed": 85289.98708734002,
             "inactive": 119581.25981116686
           },
-          "cost_bn_2027_prices": 1.6304520067134214,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.40881799055884466,
+          "cost_bn_2027_prices": 1.5904813092495291,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.36884729309495257,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -11.752452045329317,
-          "pov_bhc_pp": 0.21120898687050316,
-          "pov_ahc_pp": 0.2849620965269018,
-          "gini_change_pp": 0.14571664620793845,
-          "household_side_bn": 3.1985751417980133,
-          "cost_after_public_pay_saving_bn": -18.461517299598757,
+          "cost_bn": -11.795806925563044,
+          "pov_bhc_pp": 0.21231457435439405,
+          "pov_ahc_pp": 0.2862911101100919,
+          "gini_change_pp": 0.14639699584939603,
+          "household_side_bn": 3.15433329896835,
+          "cost_after_public_pay_saving_bn": -18.504872179832482,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3641,7 +3748,8 @@
             "immediate_share": 0.279,
             "inactive_share": "x02",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3661,12 +3769,13 @@
             "uk_household_dividends": 5.537402396041937,
             "overseas_and_institutional": 16.61220718812581,
             "labour_cost_saved": 59.06562555778066,
-            "labour_cost_lost_in_year": 11.66568306628398,
+            "labour_cost_lost_in_year": 11.665683066283986,
             "labour_cost_displaced_to_date": 59.06562555778066,
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.18462079768216433,
+            "public_employer_ni": 0.18373383508622737,
+            "private_employer_ni_saved": 1.3492095351332367,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -3677,17 +3786,17 @@
             "unemployed": 85289.98708734002,
             "inactive": 119581.25981116686
           },
-          "cost_bn_2027_prices": -10.835082524280786,
-          "cost_after_public_pay_saving_bn_2027_prices": -17.020453492859563,
+          "cost_bn_2027_prices": -10.875053221744675,
+          "cost_after_public_pay_saving_bn_2027_prices": -17.060424190323452,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 4.097861948222299,
-          "pov_bhc_pp": 0.23584653865185098,
-          "pov_ahc_pp": 0.2966931898611199,
-          "gini_change_pp": 0.06612074129570544,
-          "household_side_bn": 5.157408975875762,
-          "cost_after_public_pay_saving_bn": 3.700342266402818,
+          "cost_bn": 4.054507067988575,
+          "pov_bhc_pp": 0.23695534760733336,
+          "pov_ahc_pp": 0.2979755154143039,
+          "gini_change_pp": 0.06680286492920517,
+          "household_side_bn": 5.113167133046101,
+          "cost_after_public_pay_saving_bn": 3.656987386169094,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3705,7 +3814,8 @@
             "immediate_share": 0.279,
             "inactive_share": "x02",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3719,18 +3829,19 @@
           "account_bn": {
             "survivor_uplift": 0.0,
             "price_pass_through": 0.0,
-            "non_profit_leakage": 8.165978146398787,
-            "corporation_tax": 0.8749262299712985,
-            "retained_profit": 1.3123893449569477,
-            "uk_household_dividends": 0.3280973362392369,
-            "overseas_and_institutional": 0.9842920087177108,
-            "labour_cost_saved": 11.66568306628398,
-            "labour_cost_lost_in_year": 11.66568306628398,
+            "non_profit_leakage": 8.16597814639879,
+            "corporation_tax": 0.8749262299712988,
+            "retained_profit": 1.3123893449569484,
+            "uk_household_dividends": 0.3280973362392371,
+            "overseas_and_institutional": 0.9842920087177112,
+            "labour_cost_saved": 11.665683066283986,
+            "labour_cost_lost_in_year": 11.665683066283986,
             "labour_cost_displaced_to_date": 59.06562555778066,
-            "net_saving": 3.499704919885194,
-            "profit": 3.499704919885194,
+            "net_saving": 3.499704919885195,
+            "profit": 3.499704919885195,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.18462079768216433,
+            "public_employer_ni": 0.18373383508622737,
+            "private_employer_ni_saved": 1.3492095351332367,
             "public_pay_saved": 0.39751968181948094,
             "public_pension_saved": 0.04190797877538911,
             "dividend_factor": 1.0030118575563691,
@@ -3741,17 +3852,17 @@
             "unemployed": 85289.98708734002,
             "inactive": 119581.25981116686
           },
-          "cost_bn_2027_prices": 3.777992219057337,
-          "cost_after_public_pay_saving_bn_2027_prices": 3.411502014210964,
+          "cost_bn_2027_prices": 3.7380215215934487,
+          "cost_after_public_pay_saving_bn_2027_prices": 3.371531316747076,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": 0.041577287724133605,
-          "pov_bhc_pp": 0.23427520491026443,
-          "pov_ahc_pp": 0.29403061927958524,
-          "gini_change_pp": 0.08637269565876515,
-          "household_side_bn": 4.656120002239847,
-          "cost_after_public_pay_saving_bn": -1.971142288556698,
+          "cost_bn": -0.0017775925095921963,
+          "pov_bhc_pp": 0.2353886993855068,
+          "pov_ahc_pp": 0.2953212967503248,
+          "gini_change_pp": 0.08705436726899052,
+          "household_side_bn": 4.6118781594101845,
+          "cost_after_public_pay_saving_bn": -2.014497168790424,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3769,7 +3880,8 @@
             "immediate_share": 0.279,
             "inactive_share": "x02",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -3789,12 +3901,13 @@
             "uk_household_dividends": 1.6612207188125812,
             "overseas_and_institutional": 4.9836621564377435,
             "labour_cost_saved": 59.06562555778066,
-            "labour_cost_lost_in_year": 11.66568306628398,
+            "labour_cost_lost_in_year": 11.665683066283986,
             "labour_cost_displaced_to_date": 59.06562555778066,
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.18462079768216433,
+            "public_employer_ni": 0.18373383508622737,
+            "private_employer_ni_saved": 1.3492095351332367,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -3805,19 +3918,19 @@
             "unemployed": 85289.98708734002,
             "inactive": 119581.25981116686
           },
-          "cost_bn_2027_prices": 0.0383318597590696,
-          "cost_after_public_pay_saving_bn_2027_prices": -1.8172794308145634,
+          "cost_bn_2027_prices": -0.0016388377048200185,
+          "cost_after_public_pay_saving_bn_2027_prices": -1.857250128278453,
           "g2_ok": true
         }
       },
       "public_ratio_0": {
         "k1_net": {
-          "cost_bn": 1.2604895579976945,
-          "pov_bhc_pp": 0.17022546171481692,
-          "pov_ahc_pp": 0.2124938324483485,
-          "gini_change_pp": 0.053953419447050344,
-          "household_side_bn": 3.810000689561925,
-          "cost_after_public_pay_saving_bn": 1.2604895579976945,
+          "cost_bn": 1.2154694808759823,
+          "pov_bhc_pp": 0.17134082961120148,
+          "pov_ahc_pp": 0.21377698715914734,
+          "gini_change_pp": 0.05466200555211964,
+          "household_side_bn": 3.7649806124402128,
+          "cost_after_public_pay_saving_bn": 1.2154694808759823,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3835,7 +3948,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157576,
@@ -3861,6 +3975,7 @@
             "profit": 10.198044526256922,
             "survivor_pay_change": 0.0,
             "public_employer_ni": 0.0,
+            "private_employer_ni_saved": 1.179467917682944,
             "public_pay_saved": 0.0,
             "public_pension_saved": 0.0,
             "dividend_factor": 1.0087764706367313,
@@ -3871,17 +3986,17 @@
             "unemployed": 83701.7513943601,
             "inactive": 73106.56412476137
           },
-          "cost_bn_2027_prices": 1.1620986266714464,
-          "cost_after_public_pay_saving_bn_2027_prices": 1.1620986266714464,
+          "cost_bn_2027_prices": 1.120592713779243,
+          "cost_after_public_pay_saving_bn_2027_prices": 1.120592713779243,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -15.07438427189196,
-          "pov_bhc_pp": 0.1462199544825985,
-          "pov_ahc_pp": 0.19978400408592567,
-          "gini_change_pp": 0.1361214407583855,
-          "household_side_bn": 1.7908923266533292,
-          "cost_after_public_pay_saving_bn": -15.07438427189196,
+          "cost_bn": -15.119404349013672,
+          "pov_bhc_pp": 0.147332750702708,
+          "pov_ahc_pp": 0.20110756126759244,
+          "gini_change_pp": 0.13682801375582976,
+          "household_side_bn": 1.7458722495316163,
+          "cost_after_public_pay_saving_bn": -15.119404349013672,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3899,7 +4014,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157576,
@@ -3925,6 +4041,7 @@
             "profit": 67.46110639418116,
             "survivor_pay_change": 0.0,
             "public_employer_ni": 0.0,
+            "private_employer_ni_saved": 1.179467917682944,
             "public_pay_saved": 0.0,
             "public_pension_saved": 0.0,
             "dividend_factor": 1.0580572498840866,
@@ -3935,17 +4052,17 @@
             "unemployed": 83701.7513943601,
             "inactive": 73106.56412476137
           },
-          "cost_bn_2027_prices": -13.897712320688134,
-          "cost_after_public_pay_saving_bn_2027_prices": -13.897712320688134,
+          "cost_bn_2027_prices": -13.939218233580338,
+          "cost_after_public_pay_saving_bn_2027_prices": -13.939218233580338,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.296857080966645,
-          "pov_bhc_pp": 0.17078172501540634,
-          "pov_ahc_pp": 0.21443102632886848,
-          "gini_change_pp": 0.04380216132137127,
-          "household_side_bn": 4.061710420435914,
-          "cost_after_public_pay_saving_bn": 3.296857080966645,
+          "cost_bn": 3.2518370038449342,
+          "pov_bhc_pp": 0.17189709291179092,
+          "pov_ahc_pp": 0.21571765326973147,
+          "gini_change_pp": 0.04451099447230211,
+          "household_side_bn": 4.016690343314203,
+          "cost_after_public_pay_saving_bn": 3.2518370038449342,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -3963,7 +4080,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157576,
@@ -3989,6 +4107,7 @@
             "profit": 3.0594133578770766,
             "survivor_pay_change": 0.0,
             "public_employer_ni": 0.0,
+            "private_employer_ni_saved": 1.179467917682944,
             "public_pay_saved": 0.0,
             "public_pension_saved": 0.0,
             "dividend_factor": 1.0026329411910193,
@@ -3999,17 +4118,17 @@
             "unemployed": 83701.7513943601,
             "inactive": 73106.56412476137
           },
-          "cost_bn_2027_prices": 3.0395119593131765,
-          "cost_after_public_pay_saving_bn_2027_prices": 3.0395119593131765,
+          "cost_bn_2027_prices": 2.998006046420974,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.998006046420974,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.6036050680002494,
-          "pov_bhc_pp": 0.16922337777301344,
-          "pov_ahc_pp": 0.21170230904906337,
-          "gini_change_pp": 0.06826842603473438,
-          "household_side_bn": 3.455977911563337,
-          "cost_after_public_pay_saving_bn": -1.6036050680002494,
+          "cost_bn": -1.648625145121962,
+          "pov_bhc_pp": 0.17033842979996888,
+          "pov_ahc_pp": 0.2130038320518713,
+          "gini_change_pp": 0.06897665748503146,
+          "household_side_bn": 3.4109578344416245,
+          "cost_after_public_pay_saving_bn": -1.648625145121962,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4027,7 +4146,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157576,
@@ -4053,6 +4173,7 @@
             "profit": 20.238331918254346,
             "survivor_pay_change": 0.0,
             "public_employer_ni": 0.0,
+            "private_employer_ni_saved": 1.179467917682944,
             "public_pay_saved": 0.0,
             "public_pension_saved": 0.0,
             "dividend_factor": 1.0174171749652259,
@@ -4063,19 +4184,19 @@
             "unemployed": 83701.7513943601,
             "inactive": 73106.56412476137
           },
-          "cost_bn_2027_prices": -1.478431324894696,
-          "cost_after_public_pay_saving_bn_2027_prices": -1.478431324894696,
+          "cost_bn_2027_prices": -1.5199372377868998,
+          "cost_after_public_pay_saving_bn_2027_prices": -1.5199372377868998,
           "g2_ok": true
         }
       },
       "public_ratio_1": {
         "k1_net": {
-          "cost_bn": 1.580281952309269,
-          "pov_bhc_pp": 0.16814735599416852,
-          "pov_ahc_pp": 0.21421988045856832,
-          "gini_change_pp": 0.05171629554712176,
-          "household_side_bn": 3.818468295446699,
-          "cost_after_public_pay_saving_bn": -0.22363116032861852,
+          "cost_bn": 1.5369143489858201,
+          "pov_bhc_pp": 0.16934089963561666,
+          "pov_ahc_pp": 0.21561444451266468,
+          "gini_change_pp": 0.05242906846181228,
+          "household_side_bn": 3.7722185423659393,
+          "cost_after_public_pay_saving_bn": -0.26699876365206743,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4093,7 +4214,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157577,
@@ -4118,7 +4240,8 @@
             "net_saving": 7.940693107883804,
             "profit": 7.940693107883804,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.25301306616647873,
+            "public_employer_ni": 0.25013091640916835,
+            "private_employer_ni_saved": 0.9183910445576986,
             "public_pay_saved": 1.8039131126378876,
             "public_pension_saved": 0.19017511809995089,
             "dividend_factor": 1.0068337865869483,
@@ -4129,17 +4252,17 @@
             "unemployed": 83701.75139436012,
             "inactive": 73106.56412476134
           },
-          "cost_bn_2027_prices": 1.4569287582592039,
-          "cost_after_public_pay_saving_bn_2027_prices": -0.20617502354533981,
+          "cost_bn_2027_prices": 1.4169463308408687,
+          "cost_after_public_pay_saving_bn_2027_prices": -0.24615745096367486,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -11.138847743940211,
-          "pov_bhc_pp": 0.14362217514429584,
-          "pov_ahc_pp": 0.20448696651652562,
-          "gini_change_pp": 0.11554217445431947,
-          "household_side_bn": 2.2462893587328168,
-          "cost_after_public_pay_saving_bn": -23.071917275476117,
+          "cost_bn": -11.182215347263659,
+          "pov_bhc_pp": 0.14479416921665855,
+          "pov_ahc_pp": 0.20591500460764928,
+          "gini_change_pp": 0.11625346236553424,
+          "household_side_bn": 2.2000396056520573,
+          "cost_after_public_pay_saving_bn": -23.115284878799567,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4157,7 +4280,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157577,
@@ -4182,7 +4306,8 @@
             "net_saving": 52.52849614602619,
             "profit": 52.52849614602619,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.25301306616647873,
+            "public_employer_ni": 0.25013091640916835,
+            "private_employer_ni_saved": 0.9183910445576986,
             "public_pay_saved": 11.933069531535908,
             "public_pension_saved": 1.2580278349084288,
             "dividend_factor": 1.0452061964262147,
@@ -4193,17 +4318,17 @@
             "unemployed": 83701.75139436012,
             "inactive": 73106.56412476134
           },
-          "cost_bn_2027_prices": -10.269374770940336,
-          "cost_after_public_pay_saving_bn_2027_prices": -21.27097619364575,
+          "cost_bn_2027_prices": -10.30935719835867,
+          "cost_after_public_pay_saving_bn_2027_prices": -21.31095862106409,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.1658970543052707,
-          "pov_bhc_pp": 0.1681888474945919,
-          "pov_ahc_pp": 0.2153987264677048,
-          "gini_change_pp": 0.04381675310756172,
-          "household_side_bn": 4.014462103563035,
-          "cost_after_public_pay_saving_bn": 2.6247231205139046,
+          "cost_bn": 3.122529450981819,
+          "pov_bhc_pp": 0.16937179625038531,
+          "pov_ahc_pp": 0.2167941146866055,
+          "gini_change_pp": 0.04452970497466069,
+          "household_side_bn": 3.968212350482273,
+          "cost_after_public_pay_saving_bn": 2.581355517190453,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4221,7 +4346,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157577,
@@ -4246,7 +4372,8 @@
             "net_saving": 2.382207932365141,
             "profit": 2.382207932365141,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.25301306616647873,
+            "public_employer_ni": 0.25013091640916835,
+            "private_employer_ni_saved": 0.9183910445576986,
             "public_pay_saved": 0.5411739337913662,
             "public_pension_saved": 0.057052535429985264,
             "dividend_factor": 1.0020501359760845,
@@ -4257,17 +4384,17 @@
             "unemployed": 83701.75139436012,
             "inactive": 73106.56412476134
           },
-          "cost_bn_2027_prices": 2.918774372741025,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.419843238199662,
+          "cost_bn_2027_prices": 2.878791945322688,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.3798608107813246,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -0.6498418545695692,
-          "pov_bhc_pp": 0.16706935284855126,
-          "pov_ahc_pp": 0.21275017067219776,
-          "gini_change_pp": 0.06284948590904449,
-          "household_side_bn": 3.542808422548874,
-          "cost_after_public_pay_saving_bn": -4.2297627140303415,
+          "cost_bn": -0.6932094578930146,
+          "pov_bhc_pp": 0.16826111003076877,
+          "pov_ahc_pp": 0.21413218835064077,
+          "gini_change_pp": 0.06356199806248908,
+          "household_side_bn": 3.4965586694681177,
+          "cost_after_public_pay_saving_bn": -4.273130317353786,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4285,7 +4412,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157577,
@@ -4310,7 +4438,8 @@
             "net_saving": 15.758548843807857,
             "profit": 15.758548843807857,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.25301306616647873,
+            "public_employer_ni": 0.25013091640916835,
+            "private_employer_ni_saved": 0.9183910445576986,
             "public_pay_saved": 3.579920859460772,
             "public_pension_saved": 0.37740835047252863,
             "dividend_factor": 1.0135618589278643,
@@ -4321,19 +4450,19 @@
             "unemployed": 83701.75139436012,
             "inactive": 73106.56412476134
           },
-          "cost_bn_2027_prices": -0.599116686018833,
-          "cost_after_public_pay_saving_bn_2027_prices": -3.8995971128304583,
+          "cost_bn_2027_prices": -0.6390991134371646,
+          "cost_after_public_pay_saving_bn_2027_prices": -3.9395795402487894,
           "g2_ok": true
         }
       },
       "not_hired_two_thirds": {
         "k1_net": {
-          "cost_bn": 1.4217848708359249,
-          "pov_bhc_pp": 0.17022826712978,
-          "pov_ahc_pp": 0.2148508274315367,
-          "gini_change_pp": 0.05312283327524314,
-          "household_side_bn": 3.796261547492542,
-          "cost_after_public_pay_saving_bn": 0.40758054111706854,
+          "cost_bn": 1.3776935871092135,
+          "pov_bhc_pp": 0.1713580294931937,
+          "pov_ahc_pp": 0.21621786360818798,
+          "gini_change_pp": 0.05383693341960427,
+          "household_side_bn": 3.7505498482689403,
+          "cost_after_public_pay_saving_bn": 0.3634892573903572,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4351,7 +4480,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.6666666666666666
+            "nonhire_share": 0.6666666666666666,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4376,7 +4506,8 @@
             "net_saving": 8.928906026086493,
             "profit": 8.928906026086493,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 1.0142043297188563,
             "public_pension_saved": 0.10692112986512922,
             "dividend_factor": 1.0076842458722666,
@@ -4387,17 +4518,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 1.3108035963782971,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.3757657364830123,
+          "cost_bn_2027_prices": 1.270153977393444,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.3351161174981591,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -12.880228760986581,
-          "pov_bhc_pp": 0.14570541954694452,
-          "pov_ahc_pp": 0.20436936267107247,
-          "gini_change_pp": 0.12496661129817177,
-          "household_side_bn": 2.0284277985935795,
-          "cost_after_public_pay_saving_bn": -19.589294015256023,
+          "cost_bn": -12.92432004471329,
+          "pov_bhc_pp": 0.14683463768481597,
+          "pov_ahc_pp": 0.20579281829553314,
+          "gini_change_pp": 0.12567898938763422,
+          "household_side_bn": 1.9827160993699784,
+          "cost_after_public_pay_saving_bn": -19.63338529898273,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4415,7 +4546,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.6666666666666666
+            "nonhire_share": 0.6666666666666666,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4440,7 +4572,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -4451,17 +4584,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -11.874827569483086,
-          "cost_after_public_pay_saving_bn_2027_prices": -18.060198538061865,
+          "cost_bn_2027_prices": -11.915477188467937,
+          "cost_after_public_pay_saving_bn_2027_prices": -18.100848157046716,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 3.204728306836692,
-          "pov_bhc_pp": 0.17026904551231825,
-          "pov_ahc_pp": 0.21602815793826735,
-          "gini_change_pp": 0.044238033477128624,
-          "household_side_bn": 4.016646428928173,
-          "cost_after_public_pay_saving_bn": 2.900467007921035,
+          "cost_bn": 3.16063702310998,
+          "pov_bhc_pp": 0.17139235357718122,
+          "pov_ahc_pp": 0.2173975674768937,
+          "gini_change_pp": 0.04495234221697508,
+          "household_side_bn": 3.9709347297045707,
+          "cost_after_public_pay_saving_bn": 2.856375724194323,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4479,7 +4612,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.6666666666666666
+            "nonhire_share": 0.6666666666666666,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4504,7 +4638,8 @@
             "net_saving": 2.678671807825948,
             "profit": 2.678671807825948,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 0.30426129891565684,
             "public_pension_saved": 0.032076338959538764,
             "dividend_factor": 1.00230527376168,
@@ -4515,17 +4650,17 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": 2.9545745465325317,
-          "cost_after_public_pay_saving_bn_2027_prices": 2.674063188563946,
+          "cost_bn_2027_prices": 2.913924927547678,
+          "cost_after_public_pay_saving_bn_2027_prices": 2.6334135695790923,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -1.0858757827100618,
-          "pov_bhc_pp": 0.16871732614508309,
-          "pov_ahc_pp": 0.21338035241927758,
-          "gini_change_pp": 0.06564782585808393,
-          "household_side_bn": 3.486296304258482,
-          "cost_after_public_pay_saving_bn": -3.0985953589908934,
+          "cost_bn": -1.1299670664367718,
+          "pov_bhc_pp": 0.16984598767357778,
+          "pov_ahc_pp": 0.21475636153634545,
+          "gini_change_pp": 0.06636162328501616,
+          "household_side_bn": 3.4405846050348816,
+          "cost_after_public_pay_saving_bn": -3.1426866427176035,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4543,7 +4678,8 @@
             "immediate_share": 0.244,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.6666666666666666
+            "nonhire_share": 0.6666666666666666,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4568,7 +4704,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.14225017013499408,
+            "public_employer_ni": 0.14062975463810362,
+            "private_employer_ni_saved": 1.0326840768992347,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -4579,19 +4716,19 @@
             "unemployed": 83701.75139436008,
             "inactive": 73106.56412476135
           },
-          "cost_bn_2027_prices": -1.0011148032258852,
-          "cost_after_public_pay_saving_bn_2027_prices": -2.856726093799518,
+          "cost_bn_2027_prices": -1.0417644222107372,
+          "cost_after_public_pay_saving_bn_2027_prices": -2.89737571278437,
           "g2_ok": true
         }
       },
       "static_spells": {
         "k1_net": {
-          "cost_bn": 0.9240681337535601,
-          "pov_bhc_pp": 0.05614605924061238,
-          "pov_ahc_pp": 0.07660379131665652,
-          "gini_change_pp": 0.009090436177916494,
-          "household_side_bn": 2.0989044867917546,
-          "cost_after_public_pay_saving_bn": 0.42323909614844824,
+          "cost_bn": 0.8761170262485689,
+          "pov_bhc_pp": 0.057457850586604,
+          "pov_ahc_pp": 0.07815980859697322,
+          "gini_change_pp": 0.009899906280708137,
+          "household_side_bn": 2.0478684010246164,
+          "cost_after_public_pay_saving_bn": 0.375287988643457,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4609,7 +4746,8 @@
             "immediate_share": 0.0,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4634,7 +4772,8 @@
             "net_saving": 4.409225321638102,
             "profit": 4.409225321638102,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07253002262866888,
+            "public_employer_ni": 0.06944504436652175,
+            "private_employer_ni_saved": 0.5099546089760211,
             "public_pay_saved": 0.5008290376051119,
             "public_pension_saved": 0.052799228913613515,
             "dividend_factor": 1.0037945938033959,
@@ -4645,17 +4784,17 @@
             "unemployed": 77434.25604551549,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": 0.8519374891861047,
-          "cost_after_public_pay_saving_bn_2027_prices": 0.39020202053008646,
+          "cost_bn_2027_prices": 0.8077293354371411,
+          "cost_after_public_pay_saving_bn_2027_prices": 0.3459938667811229,
           "g2_ok": true
         },
         "k1_displaced": {
-          "cost_bn": -14.667945769298852,
-          "pov_bhc_pp": 0.03166820546717673,
-          "pov_ahc_pp": 0.06496166312824812,
-          "gini_change_pp": 0.08731631772757042,
-          "household_side_bn": 0.17099064277498371,
-          "cost_after_public_pay_saving_bn": -21.377011023568294,
+          "cost_bn": -14.715896876803843,
+          "pov_bhc_pp": 0.03297614225837453,
+          "pov_ahc_pp": 0.0665597367339016,
+          "gini_change_pp": 0.08812356298694146,
+          "household_side_bn": 0.11995455700784495,
+          "cost_after_public_pay_saving_bn": -21.424962131073283,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4673,7 +4812,8 @@
             "immediate_share": 0.0,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4698,7 +4838,8 @@
             "net_saving": 59.06562555778066,
             "profit": 59.06562555778066,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07253002262866888,
+            "public_employer_ni": 0.06944504436652175,
+            "private_employer_ni_saved": 0.5099546089760211,
             "public_pay_saved": 6.70906525426944,
             "public_pension_saved": 0.707294197338144,
             "dividend_factor": 1.050832071483247,
@@ -4709,17 +4850,17 @@
             "unemployed": 77434.25604551549,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": -13.522999477814498,
-          "cost_after_public_pay_saving_bn_2027_prices": -19.708370446393275,
+          "cost_bn_2027_prices": -13.56720763156346,
+          "cost_after_public_pay_saving_bn_2027_prices": -19.75257860014224,
           "g2_ok": true
         },
         "k0.3_net": {
-          "cost_bn": 1.8045522408983876,
-          "pov_bhc_pp": 0.056146313910113176,
-          "pov_ahc_pp": 0.07673326725876774,
-          "gini_change_pp": 0.004709149235071486,
-          "household_side_bn": 2.207774162649914,
-          "cost_after_public_pay_saving_bn": 1.654303529616854,
+          "cost_bn": 1.756601133393397,
+          "pov_bhc_pp": 0.05745810679706927,
+          "pov_ahc_pp": 0.07827287120887647,
+          "gini_change_pp": 0.005518740498666741,
+          "household_side_bn": 2.1567380768827764,
+          "cost_after_public_pay_saving_bn": 1.6063524221118635,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4737,7 +4878,8 @@
             "immediate_share": 0.0,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4762,7 +4904,8 @@
             "net_saving": 1.3227675964914307,
             "profit": 1.3227675964914307,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07253002262866888,
+            "public_employer_ni": 0.06944504436652175,
+            "private_employer_ni_saved": 0.5099546089760211,
             "public_pay_saved": 0.15024871128153353,
             "public_pension_saved": 0.015839768674084053,
             "dividend_factor": 1.0011383781410188,
@@ -4773,17 +4916,17 @@
             "unemployed": 77434.25604551549,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": 1.663693021175137,
-          "cost_after_public_pay_saving_bn_2027_prices": 1.5251723805783315,
+          "cost_bn_2027_prices": 1.6194848674261741,
+          "cost_after_public_pay_saving_bn_2027_prices": 1.4809642268293686,
           "g2_ok": true
         },
         "k0.3_displaced": {
-          "cost_bn": -2.8730519300173354,
-          "pov_bhc_pp": 0.05463731423261177,
-          "pov_ahc_pp": 0.07396460556172349,
-          "gini_change_pp": 0.028031468315981023,
-          "household_side_bn": 1.6294000094448828,
-          "cost_after_public_pay_saving_bn": -4.885771506298167,
+          "cost_bn": -2.9210030375223295,
+          "pov_bhc_pp": 0.055954508842027434,
+          "pov_ahc_pp": 0.07552553062047838,
+          "gini_change_pp": 0.028840397420237807,
+          "household_side_bn": 1.5783639236777423,
+          "cost_after_public_pay_saving_bn": -4.933722613803161,
           "year": 2031,
           "projection": false,
           "closure": "main",
@@ -4801,7 +4944,8 @@
             "immediate_share": 0.0,
             "inactive_share": "default",
             "hazard_scale": 1.0,
-            "nonhire_share": 0.0
+            "nonhire_share": 0.0,
+            "ni_basis": "period"
           },
           "coverage": {
             "expected_displaced": 1037303.0270157575,
@@ -4826,7 +4970,8 @@
             "net_saving": 17.7196876673342,
             "profit": 17.7196876673342,
             "survivor_pay_change": 0.0,
-            "public_employer_ni": 0.07253002262866888,
+            "public_employer_ni": 0.06944504436652175,
+            "private_employer_ni_saved": 0.5099546089760211,
             "public_pay_saved": 2.0127195762808316,
             "public_pension_saved": 0.2121882592014432,
             "dividend_factor": 1.0152496214449742,
@@ -4837,8 +4982,8 @@
             "unemployed": 77434.25604551549,
             "inactive": 0.0
           },
-          "cost_bn_2027_prices": -2.648788068925043,
-          "cost_after_public_pay_saving_bn_2027_prices": -4.5043993594986755,
+          "cost_bn_2027_prices": -2.692996222674009,
+          "cost_after_public_pay_saving_bn_2027_prices": -4.548607513247641,
           "g2_ok": true
         }
       }

@@ -157,7 +157,16 @@ main2026` sets everything in this table. Numbers shared with the static model ar
 | JSA in later years | CPI, rounded to 5p: £107.25 and £84.95 in 2031-32 | The model's OBR CPI index, as used for real terms; the law uses September CPI | | Yes |
 | JSA pension disregard | £50 a week, not raised | JSA Regulations 2013 (SI 2013/378), reg. 51(1), the new-style scheme, as in the static model; checked on legislation.gov.uk, 21 Dec 2026 | | Yes |
 | Job losses that are people not hired | 0 | Assumption | Two-thirds: UK firms that expect AI job cuts expect about two-thirds to come from hiring fewer people (Yotzov et al. 2026, PDF p. 17; all ages, the firm's own cuts, half of the sample) | No |
+| National Insurance | On each month's pay, for people out of work part of a year (`ni_basis` "period", `statesim/ni.py`) | Social Security (Contributions) Regulations 2001, regs 2 and 3; rates and thresholds of each year from the model | `ni_basis` "annual", the model's own charge and the results before 27 December 2026 (`dynamics_results/checks/ni_basis.json`) | No |
 | Data | `uk-frs-calibration-attempt-20261211T015746Z-e735f9c8` | | | |
+
+**National Insurance by pay period.** The runs charge Class 1 on annual pay. For each displaced member of a household who is
+out of work 3, 6 or 9 months of a year, at any lag, scoring adds the difference to the government's balance and takes the
+employee part from household income. People back at work all year at lower pay have no difference, nor do people out all year.
+On the `net` base the employer NI firms save is the NI the Exchequer loses, state by state; from 2029-30 it includes the NI the
+model charges on salary-sacrificed pension contributions above £2,000 a year. The `displaced` base credits the whole employer NI
+of the job on either basis. `analysis/dynamics/ni_check.py` compares the two sides (gate: 1%; the two sides differ by 0.1% in 2027-28 and 2028-29 and by under 0.5% from 2029-30, where crediting NI on salary-sacrificed contributions pro rata to months out of work is an approximation). The earlier closures (round4, a, b,
+c), the pilot, the gates and the backcast keep the annual charge.
 
 Net cost is taxes and benefits, less corporation tax on the extra profit, less employer NI on public pay (which government
 pays to itself). Public pay saved is a separate line, as in the static model.
@@ -192,7 +201,7 @@ the same cost, poverty, Gini and account as `statesim.evidence` (`src_f100` and 
 arrays the account equals the static one to a fraction of a penny at public ratios 0, 0.5 and 1. The 21 real runs made
 under the earlier settings matched the static arrays exactly; so did the 21 runs under these settings
 (22 Dec 2026, `dynamics_results/checks/one_cohort_against_static.json`). Scored as one 7% cohort with the static spells, the
-main-case runs of 2027-28 give £8.744bn against £8.733bn with AI free (`one_cohort_scored.json`).
+main-case runs of 2027-28 give £8.227bn against £8.216bn with AI free (`one_cohort_scored.json`).
 
 **Coverage (gate G2, limit 1%),** 2031-32, from `--plan` on the real data
 (saved in commit ad71ad3):

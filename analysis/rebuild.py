@@ -513,6 +513,15 @@ MANIFEST = [
         "log": True,
     },
     {
+        "stage": "ni_basis",
+        # the main case with NI on annual pay and by pay period, from saved runs
+        "cmd": [PY, "-m", "statesim.evidence", "ni-basis", "results/evidence/ni_basis.json"],
+        "outputs": ["evidence/ni_basis.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": [],
+        "log": True,
+    },
+    {
         "stage": "policy_main_case",
         # scores the per-state arrays written by `python -m statesim.policy run
         # R2|R3` (310 simulations) and the main-case arrays of statesim.evidence
@@ -542,7 +551,7 @@ MANIFEST = [
             "gender", "poverty_decomposition", "recession_backcast",
             "figures", "obr_benchmark", "capital_variants",
             "obr_household_deciles", "takeup", "wage_cut", "evidence",
-            "policy_main_case",
+            "policy_main_case", "ni_basis",
             "baseline_validation",
         ],
     },

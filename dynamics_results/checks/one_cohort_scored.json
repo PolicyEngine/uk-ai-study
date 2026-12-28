@@ -1,38 +1,38 @@
 {
  "ai_free": {
   "cost_bn": {
-   "five_year_model": 8.744345900205523,
-   "one_year_model": 8.733365683064584
+   "five_year_model": 8.226601388505246,
+   "one_year_model": 8.215568613478508
   },
   "cost_after_public_pay_saving_bn": {
-   "five_year_model": 3.4117575791820736,
-   "one_year_model": 3.4007773620411337
+   "five_year_model": 2.8940130674817963,
+   "one_year_model": 2.8829802924550583
   },
   "pov_bhc_pp": {
-   "five_year_model": 0.7055788778306114,
-   "one_year_model": 0.7063166961591668
+   "five_year_model": 0.7225983824260689,
+   "one_year_model": 0.7233374135617711
   },
   "pov_ahc_pp": {
-   "five_year_model": 0.9543698323039168,
-   "one_year_model": 0.9553093613873977
+   "five_year_model": 0.9721077165339128,
+   "one_year_model": 0.973070602317149
   }
  },
  "ai_costs_70pct": {
   "cost_bn": {
-   "five_year_model": 18.027813791465462,
-   "one_year_model": 18.016831169502737
+   "five_year_model": 17.522530043753797,
+   "one_year_model": 17.511494860677384
   },
   "cost_after_public_pay_saving_bn": {
-   "five_year_model": 16.428037295158425,
-   "one_year_model": 16.4170546731957
+   "five_year_model": 15.922753547446762,
+   "one_year_model": 15.91171836437035
   },
   "pov_bhc_pp": {
-   "five_year_model": 0.7068658198470295,
-   "one_year_model": 0.7076043763866623
+   "five_year_model": 0.724194689240735,
+   "one_year_model": 0.7249344361442065
   },
   "pov_ahc_pp": {
-   "five_year_model": 0.9624698346342612,
-   "one_year_model": 0.9634104080709028
+   "five_year_model": 0.9807735717474751,
+   "one_year_model": 0.9817354887950567
   }
  }
 }
