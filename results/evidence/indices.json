@@ -1,0 +1,128 @@
+{
+  "measures": {
+    "c_aioe": {
+      "ai_free": {
+        "cost_bn": 8.215568613478508,
+        "pov_bhc_pp": 0.7233374135617711,
+        "pov_ahc_pp": 0.973070602317149,
+        "gini_change_pp": 0.11412168613531559,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "ai_costs_70pct": {
+        "cost_bn": 17.511494860677384,
+        "pov_bhc_pp": 0.7249344361442065,
+        "pov_ahc_pp": 0.9817354887950567,
+        "gini_change_pp": 0.06168103632474553,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "job_loss_rate_decile1_pct": 5.2738072052302,
+      "job_loss_rate_decile10_pct": 8.492132586683388,
+      "mean_pay_displaced": 49201.72369352331,
+      "absorbed_pct": 36.450119831128184
+    },
+    "felten_aioe": {
+      "ai_free": {
+        "cost_bn": 8.338572460711429,
+        "pov_bhc_pp": 0.7220608521434151,
+        "pov_ahc_pp": 0.9721965390874536,
+        "gini_change_pp": 0.1088464343953377,
+        "expected_displaced_m": 2.056655092364448
+      },
+      "ai_costs_70pct": {
+        "cost_bn": 17.71413017126128,
+        "pov_bhc_pp": 0.7236626602871047,
+        "pov_ahc_pp": 0.9808876130681685,
+        "gini_change_pp": 0.05593332649367344,
+        "expected_displaced_m": 2.056655092364448
+      },
+      "job_loss_rate_decile1_pct": 5.238303715029056,
+      "job_loss_rate_decile10_pct": 8.602415682090442,
+      "mean_pay_displaced": 49637.06557347949,
+      "absorbed_pct": 36.543837476692374
+    },
+    "eloundou_beta": {
+      "ai_free": {
+        "cost_bn": 8.118082067895807,
+        "pov_bhc_pp": 0.7198480204470314,
+        "pov_ahc_pp": 0.967356840197048,
+        "gini_change_pp": 0.1137349275741828,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "ai_costs_70pct": {
+        "cost_bn": 17.32779942819138,
+        "pov_bhc_pp": 0.7214395672837601,
+        "pov_ahc_pp": 0.9759457447056955,
+        "gini_change_pp": 0.06180612393532625,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "job_loss_rate_decile1_pct": 5.173047881403339,
+      "job_loss_rate_decile10_pct": 8.463772118204725,
+      "mean_pay_displaced": 48829.1150174514,
+      "absorbed_pct": 36.34374546894703
+    },
+    "dsit_aioe": {
+      "ai_free": {
+        "cost_bn": 8.49898341990223,
+        "pov_bhc_pp": 0.7167991108472034,
+        "pov_ahc_pp": 0.9661902455164981,
+        "gini_change_pp": 0.10114028223744409,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "ai_costs_70pct": {
+        "cost_bn": 17.949283910924663,
+        "pov_bhc_pp": 0.7183855894707412,
+        "pov_ahc_pp": 0.9748958765889681,
+        "gini_change_pp": 0.04777378291039858,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "job_loss_rate_decile1_pct": 5.150438316714385,
+      "job_loss_rate_decile10_pct": 8.756408694781292,
+      "mean_pay_displaced": 50173.67419466424,
+      "absorbed_pct": 36.62765651365143
+    },
+    "dsit_llm": {
+      "ai_free": {
+        "cost_bn": 8.159548926270457,
+        "pov_bhc_pp": 0.7223702260112198,
+        "pov_ahc_pp": 0.9621397986126629,
+        "gini_change_pp": 0.11477196511748833,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "ai_costs_70pct": {
+        "cost_bn": 17.358018789978132,
+        "pov_bhc_pp": 0.7241299236017221,
+        "pov_ahc_pp": 0.9706966015977636,
+        "gini_change_pp": 0.06289300075884574,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "job_loss_rate_decile1_pct": 5.556570694688693,
+      "job_loss_rate_decile10_pct": 8.403278635277257,
+      "mean_pay_displaced": 48795.57822844447,
+      "absorbed_pct": 36.451210558414274
+    },
+    "ilo_genai_2025": {
+      "ai_free": {
+        "cost_bn": 7.919081764851363,
+        "pov_bhc_pp": 0.7154878642059749,
+        "pov_ahc_pp": 0.960501843501001,
+        "gini_change_pp": 0.11616484536565164,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "ai_costs_70pct": {
+        "cost_bn": 16.99157777296381,
+        "pov_bhc_pp": 0.7170813608252926,
+        "pov_ahc_pp": 0.9690919607754546,
+        "gini_change_pp": 0.06508569650345297,
+        "expected_displaced_m": 2.0566550923644478
+      },
+      "job_loss_rate_decile1_pct": 5.127942390435545,
+      "job_loss_rate_decile10_pct": 8.31825137532897,
+      "mean_pay_displaced": 48057.15525857552,
+      "absorbed_pct": 36.20804450928961
+    }
+  },
+  "_metadata": {
+    "certified_data_build_id": "uk-frs-calibration-attempt-20261211T015746Z-e735f9c8",
+    "code_fingerprint": "c0b7f118388812638"
+  }
+}
