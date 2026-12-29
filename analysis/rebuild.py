@@ -541,6 +541,15 @@ MANIFEST = [
         "log": True,
     },
     {
+        "stage": "indices",
+        # the main case under six exposure indices, from the evidence arrays
+        "cmd": [PY, "-m", "statesim.indices", "results/evidence/indices.json"],
+        "outputs": ["evidence/indices.json"],
+        "inputs": MICROCOSM_INPUTS,
+        "after": ["evidence", "deciles"],
+        "log": True,
+    },
+    {
         "stage": "policy_main_case",
         # scores the per-state arrays written by `python -m statesim.policy run
         # R2|R3` (310 simulations) and the main-case arrays of statesim.evidence
@@ -570,7 +579,7 @@ MANIFEST = [
             "gender", "poverty_decomposition", "recession_backcast",
             "figures", "obr_benchmark", "capital_variants",
             "obr_household_deciles", "takeup", "wage_cut", "evidence",
-            "policy_main_case", "ni_basis", "wage_cuts", "deciles",
+            "policy_main_case", "ni_basis", "wage_cuts", "deciles", "indices",
             "baseline_validation",
         ],
     },

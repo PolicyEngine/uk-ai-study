@@ -216,6 +216,58 @@ $\genBSevenUniDTenSignedPct$ per cent. The two draws displace different numbers 
 \end{figure}
 
 
+\FloatBarrier
+\subsection{Results under other exposure indices}
+\label{app:indices}
+
+The paper ranks occupations by the C-AIOE. This section repeats the main case and the benchmark scenario under five other published indices: the unadjusted AIOE of \citet{felten2021}, the GPT-exposure beta of \citet{eloundou2023}, the all-AI and large-language-model indices of \citet{dsit2023},\footnote{The Department for Education publishes these indices on UK SOC 2010 rather than SOC 2020 \citep[PDF p.~7]{dsit2023}; I map them to SOC2020 unit groups with the ONS coding index. \citet{gmyrek2025} publish their index on ISCO-08, which I map to SOC2020 unit groups with the same coding index.} and the refined generative-AI index of \citet{gmyrek2025}. An index changes only who is likely to lose a job: job losses stay at 7 per cent of employees. All six enter as averages of the nine major groups, so neither table tests differences between occupations within a group.
+
+\paragraph{Main case.} Table~\ref{tab:mainindices} gives the main case. The cost runs from \pounds\genIdxCostMinBn~billion under the ILO index to \pounds\genIdxCostMaxBn~billion under the DfE all-AI index if AI is free, and from \pounds\genIdxCostMinAiBn~billion to \pounds\genIdxCostMaxAiBn~billion if it is costly. Under every index the Gini rises and employees in the top decile lose their jobs more often than those in the bottom decile.
+
+\begin{table}[htbp]
+\centering
+\caption{The main case under six exposure indices}
+\label{tab:mainindices}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Cost (\pounds bn)} & \multicolumn{2}{c}{Poverty (pp)} & Gini & \multicolumn{2}{c}{Job loss (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){7-8}
+Index & AI free & AI 70\% & BHC & AHC & (pp) & D1 & D10 \\
+\midrule
+\genIdxRows
+% source: results/evidence/indices.json (statesim/indices.py)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Poverty and the Gini with AI free. Each row recomputes the chance of losing a job and the profit account and changes nothing else. D1, D10: share of employees in the bottom and top deciles of household income who lose a job. Computed from the simulations of the main case by reweighting, so simulation noise does not add to the differences between rows.}
+\end{table}
+
+\paragraph{Benchmark scenario.} Table~\ref{tab:indexsens} reruns the benchmark scenario under the same six indices, each over the same \genIndexDrawsN{} draws (seeds 0--\genIndexDrawsLastSeed{}). The quota is 7 per cent under every index, but the cost of a single C-AIOE draw has a standard deviation of \pounds\genIndexDrawsCaioeCostSdBn~billion, so single-draw comparisons across indices mostly reflect which records the draw selects. Over the \genIndexDrawsN{} draws the mean cost ranges from \pounds\genIndexDrawsCostMinBn~billion under the ILO index to \pounds\genIndexDrawsCostMaxBn~billion under the DfE all-AI index, against \pounds\genIndexDrawsCaioeCostBn~billion under the C-AIOE.
+
+The DfE all-AI index costs \pounds\genIndexDrawsDsitAioeDiffAbsBn~billion more than the C-AIOE (paired $t = \genIndexDrawsDsitAioeDiffT$, $p \approx 0.09$), not significant at the 5 per cent level. The ILO index costs \pounds\genIndexDrawsIloDiffAbsBn~billion less ($t = \genIndexDrawsIloDiffT$), a difference within Monte Carlo noise, as are the others. The $t$-statistics are not adjusted for the five comparisons. The distributional results barely move: the mean rise in absolute BHC poverty lies between \genIndexDrawsPovMinPp{} and \genIndexDrawsPovMaxPp{} points and the Gini rise between \genIndexDrawsGiniMinPp{} and \genIndexDrawsGiniMaxPp{} points across the six indices. Under every index the Gini rises, and more of the top decile than of the bottom decile moves to unemployment, in every draw.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark scenario under six exposure indices (means over \genIndexDrawsN{} draws)}
+\label{tab:indexsens}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & Displaced & Cost & $\Delta$Pov.\ BHC & $\Delta$Gini & D1 & D10 & Cost vs \\
+Index & (m) & (\pounds bn) & (pp) & (pp) & (\%) & (\%) & C-AIOE ($t$) \\
+\midrule
+\genIndexDrawsRows
+% source: results/robustness/index_runs_20draw_summary.json (imported from branch dynamics-a-index-results, PR #46)
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\parbox{0.92\textwidth}{\footnotesize\emph{Note:} Means over seeds 0--\genIndexDrawsLastSeed{} with Monte Carlo standard errors in parentheses; the C-AIOE row therefore differs from the 50-draw benchmark case (\pounds\genIndexDrawsCaioeCostBn~against \pounds\genCentralMcCostMeanBn~billion), by about one standard error. Last column: mean paired difference in cost against the C-AIOE on the same seeds, with its $t$-statistic, unadjusted for multiple comparisons. D1, D10: share of persons in the bottom and top deciles moving to unemployment; decile~1 depends on the household ranking (Section~\ref{sec:results-deciles}).}
+\end{table}
+
 \subsection{The shock-size grid}
 \label{app:grid}
 
