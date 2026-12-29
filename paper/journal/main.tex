@@ -1,0 +1,68 @@
+% Journal version (draft for discussion). Build: tectonic paper/journal/main.tex
+% Every result is a macro from ../values_generated.tex or ../dynamics_tables/. See README.md.
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{flafter}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\usepackage{xcolor}
+\definecolor{paperblue}{rgb}{0,0,0.7}
+\definecolor{peteal}{HTML}{39C6C0}
+\usepackage{sectsty}
+\allsectionsfont{\color{paperblue}}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true, citecolor=paperblue, linkcolor=paperblue, urlcolor=paperblue]{hyperref}
+\usepackage[hang,flushmargin]{footmisc}
+\usepackage{natbib}
+\bibliographystyle{apalike}
+\emergencystretch=1.5em % long citation lists
+\input{../values_generated}
+% Figure paths in the shared sections are relative to paper/, so one level is added here.
+\let\GENincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{\IfFileExists{../#2}{\GENincludegraphics[#1]{../#2}}{\fbox{\parbox{.6\textwidth}{\centering\textbf{\textcolor{red}{pending figure}}\\\footnotesize\detokenize{#2}}}}}
+\newcommand{\dyntable}[1]{\IfFileExists{../dynamics_tables/#1.tex}{\input{../dynamics_tables/#1.tex}}{\GENPENDING}}
+
+\title{\bfseries Who bears the AI shock?\\[0.15cm] The distributional and fiscal incidence in the UK\thanks{\textbf{Acknowledgements:} I thank Max Ghenis, Seyed Mahdi Hosseini and colleagues at PolicyEngine for valuable comments and helpful discussions.}\\[0.7cm]}
+\author{Vahid Ahmadi\thanks{Research Associate at PolicyEngine. Email: \href{mailto:vahid@policyengine.org}{vahid@policyengine.org}.}}
+\date{\small \ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\ \the\year}
+
+\input{../dynamics_tables/values.tex}
+\input{../dynamics_tables/scenario_values.tex}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I study how much of the earnings lost to AI job displacement the UK tax-benefit system absorbs, and who bears the rest. I link occupational AI exposure to household survey data in the PolicyEngine UK microsimulation model. In the main case 7 per cent of employees lose their jobs in \genModelFiscalYear, in proportion to exposure, and return after spells calibrated to official data. Income tax, employee National Insurance and benefits absorb \genDecAllAbsorbedPct~per cent of the pay lost. The Exchequer cost is \pounds\genEvCostBn~billion if AI is free and \pounds\genEvCostAiBn~billion if it takes 70 per cent of the labour cost firms save. Absolute poverty before housing costs rises by \genEvPovBhcPp~percentage points. If a tenth of these job losses happen each year, the 2031--32 result runs from a \pounds\dynEvenACostlyLast~billion cost to a \pounds\dynEvenBFreeGainLast~billion gain, depending on the price of AI and whether re-employed workers add output.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} artificial intelligence, labour market, microsimulation, poverty, inequality, public finances
+
+\noindent\textbf{JEL classification:} H22, H24, H53, I32, J23, O33
+
+\newpage
+\label{pg:bodystart}
+\input{sections/intro}
+\input{sections/literature}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/dynamics}
+\input{sections/conclusions}
+\label{pg:mainend}% last page of the main text
+
+\input{sections/declarations}
+
+\clearpage
+\input{../sections/references}
+\clearpage
+\input{online_appendix}
+
+\end{document}
